@@ -4,8 +4,10 @@ import '../js/network-quiz.js';
 import { SaveError, saveToNotion } from './notion.mjs';
 import {
   GITHUB_CALLBACK_PATH, GITHUB_LOGIN_PATH, GitHubLoginError,
-  beginGithubLogin, completeGithubLogin, githubCredentials, hasGithubSession,
+  beginGithubLogin, completeGithubLogin, githubCredentials, hasGeminiAccess, hasGithubSession, issueGeminiAccess,
 } from './github-auth.mjs';
+
+import { GeminiError, askGemini } from './gemini.mjs';
 
 const MAX_BODY_BYTES = 12_000;
 const seoulDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
@@ -63,9 +65,23 @@ const status = document.querySelector('#status');
 if (academyWindow) {
   let submitted = false;
   window.addEventListener('message', async (event) => {
-    if (submitted || event.origin !== academyOrigin || event.source !== academyWindow
-      || event.data?.type !== 'academy-notion-save') return;
+    if (submitted || event.origin !== academyOrigin || event.source !== academyWindow) return;
+    const type = event.data?.type;
+    if (type !== 'academy-notion-save' && type !== 'academy-gemini-connect') return;
     submitted = true;
+    if (type === 'academy-gemini-connect') {
+      status.textContent = 'Gemini 질문 패널을 연결하는 중입니다.';
+      let result;
+      try {
+        const response = await fetch('/api/gemini/session', { method: 'POST', credentials: 'same-origin' });
+        result = await response.json();
+      } catch {
+        result = { error: 'Gemini 패널을 연결하지 못했습니다. 다시 시도해 주세요.' };
+      }
+      status.textContent = result.error || 'Gemini 질문 패널을 연결했습니다.';
+      academyWindow.postMessage({ ...result, type: 'academy-gemini-session' }, academyOrigin);
+      return;
+    }
     status.textContent = 'Notion에 저장하는 중입니다.';
     let result;
     try {
@@ -83,7 +99,7 @@ if (academyWindow) {
     status.textContent = result.url ? '학습 기록을 저장했습니다.' : result.error;
     academyWindow.postMessage({ type: 'academy-notion-result', ...result }, academyOrigin);
   });
-  academyWindow.postMessage({ type: 'academy-notion-ready' }, academyOrigin);
+  academyWindow.postMessage({ type: 'academy-notion-ready', gemini: true }, academyOrigin);
 } else {
   status.textContent = '로그인했습니다. 학습 페이지로 돌아가 Notion에 저장을 눌러 주세요.';
 }
@@ -163,6 +179,41 @@ function failure(error) {
   return json({ error: '저장을 완료하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' }, 502);
 }
 
+async function geminiAskResponse(request, env, credentials) {
+  const academyOrigin = new URL(env.ACADEMY_URL).origin;
+  if (request.headers.get('Origin') !== academyOrigin) {
+    return json({ error: '질문 요청 출처를 확인해 주세요.' }, 403);
+  }
+
+  const cors = { 'Access-Control-Allow-Origin': academyOrigin, Vary: 'Origin' };
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...cors,
+        'Access-Control-Allow-Methods': 'POST',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+        'Access-Control-Max-Age': '600',
+      },
+    });
+  }
+  const reply = (data, status = 200) => Response.json(data, { status, headers: { ...headers, ...cors } });
+
+  if (request.method !== 'POST') return reply({ error: '질문 요청 방식이 올바르지 않습니다.' }, 405);
+  if (credentials.missing.length || !hasGeminiAccess(request, credentials)) {
+    return reply({ error: 'Gemini 질문 패널을 다시 연결해 주세요.' }, 401);
+  }
+
+  try {
+    return reply({ answer: await askGemini(env, await readJson(request)) });
+  } catch (error) {
+    if (error instanceof GeminiError || error instanceof SaveError) {
+      return reply({ error: error.message }, error.status);
+    }
+    return reply({ error: 'Gemini 요청에 실패했습니다. 잠시 뒤 다시 시도해 주세요.' }, 502);
+  }
+}
+
 export default {
   async fetch(request, env) {
     try {
@@ -184,6 +235,17 @@ export default {
           if (error instanceof GitHubLoginError) return loginPage(error.status, error.message);
           return loginPage(502, 'GitHub 로그인 연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요.');
         }
+      }
+
+      if (url.pathname === '/api/gemini/ask') return await geminiAskResponse(request, env, credentials);
+      if (url.pathname === '/api/gemini/session') {
+        if (request.method !== 'POST') return json({ error: '연결 요청 방식이 올바르지 않습니다.' }, 405);
+        if (request.headers.get('Origin') !== url.origin) return json({ error: '연결 요청 출처를 확인해 주세요.' }, 403);
+        if (credentials.missing.length || !hasGithubSession(request, credentials)) {
+          return json({ error: '저장 창에서 GitHub로 로그인해 주세요.' }, 401);
+        }
+        if (!env.GEMINI_API_KEY?.trim()) return json({ error: 'Cloudflare에 Gemini API 키를 설정해 주세요.' }, 503);
+        return json(issueGeminiAccess(credentials));
       }
 
       if (url.pathname !== '/api/learning-log') return json({ error: '저장 주소를 찾을 수 없습니다.' }, 404);

@@ -44,3 +44,9 @@ textarea { width: 100%; margin: .45rem 0; padding: .65rem; border: 1px solid #af
 footer { padding: .4rem 0 2rem; }
 .skip { position: absolute; transform: translateY(-110%); background: white; padding: .5rem; }
 .skip:focus { transform: translateY(0); }
+
+.gemini-panel { margin-block: 1rem; border: 1px solid #afc4cd; border-radius: .55rem; padding: .75rem 1rem; }
+.gemini-panel summary { color: #12536b; font-weight: 650; }
+.gemini-panel form { margin-block-start: .75rem; }
+.gemini-panel p:empty { display: none; }
+.gemini-answer { margin-block-start: .75rem; padding: .75rem; background: #f2f6f8; border-radius: .4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
