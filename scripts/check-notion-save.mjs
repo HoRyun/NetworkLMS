@@ -229,7 +229,7 @@ let geminiResult = { candidates: [{ content: { parts: [{ thought: true, text: 'i
 globalThis.fetch = async (url, options) => {
   if (new URL(url).origin !== 'https://generativelanguage.googleapis.com') return previousFetch(url, options);
   geminiCalls++;
-  assert.match(url, /\/v1beta\/models\/gemini-3\.5-flash-lite:generateContent$/);
+  assert.match(url, /\/v1beta\/models\/gemini-4-hydrogen:generateContent$/);
   assert.equal(options.method, 'POST');
   assert.equal(options.headers['x-goog-api-key'], 'mock-gemini-key');
   assert.equal(options.redirect, 'manual');
