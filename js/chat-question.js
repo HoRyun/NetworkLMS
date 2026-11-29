@@ -90,6 +90,12 @@
     },
   };
 
+  el('chat-question-shortcut').addEventListener('click', () => {
+    panel.open = true;
+    panel.scrollIntoView({ block: 'start' });
+    question.focus({ preventScroll: true });
+  });
+
   question.addEventListener('input', () => {
     revision++;
     status.textContent = '';
