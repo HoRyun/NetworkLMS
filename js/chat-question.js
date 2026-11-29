@@ -76,14 +76,15 @@
       '질문 날짜 (Asia/Seoul): ' + requestDate,
       '학습 과정: Network Engineer (CCNA, Cisco Certified Network Associate)',
       '학습 주차: ' + lesson.week,
-      '학습 회차: ' + lesson.id + ' · ' + lesson.session,
+      'Lesson ID: ' + lesson.id,
+      'Session: ' + lesson.session,
       '현재 주제: ' + lesson.title,
       '학습 목표: ' + lesson.objective,
       'Lesson URL: https://horyun.github.io/NetworkLMS/#lesson=' + encodeURIComponent(lesson.id) + (lesson.slot ? '&session=' + encodeURIComponent(lesson.slot) : ''),
       '',
       '질문: ' + text,
       '',
-      '답변 조건: 핵심 2~4문장(권장 300자 이내), 약어는 영어 풀네임과 한국어 뜻. 상세 설명은 요청할 때만.',
+      '답변 조건: 핵심 2~4문장(권장 300자 이내), 약어는 영어 풀네임과 한국어 뜻. 상세 설명은 요청할 때만. 불확실한 점은 표시하고 가상 예시만 사용하세요.',
       '',
       '기록 요청: 답변 후 Notion의 Network & Security Engineering Academy 아래 Learning Question Log를 찾아 스키마를 확인하고 Question ID로 중복 조회하세요. 없으면 질문 원문, ID, 날짜, 주차, Lesson ID, Session, Topic, 핵심 Concept, 짧은 Answer, Status=질문 기록, Lesson URL을 저장하세요. 실제 오개념이 확인되었거나 오답 저장을 요청한 경우만 Status=오개념 확인 및 Mistake Notes에 실제 오개념과 교정 내용을 중복 없이 저장하세요. 단순 질문은 오답이 아닙니다. 민감정보는 저장하지 마세요. 저장 확인 후 기록 링크 한 줄만 표시하고 실패 시 미저장/부분 저장을 명시하세요.',
     ].join('\n') : '';
@@ -136,8 +137,8 @@
     const scope = historyScope.value || 'week';
     historyPreview.value = lesson ? [
       'NetworkLMS 학습로그 불러오기 (읽기 전용)',
-      scope === 'topic' ? '현재 수업 주제: ' + lesson.title + ' / Lesson ID: ' + lesson.id + ' / Week: ' + lesson.week : '학습 주차: ' + lesson.week,
-      'Notion의 Network & Security Engineering Academy 아래 Learning Question Log와 Daily Learning Log의 실제 스키마를 확인하고 해당 범위만 조회하세요. 주차는 정확히 일치, 수업 주제는 해당 Lesson ID 또는 제목으로 일치시키세요. 테스트 상태와 test: ID를 제외하세요. 질문 날짜, 질문 원문, 당시의 짧은 답변, Notion 링크를 최근 10개 이내로 보여주세요. 학습 기록은 점수·시간 등 실제 값만 별도로 표시하세요. 결과가 없으면 없다고, 조회 실패 시 실패라고 말하세요. 새 기록을 만들지 마세요.',
+      scope === 'topic' ? '현재 수업 주제: ' + lesson.title + ' / Lesson ID: ' + lesson.id + ' / Session: ' + lesson.session + ' / Week: ' + lesson.week : '학습 주차: ' + lesson.week,
+      'Notion의 Network & Security Engineering Academy 아래 Learning Question Log와 Daily Learning Log의 실제 스키마를 확인하고 해당 범위만 조회하세요. 주차는 정확히 일치, 수업 주제는 해당 주차 안에서 정확한 제목 또는 Lesson ID와 Session의 조합으로 일치시키세요. 테스트 상태와 test: ID를 제외하세요. 질문 날짜, 질문 원문, 당시의 짧은 답변, Notion 링크를 최근 10개 이내로 보여주세요. 학습 기록은 점수·시간 등 실제 값만 별도로 표시하세요. 결과가 없으면 없다고, 조회 실패 시 실패라고 말하세요. 새 기록을 만들지 마세요.',
     ].join('\n') : '';
   }
 
