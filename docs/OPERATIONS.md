@@ -39,22 +39,25 @@ Week 01에는 평일 출근·퇴근 40분씩 10회, 토요일 실습 1회, 일�
 
 ### 직접 저장 배포
 
-Cloudflare Workers의 서버 함수가 Notion 요청을 처리합니다. Worker의 로그인 화면에서 저장 전용 비밀번호를 입력합니다. Worker는 HTTPS(암호화된 연결)에서 비밀번호를 검증하고 같은 브라우저에서 7일 동안 로그인 상태를 유지합니다. 팝업의 통신 양쪽에서 출처를 확인하고, 서버 함수와 Notion 사이에서만 연동 토큰을 사용합니다. 회차별 Durable Object는 요청을 순서대로 처리하며 학습 내용은 Notion에 저장합니다.
+Cloudflare Workers의 서버 함수가 Notion 요청을 처리합니다. GitHub OAuth는 로그인한 계정의 고유 번호를 확인하고 HoRyun 계정에만 저장을 허용합니다. GitHub 토큰은 계정 확인 요청에만 사용합니다. 같은 브라우저에서 7일 동안 로그인 상태를 유지합니다. 회차별 Durable Object는 요청을 순서대로 처리하며 학습 내용은 Notion에 저장합니다.
 
-1. Notion에서 이 용도의 내부 연결을 만들고, 읽기·삽입·수정 권한을 설정한 뒤 **Daily Learning Log** 데이터베이스에만 연결을 추가합니다. 해당 데이터 소스 ID를 확인합니다.
-2. 기존 GitHub 연동을 사용한다면 Worker 빌드의 루트 디렉터리를 `worker`로 지정합니다. 명령줄에서 배포할 경우 저장소 루트에서 `npx wrangler deploy --config worker/wrangler.jsonc`를 실행합니다.
-3. 개인정보나 Worker 주소와 무관한 단어를 골라 16~128글자의 저장 전용 비밀번호를 정하고 비밀번호 관리자에 보관합니다. Cloudflare Worker의 **Settings → Variables and Secrets**에서 아래 세 항목을 **Secret**으로 추가하거나 각 명령의 비밀 변수 입력창에 값을 넣습니다.
+1. Notion 내부 연결의 읽기·삽입·수정 권한을 설정한 뒤 **Daily Learning Log** 데이터베이스에만 연결을 추가합니다. 해당 데이터 소스 ID를 확인합니다.
+2. 기존 GitHub 연동에서 Worker 빌드 루트는 `worker`입니다. 명령줄에서 배포할 경우 저장소 루트에서 `npx wrangler deploy --config worker/wrangler.jsonc`를 실행합니다.
+3. GitHub의 **Settings → Developer settings → OAuth Apps → New OAuth App**에서 앱 이름을 `NetworkLMS`로 지정합니다. 홈페이지는 `https://horyun.github.io/NetworkLMS/`, 콜백 주소는 `https://networklms.ghfusdl7201.workers.dev/auth/github/callback`입니다. 이 주소에서 GitHub 로그인 결과를 받습니다.
+4. Cloudflare Worker의 **Settings → Variables and Secrets → Production**에 다음 항목을 **Secret**으로 추가한 뒤 **Deploy**를 누릅니다.
 
-   ```bash
-   npx wrangler secret put NOTION_TOKEN --config worker/wrangler.jsonc
-   npx wrangler secret put NOTION_DATA_SOURCE_ID --config worker/wrangler.jsonc
-   npx wrangler secret put STUDY_SAVE_PASSWORD --config worker/wrangler.jsonc
-   ```
+   | 이름 | 값 |
+   | --- | --- |
+   | `GITHUB_CLIENT_ID` | GitHub OAuth 앱의 Client ID |
+   | `GITHUB_CLIENT_SECRET` | GitHub OAuth 앱의 Client Secret |
+   | `NOTION_TOKEN` | Notion 내부 연결 토큰 |
+   | `NOTION_DATA_SOURCE_ID` | Daily Learning Log 데이터 소스 ID |
 
-4. `index.html`의 `academy-notion-worker` 메타 태그에 배포된 Worker의 HTTPS 원본 주소를 지정하고 GitHub Pages에 게시합니다. Worker 주소가 설정되면 결과 화면에 저장 버튼이 표시됩니다. 저장 창에 `STUDY_SAVE_PASSWORD`로 등록한 비밀번호를 입력합니다.
-5. `node scripts/check-notion-save.mjs`로 모의 연결을 확인합니다. 실제 연결은 동일한 스키마의 테스트 데이터 소스에서 첫 저장, 같은 회차 재저장, 저장 링크, 비밀번호 없이 요청했을 때 차단되는지을 확인한 뒤 운영 데이터 소스로 바꿉니다.
+5. Worker의 `/save`를 열고 HoRyun 계정으로 로그인합니다. 로그인 후 저장 창이 학습 페이지와 연결되지 않으면 학습 페이지로 돌아가 **Notion에 저장**을 다시 누릅니다.
+6. `index.html`의 `academy-notion-worker` 메타 태그가 Worker의 HTTPS 원본 주소를 가리키는지 확인하고 GitHub Pages에 게시합니다.
+7. `node scripts/check-notion-save.mjs`로 모의 연결을 확인합니다. 실제 연결에서 첫 저장, 같은 회차 재저장, 저장 링크, 미인증 요청의 차단을 확인합니다.
 
-[Cloudflare Workers 비밀 변수](https://developers.cloudflare.com/workers/configuration/secrets/) · [Notion 내부 연결 설정](https://developers.notion.com/guides/authorization/overview)
+[GitHub OAuth 앱 설정](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) · [Cloudflare Worker 비밀 변수](https://developers.cloudflare.com/workers/configuration/secrets/) · [Notion 내부 연결 설정](https://developers.notion.com/guides/authorization/overview)
 
 ## 예약 작업
 

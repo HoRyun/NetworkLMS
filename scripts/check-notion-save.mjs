@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import worker, { SessionWriter } from '../worker/index.mjs';
 
 const sourceId = '00000000-0000-4000-8000-000000000000';
 const pageUrl = 'https://www.notion.so/sample-record';
 const workerOrigin = 'https://networklms.example.workers.dev';
 const academyUrl = 'https://horyun.github.io/NetworkLMS/';
-const password = '고요한 연못과 너른 숲의 저녁 바람';
+const clientId = 'mock-github-client';
+const clientSecret = 'mock-github-client-secret';
+let githubUserId = 122148247;
+const githubCalls = [];
 const pages = new Map();
 const blocks = new Map();
 const writers = new Map();
@@ -14,7 +18,8 @@ let failUpdate = false;
 const env = {
   NOTION_TOKEN: 'mock-notion-token',
   NOTION_DATA_SOURCE_ID: sourceId,
-  STUDY_SAVE_PASSWORD: password,
+  GITHUB_CLIENT_ID: clientId,
+  GITHUB_CLIENT_SECRET: clientSecret,
   ACADEMY_URL: academyUrl,
   SESSION_WRITER: {
     getByName(name) {
@@ -25,6 +30,22 @@ const env = {
 };
 
 globalThis.fetch = async (url, options) => {
+  if (url === 'https://github.com/login/oauth/access_token') {
+    githubCalls.push('exchange');
+    assert.equal(options.method, 'POST');
+    assert.equal(options.body.get('client_id'), clientId);
+    assert.equal(options.body.get('client_secret'), clientSecret);
+    assert.equal(options.body.get('redirect_uri'), workerOrigin + '/auth/github/callback');
+    assert.match(options.body.get('code_verifier'), /^[A-Za-z0-9_-]{43}$/);
+    assert.equal(createHash('sha256').update(options.body.get('code_verifier')).digest('base64url'), challenge);
+    assert.equal(options.body.get('code'), 'test-code');
+    return Response.json({ access_token: 'mock-github-user-token' });
+  }
+  if (url === 'https://api.github.com/user') {
+    githubCalls.push('profile');
+    assert.equal(options.headers.Authorization, 'Bearer mock-github-user-token');
+    return Response.json({ id: githubUserId, login: 'HoRyun' });
+  }
   assert.equal(new URL(url).origin, 'https://api.notion.com');
   assert.equal(options.headers.Authorization, 'Bearer mock-notion-token');
   const path = new URL(url).pathname;
@@ -77,36 +98,55 @@ const body = {
   actualMinutes: 34, understandingLevel: 2, note: '개인 학습 질문',
 };
 const loginRequest = new Request(workerOrigin + '/save');
-
-function login(candidate, origin = workerOrigin) {
-  return worker.fetch(new Request(workerOrigin + '/save', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: origin },
-    body: new URLSearchParams({ password: candidate }).toString(),
-  }), env);
-}
-
-const unconfigured = await worker.fetch(loginRequest, { ...env, STUDY_SAVE_PASSWORD: '7201' });
+const unconfigured = await worker.fetch(loginRequest, { ...env, GITHUB_CLIENT_SECRET: '' });
 assert.equal(unconfigured.status, 503);
 assert.match(unconfigured.headers.get('Content-Type'), /^text\/html/);
-assert.match(await unconfigured.text(), /Variables and Secrets/);
+assert.match(await unconfigured.text(), /GITHUB_CLIENT_SECRET/);
 assert.equal((await worker.fetch(new Request(workerOrigin.replace('https:', 'http:') + '/save'), env)).status, 403);
 
 const form = await worker.fetch(loginRequest, env);
 assert.equal(form.status, 200);
-assert.match(await form.text(), /<input [^>]+type="password"/);
-assert.match(form.headers.get('Content-Security-Policy'), /form-action 'self'/);
-assert.equal((await login(password, 'https://other.example.test')).status, 403);
-const refused = await login('wrong password');
-assert.equal(refused.status, 401);
-assert.equal(refused.headers.get('Set-Cookie'), null);
+assert.match(await form.text(), /href="\/auth\/github">GitHub로 로그인/);
+assert.match(form.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
 
-const loggedIn = await login(password);
+const login = await worker.fetch(new Request(workerOrigin + '/auth/github'), env);
+assert.equal(login.status, 303);
+const authorize = new URL(login.headers.get('Location'));
+assert.equal(authorize.origin, 'https://github.com');
+assert.equal(authorize.pathname, '/login/oauth/authorize');
+assert.equal(authorize.searchParams.get('client_id'), clientId);
+assert.equal(authorize.searchParams.get('redirect_uri'), workerOrigin + '/auth/github/callback');
+assert.equal(authorize.searchParams.get('scope'), '');
+assert.equal(authorize.searchParams.get('code_challenge_method'), 'S256');
+const challenge = authorize.searchParams.get('code_challenge');
+assert.match(challenge, /^[A-Za-z0-9_-]{43}$/);
+const state = authorize.searchParams.get('state');
+assert.match(state, /^[0-9a-f]{64}$/);
+const startCookie = login.headers.get('Set-Cookie').split(';')[0];
+
+function callback(receivedState = state, cookieValue = startCookie) {
+  const target = workerOrigin + '/auth/github/callback?code=test-code&state=' + receivedState;
+  return worker.fetch(new Request(target, { headers: { Cookie: cookieValue } }), env);
+}
+
+assert.equal((await callback('0'.repeat(64))).status, 401);
+assert.equal((await callback(state, '')).status, 401);
+assert.deepEqual(githubCalls, []);
+
+githubUserId = 1;
+const wrongAccount = await callback();
+assert.equal(wrongAccount.status, 403);
+assert.equal(wrongAccount.headers.get('Set-Cookie'), null);
+
+githubUserId = 122148247;
+const loggedIn = await callback();
 assert.equal(loggedIn.status, 303);
 assert.equal(loggedIn.headers.get('Location'), '/save');
-const setCookie = loggedIn.headers.get('Set-Cookie');
-assert.match(setCookie, /^__Host-networklms-session=\d+\.[0-9a-f]{64};/);
+const [setCookie, clearLoginCookie] = loggedIn.headers.getSetCookie();
+assert.match(setCookie, /^__Host-networklms-session=\d+\.122148247\.[0-9a-f]{64};/);
 assert.match(setCookie, /Path=\/; Secure; HttpOnly; SameSite=Lax/);
+assert.match(clearLoginCookie, /^__Host-networklms-github-login=; Max-Age=0/);
+
 const cookie = setCookie.split(';')[0];
 const alteredCookie = cookie.slice(0, -1) + (cookie.endsWith('0') ? '1' : '0');
 
