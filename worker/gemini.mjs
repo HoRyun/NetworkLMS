@@ -5,7 +5,7 @@ export class GeminiError extends Error {
   }
 }
 
-const MODEL = 'gemini-3.5-flash-lite';
+const MODEL = 'gemini-4-hydrogen';
 const INSTRUCTIONS = [
   '너는 데이터센터 네트워크와 보안을 공부하는 사용자의 학습 튜터다.',
   '기본적으로 한국어로 답하고, 처음 쓰는 약어는 영어 전체 이름과 한국어 뜻을 함께 제시해라.',
