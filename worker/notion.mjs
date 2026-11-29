@@ -89,6 +89,9 @@ export async function saveToNotion(env, record) {
 
   const block = resultBlock(record);
   const page = existing.results[0];
+  // A quiz submission is evidence of partial completion, not the whole lesson.
+  // Preserve any manually assigned completion/test status on later submissions.
+  if (!page?.properties?.Status?.select?.name) properties.Status = { select: { name: '일부 완료' } };
   if (!page) {
     const created = await notion('/pages', 'POST', {
       parent: { type: 'data_source_id', data_source_id: source },

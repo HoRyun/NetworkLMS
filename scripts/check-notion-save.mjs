@@ -193,16 +193,19 @@ const page = pages.get('page-1');
 assert.equal(page.properties['Session ID'].title[0].text.content, '2026-11-29|출근|w01-d01');
 assert.equal(page.properties['Quiz Score'].number, 100);
 assert.equal(page.properties['Planned Minutes'].number, 40);
+assert.equal(page.properties.Status.select.name, '일부 완료');
 assert.equal(page.properties['Lesson URL'].url, academyUrl + '#lesson=w01-d01&session=am');
 assert.equal(blocks.get(page.id).length, 1);
 
 const manual = { id: 'manual', paragraph: { rich_text: [] } };
 blocks.set(page.id, [manual]);
+page.properties.Status = { select: { name: '완료' } };
 const retry = { ...body, selections: [0, 2, 1, 1, 0, 2, 1], actualMinutes: null, understandingLevel: null, note: '' };
 failUpdate = true;
 assert.equal((await send(retry)).status, 502);
 assert.equal((await send(retry)).status, 200);
 assert.equal(page.properties['Quiz Score'].number, 86);
+assert.equal(page.properties.Status.select.name, '완료');
 assert.equal(page.properties['Actual Minutes'].number, 34);
 assert.equal(page.properties['Understanding Level'].number, 2);
 assert.equal(page.properties.Questions.rich_text[0].text.content, '개인 학습 질문');
@@ -214,3 +217,77 @@ pages.set('duplicate', { ...page, id: 'duplicate' });
 assert.equal((await send()).status, 409);
 
 console.log('Notion save: access, request validation, concurrent writes, retries and existing notes passed');
+
+
+ // Gemini API is mocked; no real question, secret, or paid request is sent.
+const academyOrigin = new URL(academyUrl).origin;
+const geminiEnv = { ...env, GEMINI_API_KEY: 'mock-gemini-key' };
+const previousFetch = globalThis.fetch;
+let geminiCalls = 0;
+let geminiStatus = 200;
+let geminiResult = { candidates: [{ content: { parts: [{ thought: true, text: 'internal' }, { text: 'MAC: Media Access Control' }] }, finishReason: 'STOP' }] };
+globalThis.fetch = async (url, options) => {
+  if (new URL(url).origin !== 'https://generativelanguage.googleapis.com') return previousFetch(url, options);
+  geminiCalls++;
+  assert.match(url, /\/v1beta\/models\/gemini-3\.5-flash-lite:generateContent$/);
+  assert.equal(options.method, 'POST');
+  assert.equal(options.headers['x-goog-api-key'], 'mock-gemini-key');
+  assert.equal(options.redirect, 'manual');
+  const payload = JSON.parse(options.body);
+  assert.match(payload.systemInstruction.parts[0].text, /약어/);
+  assert.match(payload.contents[0].parts[0].text, /MAC/);
+  assert.equal(payload.generationConfig.maxOutputTokens, 1400);
+  return Response.json(geminiResult, { status: geminiStatus });
+};
+function geminiSession(session = cookie, origin = workerOrigin, config = geminiEnv) {
+  return worker.fetch(new Request(workerOrigin + '/api/gemini/session', {
+    method: 'POST', headers: { Origin: origin, ...(session && { Cookie: session }) },
+  }), config);
+}
+assert.equal((await geminiSession('')).status, 401);
+assert.equal((await geminiSession(alteredCookie)).status, 401);
+assert.equal((await geminiSession(cookie, academyOrigin)).status, 403);
+assert.equal((await geminiSession(cookie, workerOrigin, env)).status, 503);
+const sessionResponse = await geminiSession();
+assert.equal(sessionResponse.status, 200);
+assert.match(sessionResponse.headers.get('Cache-Control'), /no-store/);
+const { token: geminiToken, expiresAt } = await sessionResponse.json();
+assert.ok(expiresAt > Date.now() && expiresAt <= Date.now() + 30 * 60 * 1000);
+const changedToken = geminiToken.slice(0, -1) + (geminiToken.endsWith('0') ? '1' : '0');
+const askBody = { question: 'MAC이란?', lesson: 'Ethernet' };
+function ask(data = askBody, token = geminiToken, origin = academyOrigin, config = geminiEnv) {
+  return worker.fetch(new Request(workerOrigin + '/api/gemini/ask', {
+    method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+    body: JSON.stringify(data),
+  }), config);
+}
+const preflight = await worker.fetch(new Request(workerOrigin + '/api/gemini/ask', { method: 'OPTIONS', headers: { Origin: academyOrigin } }), geminiEnv);
+assert.equal(preflight.status, 204);
+assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), academyOrigin);
+assert.match(preflight.headers.get('Access-Control-Allow-Headers'), /Authorization/);
+assert.equal((await ask(askBody, '', academyOrigin)).status, 401);
+assert.equal((await ask(askBody, changedToken)).status, 401);
+assert.equal((await ask(askBody, geminiToken, 'https://other.example.test')).status, 403);
+assert.equal((await ask({ question: '' })).status, 400);
+assert.equal((await ask({ question: '가'.repeat(1501) })).status, 400);
+assert.equal((await ask({ ...askBody, lesson: 'x'.repeat(161) })).status, 400);
+assert.equal((await ask(askBody, geminiToken, academyOrigin, env)).status, 503);
+assert.equal(geminiCalls, 0);
+const answered = await ask();
+assert.equal(answered.status, 200);
+assert.equal(answered.headers.get('Access-Control-Allow-Origin'), academyOrigin);
+assert.deepEqual(await answered.json(), { answer: 'MAC: Media Access Control' });
+geminiStatus = 429;
+assert.equal((await ask()).status, 429);
+geminiStatus = 403;
+assert.equal((await ask()).status, 503);
+geminiStatus = 500;
+assert.equal((await ask()).status, 502);
+geminiStatus = 200;
+geminiResult = { candidates: [] };
+assert.equal((await ask()).status, 422);
+geminiResult = { candidates: [{ content: { parts: [{ text: 'MAC explanation' }] }, finishReason: 'MAX_TOKENS' }] };
+assert.match((await (await ask()).json()).answer, /답변 길이 제한/);
+assert.equal(geminiCalls, 6);
+globalThis.fetch = previousFetch;
+console.log('Gemini: authenticated session, CORS, request validation, response handling and upstream errors passed');
