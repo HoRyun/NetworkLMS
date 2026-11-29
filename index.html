@@ -6,14 +6,15 @@
   <meta name="referrer" content="no-referrer">
   <title>Network &amp; Security Engineering Academy</title>
   <meta name="academy-notion-worker" content="https://networklms.ghfusdl7201.workers.dev">
-  <link rel="stylesheet" href="css/academy.css?v=4">
+  <link rel="stylesheet" href="css/academy.css?v=5">
   <link rel="stylesheet" href="css/dashboard.css?v=7">
   <script src="data/week-01.js?v=2" defer></script>
   <script src="data/week-01-commute.js?v=3" defer></script>
   <script src="data/evidence.js?v=6" defer></script>
   <script src="js/quality.js?v=7" defer></script>
   <script src="js/network-quiz.js" defer></script>
-  <script src="js/notion-save.js" defer></script>
+  <script src="js/notion-save.js?v=2" defer></script>
+  <script src="js/gemini-panel.js" defer></script>
   <script src="js/academy.js?v=8" defer></script>
   <script src="data/week-01-english.js?v=3" defer></script>
   <script src="data/certification.js?v=5" defer></script>
@@ -62,6 +63,18 @@
       <p id="objective"></p>
       <section id="plan-section" aria-labelledby="plan-heading" hidden><h3 id="plan-heading">40분 학습 순서</h3><ol id="plan"></ol></section>
       <section aria-labelledby="concept-heading"><h3 id="concept-heading">핵심 개념</h3><div id="concepts"></div></section>
+      <details class="gemini-panel" id="gemini-panel" hidden>
+        <summary>Gemini에 질문하기</summary>
+        <form id="gemini-form">
+          <label for="gemini-question">질문</label>
+          <p class="meta" id="gemini-hint">질문과 현재 수업 제목이 Google Gemini에 전송됩니다. 업무 정보나 인증 정보는 빼고 질문하세요.</p>
+          <textarea id="gemini-question" rows="3" maxlength="1500" aria-describedby="gemini-hint"
+            placeholder="예를 들어 스위치는 목적지 MAC 주소를 모를 때 어떻게 보내나요?" required></textarea>
+          <button class="primary" type="submit">질문 보내기</button>
+        </form>
+        <p id="gemini-status" role="status"></p>
+        <div id="gemini-answer" class="gemini-answer" aria-label="Gemini 답변" hidden></div>
+      </details>
       <section id="activity-section" aria-labelledby="action-heading"><h3 id="action-heading">실습 자료</h3><p id="activity"></p><a id="capture" href="labs/week-01-ping.pcap" download hidden>합성 ping 캡처 다운로드 (.pcap)</a></section>
       <section id="example-section" aria-labelledby="example-heading" hidden><h3 id="example-heading">예제와 풀이 흐름</h3><p id="example-case"></p><ol id="example-steps"></ol></section>
       <section aria-labelledby="english-heading"><h3 id="english-heading">기술 영어</h3><div id="english"></div></section>

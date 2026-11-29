@@ -59,6 +59,13 @@ Cloudflare Workers의 서버 함수가 Notion 요청을 처리합니다. GitHub 
 
 [GitHub OAuth 앱 설정](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) · [Cloudflare Worker 비밀 변수](https://developers.cloudflare.com/workers/configuration/secrets/) · [Notion 내부 연결 설정](https://developers.notion.com/guides/authorization/overview)
 
+### Gemini 질문 패널
+
+1. 운영 Worker의 **Settings → Variables and Secrets**에서 **GEMINI_API_KEY**를 Secret으로 설정하고 배포합니다. 이미 운영 버전에 등록된 키를 사용할 수 있습니다.
+2. 학습 페이지의 **핵심 개념 → Gemini에 질문하기**에서 질문을 입력합니다. 첫 연결에 저장과 같은 GitHub 로그인 창을 사용하며 답변은 학습 페이지에 표시됩니다.
+3. 질문과 현재 수업 제목이 Gemini 3.5 Flash-Lite로 전송됩니다. Academy는 질문과 답변을 Notion에 기록하지 않습니다.
+4. 질문 패널의 인증은 열린 탭에서 최대 30분 동안 유지됩니다. 재연결에 기존 GitHub 로그인 세션을 사용할 수 있습니다.
+
 ## 예약 작업
 
 | 실행 | 일정(KST, 한국 표준시) | 동작 |

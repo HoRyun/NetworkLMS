@@ -9,6 +9,8 @@ const LOGIN_COOKIE = '__Host-networklms-github-login';
 const SESSION_COOKIE = '__Host-networklms-session';
 const LOGIN_SECONDS = 10 * 60;
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
+const GEMINI_ACCESS_SECONDS = 30 * 60;
+const GEMINI_ACCESS_SCOPE = 'networklms-gemini';
 const COOKIE_ATTRIBUTES = '; Path=/; Secure; HttpOnly; SameSite=Lax';
 
 export class GitHubLoginError extends Error {
@@ -44,7 +46,10 @@ function issueCookie(name, fields, secret, lifetime) {
 function readCookie(request, name, count, secret) {
   const field = request.headers.get('Cookie')?.split(';').map((value) => value.trim())
     .find((value) => value.startsWith(name + '='));
-  const raw = field?.slice(name.length + 1);
+  return readSignedValue(field?.slice(name.length + 1), name, count, secret);
+}
+
+function readSignedValue(raw, name, count, secret) {
   if (!raw || raw.length > 256) return null;
   const parts = raw.split('.');
   const mac = parts.pop();
@@ -63,6 +68,21 @@ function redirect(location, cookies) {
 
 export function hasGithubSession(request, credentials) {
   return readCookie(request, SESSION_COOKIE, 1, credentials.clientSecret)?.[0] === String(OWNER_GITHUB_ID);
+}
+
+export function issueGeminiAccess({ clientSecret }) {
+  const expires = unixTime() + GEMINI_ACCESS_SECONDS;
+  const parts = [String(expires), String(OWNER_GITHUB_ID)];
+  return {
+    token: [...parts, signature(GEMINI_ACCESS_SCOPE, parts, clientSecret)].join('.'),
+    expiresAt: expires * 1000,
+  };
+}
+
+export function hasGeminiAccess(request, { clientSecret }) {
+  const authorization = request.headers.get('Authorization');
+  if (!authorization?.startsWith('Bearer ')) return false;
+  return readSignedValue(authorization.slice(7), GEMINI_ACCESS_SCOPE, 1, clientSecret)?.[0] === String(OWNER_GITHUB_ID);
 }
 
 export function beginGithubLogin(origin, { clientId, clientSecret }) {
