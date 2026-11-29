@@ -5,7 +5,7 @@ export class GeminiError extends Error {
   }
 }
 
-const MODEL = 'gemini-4-hydrogen';
+const MODEL = 'gemini-3.5-flash-lite';
 const safeErrorName = (error) => ['TypeError', 'TimeoutError', 'AbortError', 'SyntaxError', 'Error'].includes(error?.name) ? error.name : 'UnknownError';
 
 function report(stage, details = {}) {
@@ -58,6 +58,7 @@ export async function askGemini(env, input) {
   if ([400, 401, 403, 404].includes(response.status)) {
     throw new GeminiError(503, 'Gemini API 키, 요청 형식과 모델 권한을 확인해 주세요. (GOOGLE_HTTP_' + response.status + ')');
   }
+  if (response.status === 503) throw new GeminiError(503, 'Gemini 서버가 일시적으로 과부하 상태입니다. 잠시 뒤 다시 시도해 주세요. (GOOGLE_HTTP_503)');
   if (!response.ok) throw new GeminiError(502, 'Gemini 응답을 받지 못했습니다. (GOOGLE_HTTP_' + response.status + ')');
 
   let result;
