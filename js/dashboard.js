@@ -78,7 +78,7 @@
     return item;
   }
 
-  const categoryIcons = { home: 'home', topics: 'layers', vocabulary: 'book', english: 'type', review: 'clock' };
+  const categoryIcons = { evidence: 'book', home: 'home', topics: 'layers', vocabulary: 'book', english: 'type', review: 'clock' };
 
   function lead(track) {
     const heading = node('header', undefined, 'dashboard-lead');
@@ -184,6 +184,7 @@
     ];
     const items = track === 'network' ? network : categories.map(([id, title]) =>
       [id, title, { topics: 'Week 01 수업 전체', vocabulary: '프로그래밍과 SQL', english: '실기 지문과 코드 표기', review: '주말 진단 6문항' }[id], categoryIcons[id], route(id, track)]);
+    items.push(['evidence', '출처와 검증', '시험 범위와 기술 근거', 'book', route('evidence', track)]);
     for (const [id, title, description, symbol, href] of items) {
       const button = link('', href);
       button.className = 'resource r-' + id;
@@ -236,6 +237,10 @@
   function certificationLesson(unit) {
     const headings = card(unit.title, node('p', unit.date + ' · ' + unit.minutes + '분 · 자체 연습 자료'));
     headings.append(link('Week 01 회차 목록', route('topics', 'certification')));
+    const extra = card('출처와 추가 연습');
+    const practice = window.academyQuality?.mount(extra.appendChild(node('div')), {
+      track: 'certification', key: unit.id, title: unit.title,
+    });
     const notes = card('개념과 읽는 순서');
     unit.notes.forEach(([title, body]) => notes.append(node('h3', title), node('p', body)));
     if (unit.example) {
@@ -267,15 +272,38 @@
     form.addEventListener('submit', event => {
       event.preventDefault();
       let correct = 0;
-      for (const { input, answer, feedback } of inputs) {
+      const wrong = [];
+      for (const [index, { input, answer, feedback }] of inputs.entries()) {
         const good = normalize(input.value) === normalize(answer);
         if (good) correct++;
+        else if (input.value.trim()) wrong.push(index);
         feedback.textContent = good ? '정답' : (input.value.trim() ? '답을 다시 확인하세요.' : '미응답');
       }
       status.textContent = correct + '/' + inputs.length + ' 정답';
+      practice?.setWeak(wrong);
+      const answered = inputs.map(({ input }, index) => input.value.trim() ? index + 1 : null).filter(Boolean);
+      const itemId = i => 'CERT-W01-' + unit.id.toUpperCase() + '-Q' + (i + 1);
+      resultNote.value = [
+        'Academy 학습 결과 저장 · 정보처리기사 Week 01',
+        '회차: ' + unit.title,
+        '날짜: ' + new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()),
+        '점수: ' + correct + '/' + inputs.length + ' · 응답 ' + answered.length + '문항',
+        '오답: ' + (wrong.map(itemId).join(', ') || '없음'),
+        ...wrong.map(i => itemId(i) + ' 내 답: ' + inputs[i].input.value.trim() + ' / 정답: ' + inputs[i].answer),
+        '첫 풀이 / 재풀이:',
+        '실제 학습 시간 및 틀린 이유:',
+      ].join('\n');
+      resultPanel.hidden = false;
     });
-    exercises.append(form);
-    return [headings, notes, exercises];
+    const resultPanel = disclosure('Notion 기록용 결과', node('p', '아래 내용을 복사해 Academy 채팅에 붙여 넣고 첫 풀이인지 재풀이인지 기록하세요.'));
+    const resultNote = node('textarea');
+    resultNote.readOnly = true;
+    resultNote.rows = 8;
+    resultNote.setAttribute('aria-label', 'Notion 기록용 채점 결과');
+    resultPanel.append(resultNote);
+    resultPanel.hidden = true;
+    exercises.append(form, resultPanel);
+    return [headings, notes, exercises, extra];
   }
 
   function certificationContent(view, params) {
@@ -459,7 +487,7 @@
     Dashboard.hidden = launchLesson;
     const track = !launchLesson && params.get('track') === 'certification' ? 'certification' : 'network';
     const candidate = params.get('view');
-    const view = categories.some(([id]) => candidate === id) ? candidate : 'home';
+    const view = candidate === 'evidence' || categories.some(([id]) => candidate === id) ? candidate : 'home';
     document.getElementById('crumb').textContent = launchLesson ? 'Week 01 수업' : tracks[track].title;
     const current = track === 'certification' ? ['정보처리기사 Week 01', route('topics', track)] : currentLesson();
     const weekLink = document.getElementById('week-link');
@@ -472,7 +500,7 @@
       return item;
     }));
     const menu = document.getElementById('rail-shortcuts');
-    menu.replaceChildren(...[['home', '대시보드'], ...categories].map(([id, name]) => {
+    menu.replaceChildren(...[['home', '대시보드'], ...categories, ['evidence', '출처와 검증']].map(([id, name]) => {
       const item = link('', route(id, track), !launchLesson && id === view);
       item.append(icon(categoryIcons[id]), node('span', name));
       return item;
@@ -483,7 +511,9 @@
         target.append(overview(track));
       } else {
         const inner = node('div', undefined, 'section-page');
-        if (track === 'certification') {
+        if (view === 'evidence') {
+          inner.append(window.academyQuality.sourceCatalog(track));
+        } else if (track === 'certification') {
           inner.append(...certificationContent(view, params));
         } else {
           const section = { topics: concepts, vocabulary, english, review: () => review(params) }[view];

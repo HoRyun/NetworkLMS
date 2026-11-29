@@ -106,6 +106,9 @@ function showLesson({ lessons, terms }, commute) {
     return field;
   }));
 
+  const practice = window.academyQuality?.mount(element('network-extra-practice'), {
+    track: 'network', key: id, title,
+  });
   element('result').hidden = true;
   element('quiz').oninput = () => { element('result').hidden = true; };
   element('quiz').onsubmit = (event) => {
@@ -132,6 +135,7 @@ function showLesson({ lessons, terms }, commute) {
     ].join('\n');
     element('copy-status').textContent = '';
     element('result').hidden = false;
+    practice?.setWeak(weak);
   };
 
   element('copy').onclick = async () => {
