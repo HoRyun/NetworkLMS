@@ -59,13 +59,15 @@ Cloudflare Workers의 서버 함수가 Notion 요청을 처리합니다. GitHub 
 
 [GitHub OAuth 앱 설정](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) · [Cloudflare Worker 비밀 변수](https://developers.cloudflare.com/workers/configuration/secrets/) · [Notion 내부 연결 설정](https://developers.notion.com/guides/authorization/overview)
 
-### Gemini 질문 패널
+### ChatGPT 질문 패널 (현재 기본)
 
-1. 운영 Worker의 **Settings → Variables and Secrets**에서 **GEMINI_API_KEY**를 Secret으로 설정하고 배포합니다. 이미 운영 버전에 등록된 키를 사용할 수 있습니다. GitHub Actions Secret은 Worker 런타임에 자동 전달되지 않습니다. 기존 Cloudflare Git 배포를 유지하고 Worker에 직접 등록하는 방식을 기본으로 합니다. Google AI Studio에서 결제가 활성화되지 않은 Free tier 프로젝트의 키를 사용합니다.
-2. 학습 페이지의 **핵심 개념 → Gemini에 질문하기**에서 질문을 입력합니다. 첫 연결에 저장과 같은 GitHub 로그인 창을 사용하며 답변은 학습 페이지에 표시됩니다.
-3. 질문과 현재 수업 제목이 Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`, 무료 API 할당량 지원; Hydrogen에서 관측된 HTTP 503 과부하로 경량 모델 선택. Flash-Lite도 가용성을 보장하지 않음)로 전송됩니다. Academy는 질문과 답변을 Notion에 기록하지 않습니다.
-4. 질문 패널의 인증은 열린 탭에서 최대 30분 동안 유지됩니다. 재연결에 기존 GitHub 로그인 세션을 사용할 수 있습니다. 다른 수업 또는 회차로 이동하면 이전 질문과 답변은 초기화되고 진행 중인 응답은 화면에 표시하지 않습니다.
-5. `node scripts/check-notion-save.mjs`로 저장 및 Gemini 인증, 요청 출처(CORS), 입력 제한, 응답과 오류 처리의 모의 검증을 실행합니다. 이 검사는 실제 Notion·Gemini 연결을 대신하지 않습니다. 운영 검증은 실제 계정 로그인 후 가상 질문 한 건과 학습 기록 한 건을 직접 확인합니다. 무료 Gemini API 이용 시 입력이 서비스 개선에 사용될 수 있으므로 업무·개인정보를 보내지 않습니다.
+핵심 개념 아래 **ChatGPT에 질문하기**에서 질문을 입력하면 현재 주차·회차·제목·학습 목표와 답변 조건을 포함한 프롬프트가 브라우저에서 생성됩니다. **프롬프트 복사 → ChatGPT 열기 → 붙여 넣고 전송** 순서로 사용합니다. 클립보드 접근이 차단되면 선택된 프롬프트를 직접 복사합니다. 다른 수업 또는 회차로 이동하면 이전 질문을 초기화합니다.
+
+**NetworkLMS 프로젝트 바로가기 설정**에서 개인 ChatGPT 프로젝트 URL을 저장할 수 있습니다. 링크는 현재 브라우저의 localStorage(로컬 저장소)에만 저장하고, 기본 주소는 https://chatgpt.com/ 입니다. 모바일에서 앱이 열릴지는 OS와 브라우저의 링크 설정에 따릅니다. 자동 전송, API 호출, 답변의 웹페이지 내 표시 및 질문·답변 저장은 하지 않습니다. 기관 정보나 인증 정보는 입력하지 않습니다.
+
+Gemini 질문 버튼과 스크립트 로딩은 일시 중단합니다. 기존 Gemini Worker 코드, 인증 경로와 테스트는 향후 재사용을 위해 보존합니다. 기존 Notion 저장 흐름과 비밀 변수에는 변경이 없습니다.
+
+`node scripts/check-chat-question.mjs`로 프롬프트 생성, 수업 전환, 클립보드 대체 경로, 프로젝트 URL 검증과 초기화를 모의 검사합니다.
 
 ## 예약 작업
 
