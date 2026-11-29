@@ -59,6 +59,54 @@
       ['문제가 more than ' + n + '이라고 했습니다. 허용 가능한 가장 작은 정수는?', String(n + 1), 'more than은 초과입니다. 경계값을 제외합니다.'],
     ],
   };
+
+  const unseen = {
+    hop: [
+      ['호스트 192.0.2.41/26의 게이트웨이는 192.0.2.1입니다. 192.0.2.62와 192.0.2.66에 각각 보낼 때 첫 프레임의 목적지 MAC은 각각 누구 것인가요?', '.62의 MAC, 게이트웨이 .1의 MAC', '/26의 이 서브넷은 .0–.63입니다. .62는 직접 연결된 목적지이고 .66은 게이트웨이로 보냅니다.'],
+      ['192.0.2.41이 같은 VLAN 안에 있는 기본 게이트웨이로 외부 서버의 패킷을 보냅니다. 게이트웨이의 MAC을 이미 알고 있습니다. 새 ARP 요청이 반드시 필요한가요?', '필요하지 않습니다.', '사용 가능한 주소 해석 결과를 재사용할 수 있습니다. 목적지 IP를 MAC으로 바꾸는 단계는 아닙니다.'],
+    ],
+    layers: [
+      ['Wireshark에 Ethernet > IPv4 > ICMP Echo Reply가 보입니다. 출발지 IP를 확인할 위치와 Echo 식별자를 확인할 위치는?', 'IPv4 헤더, ICMP 헤더', '출발지 IP는 네트워크 계층 주소입니다. Echo 식별자는 ICMP 메시지의 일부입니다.'],
+      ['IPv4 캡처의 Protocol 필드와 ICMP의 Type 필드가 모두 숫자입니다. Echo Reply 여부를 판정하는 필드와 값은?', 'ICMP Type 0', 'IPv4 Protocol=1은 ICMP라는 뜻이고 ICMP 응답 종류는 Type 필드에 기록됩니다.'],
+    ],
+    ttl: [
+      ['일반 IPv4 라우터에 TTL 2와 TTL 1인 데이터그램이 각각 도착합니다. TTL만 놓고 보면 어느 것이 다음 링크로 전달 가능한가요?', 'TTL 2인 데이터그램', '라우터가 1씩 줄인다고 가정하면 2는 1이 되어 전달할 수 있고 1은 0이 되어 폐기합니다.'],
+      ['같은 라우터의 입구에서 TTL 42를 확인했습니다. 한 번의 IPv4 전달만 성공했고 TTL이 정확히 1 감소합니다. 출구의 TTL은?', '41', '같은 패킷의 입·출구를 비교하면 한 번의 감소를 관찰할 수 있습니다.'],
+    ],
+    delivery: [
+      ['목적지 IP가 239.10.8.2인 패킷은 유니캐스트, 멀티캐스트, 제한 브로드캐스트 중 무엇인가요? 그 주소 범위를 근거로 설명하세요.', '멀티캐스트', 'IPv4 224.0.0.0–239.255.255.255는 멀티캐스트 주소 범위입니다.'],
+      ['라우터 양쪽에서 캡처했습니다. 한쪽 링크의 255.255.255.255 목적지 패킷을 일반 라우터가 반대 링크로 전달하도록 기대해도 되나요?', '기대하지 않습니다.', '제한 브로드캐스트는 로컬 링크 범위이며 라우팅으로 넘어가지 않습니다.'],
+    ],
+    device: [
+      ['라우터 입구에서 요청을 확인했습니다. 출구 복제 캡처에는 같은 요청이 없습니다. 판단을 확정하기 전 두 가지 확인할 근거를 고르세요.', '라우팅 테이블의 목적지 경로와 관측 위치·방향. 해당 장비의 정책/폐기 기록도 확인할 수 있습니다.', '입구에 보였다는 사실은 도착 증거입니다. 예상 출구와 필터 설정, 포워딩 판단을 따로 확인합니다.'],
+      ['서로 다른 서브넷 사이에서 주소 변환이 없는 IPv4 라우팅을 합니다. 최종 목적지 IP가 같고 양쪽 링크의 Ethernet 목적지 MAC이 다르다면 관측값이 서로 모순인가요?', '모순이 아닙니다.', '최종 IP 주소와 각 링크에서 프레임을 전달할 다음 홉의 MAC은 용도가 다릅니다.'],
+    ],
+    ping: [
+      ['서로 다른 Echo Request 두 건의 식별자는 각각 50과 60이고 순번은 둘 다 9입니다. Reply 식별자 60, 순번 9와 대응하는 요청은?', '식별자 60, 순번 9인 요청', '순번만 같을 수 있습니다. 식별자와 IP 방향을 대조하면 요청과 응답을 더 정확하게 연결할 수 있습니다.'],
+      ['icmp.type == 8에서 요청 5건이 보이고, icmp.type == 0에서는 응답 3건이 보입니다. 3쌍이 정확히 매칭됐는지 보려면 무엇을 비교하나요?', '출발지·목적지 IP의 반대 방향과 식별자·순번', '단순한 개수만으로는 각 응답을 특정 요청과 연결할 수 없습니다.'],
+    ],
+    c: [
+      ['int s=0; for (int i=0; i<6; i+=2) { s += i+1; } 뒤 s는?', '9', 'i는 0, 2, 4이고 각 반복에서 1, 3, 5를 더합니다.'],
+      ['C에서 두 피연산자가 정수일 때 -13 / 5와 -13 % 5의 값을 순서대로 적으세요.', '-2, -3', '정수 몫은 0 방향으로 잘리고, (-2)*5+(-3)=-13 관계를 만족합니다.'],
+    ],
+    java: [
+      ['int[] a={3}; int[] b=a; a=new int[]{8}; b[0]=5; 뒤 a[0], b[0]은 각각 무엇인가요?', '8, 5', 'a를 재할당한 뒤 두 참조는 서로 다른 배열을 가리킵니다.'],
+      ['static void f(int[] z) { z[0]=7; z=new int[]{9}; z[0]=10; } 을 int[] a={2}; f(a);로 호출합니다. a[0]은?', '7', '재할당 전의 원소 변경만 호출자가 가진 배열에 반영됩니다.'],
+    ],
+    python: [
+      ['list(range(9, 2, -3))의 결과는?', '[9, 6, 3]', '음수 간격에서는 끝보다 큰 값만 남고 3씩 감소합니다.'],
+      ['a=[[1],[2]]; b=a[:]; b[0].append(9) 뒤 a는?', '[[1, 9], [2]]', '얕은 복사는 바깥 리스트만 새로 만들고 안쪽 리스트는 공유합니다.'],
+    ],
+    sql: [
+      ['score가 [NULL, 0, 50, 80]인 테이블에서 WHERE score >= 0을 거친 COUNT(*)와 COUNT(score) 결과를 적으세요.', '3, 3', '0은 조건을 만족합니다. NULL은 조건의 결과가 UNKNOWN이므로 제외됩니다.'],
+      ['(id, score)가 (2,70),(1,70),(3,60)일 때 ORDER BY score DESC, id ASC 결과의 id 순서는?', '1, 2, 3', '점수 우선 내림차순이고, 동점인 70점 행은 두 번째 정렬 열 id의 오름차순입니다.'],
+    ],
+    reading: [
+      ['def f(x): print(x*2); return x-1 을 정의하고 print(f(5))를 실행합니다. 화면에 표시되는 두 줄을 순서대로 적으세요.', '10 다음 줄에 4', '안쪽 f에서 10이 먼저 출력됩니다. f가 돌려준 4를 바깥 print가 다음 줄에 출력합니다.'],
+      ['문제에 at least 40 but less than 60 이라고 적혀 있습니다. 39, 40, 59, 60 가운데 조건을 통과하는 값을 모두 고르세요.', '40, 59', 'at least는 경계를 포함하고 less than은 경계를 제외합니다.'],
+    ],
+  };
+
   const skills = {
     'next-hop-mac':'hop','layer-model':'layers','layer-pdu':'layers','encapsulation':'layers',
     'ttl':'ttl','delivery-scope':'delivery','device-role':'device','layer-evidence':'device',
@@ -111,6 +159,7 @@
       panel.append(details);
     }
     panel.append(make('h3', '학습 효과 확인'),
+      make('p', '수업 아래 "처음 보는 문제로 점검"은 변형 복습과 별도로 준비한 주제별 2문항입니다. 첫 학습 3–7일 뒤에 열어 보세요. 같은 브라우저에서 다시 열면 재풀이로 표시합니다.'),
       make('p', '첫 풀이 점수, 봤던 문제를 다시 푼 점수, 3–7일 뒤 처음 보는 변형 문제 점수를 구분해서 기록합니다. 같은 분야를 두 번 놓치면 해당 개념을 우선 복습합니다.'),
       make('p', network ? '개념 판단은 다른 토폴로지에 적용하고, 실습에서는 예상한 결과와 실제 관측 필드를 비교합니다.' :
         '기존 퀴즈와 별개로 150분 모의고사 두 회에 서로 다른 문제를 사용합니다. 점수와 시간, 미응답, 반복 오답을 따로 봅니다. 이 연습 지표는 실제 시험 결과와 비교하기 위한 자료입니다.'));
@@ -123,12 +172,115 @@
     return item;
   }
 
+
+  function formatDay(date) {
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(date);
+  }
+
+  function history(track, id, fallback) {
+    const storageKey = 'academy-practice-v1-' + track + '-' + id;
+    let memory = fallback;
+    try {
+      memory = JSON.parse(window.localStorage.getItem(storageKey) || '{}');
+      if (!memory || typeof memory !== 'object') memory = {};
+    } catch {}
+    return {
+      memory,
+      commit() {
+        try { window.localStorage.setItem(storageKey, JSON.stringify(memory)); } catch {}
+      },
+    };
+  }
+
+  function practiceResult({ title, track, id, lessonKey, name, kind, revision, questions, references, firstOpened, today, prior }) {
+    const root = make('div');
+    root.className = 'practice-set';
+    const questionList = make('ol');
+    const status = make('p');
+    status.setAttribute('role', 'status');
+    const output = make('textarea');
+    output.rows = 7;
+    output.readOnly = true;
+    output.setAttribute('aria-label', '기록용 추가 연습 결과');
+    const outputPanel = make('details');
+    outputPanel.hidden = true;
+    const copyResult = button('결과 복사');
+    const copyStatus = make('p');
+    copyStatus.setAttribute('role', 'status');
+    outputPanel.append(make('summary', 'Notion 기록용 결과'), output, copyResult, copyStatus);
+    copyResult.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(output.value);
+        copyStatus.textContent = '복사했습니다. Academy 채팅에 붙여 넣으세요.';
+      } catch {
+        output.focus();
+        output.select();
+        copyStatus.textContent = '선택한 결과를 복사해 Academy 채팅에 붙여 넣으세요.';
+      }
+    });
+    const marks = ['', '스스로 맞힘', '해설 도움으로 해결', '아직 어려움'];
+    const entries = [];
+    const type = kind === 'transfer' ? (prior ? '같은 점검 재풀이' : '점검 첫 풀이 · 이 브라우저 기준') : '변형 복습';
+    const label = kind === 'transfer' ? '처음 보는 문제 점검' : '변형 복습';
+    function summarize() {
+      const independent = entries.filter(entry => entry.select.value === marks[1]).length;
+      const assisted = entries.filter(entry => entry.select.value === marks[2]).length;
+      const difficult = entries.filter(entry => entry.select.value === marks[3]).length;
+      const rated = independent + assisted + difficult;
+      status.textContent = '스스로 맞힘 ' + independent + ' · 해설 도움 ' + assisted + ' · 아직 어려움 ' + difficult + ' · 미평가 ' + (questions.length - rated);
+      outputPanel.hidden = !rated;
+      output.value = [
+        'Academy 추가 연습 기록 저장',
+        '과정: ' + (track === 'network' ? '네트워크 엔지니어 (CCNA)' : '정보처리기사'),
+        '수업: ' + title + ' (' + lessonKey + ')',
+        '개념: ' + name + ' (' + id + ')',
+        '구분: ' + type,
+        '기록일: ' + today + ' / 점검 문제 처음 열람일: ' + (firstOpened || '해당 없음'),
+        '문항 버전: ' + revision,
+        status.textContent,
+        ...entries.map(({ code, select, input }) => code + ' · ' + (select.value || '미평가') +
+          (input.value.trim() ? ' · 내 답: ' + input.value.trim() : '')),
+        '실제 학습 시간:',
+      ].join('\n');
+    }
+    questions.forEach(([prompt, answer, why], index) => {
+      const row = make('li');
+      const code = [track === 'network' ? 'NET' : 'CERT', id.toUpperCase(), revision, 'Q' + (index + 1)].join('-');
+      const input = make('textarea');
+      input.rows = 2;
+      input.maxLength = 350;
+      const answerLabel = make('label');
+      answerLabel.append(make('span', '내 답'), input);
+      const explanation = make('details');
+      const state = make('label');
+      const select = make('select');
+      for (const mark of marks) {
+        const option = make('option', mark || '스스로 평가하기');
+        option.value = mark;
+        select.append(option);
+      }
+      select.value = '';
+      state.append(make('span', '이 문제의 결과 · '), select);
+      explanation.append(make('summary', '정답과 근거'), make('p', answer), make('p', why), state);
+      input.addEventListener('input', summarize);
+      select.addEventListener('change', summarize);
+      entries.push({ code, select, input });
+      row.append(make('p', prompt), answerLabel, explanation);
+      questionList.append(row);
+    });
+    root.append(make('h4', name + ' · ' + label + ' ' + questions.length + '문항'),
+      make('p', type + '. 답을 먼저 적고, 정답과 근거를 연 뒤 스스로 평가하세요.'), questionList,
+      status, outputPanel, sourceList(references));
+    summarize();
+    return root;
+  }
+
   function mount(container, { track, key, title }) {
     const rows = evidence.cases[track];
     const network = track === 'network';
     const defaultId = network ? networkDefaults[key] : (key === 'review' ? 'c' : key);
     const weak = new Set();
-    const step = new Map();
+    const localHistory = new Map();
     const card = make('section');
     card.append(make('h3', '추가 연습과 오답 복습'));
     const labels = make('label');
@@ -148,28 +300,37 @@
     const retry = button('오답 복습 문제 만들기');
     const extra = button('추가 개념 문제 만들기');
     retry.disabled = true;
-    controls.append(retry, extra);
+    const transfer = button('처음 보는 문제로 점검');
+    controls.append(retry, extra, transfer);
     const result = make('div');
     result.setAttribute('aria-live', 'polite');
-    function generate(id) {
+    function generate(id, kind = 'practice') {
       const [, name, references] = rows.find(row => row[0] === id);
-      const n = step.get(id) ?? 3;
-      step.set(id, n === 39 ? 3 : n + 1);
-      const list = make('ol');
-      for (const [prompt, answer, why] of bank[id](n)) {
-        const row = make('li');
-        const details = make('details');
-        details.append(make('summary', '정답과 근거'), make('p', answer), make('p', why));
-        row.append(make('p', prompt), details);
-        list.append(row);
+      const { memory, commit } = history(track, id, localHistory.get(id) || {});
+      localHistory.set(id, memory);
+      const today = formatDay(new Date());
+      const prior = (typeof memory.transferOpened === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(memory.transferOpened)) ? memory.transferOpened : '';
+      const seed = Number.isInteger(memory.nextSeed) && memory.nextSeed >= 3 && memory.nextSeed <= 39 ? memory.nextSeed : 3;
+      if (kind === 'transfer') {
+        if (!prior) memory.transferOpened = today;
+      } else {
+        memory.nextSeed = seed === 39 ? 3 : seed + 1;
       }
-      result.replaceChildren(make('h4', name + ' · 변형 3문항'), list, sourceList(references));
+      commit();
+      result.replaceChildren(practiceResult({
+        title, track, id, lessonKey: key, name, kind, prior, today,
+        revision: kind === 'transfer' ? 'T1' : 'P1-' + seed,
+        questions: kind === 'transfer' ? unseen[id] : bank[id](seed),
+        firstOpened: kind === 'transfer' ? memory.transferOpened : '',
+        references,
+      }));
     }
     retry.addEventListener('click', () => {
       if (!weak.has(select.value)) select.value = [...weak][0];
       generate(select.value);
     });
     extra.addEventListener('click', () => generate(select.value));
+    transfer.addEventListener('click', () => generate(select.value, 'transfer'));
     const custom = make('details');
     custom.append(make('summary', '목록에 없는 개념 연습하기'));
     const customLabel = make('label');
@@ -216,7 +377,8 @@
       }
     });
     custom.append(customLabel, search, draft);
-    card.append(labels, note, controls, result, custom);
+    const delay = make('p', '기억이 남았는지 보려면 첫 학습 3–7일 뒤에 처음 보는 문제를 푸세요.');
+    card.append(labels, note, controls, delay, result, custom);
     container.replaceChildren(sources(track, key), card);
     return {
       setWeak(errors) {

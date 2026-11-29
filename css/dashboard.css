@@ -231,3 +231,9 @@ button, input, textarea { font: inherit; }
 .cert-code { max-width: 100%; overflow: auto; padding: .85rem; border-radius: .4rem; background: #edf2fa; font-size: .9rem; }
 .cert-feedback:empty { display: none; }
 .dashboard-card form details { margin-bottom: .8rem; }
+
+.practice-set { margin-top: 1rem; }
+.practice-set li { padding-block: .4rem; }
+.practice-set li label > span { display: block; margin-top: .35rem; }
+.practice-set select { max-width: 100%; }
+.practice-set textarea { max-width: 100%; min-width: 0; }
