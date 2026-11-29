@@ -4,21 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Week 01 | Network &amp; Security Engineering Academy</title>
-  <link rel="stylesheet" href="css/academy.css?v=2">
+  <title>Network &amp; Security Engineering Academy</title>
+  <link rel="stylesheet" href="css/academy.css?v=3">
+  <link rel="stylesheet" href="css/dashboard.css?v=3">
   <script src="data/week-01.js" defer></script>
   <script src="data/week-01-commute.js?v=2" defer></script>
   <script src="js/academy.js?v=2" defer></script>
+  <script src="data/week-01-english.js?v=3" defer></script>
+  <script src="js/dashboard.js?v=3" defer></script>
 </head>
 <body>
-  <a class="skip" href="#lesson">본문으로 건너뛰기</a>
-  <header class="hero"><div class="wrap">
-    <p class="brand">Network &amp; Security Engineering Academy</p>
-    <h1>네트워크 계층과<br>데이터 전달</h1>
-    <p>Week 01 · 2026.11.30–12.06</p>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header"><div class="site-width">
+    <a class="site-name" href="#view=home">Network &amp; Security Engineering Academy</a>
+    <nav aria-label="빠른 이동"><a id="home-link" href="#view=home">학습 홈</a><a id="week-link" href="#lesson=w01-d01&amp;session=am">Week 01 수업</a></nav>
   </div></header>
-  <main class="wrap">
+  <main id="main" tabindex="-1">
     <noscript>학습 페이지를 사용하려면 JavaScript를 켜 주세요.</noscript>
+    <section id="academy-dashboard" class="site-width dashboard" hidden aria-label="교육 과정과 학습 메뉴">
+      <aside class="track-panel" aria-label="과목 선택">
+        <h2>학습 과정</h2>
+        <nav id="track-links" aria-label="학습 과정 선택"></nav>
+      </aside>
+      <section id="dashboard-content" class="dashboard-content" aria-live="polite"></section>
+    </section>
+    <div id="lesson-screen">
+    <header class="hero"><div class="wrap">
+      <p class="brand">네트워크 엔지니어 · Week 01</p>
+      <h1>네트워크 계층과<br>데이터 전달</h1>
+      <p>2026.11.30–12.06</p>
+    </div></header>
+    <div class="wrap">
     <p id="app-error" hidden role="alert"></p>
     <nav id="days" aria-label="학습일"></nav>
     <nav id="sessions" aria-label="출퇴근 회차" hidden></nav>
@@ -65,6 +81,8 @@
       </section>
     </section>
     <footer><a href="https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection.html">Wireshark 표시 필터 공식 가이드</a></footer>
+    </div>
+    </div>
   </main>
 </body>
 </html>
