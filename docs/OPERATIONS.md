@@ -39,11 +39,11 @@ Week 01에는 평일 출근·퇴근 40분씩 10회, 토요일 실습 1회, 일�
 
 ### 직접 저장 배포
 
-Cloudflare Workers의 서버 함수가 Notion 요청을 처리합니다. 브라우저의 HTTP Basic 인증 창에서 사용자 이름 `study`와 저장 전용 비밀번호를 입력합니다. Worker는 HTTPS(암호화된 연결)에서 비밀번호를 검증합니다. 팝업의 통신 양쪽에서 출처를 확인하고, 서버 함수와 Notion 사이에서만 연동 토큰을 사용합니다. 회차별 Durable Object는 요청을 순서대로 처리하며 학습 내용은 Notion에 저장합니다.
+Cloudflare Workers의 서버 함수가 Notion 요청을 처리합니다. Worker의 로그인 화면에서 저장 전용 비밀번호를 입력합니다. Worker는 HTTPS(암호화된 연결)에서 비밀번호를 검증하고 같은 브라우저에서 7일 동안 로그인 상태를 유지합니다. 팝업의 통신 양쪽에서 출처를 확인하고, 서버 함수와 Notion 사이에서만 연동 토큰을 사용합니다. 회차별 Durable Object는 요청을 순서대로 처리하며 학습 내용은 Notion에 저장합니다.
 
 1. Notion에서 이 용도의 내부 연결을 만들고, 읽기·삽입·수정 권한을 설정한 뒤 **Daily Learning Log** 데이터베이스에만 연결을 추가합니다. 해당 데이터 소스 ID를 확인합니다.
 2. 기존 GitHub 연동을 사용한다면 Worker 빌드의 루트 디렉터리를 `worker`로 지정합니다. 명령줄에서 배포할 경우 저장소 루트에서 `npx wrangler deploy --config worker/wrangler.jsonc`를 실행합니다.
-3. `openssl rand -hex 32`를 로컬 터미널에서 실행해 저장 전용 비밀번호를 생성하고 비밀번호 관리자에 보관합니다. Cloudflare Worker의 **Settings → Variables and Secrets**에서 아래 세 항목을 **Secret**으로 추가하거나 각 명령의 비밀 변수 입력창에 값을 넣습니다.
+3. 개인정보나 Worker 주소와 무관한 단어를 골라 16~128글자의 저장 전용 비밀번호를 정하고 비밀번호 관리자에 보관합니다. Cloudflare Worker의 **Settings → Variables and Secrets**에서 아래 세 항목을 **Secret**으로 추가하거나 각 명령의 비밀 변수 입력창에 값을 넣습니다.
 
    ```bash
    npx wrangler secret put NOTION_TOKEN --config worker/wrangler.jsonc
@@ -51,7 +51,7 @@ Cloudflare Workers의 서버 함수가 Notion 요청을 처리합니다. 브라�
    npx wrangler secret put STUDY_SAVE_PASSWORD --config worker/wrangler.jsonc
    ```
 
-4. `index.html`의 `academy-notion-worker` 메타 태그에 배포된 Worker의 HTTPS 원본 주소를 지정하고 GitHub Pages에 게시합니다. Worker 주소가 설정되면 결과 화면에 저장 버튼이 표시됩니다. 브라우저 인증 창이 뜨면 사용자 이름 `study`와 `STUDY_SAVE_PASSWORD`를 입력합니다.
+4. `index.html`의 `academy-notion-worker` 메타 태그에 배포된 Worker의 HTTPS 원본 주소를 지정하고 GitHub Pages에 게시합니다. Worker 주소가 설정되면 결과 화면에 저장 버튼이 표시됩니다. 저장 창에 `STUDY_SAVE_PASSWORD`로 등록한 비밀번호를 입력합니다.
 5. `node scripts/check-notion-save.mjs`로 모의 연결을 확인합니다. 실제 연결은 동일한 스키마의 테스트 데이터 소스에서 첫 저장, 같은 회차 재저장, 저장 링크, 비밀번호 없이 요청했을 때 차단되는지을 확인한 뒤 운영 데이터 소스로 바꿉니다.
 
 [Cloudflare Workers 비밀 변수](https://developers.cloudflare.com/workers/configuration/secrets/) · [Notion 내부 연결 설정](https://developers.notion.com/guides/authorization/overview)

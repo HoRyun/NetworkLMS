@@ -5,8 +5,7 @@ const sourceId = '00000000-0000-4000-8000-000000000000';
 const pageUrl = 'https://www.notion.so/sample-record';
 const workerOrigin = 'https://networklms.example.workers.dev';
 const academyUrl = 'https://horyun.github.io/NetworkLMS/';
-const password = 'a'.repeat(64);
-const authorization = 'Basic ' + btoa('study:' + password);
+const password = '고요한 연못과 너른 숲의 저녁 바람';
 const pages = new Map();
 const blocks = new Map();
 const writers = new Map();
@@ -77,21 +76,54 @@ const body = {
   selections: [1, 2, 1, 1, 0, 2, 1],
   actualMinutes: 34, understandingLevel: 2, note: '개인 학습 질문',
 };
-function send(data = body, credentials = authorization, origin = workerOrigin) {
+const loginRequest = new Request(workerOrigin + '/save');
+
+function login(candidate, origin = workerOrigin) {
+  return worker.fetch(new Request(workerOrigin + '/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: origin },
+    body: new URLSearchParams({ password: candidate }).toString(),
+  }), env);
+}
+
+const unconfigured = await worker.fetch(loginRequest, { ...env, STUDY_SAVE_PASSWORD: '7201' });
+assert.equal(unconfigured.status, 503);
+assert.match(unconfigured.headers.get('Content-Type'), /^text\/html/);
+assert.match(await unconfigured.text(), /Variables and Secrets/);
+assert.equal((await worker.fetch(new Request(workerOrigin.replace('https:', 'http:') + '/save'), env)).status, 403);
+
+const form = await worker.fetch(loginRequest, env);
+assert.equal(form.status, 200);
+assert.match(await form.text(), /<input [^>]+type="password"/);
+assert.match(form.headers.get('Content-Security-Policy'), /form-action 'self'/);
+assert.equal((await login(password, 'https://other.example.test')).status, 403);
+const refused = await login('wrong password');
+assert.equal(refused.status, 401);
+assert.equal(refused.headers.get('Set-Cookie'), null);
+
+const loggedIn = await login(password);
+assert.equal(loggedIn.status, 303);
+assert.equal(loggedIn.headers.get('Location'), '/save');
+const setCookie = loggedIn.headers.get('Set-Cookie');
+assert.match(setCookie, /^__Host-networklms-session=\d+\.[0-9a-f]{64};/);
+assert.match(setCookie, /Path=\/; Secure; HttpOnly; SameSite=Lax/);
+const cookie = setCookie.split(';')[0];
+const alteredCookie = cookie.slice(0, -1) + (cookie.endsWith('0') ? '1' : '0');
+
+function send(data = body, session = cookie, origin = workerOrigin) {
   return worker.fetch(new Request(workerOrigin + '/api/learning-log', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json', Origin: origin,
-      ...(credentials && { Authorization: credentials }),
+      ...(session && { Cookie: session }),
     },
     body: JSON.stringify(data),
   }), env);
 }
 
 assert.equal((await send(body, '')).status, 401);
-assert.equal((await send(body, 'Basic ' + btoa('study:' + 'b'.repeat(64)))).status, 401);
-assert.equal((await send(body, 'Basic ' + btoa('other:' + password))).status, 401);
-assert.equal((await send(body, authorization, 'https://other.example.test')).status, 403);
+assert.equal((await send(body, alteredCookie)).status, 401);
+assert.equal((await send(body, cookie, 'https://other.example.test')).status, 403);
 assert.equal((await send({ ...body, date: '2026-02-30' })).status, 400);
 assert.equal((await send({ ...body, actualMinutes: -1 })).status, 400);
 assert.equal((await send({ ...body, slot: 'constructor' })).status, 400);
@@ -100,17 +132,8 @@ assert.equal((await send({ ...body, selections: [1, 2, 1, 1, 0, 2, 3] })).status
 assert.equal((await send({ ...body, note: '가'.repeat(5000) })).status, 413);
 assert.deepEqual(calls, []);
 
-const loginRequest = new Request(workerOrigin + '/save');
-const challenge = await worker.fetch(loginRequest, env);
-assert.equal(challenge.status, 401);
-assert.match(challenge.headers.get('WWW-Authenticate'), /^Basic realm="NetworkLMS"/);
-assert.equal(challenge.headers.get('Cache-Control'), 'no-store');
-assert.equal((await worker.fetch(loginRequest, { ...env, STUDY_SAVE_PASSWORD: '' })).status, 503);
-assert.equal((await worker.fetch(loginRequest, { ...env, STUDY_SAVE_PASSWORD: password.slice(1) })).status, 503);
-assert.equal((await worker.fetch(new Request(workerOrigin.replace('https:', 'http:') + '/save'), env)).status, 403);
-
 const bridge = await worker.fetch(new Request(workerOrigin + '/save', {
-  headers: { Authorization: authorization },
+  headers: { Cookie: cookie },
 }), env);
 assert.equal(bridge.status, 200);
 assert.match(bridge.headers.get('content-security-policy'), /frame-ancestors 'none'/);
