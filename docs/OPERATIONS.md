@@ -63,7 +63,7 @@ Cloudflare Workers의 서버 함수가 Notion 요청을 처리합니다. GitHub 
 
 1. 운영 Worker의 **Settings → Variables and Secrets**에서 **GEMINI_API_KEY**를 Secret으로 설정하고 배포합니다. 이미 운영 버전에 등록된 키를 사용할 수 있습니다. GitHub Actions Secret은 Worker 런타임에 자동 전달되지 않습니다. 기존 Cloudflare Git 배포를 유지하고 Worker에 직접 등록하는 방식을 기본으로 합니다. Google AI Studio에서 결제가 활성화되지 않은 Free tier 프로젝트의 키를 사용합니다.
 2. 학습 페이지의 **핵심 개념 → Gemini에 질문하기**에서 질문을 입력합니다. 첫 연결에 저장과 같은 GitHub 로그인 창을 사용하며 답변은 학습 페이지에 표시됩니다.
-3. 질문과 현재 수업 제목이 Gemini 4 Hydrogen (`gemini-4-hydrogen`, 무료 API 할당량 지원)로 전송됩니다. Academy는 질문과 답변을 Notion에 기록하지 않습니다.
+3. 질문과 현재 수업 제목이 Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`, 무료 API 할당량 지원; Hydrogen에서 관측된 HTTP 503 과부하로 경량 모델 선택. Flash-Lite도 가용성을 보장하지 않음)로 전송됩니다. Academy는 질문과 답변을 Notion에 기록하지 않습니다.
 4. 질문 패널의 인증은 열린 탭에서 최대 30분 동안 유지됩니다. 재연결에 기존 GitHub 로그인 세션을 사용할 수 있습니다. 다른 수업 또는 회차로 이동하면 이전 질문과 답변은 초기화되고 진행 중인 응답은 화면에 표시하지 않습니다.
 5. `node scripts/check-notion-save.mjs`로 저장 및 Gemini 인증, 요청 출처(CORS), 입력 제한, 응답과 오류 처리의 모의 검증을 실행합니다. 이 검사는 실제 Notion·Gemini 연결을 대신하지 않습니다. 운영 검증은 실제 계정 로그인 후 가상 질문 한 건과 학습 기록 한 건을 직접 확인합니다. 무료 Gemini API 이용 시 입력이 서비스 개선에 사용될 수 있으므로 업무·개인정보를 보내지 않습니다.
 
