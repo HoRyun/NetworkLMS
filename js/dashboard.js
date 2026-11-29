@@ -3,9 +3,10 @@
 (() => {
   if (!window.academyWeek || !window.academyEnglish) return;
 
+  const certification = window.academyCertification;
   const tracks = {
     network: { title: '네트워크 엔지니어 (CCNA)', detail: '데이터센터 네트워크·보안' },
-    certification: { title: '정보처리기사', detail: '실기 준비 · Week 17–20' },
+    certification: { title: '정보처리기사', detail: '실기 준비 · 12주' },
   };
   const categories = [
     ['topics', '개념 공부', '주제별 개념과 적용 실습'],
@@ -20,13 +21,6 @@
     ['장비 역할과 장애 분석', '스위치·라우터·방화벽과 관측 지점'],
     ['Wireshark 읽기', 'IPv4 ping 요청·응답과 표시 필터'],
   ];
-  const certificationSections = {
-    topics: ['실기 집중 학습', ['Week 17 · 시험 범위 점검, C·Java·Python 코드 읽기, SQL과 이론', 'Week 18 · 코드 실행 결과, SQL, 정규화, 설계·네트워크·보안', 'Week 19 · 시간 제한 모의고사, 반복 오답과 취약 이론', 'Week 20 · 기출·프로그래밍·SQL 최종 복습']],
-    vocabulary: ['용어 학습 범위', ['프로그래밍 · 배열, 반복문, 참조, 반환과 실행 결과', '데이터베이스 · 기본 키, 정규화, 트랜잭션과 SQL', '이론 · 소프트웨어 설계, 네트워크와 보안']],
-    english: ['영문 표기 읽기', ['SQL(Structured Query Language, 구조화 질의 언어) 구문과 조건 읽기', '코드의 변수, 조건과 반환값이 뜻하는 실행 결과 설명']],
-    review: ['복습 계획', ['코드 실행 결과, SQL, 이론별로 틀린 이유 기록', 'Week 19 시간 제한 모의고사와 Week 20의 재풀이에 연결']],
-  };
-
   function node(tag, text, className) {
     const item = document.createElement(tag);
     if (text !== undefined) item.textContent = text;
@@ -89,7 +83,7 @@
   function lead(track) {
     const heading = node('header', undefined, 'dashboard-lead');
     heading.append(node('h1', track === 'network' ? '네트워크 학습 대시보드' : '정보처리기사 학습 대시보드'),
-      node('p', track === 'network' ? 'CCNA · Cisco Certified Network Associate' : '실기 집중 과정 · 2027.03.22 – 04.18'));
+      node('p', track === 'network' ? 'CCNA · Cisco Certified Network Associate' : '실기 대비 12주 · 2027.01.18–04.11'));
     return heading;
   }
 
@@ -147,37 +141,32 @@
     return panel;
   }
 
-  function studyList(track) {
+  function studyList() {
     const panel = node('section', undefined, 'syllabus');
     const heading = node('div', undefined, 'section-caption');
-    heading.append(node('h2', track === 'network' ? '이번 주 학습' : '실기 학습 계획'),
-      node('span', track === 'network' ? 'Week 01' : 'Week 17–20'));
+    heading.append(node('h2', '이번 주 학습'),
+      node('span', 'Week 01'));
     panel.append(heading);
     const lessons = window.academyWeek.lessons;
-    const entries = track === 'network' ? weekTopics : certificationSections.topics[1].map(line => line.split(' · '));
-    entries.forEach(([name, note], index) => {
+    weekTopics.forEach(([name], index) => {
       const item = node('details', undefined, 'unit');
       item.open = index === 0;
       const summary = node('summary');
       const num = node('span', String(index + 1).padStart(2, '0'), 'unit-number');
       num.setAttribute('aria-hidden', 'true');
-      const week = track === 'network' ? lessons[index][1] : name;
-      summary.append(num, node('span', track === 'network' ? name : note, 'unit-name'),
+      const week = lessons[index][1];
+      summary.append(num, node('span', name, 'unit-name'),
         node('span', week, 'unit-tag'), icon('chevron'));
       const body = node('div', undefined, 'unit-body');
-      if (track === 'network') {
-        const [id, , , , goal] = lessons[index];
-        body.append(node('p', goal));
-        const pair = node('div', undefined, 'commute-pair');
-        for (const [slot, label] of [['am', '출근'], ['pm', '퇴근']]) {
-          const action = link('', lesson(id, slot));
-          action.append(node('small', label + ' · 40분'), node('strong', window.academyCommute.sessions[id][slot].title));
-          pair.append(action);
-        }
-        body.append(pair);
-      } else {
-        body.append(node('p', name + ' 예정 학습 · ' + note), link('계획 자세히 보기', route('topics', track)));
+      const [id, , , , goal] = lessons[index];
+      body.append(node('p', goal));
+      const pair = node('div', undefined, 'commute-pair');
+      for (const [slot, label] of [['am', '출근'], ['pm', '퇴근']]) {
+        const action = link('', lesson(id, slot));
+        action.append(node('small', label + ' · 40분'), node('strong', window.academyCommute.sessions[id][slot].title));
+        pair.append(action);
       }
+      body.append(pair);
       item.append(summary, body);
       panel.append(item);
     });
@@ -194,7 +183,7 @@
       ['review', '오답·주간 복습', '회상과 재풀이', 'clock', route('review', track)],
     ];
     const items = track === 'network' ? network : categories.map(([id, title]) =>
-      [id, title, '예정 학습 범위', categoryIcons[id], route(id, track)]);
+      [id, title, { topics: 'Week 01 수업 전체', vocabulary: '프로그래밍과 SQL', english: '실기 지문과 코드 표기', review: '주말 진단 6문항' }[id], categoryIcons[id], route(id, track)]);
     for (const [id, title, description, symbol, href] of items) {
       const button = link('', href);
       button.className = 'resource r-' + id;
@@ -207,8 +196,103 @@
   function overview(track) {
     const grid = node('div', undefined, track === 'network' ? 'overview' : 'overview certification');
     if (track === 'network') grid.append(statistics());
-    grid.append(studyList(track), shortcuts(track));
+    grid.append(track === 'network' ? studyList() : certificationPlan(), shortcuts(track));
     return grid;
+  }
+
+  function certificationRoute(unit) {
+    return route('topics', 'certification') + '&unit=' + unit;
+  }
+
+  function certificationPlan() {
+    const panel = card('정보처리기사 실기 12주 로드맵',
+      node('p', '2027년 제1회 기준 · 실기 접수 ' + certification.exam.registration + ' · 기사 필답형 ' + certification.exam.date),
+      node('p', '평일 40분 한 회차씩, 주말 90분을 기준으로 계획했습니다.'),
+      link('공식 시행계획', certification.exam.plan), node('span', ' · '),
+      link('Q-Net 출제기준', certification.exam.standard));
+    const list = node('ol', undefined, 'cert-roadmap');
+    certification.weeks.forEach(([dates, title, objective], index) => {
+      const item = node('li');
+      item.append(node('strong', title), node('span', dates, 'cert-meta'), node('p', objective));
+      if (index === 0) item.append(link('Week 01 수업 열기', route('topics', 'certification')));
+      list.append(item);
+    });
+    panel.append(list, node('p', certification.finalReview));
+    return panel;
+  }
+
+  function certificationTopics() {
+    const heading = card('Week 01 · 출력 추적과 실력 진단',
+      node('p', '1/18–1/24 · 평일 40분 × 5회 + 주말 90분 · 총 4시간 50분'),
+      node('p', '각 회차는 개념 10분, 풀이 예제 10분, 문제 15분, 오답 기록 5분입니다. 주말에는 90분 진단·재풀이를 진행합니다.'));
+    const list = node('div', undefined, 'review-links');
+    for (const unit of certification.sessions) {
+      list.append(link(unit.date + ' · ' + unit.title, certificationRoute(unit.id)));
+    }
+    heading.append(list);
+    return heading;
+  }
+
+  function certificationLesson(unit) {
+    const headings = card(unit.title, node('p', unit.date + ' · ' + unit.minutes + '분 · 자체 연습 자료'));
+    headings.append(link('Week 01 회차 목록', route('topics', 'certification')));
+    const notes = card('개념과 읽는 순서');
+    unit.notes.forEach(([title, body]) => notes.append(node('h3', title), node('p', body)));
+    if (unit.example) {
+      const [title, source, explanation] = unit.example;
+      const code = node('pre', undefined, 'cert-code');
+      code.append(node('code', source));
+      notes.append(node('h3', title), code, disclosure('풀이 펼치기', node('p', explanation)));
+    }
+    notes.append(node('h3', '손으로 추적하기'), node('p', unit.drill));
+    const exercises = card(unit.questions.length + '문항 · 필답형 연습',
+      node('p', '답을 먼저 적은 다음 채점하거나 해설을 펼쳐 확인하세요.'));
+    const form = node('form', undefined, 'review-form');
+    const inputs = unit.questions.map(([prompt, answer, explanation], index) => {
+      const label = node('label', (index + 1) + '. ' + prompt);
+      const input = node('input');
+      input.id = 'cert-answer-' + index;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      label.htmlFor = input.id;
+      const feedback = node('p', undefined, 'cert-feedback');
+      form.append(label, input, feedback, disclosure('정답과 해설', node('p', '정답 · ' + answer), node('p', explanation)));
+      return { input, answer, feedback };
+    });
+    const submit = node('button', '채점', 'primary');
+    const status = node('p');
+    status.setAttribute('role', 'status');
+    const normalize = value => value.trim().replace(/\s+/g, ' ').replace(/\s*([,\[\]])\s*/g, '$1');
+    form.append(submit, status);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      let correct = 0;
+      for (const { input, answer, feedback } of inputs) {
+        const good = normalize(input.value) === normalize(answer);
+        if (good) correct++;
+        feedback.textContent = good ? '정답' : (input.value.trim() ? '답을 다시 확인하세요.' : '미응답');
+      }
+      status.textContent = correct + '/' + inputs.length + ' 정답';
+    });
+    exercises.append(form);
+    return [headings, notes, exercises];
+  }
+
+  function certificationContent(view, params) {
+    if (view === 'topics') {
+      const unit = certification.sessions.find(item => item.id === params.get('unit'));
+      return unit ? certificationLesson(unit) : [certificationTopics()];
+    }
+    if (view === 'review') return certificationLesson(certification.sessions.at(-1));
+    if (view === 'vocabulary') {
+      return [card('Week 01 · 실기 용어', ...certification.terms.map(([term, meaning, example]) =>
+        disclosure(term, node('p', meaning), node('p', example))))];
+    }
+    return [card('Week 01 · 코드와 영어 지문 읽기',
+      node('p', '지시 표현을 먼저 읽고 문제에서 요구하는 값을 구분하세요.'),
+      ...certification.terms.filter(([term]) => ['Trace', 'Output', 'Return value', 'Exactly / at least'].includes(term))
+        .map(([term, meaning, example]) => disclosure(example, node('p', term + ' · ' + meaning))),
+      link('금요일 지문 연습 5문항', certificationRoute('reading')))];
   }
 
   function concepts() {
@@ -377,7 +461,7 @@
     const candidate = params.get('view');
     const view = categories.some(([id]) => candidate === id) ? candidate : 'home';
     document.getElementById('crumb').textContent = launchLesson ? 'Week 01 수업' : tracks[track].title;
-    const current = currentLesson();
+    const current = track === 'certification' ? ['정보처리기사 Week 01', route('topics', track)] : currentLesson();
     const weekLink = document.getElementById('week-link');
     weekLink.textContent = current[0];
     weekLink.href = current[1];
@@ -400,8 +484,7 @@
       } else {
         const inner = node('div', undefined, 'section-page');
         if (track === 'certification') {
-          const [title, outline] = certificationSections[view];
-          inner.append(card(title, node('p', '커리큘럼에서 예정된 학습 항목입니다.'), bullet(outline)));
+          inner.append(...certificationContent(view, params));
         } else {
           const section = { topics: concepts, vocabulary, english, review: () => review(params) }[view];
           inner.append(...section());

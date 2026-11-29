@@ -224,3 +224,10 @@ button, input, textarea { font: inherit; }
   .category-menu { max-width: calc(100% - .75rem); }
   .category-menu a { font-size: .79rem; padding-inline: .45rem; }
 }
+.cert-roadmap { margin-top: 1rem; }
+.cert-roadmap li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.cert-roadmap li p { margin: .12rem 0 .3rem; }
+.cert-meta { margin-inline-start: .6rem; color: var(--muted); font-size: .86rem; white-space: nowrap; }
+.cert-code { max-width: 100%; overflow: auto; padding: .85rem; border-radius: .4rem; background: #edf2fa; font-size: .9rem; }
+.cert-feedback:empty { display: none; }
+.dashboard-card form details { margin-bottom: .8rem; }
