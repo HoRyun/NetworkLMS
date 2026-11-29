@@ -1,9 +1,22 @@
+import { timingSafeEqual } from 'node:crypto';
 import '../data/week-01.js';
 import '../data/week-01-commute.js';
 import '../js/network-quiz.js';
 import { SaveError, saveToNotion } from './notion.mjs';
 
 const MAX_BODY_BYTES = 12_000;
+const encoder = new TextEncoder();
+
+function validPassword(password) {
+  return typeof password === 'string' && /^[0-9a-f]{64}$/.test(password);
+}
+
+function hasSaveCredentials(request, password) {
+  const supplied = request.headers.get('Authorization')?.match(/^Basic ([A-Za-z0-9+/=]+)$/i)?.[1];
+  const expected = btoa('study:' + password);
+  return supplied?.length === expected.length
+    && timingSafeEqual(encoder.encode(supplied), encoder.encode(expected));
+}
 const seoulDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
@@ -36,6 +49,7 @@ if (academyWindow) {
     try {
       const response = await fetch('/api/learning-log', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(event.data.payload),
       });
@@ -136,16 +150,26 @@ function failure(error) {
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     try {
-      const owner = env.STUDY_OWNER_EMAIL?.trim().toLowerCase();
-      const identity = ctx.access && await ctx.access.getIdentity();
-      if (!owner || identity?.email?.toLowerCase() !== owner) {
-        return json({ error: '학습 기록 저장 권한이 없습니다.' }, 403);
+      const url = new URL(request.url);
+      if (url.protocol !== 'https:') return json({ error: 'HTTPS로 저장 화면을 열어 주세요.' }, 403);
+
+      const opensSave = url.pathname === '/save' && request.method === 'GET';
+      if (!validPassword(env.STUDY_SAVE_PASSWORD)) {
+        return json({ error: '학습 기록 저장 비밀번호를 설정해 주세요.' }, 503);
+      }
+      if (!hasSaveCredentials(request, env.STUDY_SAVE_PASSWORD)) {
+        if (opensSave) {
+          return new Response('저장하려면 사용자 이름 study와 저장 전용 비밀번호를 입력해 주세요.', {
+            status: 401,
+            headers: { ...headers, 'WWW-Authenticate': 'Basic realm="NetworkLMS", charset="UTF-8"' },
+          });
+        }
+        return json({ error: '저장 창에서 저장 전용 비밀번호로 로그인해 주세요.' }, 401);
       }
 
-      const url = new URL(request.url);
-      if (url.pathname === '/save' && request.method === 'GET') return bridgePage(new URL(env.ACADEMY_URL).origin);
+      if (opensSave) return bridgePage(new URL(env.ACADEMY_URL).origin);
       if (url.pathname !== '/api/learning-log') return json({ error: '저장 주소를 찾을 수 없습니다.' }, 404);
       if (request.method !== 'POST') return json({ error: '저장 요청 방식이 올바르지 않습니다.' }, 405);
       if (request.headers.get('Origin') !== url.origin) return json({ error: '저장 요청 출처가 올바르지 않습니다.' }, 403);

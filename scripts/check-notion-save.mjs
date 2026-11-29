@@ -3,10 +3,10 @@ import worker, { SessionWriter } from '../worker/index.mjs';
 
 const sourceId = '00000000-0000-4000-8000-000000000000';
 const pageUrl = 'https://www.notion.so/sample-record';
-const workerOrigin = 'https://networklms-notion.example.workers.dev';
+const workerOrigin = 'https://networklms.example.workers.dev';
 const academyUrl = 'https://horyun.github.io/NetworkLMS/';
-const email = 'owner@example.test';
-const ctx = { access: { getIdentity: async () => ({ email }) } };
+const password = 'a'.repeat(64);
+const authorization = 'Basic ' + btoa('study:' + password);
 const pages = new Map();
 const blocks = new Map();
 const writers = new Map();
@@ -15,7 +15,7 @@ let failUpdate = false;
 const env = {
   NOTION_TOKEN: 'mock-notion-token',
   NOTION_DATA_SOURCE_ID: sourceId,
-  STUDY_OWNER_EMAIL: email,
+  STUDY_SAVE_PASSWORD: password,
   ACADEMY_URL: academyUrl,
   SESSION_WRITER: {
     getByName(name) {
@@ -77,17 +77,21 @@ const body = {
   selections: [1, 2, 1, 1, 0, 2, 1],
   actualMinutes: 34, understandingLevel: 2, note: '개인 학습 질문',
 };
-function send(data = body, context = ctx, origin = workerOrigin) {
+function send(data = body, credentials = authorization, origin = workerOrigin) {
   return worker.fetch(new Request(workerOrigin + '/api/learning-log', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Origin: origin },
+    headers: {
+      'Content-Type': 'application/json', Origin: origin,
+      ...(credentials && { Authorization: credentials }),
+    },
     body: JSON.stringify(data),
-  }), env, context);
+  }), env);
 }
 
-assert.equal((await send(body, {})).status, 403);
-assert.equal((await send(body, { access: { getIdentity: async () => ({ email: 'other@example.test' }) } })).status, 403);
-assert.equal((await send(body, ctx, 'https://other.example.test')).status, 403);
+assert.equal((await send(body, '')).status, 401);
+assert.equal((await send(body, 'Basic ' + btoa('study:' + 'b'.repeat(64)))).status, 401);
+assert.equal((await send(body, 'Basic ' + btoa('other:' + password))).status, 401);
+assert.equal((await send(body, authorization, 'https://other.example.test')).status, 403);
 assert.equal((await send({ ...body, date: '2026-02-30' })).status, 400);
 assert.equal((await send({ ...body, actualMinutes: -1 })).status, 400);
 assert.equal((await send({ ...body, slot: 'constructor' })).status, 400);
@@ -96,7 +100,18 @@ assert.equal((await send({ ...body, selections: [1, 2, 1, 1, 0, 2, 3] })).status
 assert.equal((await send({ ...body, note: '가'.repeat(5000) })).status, 413);
 assert.deepEqual(calls, []);
 
-const bridge = await worker.fetch(new Request(workerOrigin + '/save'), env, ctx);
+const loginRequest = new Request(workerOrigin + '/save');
+const challenge = await worker.fetch(loginRequest, env);
+assert.equal(challenge.status, 401);
+assert.match(challenge.headers.get('WWW-Authenticate'), /^Basic realm="NetworkLMS"/);
+assert.equal(challenge.headers.get('Cache-Control'), 'no-store');
+assert.equal((await worker.fetch(loginRequest, { ...env, STUDY_SAVE_PASSWORD: '' })).status, 503);
+assert.equal((await worker.fetch(loginRequest, { ...env, STUDY_SAVE_PASSWORD: password.slice(1) })).status, 503);
+assert.equal((await worker.fetch(new Request(workerOrigin.replace('https:', 'http:') + '/save'), env)).status, 403);
+
+const bridge = await worker.fetch(new Request(workerOrigin + '/save', {
+  headers: { Authorization: authorization },
+}), env);
 assert.equal(bridge.status, 200);
 assert.match(bridge.headers.get('content-security-policy'), /frame-ancestors 'none'/);
 assert.match(await bridge.text(), /academy-notion-ready/);
