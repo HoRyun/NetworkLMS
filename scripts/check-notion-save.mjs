@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import worker, { SessionWriter } from '../worker/index.mjs';
+
+const sourceId = '00000000-0000-4000-8000-000000000000';
+const pageUrl = 'https://www.notion.so/sample-record';
+const workerOrigin = 'https://networklms-notion.example.workers.dev';
+const academyUrl = 'https://horyun.github.io/NetworkLMS/';
+const email = 'owner@example.test';
+const ctx = { access: { getIdentity: async () => ({ email }) } };
+const pages = new Map();
+const blocks = new Map();
+const writers = new Map();
+const calls = [];
+let failUpdate = false;
+const env = {
+  NOTION_TOKEN: 'mock-notion-token',
+  NOTION_DATA_SOURCE_ID: sourceId,
+  STUDY_OWNER_EMAIL: email,
+  ACADEMY_URL: academyUrl,
+  SESSION_WRITER: {
+    getByName(name) {
+      if (!writers.has(name)) writers.set(name, new SessionWriter(null, env));
+      return writers.get(name);
+    },
+  },
+};
+
+globalThis.fetch = async (url, options) => {
+  assert.equal(new URL(url).origin, 'https://api.notion.com');
+  assert.equal(options.headers.Authorization, 'Bearer mock-notion-token');
+  const path = new URL(url).pathname;
+  const { method, body } = options;
+  const data = body && JSON.parse(body);
+  calls.push([method, path]);
+  if (path === `/v1/data_sources/${sourceId}/query`) {
+    const id = data.filter.title.equals;
+    return Response.json({ results: [...pages.values()].filter((page) =>
+      page.properties['Session ID'].title[0].text.content === id), has_more: false });
+  }
+  if (path === '/v1/pages' && method === 'POST') {
+    assert.deepEqual(data.parent, { type: 'data_source_id', data_source_id: sourceId });
+    const id = 'page-' + (pages.size + 1);
+    const page = { id, url: pageUrl, properties: data.properties };
+    pages.set(id, page);
+    blocks.set(id, data.children.map((block) => ({ ...block, id: id + '-0' })));
+    return Response.json(page);
+  }
+  const [, , kind, id, children] = path.split('/');
+  if (kind === 'pages' && method === 'PATCH') {
+    if (failUpdate) {
+      failUpdate = false;
+      return Response.json({}, { status: 502 });
+    }
+    const page = pages.get(id);
+    Object.assign(page.properties, data.properties);
+    return Response.json(page);
+  }
+  if (kind === 'blocks' && children) {
+    const current = blocks.get(id);
+    if (method === 'PATCH') current.push({ ...data.children[0], id: id + '-' + current.length });
+    return Response.json({ results: current, next_cursor: null });
+  }
+  if (kind === 'blocks' && method === 'PATCH') {
+    for (const entries of blocks.values()) {
+      const block = entries.find((entry) => entry.id === id);
+      if (block) {
+        Object.assign(block, data);
+        return Response.json(block);
+      }
+    }
+  }
+  throw new Error(method + ' ' + path);
+};
+
+const body = {
+  id: 'w01-d01', slot: 'am', date: '2026-11-29',
+  selections: [1, 2, 1, 1, 0, 2, 1],
+  actualMinutes: 34, understandingLevel: 2, note: '개인 학습 질문',
+};
+function send(data = body, context = ctx, origin = workerOrigin) {
+  return worker.fetch(new Request(workerOrigin + '/api/learning-log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
+    body: JSON.stringify(data),
+  }), env, context);
+}
+
+assert.equal((await send(body, {})).status, 403);
+assert.equal((await send(body, { access: { getIdentity: async () => ({ email: 'other@example.test' }) } })).status, 403);
+assert.equal((await send(body, ctx, 'https://other.example.test')).status, 403);
+assert.equal((await send({ ...body, date: '2026-02-30' })).status, 400);
+assert.equal((await send({ ...body, actualMinutes: -1 })).status, 400);
+assert.equal((await send({ ...body, slot: 'constructor' })).status, 400);
+assert.equal((await send({ ...body, selections: [1] })).status, 400);
+assert.equal((await send({ ...body, selections: [1, 2, 1, 1, 0, 2, 3] })).status, 400);
+assert.equal((await send({ ...body, note: '가'.repeat(5000) })).status, 413);
+assert.deepEqual(calls, []);
+
+const bridge = await worker.fetch(new Request(workerOrigin + '/save'), env, ctx);
+assert.equal(bridge.status, 200);
+assert.match(bridge.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+assert.match(await bridge.text(), /academy-notion-ready/);
+
+const results = await Promise.all([send(), send()]);
+assert.deepEqual(await Promise.all(results.map((result) => result.json())), [{ url: pageUrl }, { url: pageUrl }]);
+assert.equal(calls.filter(([method, path]) => method === 'POST' && path === '/v1/pages').length, 1);
+assert.equal(pages.size, 1);
+const page = pages.get('page-1');
+assert.equal(page.properties['Session ID'].title[0].text.content, '2026-11-29|출근|w01-d01');
+assert.equal(page.properties['Quiz Score'].number, 100);
+assert.equal(page.properties['Planned Minutes'].number, 40);
+assert.equal(page.properties['Lesson URL'].url, academyUrl + '#lesson=w01-d01&session=am');
+assert.equal(blocks.get(page.id).length, 1);
+
+const manual = { id: 'manual', paragraph: { rich_text: [] } };
+blocks.set(page.id, [manual]);
+const retry = { ...body, selections: [0, 2, 1, 1, 0, 2, 1], actualMinutes: null, understandingLevel: null, note: '' };
+failUpdate = true;
+assert.equal((await send(retry)).status, 502);
+assert.equal((await send(retry)).status, 200);
+assert.equal(page.properties['Quiz Score'].number, 86);
+assert.equal(page.properties['Actual Minutes'].number, 34);
+assert.equal(page.properties['Understanding Level'].number, 2);
+assert.equal(page.properties.Questions.rich_text[0].text.content, '개인 학습 질문');
+assert.equal(blocks.get(page.id).length, 2);
+assert.equal(blocks.get(page.id)[0], manual);
+assert.match(blocks.get(page.id)[1].paragraph.rich_text[2].text.content, /오답/);
+
+pages.set('duplicate', { ...page, id: 'duplicate' });
+assert.equal((await send()).status, 409);
+
+console.log('Notion save: access, request validation, concurrent writes, retries and existing notes passed');

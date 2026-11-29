@@ -1,0 +1,18 @@
+{
+  "name": "networklms-notion",
+  "main": "index.mjs",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ACADEMY_URL": "https://horyun.github.io/NetworkLMS/"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SESSION_WRITER", "class_name": "SessionWriter" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SessionWriter"] }
+  ]
+}

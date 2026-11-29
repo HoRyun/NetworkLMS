@@ -24,18 +24,13 @@ function showLesson({ lessons, terms }, commute) {
   const query = new URLSearchParams(location.search);
   const selected = fragment.get('lesson') ?? query.get('lesson');
   const lesson = lessons.find(([id]) => id === selected) ?? lessons[0];
-  const [id, , schedule, baseTitle, baseObjective, concepts, activity, baseVocabulary, baseQuestions] = lesson;
+  const [id, , schedule, , baseObjective, concepts, activity, baseVocabulary] = lesson;
   const weekday = commute?.sessions[id];
   const slot = (fragment.get('session') ?? query.get('session')) === 'pm' ? 'pm' : 'am';
   const content = weekday?.[slot];
-  const sessionName = content ? sessionLabels[slot] : schedule.split(' · ')[0];
-  const title = content?.title ?? baseTitle;
-  const questions = content ? [
-    baseQuestions[slot === 'am' ? 0 : 1],
-    ...content.quiz.map(([skill, prompt, options, expected, explanation], index) => [
-      id.toUpperCase() + '-' + slot.toUpperCase() + '-Q' + (index + 2), skill, prompt, options.split('|'), expected, explanation,
-    ]),
-  ] : baseQuestions;
+  const recordSlot = weekday ? slot : '';
+  const { session: sessionName, title, questions, plannedMinutes } =
+    window.academyNetworkQuiz.lesson(id, recordSlot, lessons, commute);
 
   element('days').replaceChildren(...lessons.map(([dayId, label, , name]) => {
     const link = create('a', label);
@@ -109,31 +104,85 @@ function showLesson({ lessons, terms }, commute) {
   const practice = window.academyQuality?.mount(element('network-extra-practice'), {
     track: 'network', key: id, title,
   });
-  element('result').hidden = true;
-  element('quiz').oninput = () => { element('result').hidden = true; };
-  element('quiz').onsubmit = (event) => {
-    event.preventDefault();
-    const answers = new FormData(event.currentTarget);
-    const rows = questions.map(([questionId, skill, , options, expected, explanation]) => {
-      const selectedIndex = Number(answers.get(questionId));
-      return { questionId, skill, correct: selectedIndex === expected, answer: options[selectedIndex], explanation };
-    });
-    const correctCount = rows.filter((row) => row.correct).length;
-    const score = Math.round(correctCount * 100 / rows.length);
-    const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-    const weak = [...new Set(rows.filter((row) => !row.correct).map((row) => row.skill))];
-    element('score').textContent = `${correctCount}/${rows.length} 정답 · ${score}%`;
-    element('feedback').replaceChildren(...rows.map((row, index) => create('li',
-      `${index + 1}번 ${row.correct ? '정답' : '오답'} · 내 답: ${row.answer} · ${row.explanation}`)));
+  const log = element('learning-log');
+  const save = element('save-notion');
+  const saveStatus = element('notion-save-status');
+  const bridge = window.academyNotion.bridge();
+  let graded = null;
+
+  const readMetadata = () => ({
+    actualMinutes: element('actual-minutes').value === '' ? null : element('actual-minutes').valueAsNumber,
+    understandingLevel: element('understanding-level').value === '' ? null : Number(element('understanding-level').value),
+    note: element('study-note').value.trim(),
+  });
+
+  function refreshCopy() {
+    if (!graded) return;
+    const { actualMinutes, understandingLevel, note } = readMetadata();
+    const { date, score, rows, weak } = graded;
     element('record').value = [
       'Academy 학습 결과 저장', `Week: Week 01 · Lesson: ${id}`, `Date (Asia/Seoul): ${date}`,
       `Topic: ${title}`, `Quiz Score: ${score}`, `Weak Points: ${weak.join(', ') || '없음'}`,
       ...rows.map((row) => `${row.questionId} ${row.correct ? '정답' : '오답'} · 선택: ${row.answer}`),
-      `Session: ${sessionName}`, `Planned Minutes: ${content ? 40 : id === 'w01-d06' ? 150 : 90}`,
-      'Actual Minutes: ', 'Understanding Level (1–4): ',
-      '실습 증거 또는 질문: ',
+      `Session: ${sessionName}`, `Planned Minutes: ${plannedMinutes}`,
+      `Actual Minutes: ${actualMinutes ?? ''}`, `Understanding Level (1–4): ${understandingLevel ?? ''}`,
+      `실습 증거 또는 질문: ${note}`,
     ].join('\n');
     element('copy-status').textContent = '';
+  }
+
+  log.reset();
+  log.oninput = refreshCopy;
+  save.hidden = !bridge;
+  save.disabled = false;
+  saveStatus.textContent = '';
+  log.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!graded || !bridge || save.disabled) return;
+    const current = graded;
+    const ownsStatus = () => log.onsubmit === submitLog && graded === current;
+    save.disabled = true;
+    saveStatus.textContent = '저장 창에서 로그인이 필요할 수 있습니다.';
+    try {
+      const url = await window.academyNotion.save(bridge, {
+        id, slot: recordSlot, date: current.date, selections: current.selections, ...readMetadata(),
+      });
+      if (ownsStatus()) {
+        const link = create('a', 'Notion 기록 열기');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        saveStatus.replaceChildren('저장 완료 · ', link);
+      }
+    } catch (error) {
+      if (ownsStatus()) saveStatus.textContent = error.message;
+    } finally {
+      if (log.onsubmit === submitLog) save.disabled = false;
+    }
+  };
+  const submitLog = log.onsubmit;
+  element('result').hidden = true;
+  element('quiz').oninput = () => {
+    graded = null;
+    element('result').hidden = true;
+  };
+  element('quiz').onsubmit = (event) => {
+    event.preventDefault();
+    const answers = new FormData(event.currentTarget);
+    const selections = questions.map(([questionId]) => {
+      const value = answers.get(questionId);
+      return value === null ? null : Number(value);
+    });
+    const result = window.academyNetworkQuiz.grade(questions, selections);
+    if (!result) return;
+    const { rows, correctCount, score, weak } = result;
+    const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+    element('score').textContent = `${correctCount}/${rows.length} 정답 · ${score}%`;
+    element('feedback').replaceChildren(...rows.map((row, index) => create('li',
+      `${index + 1}번 ${row.correct ? '정답' : '오답'} · 내 답: ${row.answer} · ${row.explanation}`)));
+    graded = { ...result, date, selections };
+    refreshCopy();
+    saveStatus.textContent = '';
     element('result').hidden = false;
     practice?.setWeak(weak);
   };
