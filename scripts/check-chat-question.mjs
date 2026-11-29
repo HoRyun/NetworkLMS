@@ -17,6 +17,7 @@ const elements = Object.fromEntries(ids.map(id => {
     addEventListener(name, handler) { this.handlers[name] = handler; },
     focus() { this.focused = true; },
     select() { this.selected = true; },
+    scrollIntoView() { this.scrolled = true; },
   }];
 }));
 const el = id => elements[id];
@@ -41,6 +42,10 @@ runInNewContext(script, {
 const lesson = { week: 'Week 01', id: 'w01-d01', slot: 'am', session: '출근', title: 'OSI', objective: '계층 구분' };
 window.academyChatQuestion.setLesson(lesson);
 assert.equal(el('chat-copy').disabled, true);
+trigger('chat-question-shortcut', 'click');
+assert.equal(el('chat-question-panel').open, true);
+assert.equal(el('chat-question-panel').scrolled, true);
+assert.equal(el('chat-question').focused, true);
 el('chat-question').value = 'ARP란 무엇인가?';
 trigger('chat-question', 'input');
 assert.equal(el('chat-copy').disabled, false);

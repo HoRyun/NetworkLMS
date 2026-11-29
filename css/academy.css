@@ -61,3 +61,16 @@ footer { padding: .4rem 0 2rem; }
 .chat-question-actions button:disabled { opacity: .55; cursor: default; }
 .chat-project-settings { margin-top: .75rem; border-top: 1px solid #d7e2e8; border-bottom: 0; }
 .chat-project-settings input { width: 100%; min-width: 0; min-height: 44px; padding: .5rem; margin-block: .4rem; border: 1px solid #afc4cd; border-radius: .55rem; font: inherit; }
+
+/* ChatGPT is an external service, not Academy branding. Its favicon is unmodified. */
+.chat-service-icon { display: inline-block; flex: 0 0 32px; width: 32px; height: 32px; border-radius: .5rem; background: #fff url("https://chatgpt.com/favicon.ico") center / 24px 24px no-repeat; }
+button.chat-question-shortcut { display: flex; width: 100%; min-height: 64px; gap: .85rem; justify-content: flex-start; padding: .7rem .9rem; margin-block: 1rem; border: 1px solid #243955; background: #243955; color: #fff; text-align: start; border-radius: .75rem; }
+.chat-shortcut-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .15rem; }
+.chat-shortcut-copy strong { font-size: 1rem; font-weight: 700; }
+.chat-shortcut-copy small { color: #e3eaf2; font-size: .8rem; }
+.chat-shortcut-arrow { font-size: 1.3rem; flex: none; }
+.chat-question-panel { border: 2px solid #476287; scroll-margin-top: 1rem; }
+.chat-question-panel > summary { display: flex; align-items: center; gap: .65rem; color: #243955; font-weight: 750; list-style: none; }
+.chat-question-panel > summary::-webkit-details-marker { display: none; }
+.chat-question-panel > summary::after { content: '⌄'; margin-inline-start: auto; font-size: 1.25rem; }
+.chat-question-panel[open] > summary::after { transform: rotate(180deg); }
