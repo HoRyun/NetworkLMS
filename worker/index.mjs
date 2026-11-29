@@ -210,7 +210,8 @@ async function geminiAskResponse(request, env, credentials) {
     if (error instanceof GeminiError || error instanceof SaveError) {
       return reply({ error: error.message }, error.status);
     }
-    return reply({ error: 'Gemini 요청에 실패했습니다. 잠시 뒤 다시 시도해 주세요.' }, 502);
+    console.warn(JSON.stringify({ component: 'gemini', stage: 'handler', kind: ['TypeError', 'TimeoutError', 'AbortError', 'SyntaxError', 'Error'].includes(error?.name) ? error.name : 'UnknownError' }));
+    return reply({ error: 'Gemini 요청 처리 중 내부 오류가 발생했습니다. (WORKER_HANDLER)' }, 502);
   }
 }
 

@@ -6,6 +6,12 @@ export class GeminiError extends Error {
 }
 
 const MODEL = 'gemini-4-hydrogen';
+const safeErrorName = (error) => ['TypeError', 'TimeoutError', 'AbortError', 'SyntaxError', 'Error'].includes(error?.name) ? error.name : 'UnknownError';
+
+function report(stage, details = {}) {
+  // Never log the key, request body, user question, raw exception or Google response body.
+  console.warn(JSON.stringify({ component: 'gemini', model: MODEL, stage, ...details }));
+}
 const INSTRUCTIONS = [
   '너는 데이터센터 네트워크와 보안을 공부하는 사용자의 학습 튜터다.',
   '기본적으로 한국어로 답하고, 처음 쓰는 약어는 영어 전체 이름과 한국어 뜻을 함께 제시해라.',
@@ -23,7 +29,13 @@ export async function askGemini(env, input) {
   const apiKey = env.GEMINI_API_KEY?.trim();
   if (!apiKey) throw new GeminiError(503, 'Cloudflare에 Gemini API 키를 설정해 주세요.');
 
-  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
+  if (!/^[\x21-\x7e]+$/.test(apiKey)) {
+    report('invalid-key-format');
+    throw new GeminiError(503, 'Gemini API 키 형식을 확인해 주세요. (KEY_FORMAT)');
+  }
+  let response;
+  try {
+    response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({
@@ -33,18 +45,31 @@ export async function askGemini(env, input) {
     }),
     redirect: 'manual',
     signal: AbortSignal.timeout(25_000),
-  });
+    });
+  } catch (error) {
+    const kind = safeErrorName(error);
+    report('fetch', { kind });
+    if (kind === 'TimeoutError' || kind === 'AbortError') throw new GeminiError(504, 'Gemini 응답 시간이 초과됐습니다. (UPSTREAM_TIMEOUT)');
+    throw new GeminiError(502, 'Gemini 서버에 연결하지 못했습니다. (UPSTREAM_FETCH_' + kind + ')');
+  }
+  report('http', { status: response.status });
 
   if (response.status === 429) throw new GeminiError(429, 'Gemini API 사용 한도에 도달했습니다. 잠시 뒤 다시 시도해 주세요.');
   if ([400, 401, 403, 404].includes(response.status)) {
-    throw new GeminiError(503, 'Gemini API 키와 모델 사용 권한을 확인해 주세요.');
+    throw new GeminiError(503, 'Gemini API 키, 요청 형식과 모델 권한을 확인해 주세요. (GOOGLE_HTTP_' + response.status + ')');
   }
-  if (!response.ok) throw new GeminiError(502, 'Gemini 응답을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+  if (!response.ok) throw new GeminiError(502, 'Gemini 응답을 받지 못했습니다. (GOOGLE_HTTP_' + response.status + ')');
 
-  const result = await response.json();
-  const candidate = result.candidates?.[0];
-  const answer = candidate?.content?.parts?.filter((part) => !part.thought && typeof part.text === 'string')
-    .map((part) => part.text).join('').trim();
+  let result;
+  try { result = await response.json(); } catch (error) {
+    const kind = safeErrorName(error);
+    report('decode', { kind });
+    throw new GeminiError(502, 'Gemini 응답 형식을 읽지 못했습니다. (UPSTREAM_DECODE_' + kind + ')');
+  }
+  const candidate = result?.candidates?.[0];
+  const parts = candidate?.content?.parts;
+  const answer = Array.isArray(parts) ? parts.filter((part) => part && !part.thought && typeof part.text === 'string')
+    .map((part) => part.text).join('').trim() : '';
 
   if (!answer) throw new GeminiError(422, 'Gemini가 답변을 생성하지 못했습니다. 질문을 바꿔 주세요.');
   return candidate.finishReason === 'MAX_TOKENS' ? answer + '\n\n답변 길이 제한에 도달했습니다.' : answer;
