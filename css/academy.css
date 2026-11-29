@@ -1,7 +1,7 @@
 :root { color-scheme: light; font: 16px/1.65 system-ui, sans-serif; color: #152838; background: #f2f6f8; }
 * { box-sizing: border-box; }
 body, h1, h2, h3, h4, dl, dd { margin: 0; }
-button, textarea { font: inherit; }
+button, input, select, textarea { font: inherit; }
 a { color: #125375; text-underline-offset: .2em; }
 .wrap { width: min(100% - 2rem, 52rem); margin: auto; }
 .hero { background: #102d41; color: #e8f6fc; padding: 2.4rem 0 1.6rem; border-bottom: 4px solid #50b5aa; }
@@ -34,6 +34,11 @@ legend { padding-inline: .4rem; font-weight: 650; }
 .option { display: flex; align-items: center; gap: .6rem; padding: .25rem; min-height: 44px; cursor: pointer; }
 .option input { flex: none; accent-color: #12536b; }
 textarea { width: 100%; margin: .45rem 0; padding: .65rem; border: 1px solid #afc4cd; border-radius: .55rem; }
+.learning-log-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; margin-block: .5rem 1rem; }
+.learning-log-fields input, .learning-log-fields select { display: block; width: 100%; min-height: 44px; padding: .4rem; border: 1px solid #afc4cd; border-radius: .55rem; background: white; color: inherit; }
+#save-notion[hidden] { display: none; }
+#save-notion:disabled { opacity: .65; cursor: wait; }
+#notion-save-status:empty, #copy-status:empty { display: none; }
 #result { margin-top: 1rem; border-top: 1px solid #d3e0e7; }
 #score { font-weight: 700; }
 footer { padding: .4rem 0 2rem; }

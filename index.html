@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Network &amp; Security Engineering Academy</title>
-  <link rel="stylesheet" href="css/academy.css?v=3">
+  <meta name="academy-notion-worker" content="https://networklms.ghfusdl7201.workers.dev">
+  <link rel="stylesheet" href="css/academy.css?v=4">
   <link rel="stylesheet" href="css/dashboard.css?v=7">
-  <script src="data/week-01.js" defer></script>
-  <script src="data/week-01-commute.js?v=2" defer></script>
+  <script src="data/week-01.js?v=2" defer></script>
+  <script src="data/week-01-commute.js?v=3" defer></script>
   <script src="data/evidence.js?v=6" defer></script>
   <script src="js/quality.js?v=7" defer></script>
-  <script src="js/academy.js?v=6" defer></script>
+  <script src="js/network-quiz.js" defer></script>
+  <script src="js/notion-save.js" defer></script>
+  <script src="js/academy.js?v=8" defer></script>
   <script src="data/week-01-english.js?v=3" defer></script>
   <script src="data/certification.js?v=5" defer></script>
   <script src="js/dashboard.js?v=6" defer></script>
@@ -88,11 +91,34 @@
       <form id="quiz"><div id="questions"></div><button class="primary" type="submit">채점</button></form>
       <section id="result" hidden>
         <p id="score" role="status"></p><ul id="feedback"></ul>
-        <label for="record">ChatGPT에 붙여 넣을 결과</label>
-        <textarea id="record" readonly rows="7"></textarea>
-        <button id="copy" type="button">결과 복사</button>
-        <p id="copy-status" role="status"></p>
-        <p>Notion에 저장하려면 Academy 채팅에 붙여 넣고 실제 학습 시간과 실습 증거를 덧붙이세요.</p>
+        <form id="learning-log">
+          <fieldset>
+            <legend>학습 기록 (선택 입력)</legend>
+            <div class="learning-log-fields">
+              <label>실제 학습 시간 (분)<input id="actual-minutes" type="number" inputmode="numeric" min="0" max="1440"></label>
+              <label>이해도
+                <select id="understanding-level">
+                  <option value="">선택</option>
+                  <option value="1">1 · 용어를 식별할 수 있음</option>
+                  <option value="2">2 · 흐름을 설명할 수 있음</option>
+                  <option value="3">3 · 실습하고 검증할 수 있음</option>
+                  <option value="4">4 · 혼자 장애에 대응할 수 있음</option>
+                </select>
+              </label>
+            </div>
+            <label for="study-note">개인 실습 증거 또는 질문</label>
+            <textarea id="study-note" rows="3" maxlength="1800"></textarea>
+          </fieldset>
+          <button id="save-notion" class="primary" type="submit" hidden>Notion에 저장</button>
+          <p id="notion-save-status" role="status"></p>
+        </form>
+        <details>
+          <summary>결과 복사</summary>
+          <label for="record">Academy 채팅에 붙여 넣을 결과</label>
+          <textarea id="record" readonly rows="7"></textarea>
+          <button id="copy" type="button">결과 복사</button>
+          <p id="copy-status" role="status"></p>
+        </details>
       </section>
     </section>
     <section class="card" id="network-extra-practice" aria-label="출처와 추가 연습"></section>

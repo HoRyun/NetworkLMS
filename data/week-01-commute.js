@@ -1,6 +1,6 @@
 'use strict';
 
-window.academyCommute = {
+globalThis.academyCommute = {
   terms: {
     TCP: ['Transmission Control Protocol · 전송 제어 프로토콜', 'The TCP segment carries the source and destination ports.'],
     UDP: ['User Datagram Protocol · 사용자 데이터그램 프로토콜', 'The UDP header contains the port numbers.'],

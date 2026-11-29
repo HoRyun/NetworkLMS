@@ -1,4 +1,4 @@
-window.academyWeek = {
+globalThis.academyWeek = {
   "terms": {
     "OSI": [
       "Open Systems Interconnection · 개방형 시스템 간 상호 연결",
