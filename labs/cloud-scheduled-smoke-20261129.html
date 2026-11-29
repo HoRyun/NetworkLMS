@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>다른 서브넷으로 갈 때 첫 홉의 목적지 MAC | NetworkLMS</title>
+  <style>
+    body { max-width: 42rem; margin: 3rem auto; padding: 0 1.25rem; font-family: system-ui, sans-serif; line-height: 1.75; word-break: keep-all; }
+    summary { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>다른 서브넷으로 갈 때 첫 홉의 목적지 MAC</h1>
+    <p>Week 01 가상망에서 PC가 스위치와 기본 게이트웨이를 거쳐 다른 서브넷의 서버로 패킷을 보낸다고 하자. IP(Internet Protocol) 목적지 주소는 서버의 주소다. PC가 보내는 첫 이더넷 프레임의 목적지 MAC(Media Access Control, 같은 링크에서 장치를 식별하는 주소)은 PC와 같은 서브넷에 있는 게이트웨이 인터페이스의 MAC이다.</p>
+    <h2>확인 문제</h2>
+    <p>PC 쪽에서 본 스위치, 게이트웨이, 원격 서버의 MAC이 각각 S, G, H라면 PC가 첫 데이터 프레임에 적는 목적지 MAC은 무엇일까?</p>
+    <details><summary>정답과 이유</summary><p>G. 스위치는 프레임을 전달하고, 다음 IP 홉인 게이트웨이가 그 프레임을 받는다.</p></details>
+  </main>
+  <footer><p><code>NetworkLMS-Cloud-E2E-20261129</code></p></footer>
+</body>
+</html>
