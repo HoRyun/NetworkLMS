@@ -1,1 +1,16 @@
-# NetworkLMS
+# Network & Security Engineering Academy
+
+Week 01의 모바일 학습·퀴즈·Wireshark 실습을 제공하는 정적 웹페이지입니다. HTML(HyperText Markup Language, 웹 문서 구조), CSS(Cascading Style Sheets, 화면 스타일), JavaScript(페이지 동작)를 사용합니다.
+
+`index.html`을 열면 기본 학습 화면이 표시됩니다. `#lesson=w01-d02`는 화요일, `#lesson=w01-review`는 주간 복습입니다. PC 실습은 금·토·일 화면에서 `week-01-ping.pcap`을 내려받아 Wireshark에서 엽니다. PCAP(Packet Capture)은 패킷 캡처 파일 형식입니다.
+
+| 경로 | 역할 |
+| --- | --- |
+| `index.html` | 모바일 공통 템플릿과 학습 화면 |
+| `css/academy.css` | 반응형 스타일 |
+| `js/academy.js` | 세션 선택, 헤더 탐색, 채점 및 결과 복사 |
+| `data/week-01.js` | Week 01 수업·문제·영어 표현 |
+| `labs/week-01-ping.pcap` | 문서용 IP와 가상 MAC으로 합성한 정상 ping 요청·응답 |
+| `docs/OPERATIONS.md` | 아키텍처, 저장 및 배포 흐름, 자동화와 검증 체크리스트 |
+
+GitHub Pages 소스를 `main` 브랜치의 `/(root)`로 설정하는 배포 구조입니다. `index.html`과 `css/`, `js/`, `data/`, `labs/`를 함께 커밋합니다. 실제 게시 URL은 배포 완료 후 Pages 설정에서 확인합니다.
