@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Week 01 | Network &amp; Security Engineering Academy</title>
-  <link rel="stylesheet" href="css/academy.css">
+  <link rel="stylesheet" href="css/academy.css?v=2">
   <script src="data/week-01.js" defer></script>
-  <script src="js/academy.js" defer></script>
+  <script src="data/week-01-commute.js?v=2" defer></script>
+  <script src="js/academy.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip" href="#lesson">본문으로 건너뛰기</a>
@@ -20,12 +21,15 @@
     <noscript>학습 페이지를 사용하려면 JavaScript를 켜 주세요.</noscript>
     <p id="app-error" hidden role="alert"></p>
     <nav id="days" aria-label="학습일"></nav>
+    <nav id="sessions" aria-label="출퇴근 회차" hidden></nav>
     <article class="card" id="lesson" aria-labelledby="lesson-title">
       <p class="meta" id="session"></p>
       <h2 id="lesson-title"></h2>
       <p id="objective"></p>
-      <section aria-labelledby="concept-heading"><h3 id="concept-heading">핵심 개념</h3><ul id="concepts"></ul></section>
-      <section aria-labelledby="action-heading"><h3 id="action-heading">직접 확인</h3><p id="activity"></p><a id="capture" href="labs/week-01-ping.pcap" download hidden>합성 ping 캡처 다운로드 (.pcap)</a></section>
+      <section id="plan-section" aria-labelledby="plan-heading" hidden><h3 id="plan-heading">40분 학습 순서</h3><ol id="plan"></ol></section>
+      <section aria-labelledby="concept-heading"><h3 id="concept-heading">핵심 개념</h3><div id="concepts"></div></section>
+      <section id="activity-section" aria-labelledby="action-heading"><h3 id="action-heading">실습 자료</h3><p id="activity"></p><a id="capture" href="labs/week-01-ping.pcap" download hidden>합성 ping 캡처 다운로드 (.pcap)</a></section>
+      <section id="example-section" aria-labelledby="example-heading" hidden><h3 id="example-heading">예제와 풀이 흐름</h3><p id="example-case"></p><ol id="example-steps"></ol></section>
       <section aria-labelledby="english-heading"><h3 id="english-heading">기술 영어</h3><div id="english"></div></section>
     </article>
     <section class="card" aria-labelledby="packet-title">
@@ -42,8 +46,14 @@
       </div>
       <dl class="fields" id="packet" aria-live="polite"></dl>
     </section>
+    <section class="card" id="writing" aria-labelledby="writing-title" hidden>
+      <h2 id="writing-title">직접 설명하기</h2>
+      <p>먼저 말하거나 메모한 뒤, 각 문항을 열어 답안 기준과 비교하세요.</p>
+      <div id="drills"></div>
+    </section>
     <section class="card" aria-labelledby="quiz-title">
       <h2 id="quiz-title">회상 퀴즈</h2>
+      <p id="question-count"></p>
       <form id="quiz"><div id="questions"></div><button class="primary" type="submit">채점</button></form>
       <section id="result" hidden>
         <p id="score" role="status"></p><ul id="feedback"></ul>

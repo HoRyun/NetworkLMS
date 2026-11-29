@@ -7,11 +7,35 @@ const create = (tag, content) => {
   return node;
 };
 
-function showLesson({ lessons, terms }) {
-  const selected = new URLSearchParams(location.hash.slice(1)).get('lesson') ??
-    new URLSearchParams(location.search).get('lesson');
+const sessionLabels = { am: '출근', pm: '퇴근' };
+const plans = {
+  am: [[12, '핵심 개념을 읽고 계층·필드를 메모'], [8, '예제 풀이를 가리고 결과를 먼저 예측'], [10, '직접 설명하기 세 문항을 풀고 답안 기준과 비교'], [10, '퀴즈와 기술 영어를 확인하고 오답의 근거를 기록']],
+  pm: [[6, '아침 개념을 자료 없이 말하거나 적기'], [10, '새 상황의 증거와 예제 풀이를 비교'], [12, '직접 설명하기 세 문항에서 판단 근거를 작성'], [12, '퀴즈를 풀고 다음 회차에 다시 볼 오답을 기록']],
+};
+
+function reveal(label, ...paragraphs) {
+  const details = create('details');
+  details.append(create('summary', label), ...paragraphs.map((text) => create('p', text)));
+  return details;
+}
+
+function showLesson({ lessons, terms }, commute) {
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const selected = fragment.get('lesson') ?? query.get('lesson');
   const lesson = lessons.find(([id]) => id === selected) ?? lessons[0];
-  const [id, , session, title, objective, concepts, activity, vocabulary, questions] = lesson;
+  const [id, , schedule, baseTitle, baseObjective, concepts, activity, baseVocabulary, baseQuestions] = lesson;
+  const weekday = commute?.sessions[id];
+  const slot = (fragment.get('session') ?? query.get('session')) === 'pm' ? 'pm' : 'am';
+  const content = weekday?.[slot];
+  const sessionName = content ? sessionLabels[slot] : schedule.split(' · ')[0];
+  const title = content?.title ?? baseTitle;
+  const questions = content ? [
+    baseQuestions[slot === 'am' ? 0 : 1],
+    ...content.quiz.map(([skill, prompt, options, expected, explanation], index) => [
+      id.toUpperCase() + '-' + slot.toUpperCase() + '-Q' + (index + 2), skill, prompt, options.split('|'), expected, explanation,
+    ]),
+  ] : baseQuestions;
 
   element('days').replaceChildren(...lessons.map(([dayId, label, , name]) => {
     const link = create('a', label);
@@ -20,21 +44,51 @@ function showLesson({ lessons, terms }) {
     if (dayId === id) link.setAttribute('aria-current', 'page');
     return link;
   }));
-  element('session').textContent = session;
+  const sessions = element('sessions');
+  sessions.hidden = !weekday;
+  sessions.replaceChildren(...(weekday ? Object.entries(sessionLabels).map(([key, label]) => {
+    const link = create('a', label + ' 40분');
+    link.href = '#lesson=' + encodeURIComponent(id) + '&session=' + key;
+    if (key === slot) link.setAttribute('aria-current', 'page');
+    return link;
+  }) : []));
+  element('session').textContent = content ? sessionName + ' · 40분' : schedule;
   element('lesson-title').textContent = title;
-  element('objective').textContent = objective;
-  element('concepts').replaceChildren(...concepts.map((text) => create('li', text)));
+  element('objective').textContent = content?.objective ?? baseObjective;
+  if (content) {
+    element('concepts').replaceChildren(...content.notes.map(([heading, body]) => {
+      const section = create('div');
+      section.className = 'concept';
+      section.append(create('h4', heading), create('p', body));
+      return section;
+    }));
+  } else {
+    const list = create('ul');
+    list.append(...concepts.map((text) => create('li', text)));
+    element('concepts').replaceChildren(list);
+  }
+  element('activity-section').hidden = Boolean(content) && id !== 'w01-d05';
+  element('activity').hidden = Boolean(content);
   element('activity').textContent = activity;
   element('capture').hidden = !['w01-d05', 'w01-d06', 'w01-review'].includes(id);
 
-  element('english').replaceChildren(...vocabulary.map((term) => {
-    const [meaning, example] = terms[term];
-    const details = create('details');
-    details.append(create('summary', term), create('p', meaning), create('p', example));
+  for (const section of ['plan-section', 'example-section', 'writing']) element(section).hidden = !content;
+  if (content) {
+    element('plan').replaceChildren(...plans[slot].map(([minutes, task]) => create('li', minutes + '분 · ' + task)));
+    const [scenario, ...steps] = content.example;
+    element('example-case').textContent = scenario;
+    element('example-steps').replaceChildren(...steps.map((step) => create('li', step)));
+    element('drills').replaceChildren(...content.drills.map(([prompt, answer], index) => reveal((index + 1) + '. ' + prompt, answer)));
+  }
+
+  element('english').replaceChildren(...(content?.vocabulary ?? baseVocabulary).map((term) => {
+    const [meaning, example] = commute?.terms[term] ?? terms[term];
+    const details = reveal(term, meaning, example);
     details.lastChild.lang = 'en';
     return details;
   }));
 
+  element('question-count').textContent = questions.length + '문항 · 채점 후 각 답의 근거를 확인할 수 있습니다.';
   element('questions').replaceChildren(...questions.map(([questionId, , prompt, options]) => {
     const field = create('fieldset');
     field.append(create('legend', prompt));
@@ -66,13 +120,14 @@ function showLesson({ lessons, terms }) {
     const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
     const weak = [...new Set(rows.filter((row) => !row.correct).map((row) => row.skill))];
     element('score').textContent = `${correctCount}/${rows.length} 정답 · ${score}%`;
-    element('feedback').replaceChildren(...rows.map((row) => create('li',
-      `${row.correct ? '정답' : '오답'} · ${row.explanation}`)));
+    element('feedback').replaceChildren(...rows.map((row, index) => create('li',
+      `${index + 1}번 ${row.correct ? '정답' : '오답'} · 내 답: ${row.answer} · ${row.explanation}`)));
     element('record').value = [
       'Academy 학습 결과 저장', `Week: Week 01 · Lesson: ${id}`, `Date (Asia/Seoul): ${date}`,
       `Topic: ${title}`, `Quiz Score: ${score}`, `Weak Points: ${weak.join(', ') || '없음'}`,
       ...rows.map((row) => `${row.questionId} ${row.correct ? '정답' : '오답'} · 선택: ${row.answer}`),
-      'Session (출근/퇴근/주말 실습/주간 복습): ', 'Actual Minutes: ', 'Understanding Level (1–4): ',
+      `Session: ${sessionName}`, `Planned Minutes: ${content ? 40 : id === 'w01-d06' ? 150 : 90}`,
+      'Actual Minutes: ', 'Understanding Level (1–4): ',
       '실습 증거 또는 질문: ',
     ].join('\n');
     element('copy-status').textContent = '';
@@ -125,9 +180,9 @@ function showPacket() {
 }
 
 if (window.academyWeek) {
-  showLesson(window.academyWeek);
+  showLesson(window.academyWeek, window.academyCommute);
   window.addEventListener('hashchange', () => {
-    if (location.hash !== '#lesson') showLesson(window.academyWeek);
+    if (location.hash === '' || location.hash.startsWith('#lesson=')) showLesson(window.academyWeek, window.academyCommute);
   });
   showPacket();
 } else {
