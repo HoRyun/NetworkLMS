@@ -41,10 +41,12 @@ ${script ? `<script nonce="${nonce}">${script}</script>` : ''}
   });
 }
 
-function loginSetupPage(missing) {
+function loginSetupPage(missing, versionId) {
   const names = missing.map((name) => '<li><code>' + name + '</code></li>').join('');
-  return savePage(`<p>운영 Worker에서 다음 설정값을 읽지 못했습니다.</p><ul>${names}</ul>
+  const page = savePage(`<p>운영 Worker에서 다음 설정값을 읽지 못했습니다.</p><ul>${names}</ul>
     <p>networklms → Settings → Variables and Secrets → Production에서 위 항목을 확인해 주세요.</p>`, undefined, 503);
+  if (versionId) page.headers.set('X-NetworkLMS-Version', versionId);
+  return page;
 }
 
 function loginPage(status = 200, message = '') {
@@ -171,7 +173,7 @@ export default {
 
       if (['/save', GITHUB_LOGIN_PATH, GITHUB_CALLBACK_PATH].includes(url.pathname)) {
         if (request.method !== 'GET') return json({ error: '로그인 요청 방식이 올바르지 않습니다.' }, 405);
-        if (credentials.missing.length) return loginSetupPage(credentials.missing);
+        if (credentials.missing.length) return loginSetupPage(credentials.missing, env.CF_VERSION_METADATA?.id);
         if (url.pathname === '/save') {
           return hasGithubSession(request, credentials) ? bridgePage(new URL(env.ACADEMY_URL).origin) : loginPage();
         }

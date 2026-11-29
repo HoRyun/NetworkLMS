@@ -16,6 +16,7 @@ const writers = new Map();
 const calls = [];
 let failUpdate = false;
 const env = {
+  CF_VERSION_METADATA: { id: 'mock-worker-version' },
   NOTION_TOKEN: 'mock-notion-token',
   NOTION_DATA_SOURCE_ID: sourceId,
   GITHUB_CLIENT_ID: clientId,
@@ -101,6 +102,7 @@ const loginRequest = new Request(workerOrigin + '/save');
 const unconfigured = await worker.fetch(loginRequest, { ...env, GITHUB_CLIENT_SECRET: '' });
 assert.equal(unconfigured.status, 503);
 assert.match(unconfigured.headers.get('Content-Type'), /^text\/html/);
+assert.equal(unconfigured.headers.get('X-NetworkLMS-Version'), 'mock-worker-version');
 const unconfiguredHtml = await unconfigured.text();
 assert.match(unconfiguredHtml, /GITHUB_CLIENT_SECRET/);
 assert.doesNotMatch(unconfiguredHtml, /GITHUB_CLIENT_ID/);
