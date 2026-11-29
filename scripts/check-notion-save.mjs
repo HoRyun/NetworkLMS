@@ -31,6 +31,7 @@ const env = {
 };
 
 globalThis.fetch = async (url, options) => {
+  assert.equal(options.redirect, 'manual');
   if (url === 'https://github.com/login/oauth/access_token') {
     githubCalls.push('exchange');
     assert.equal(options.method, 'POST');

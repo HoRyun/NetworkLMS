@@ -18,7 +18,7 @@ async function requestNotion(token, path, method, body) {
       'Content-Type': 'application/json',
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(8000),
   });
   if (response.status === 429) throw new SaveError(503, 'Notion 요청이 많습니다. 잠시 뒤 다시 저장해 주세요.');

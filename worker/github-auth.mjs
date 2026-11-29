@@ -99,7 +99,7 @@ export async function completeGithubLogin(request, url, { clientId, clientSecret
       redirect_uri: callbackUrl(url.origin),
       code_verifier: pending[1],
     }),
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(8000),
   });
   const token = exchange.ok && (await exchange.json()).access_token;
@@ -110,7 +110,7 @@ export async function completeGithubLogin(request, url, { clientId, clientSecret
       Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json',
       'User-Agent': 'NetworkLMS', 'X-GitHub-Api-Version': '2026-03-10',
     },
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(8000),
   });
   if (!profile.ok) throw new GitHubLoginError(502, 'GitHub 계정 정보를 확인하지 못했습니다.');
