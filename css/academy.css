@@ -74,3 +74,6 @@ button.chat-question-shortcut { display: flex; width: 100%; min-height: 64px; ga
 .chat-question-panel > summary::-webkit-details-marker { display: none; }
 .chat-question-panel > summary::after { content: '⌄'; margin-inline-start: auto; font-size: 1.25rem; }
 .chat-question-panel[open] > summary::after { transform: rotate(180deg); }
+
+#chat-history-scope { display: block; width: 100%; min-height: 44px; border: 1px solid #afc4cd; border-radius: .55rem; background: white; color: inherit; font: inherit; padding: .45rem; margin: .4rem 0 .7rem; }
+#chat-history label { display: block; }
