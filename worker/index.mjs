@@ -41,12 +41,13 @@ ${script ? `<script nonce="${nonce}">${script}</script>` : ''}
   });
 }
 
+function loginSetupPage(missing) {
+  const names = missing.map((name) => '<li><code>' + name + '</code></li>').join('');
+  return savePage(`<p>운영 Worker에서 다음 설정값을 읽지 못했습니다.</p><ul>${names}</ul>
+    <p>networklms → Settings → Variables and Secrets → Production에서 위 항목을 확인해 주세요.</p>`, undefined, 503);
+}
+
 function loginPage(status = 200, message = '') {
-  if (status === 503) {
-    return savePage(`<p>Cloudflare에 GitHub 로그인 연결을 설정해야 합니다.</p>
-      <p>Worker의 Settings → Variables and Secrets에
-      <code>GITHUB_CLIENT_ID</code>와 <code>GITHUB_CLIENT_SECRET</code>를 등록하고 Deploy를 누르세요.</p>`, undefined, status);
-  }
   return savePage(`${message ? '<p role="alert">' + message + '</p>' : ''}
     <p>학습 기록을 저장하려면 HoRyun 계정으로 로그인하세요.</p>
     <a class="login" href="${GITHUB_LOGIN_PATH}">GitHub로 로그인</a>`, undefined, status);
@@ -170,7 +171,7 @@ export default {
 
       if (['/save', GITHUB_LOGIN_PATH, GITHUB_CALLBACK_PATH].includes(url.pathname)) {
         if (request.method !== 'GET') return json({ error: '로그인 요청 방식이 올바르지 않습니다.' }, 405);
-        if (!credentials) return loginPage(503);
+        if (credentials.missing.length) return loginSetupPage(credentials.missing);
         if (url.pathname === '/save') {
           return hasGithubSession(request, credentials) ? bridgePage(new URL(env.ACADEMY_URL).origin) : loginPage();
         }
@@ -186,7 +187,9 @@ export default {
       if (url.pathname !== '/api/learning-log') return json({ error: '저장 주소를 찾을 수 없습니다.' }, 404);
       if (request.method !== 'POST') return json({ error: '저장 요청 방식이 올바르지 않습니다.' }, 405);
       if (request.headers.get('Origin') !== url.origin) return json({ error: '저장 요청 출처가 올바르지 않습니다.' }, 403);
-      if (!credentials) return json({ error: 'GitHub 로그인 연결을 설정해 주세요.' }, 503);
+      if (credentials.missing.length) {
+        return json({ error: 'GitHub 로그인 연결을 설정해 주세요.', missing: credentials.missing }, 503);
+      }
       if (!hasGithubSession(request, credentials)) return json({ error: '저장 창에서 GitHub로 로그인해 주세요.' }, 401);
       if (!env.NOTION_TOKEN || !/^[0-9a-f-]{36}$/i.test(env.NOTION_DATA_SOURCE_ID ?? '')) {
         return json({ error: 'Notion 연동 설정이 필요합니다.' }, 503);

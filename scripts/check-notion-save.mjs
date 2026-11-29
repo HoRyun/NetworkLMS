@@ -101,7 +101,10 @@ const loginRequest = new Request(workerOrigin + '/save');
 const unconfigured = await worker.fetch(loginRequest, { ...env, GITHUB_CLIENT_SECRET: '' });
 assert.equal(unconfigured.status, 503);
 assert.match(unconfigured.headers.get('Content-Type'), /^text\/html/);
-assert.match(await unconfigured.text(), /GITHUB_CLIENT_SECRET/);
+const unconfiguredHtml = await unconfigured.text();
+assert.match(unconfiguredHtml, /GITHUB_CLIENT_SECRET/);
+assert.doesNotMatch(unconfiguredHtml, /GITHUB_CLIENT_ID/);
+assert.doesNotMatch(unconfiguredHtml, new RegExp(clientId));
 assert.equal((await worker.fetch(new Request(workerOrigin.replace('https:', 'http:') + '/save'), env)).status, 403);
 
 const form = await worker.fetch(loginRequest, env);

@@ -21,7 +21,10 @@ export class GitHubLoginError extends Error {
 export function githubCredentials(env) {
   const clientId = env.GITHUB_CLIENT_ID?.trim();
   const clientSecret = env.GITHUB_CLIENT_SECRET?.trim();
-  return clientId && clientSecret ? { clientId, clientSecret } : null;
+  const missing = [];
+  if (!clientId) missing.push('GITHUB_CLIENT_ID');
+  if (!clientSecret) missing.push('GITHUB_CLIENT_SECRET');
+  return { clientId, clientSecret, missing };
 }
 
 const unixTime = () => Math.floor(Date.now() / 1000);
