@@ -14,5 +14,6 @@ jobs:
         with:
           node-version: '22'
       - run: node --check js/gemini-panel.js
+      - run: node scripts/check-chat-question.mjs
       - run: node scripts/check-notion-save.mjs
       - run: node scripts/check-learning-quality.mjs

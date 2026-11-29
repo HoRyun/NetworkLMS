@@ -50,6 +50,10 @@ function showLesson({ lessons, terms }, commute) {
   element('session').textContent = content ? sessionName + ' · 40분' : schedule;
   element('lesson-title').textContent = title;
   element('objective').textContent = content?.objective ?? baseObjective;
+  window.academyChatQuestion?.setLesson({
+    week: 'Week 01', id, slot: recordSlot, session: sessionName, title,
+    objective: content?.objective ?? baseObjective,
+  });
   if (content) {
     element('concepts').replaceChildren(...content.notes.map(([heading, body]) => {
       const section = create('div');

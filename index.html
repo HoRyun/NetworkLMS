@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Network &amp; Security Engineering Academy</title>
   <meta name="academy-notion-worker" content="https://networklms.ghfusdl7201.workers.dev">
-  <link rel="stylesheet" href="css/academy.css?v=5">
+  <link rel="stylesheet" href="css/academy.css?v=6">
   <link rel="stylesheet" href="css/dashboard.css?v=7">
   <script src="data/week-01.js?v=2" defer></script>
   <script src="data/week-01-commute.js?v=3" defer></script>
@@ -14,8 +14,8 @@
   <script src="js/quality.js?v=7" defer></script>
   <script src="js/network-quiz.js" defer></script>
   <script src="js/notion-save.js?v=2" defer></script>
-  <script src="js/gemini-panel.js?v=2" defer></script>
-  <script src="js/academy.js?v=8" defer></script>
+  <script src="js/chat-question.js?v=1" defer></script>
+  <script src="js/academy.js?v=9" defer></script>
   <script src="data/week-01-english.js?v=3" defer></script>
   <script src="data/certification.js?v=5" defer></script>
   <script src="js/dashboard.js?v=6" defer></script>
@@ -63,17 +63,33 @@
       <p id="objective"></p>
       <section id="plan-section" aria-labelledby="plan-heading" hidden><h3 id="plan-heading">40분 학습 순서</h3><ol id="plan"></ol></section>
       <section aria-labelledby="concept-heading"><h3 id="concept-heading">핵심 개념</h3><div id="concepts"></div></section>
-      <details class="gemini-panel" id="gemini-panel" hidden>
-        <summary>Gemini에 질문하기</summary>
-        <form id="gemini-form">
-          <label for="gemini-question">질문</label>
-          <p class="meta" id="gemini-hint">질문과 현재 수업 제목이 Google Gemini에 전송됩니다. 업무 정보나 인증 정보는 빼고 질문하세요.</p>
-          <textarea id="gemini-question" rows="3" maxlength="1500" aria-describedby="gemini-hint"
-            placeholder="예를 들어 스위치는 목적지 MAC 주소를 모를 때 어떻게 보내나요?" required></textarea>
-          <button class="primary" type="submit">질문 보내기</button>
+      <details class="chat-question-panel" id="chat-question-panel">
+        <summary>ChatGPT에 질문하기</summary>
+        <p class="meta" id="chat-question-hint">질문을 입력하면 현재 수업의 문맥을 포함한 프롬프트가 생성됩니다. 복사한 뒤 ChatGPT에서 붙여 넣고 전송하세요. 업무 정보와 인증 정보는 입력하지 마세요.</p>
+        <form id="chat-question-form">
+          <label for="chat-question">질문</label>
+          <textarea id="chat-question" rows="3" maxlength="1500" aria-describedby="chat-question-hint" placeholder="예: ARP는 왜 필요한가요?" required></textarea>
+          <label for="chat-prompt">자동 생성된 프롬프트</label>
+          <textarea id="chat-prompt" rows="5" readonly></textarea>
+          <div class="chat-question-actions">
+            <button id="chat-copy" class="primary" type="submit" disabled>1. 프롬프트 복사</button>
+            <a id="chat-open" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기</a>
+          </div>
         </form>
-        <p id="gemini-status" role="status"></p>
-        <div id="gemini-answer" class="gemini-answer" aria-label="Gemini 답변" hidden></div>
+        <p id="chat-question-status" role="status"></p>
+        <details class="chat-project-settings">
+          <summary>NetworkLMS 프로젝트 바로가기 설정</summary>
+          <form id="chat-project-form">
+            <label for="chat-project-url">내 ChatGPT 프로젝트 링크</label>
+            <input id="chat-project-url" type="url" placeholder="https://chatgpt.com/g/g-p-…/project" autocomplete="off" spellcheck="false">
+            <div class="chat-question-actions">
+              <button type="submit">링크 저장</button>
+              <button id="chat-project-reset" type="button">초기화</button>
+            </div>
+          </form>
+          <p class="meta">프로젝트 링크는 이 브라우저에만 저장됩니다. 모바일 앱 또는 웹으로 열릴 수 있으며, 질문은 자동 전송되지 않습니다.</p>
+          <p id="chat-project-status" role="status"></p>
+        </details>
       </details>
       <section id="activity-section" aria-labelledby="action-heading"><h3 id="action-heading">실습 자료</h3><p id="activity"></p><a id="capture" href="labs/week-01-ping.pcap" download hidden>합성 ping 캡처 다운로드 (.pcap)</a></section>
       <section id="example-section" aria-labelledby="example-heading" hidden><h3 id="example-heading">예제와 풀이 흐름</h3><p id="example-case"></p><ol id="example-steps"></ol></section>

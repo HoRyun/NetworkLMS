@@ -50,3 +50,14 @@ footer { padding: .4rem 0 2rem; }
 .gemini-panel form { margin-block-start: .75rem; }
 .gemini-panel p:empty { display: none; }
 .gemini-answer { margin-block-start: .75rem; padding: .75rem; background: #f2f6f8; border-radius: .4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.chat-question-panel { margin-block: 1rem; border: 1px solid #afc4cd; border-radius: .55rem; padding: .75rem 1rem; }
+.chat-question-panel summary { color: #12536b; font-weight: 650; }
+.chat-question-panel form { margin-block-start: .75rem; }
+.chat-question-panel p:empty { display: none; }
+.chat-question-panel textarea[readonly] { background: #f2f6f8; color: inherit; }
+.chat-question-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .5rem; }
+.chat-question-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .38rem .8rem; border: 1px solid #afc4cd; border-radius: .55rem; text-decoration: none; color: #12536b; }
+.chat-question-actions button:disabled { opacity: .55; cursor: default; }
+.chat-project-settings { margin-top: .75rem; border-top: 1px solid #d7e2e8; border-bottom: 0; }
+.chat-project-settings input { width: 100%; min-width: 0; min-height: 44px; padding: .5rem; margin-block: .4rem; border: 1px solid #afc4cd; border-radius: .55rem; font: inherit; }
