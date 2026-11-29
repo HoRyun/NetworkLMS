@@ -78,35 +78,136 @@
     return item;
   }
 
+  function icon(kind) {
+    const item = node('span', undefined, 'icon i-' + kind);
+    item.setAttribute('aria-hidden', 'true');
+    return item;
+  }
+
+  const categoryIcons = { home: 'home', topics: 'layers', vocabulary: 'book', english: 'type', review: 'clock' };
+
   function lead(track) {
-    const heading = node('section', undefined, 'dashboard-lead');
-    const copy = node('div');
-    if (track === 'network') {
-      copy.append(node('h1', '네트워크 엔지니어 (CCNA)'),
-        node('p', 'Cisco Certified Network Associate · Week 01 네트워크 계층과 데이터 전달'));
-      heading.append(copy, link(...currentLesson()));
-    } else {
-      copy.append(node('h1', '정보처리기사'), node('p', '실기 집중 · Week 17–20 · 2027.03.22–04.18'));
-      heading.append(copy);
-    }
+    const heading = node('header', undefined, 'dashboard-lead');
+    heading.append(node('h1', track === 'network' ? '네트워크 학습 대시보드' : '정보처리기사 학습 대시보드'),
+      node('p', track === 'network' ? 'CCNA · Cisco Certified Network Associate' : '실기 집중 과정 · 2027.03.22 – 04.18'));
     return heading;
   }
 
   function categoryMenu(track, view) {
     const nav = node('nav', undefined, 'category-menu');
     nav.setAttribute('aria-label', '학습 방식');
-    nav.append(...categories.map(([id, name]) => link(name, route(id, track), id === view)));
+    nav.append(...[['home', '전체'], ...categories].map(([id, name]) => link(name, route(id, track), id === view)));
     return nav;
   }
 
-  function overview(track) {
-    const grid = node('div', undefined, 'learning-grid');
-    for (const [id, name, description] of categories) {
-      const tile = link('', route(id, track));
-      tile.className = 'learning-tile';
-      tile.append(node('h2', name), node('p', description), node('span', '열기'));
-      grid.append(tile);
+  function duration(minutes) {
+    const hours = Math.floor(minutes / 60);
+    return (hours ? hours + '시간' : '') + (minutes % 60 ? (hours ? ' ' : '') + minutes % 60 + '분' : '');
+  }
+
+  function statistics() {
+    const daily = window.academyWeek.lessons.map(([, label, schedule]) => ({
+      day: label.split(' ')[0],
+      minutes: [...schedule.matchAll(/(\d+)분/g)].reduce((sum, match) => sum + Number(match[1]), 0),
+    }));
+    const amounts = [daily.slice(0, 5).reduce((sum, d) => sum + d.minutes, 0), daily[5].minutes, daily[6].minutes];
+    const sum = amounts.reduce((a, b) => a + b, 0);
+    const panel = node('aside', undefined, 'statistics');
+    panel.setAttribute('aria-label', 'Week 01 학습 계획 통계');
+    const plan = node('section', undefined, 'stat-card');
+    plan.append(node('h2', '주간 학습 계획'));
+    const ring = node('div', undefined, 'ring');
+    ring.style.setProperty('--p1', (amounts[0] / sum * 100) + '%');
+    ring.style.setProperty('--p2', ((amounts[0] + amounts[1]) / sum * 100) + '%');
+    const center = node('div', undefined, 'ring-center');
+    center.append(node('strong', String(sum)), node('span', '분 계획'));
+    ring.append(center);
+    const legend = node('ul', undefined, 'legend');
+    ['출퇴근', '주말 실습', '주간 복습'].forEach((label, i) => {
+      const row = node('li');
+      row.append(node('span', label), node('strong', amounts[i] + '분'));
+      legend.append(row);
+    });
+    plan.append(ring, legend);
+    const timeline = node('section', undefined, 'stat-card daily-chart');
+    timeline.append(node('h2', '요일별 학습량'));
+    const chart = node('ul', undefined, 'bars');
+    const max = Math.max(...daily.map(d => d.minutes));
+    daily.forEach(({ day, minutes }) => {
+      const bar = node('li');
+      bar.setAttribute('aria-label', day + '요일 ' + minutes + '분');
+      const column = node('i');
+      column.style.setProperty('--height', (minutes / max * 100) + '%');
+      bar.title = day + '요일 ' + minutes + '분';
+      bar.append(column, node('span', day));
+      chart.append(bar);
+    });
+    timeline.append(chart, node('p', '한 주 계획 · ' + duration(sum)));
+    panel.append(plan, timeline);
+    return panel;
+  }
+
+  function studyList(track) {
+    const panel = node('section', undefined, 'syllabus');
+    const heading = node('div', undefined, 'section-caption');
+    heading.append(node('h2', track === 'network' ? '이번 주 학습' : '실기 학습 계획'),
+      node('span', track === 'network' ? 'Week 01' : 'Week 17–20'));
+    panel.append(heading);
+    const lessons = window.academyWeek.lessons;
+    const entries = track === 'network' ? weekTopics : certificationSections.topics[1].map(line => line.split(' · '));
+    entries.forEach(([name, note], index) => {
+      const item = node('details', undefined, 'unit');
+      item.open = index === 0;
+      const summary = node('summary');
+      const num = node('span', String(index + 1).padStart(2, '0'), 'unit-number');
+      num.setAttribute('aria-hidden', 'true');
+      const week = track === 'network' ? lessons[index][1] : name;
+      summary.append(num, node('span', track === 'network' ? name : note, 'unit-name'),
+        node('span', week, 'unit-tag'), icon('chevron'));
+      const body = node('div', undefined, 'unit-body');
+      if (track === 'network') {
+        const [id, , , , goal] = lessons[index];
+        body.append(node('p', goal));
+        const pair = node('div', undefined, 'commute-pair');
+        for (const [slot, label] of [['am', '출근'], ['pm', '퇴근']]) {
+          const action = link('', lesson(id, slot));
+          action.append(node('small', label + ' · 40분'), node('strong', window.academyCommute.sessions[id][slot].title));
+          pair.append(action);
+        }
+        body.append(pair);
+      } else {
+        body.append(node('p', name + ' 예정 학습 · ' + note), link('계획 자세히 보기', route('topics', track)));
+      }
+      item.append(summary, body);
+      panel.append(item);
+    });
+    return panel;
+  }
+
+  function shortcuts(track) {
+    const panel = node('aside', undefined, 'resources');
+    panel.append(node('h2', track === 'network' ? '학습 바로가기' : '과정별 준비'));
+    const network = [
+      ['vocabulary', '영어 단어장', '약어와 용어', 'book', route('vocabulary', track)],
+      ['english', '문제 의도 해석', 'CCNA 영어 연습', 'type', route('english', track)],
+      ['lab', '패킷 분석 실습', 'Wireshark · 토요일', 'pulse', lesson('w01-d06')],
+      ['review', '오답·주간 복습', '회상과 재풀이', 'clock', route('review', track)],
+    ];
+    const items = track === 'network' ? network : categories.map(([id, title]) =>
+      [id, title, '예정 학습 범위', categoryIcons[id], route(id, track)]);
+    for (const [id, title, description, symbol, href] of items) {
+      const button = link('', href);
+      button.className = 'resource r-' + id;
+      button.append(icon(symbol), node('strong', title), node('small', description));
+      panel.append(button);
     }
+    return panel;
+  }
+
+  function overview(track) {
+    const grid = node('div', undefined, track === 'network' ? 'overview' : 'overview certification');
+    if (track === 'network') grid.append(statistics());
+    grid.append(studyList(track), shortcuts(track));
     return grid;
   }
 
@@ -248,36 +349,69 @@
   const target = document.getElementById('dashboard-content');
   const trackLinks = document.getElementById('track-links');
 
-  function render() {
+  const sidebar = document.querySelector('.rail');
+  const toggle = document.getElementById('nav-toggle');
+  function setMenu(open) {
+    sidebar.classList.toggle('expanded', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  sidebar.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  sidebar.addEventListener('click', event => {
+    if (event.target.closest('a')) setMenu(false);
+  });
+
+  function render(event) {
     if (location.hash === '#main') return;
     const url = new URL(location.href);
     const params = new URLSearchParams(url.hash.slice(1));
     const launchLesson = params.has('lesson') || (!params.has('view') && url.searchParams.has('lesson'));
-    Lesson.hidden = launchLesson === false;
+    Lesson.hidden = !launchLesson;
     Dashboard.hidden = launchLesson;
-    document.getElementById('home-link').toggleAttribute('aria-current', !launchLesson);
-    document.getElementById('week-link').toggleAttribute('aria-current', launchLesson);
-    const activeLink = document.getElementById(launchLesson ? 'week-link' : 'home-link');
-    activeLink.setAttribute('aria-current', 'page');
-    if (launchLesson) return;
-
-    const track = params.get('track') === 'certification' ? 'certification' : 'network';
+    const track = !launchLesson && params.get('track') === 'certification' ? 'certification' : 'network';
     const candidate = params.get('view');
     const view = categories.some(([id]) => candidate === id) ? candidate : 'home';
-    trackLinks.replaceChildren(...Object.entries(tracks).map(([key, { title, detail }]) => {
-      const item = link(title, route(view, key), key === track);
-      item.append(node('span', detail));
+    document.getElementById('crumb').textContent = launchLesson ? 'Week 01 수업' : tracks[track].title;
+    const current = currentLesson();
+    const weekLink = document.getElementById('week-link');
+    weekLink.textContent = current[0];
+    weekLink.href = current[1];
+    trackLinks.replaceChildren(...Object.entries(tracks).map(([key, { title }]) => {
+      const item = link('', route(view, key), key === track);
+      const label = node('span', title);
+      item.append(icon(key === 'network' ? 'network' : 'certificate'), label);
       return item;
     }));
-    target.replaceChildren(lead(track), categoryMenu(track, view));
-    if (view === 'home') {
-      target.append(overview(track));
-    } else if (track === 'certification') {
-      const [title, outline] = certificationSections[view];
-      target.append(card(title, node('p', '커리큘럼에서 예정된 학습 항목입니다.'), bullet(outline)));
-    } else {
-      const section = { topics: concepts, vocabulary, english, review: () => review(params) }[view];
-      target.append(...section());
+    const menu = document.getElementById('rail-shortcuts');
+    menu.replaceChildren(...[['home', '대시보드'], ...categories].map(([id, name]) => {
+      const item = link('', route(id, track), !launchLesson && id === view);
+      item.append(icon(categoryIcons[id]), node('span', name));
+      return item;
+    }));
+    if (!launchLesson) {
+      target.replaceChildren(lead(track), categoryMenu(track, view));
+      if (view === 'home') {
+        target.append(overview(track));
+      } else {
+        const inner = node('div', undefined, 'section-page');
+        if (track === 'certification') {
+          const [title, outline] = certificationSections[view];
+          inner.append(card(title, node('p', '커리큘럼에서 예정된 학습 항목입니다.'), bullet(outline)));
+        } else {
+          const section = { topics: concepts, vocabulary, english, review: () => review(params) }[view];
+          inner.append(...section());
+        }
+        target.append(inner);
+      }
+    }
+    if (event) {
+      document.getElementById('main').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
     }
   }
 
