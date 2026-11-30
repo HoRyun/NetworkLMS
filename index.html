@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Network &amp; Security Engineering Academy</title>
   <meta name="academy-notion-worker" content="https://networklms.ghfusdl7201.workers.dev">
-  <link rel="stylesheet" href="css/academy.css?v=7">
+  <link rel="stylesheet" href="css/academy.css?v=8">
   <link rel="stylesheet" href="css/dashboard.css?v=7">
   <script src="data/week-01.js?v=2" defer></script>
   <script src="data/week-01-commute.js?v=3" defer></script>
@@ -14,7 +14,7 @@
   <script src="js/quality.js?v=7" defer></script>
   <script src="js/network-quiz.js" defer></script>
   <script src="js/notion-save.js?v=2" defer></script>
-  <script src="js/chat-question.js?v=2" defer></script>
+  <script src="js/chat-question.js?v=3" defer></script>
   <script src="js/academy.js?v=9" defer></script>
   <script src="data/week-01-english.js?v=3" defer></script>
   <script src="data/certification.js?v=5" defer></script>
@@ -70,7 +70,7 @@
       <section aria-labelledby="concept-heading"><h3 id="concept-heading">핵심 개념</h3><div id="concepts"></div></section>
       <details class="chat-question-panel" id="chat-question-panel">
         <summary><span class="chat-service-icon" aria-hidden="true"></span><span>ChatGPT에 질문하기</span></summary>
-        <p class="meta" id="chat-question-hint">질문을 입력하면 현재 수업의 문맥을 포함한 프롬프트가 생성됩니다. 복사한 뒤 ChatGPT에서 붙여 넣고 전송하세요. 업무 정보와 인증 정보는 입력하지 마세요.</p>
+        <p class="meta" id="chat-question-hint">현재 수업 문맥과 짧은 답변·Notion 질문 기록 요청이 자동으로 포함됩니다. 복사한 뒤 ChatGPT에 붙여 넣고 전송하세요. 업무 정보, 개인정보와 인증 정보는 입력하지 마세요.</p>
         <form id="chat-question-form">
           <label for="chat-question">질문</label>
           <textarea id="chat-question" rows="3" maxlength="1500" aria-describedby="chat-question-hint" placeholder="예: ARP는 왜 필요한가요?" required></textarea>
@@ -82,6 +82,20 @@
           </div>
         </form>
         <p id="chat-question-status" role="status"></p>
+        <details class="chat-project-settings" id="chat-history">
+          <summary>학습로그 불러오기</summary>
+          <p class="meta">Notion에 저장된 실제 질문과 답변, 퀴즈 기록을 ChatGPT에서 조회합니다. 새 기록은 만들지 않습니다.</p>
+          <label for="chat-history-scope">조회 범위</label>
+          <select id="chat-history-scope">
+            <option value="week">현재 주차</option>
+            <option value="topic">현재 수업 주제</option>
+          </select>
+          <label for="chat-history-prompt">조회 프롬프트</label>
+          <textarea id="chat-history-prompt" rows="4" readonly></textarea>
+          <button id="chat-history-copy" type="button">조회 프롬프트 복사</button>
+          <p id="chat-history-status" role="status"></p>
+          <p class="meta">복사 후 위의 ChatGPT 열기 버튼을 이용하세요. 다른 주차나 ARP 같은 기술 키워드는 채팅에서 직접 요청할 수 있습니다.</p>
+        </details>
         <details class="chat-project-settings">
           <summary>NetworkLMS 프로젝트 바로가기 설정</summary>
           <form id="chat-project-form">
