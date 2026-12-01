@@ -10,8 +10,7 @@
   };
   const categories = [
     ['topics', '개념 공부', '주제별 개념과 적용 실습'],
-    ['vocabulary', '용어 공부', '약어, 풀네임과 문맥에서의 뜻'],
-    ['english', '영어 공부', '영어 지문이 요구하는 답의 형식 읽기'],
+    ['english', '영어 공부', '영어 단어 · 영어 지문'],
     ['review', '오답·복습', '주간 복습, 개인 오답과 학습 기록'],
   ];
   const weekTopics = [
@@ -237,12 +236,9 @@
   function certificationLesson(unit) {
     const headings = card(unit.title, node('p', unit.date + ' · ' + unit.minutes + '분 · 자체 연습 자료'));
     headings.append(link('Week 01 회차 목록', route('topics', 'certification')));
-    const extra = card('출처와 추가 연습');
-    const practice = window.academyQuality?.mount(extra.appendChild(node('div')), {
-      track: 'certification', key: unit.id, title: unit.title,
-    });
+    const extra = card('공식 출처');const source=window.academyQuality?.sources('certification',unit.id);if(source)extra.append(source);
     const mastery = node('section', undefined, 'mastery-panel');
-    window.academyMastery?.mount(mastery,{id:'cert',slot:unit.id,title:unit.title,drills:unit.questions.map(([q,a,e])=>[q,a+' · '+e])});
+
     const notes = card('기존 개념과 코드 추적');
     unit.notes.forEach(([title, body]) => notes.append(node('h3', title), node('p', body)));
     if (unit.example) {
@@ -271,8 +267,8 @@
     status.setAttribute('role', 'status');
     const normalize = value => value.trim().replace(/\s+/g, ' ').replace(/\s*([,\[\]])\s*/g, '$1');
     form.append(submit, status);
-    form.addEventListener('submit', event => {
-      event.preventDefault();
+    function gradeCert(selections){
+      inputs.forEach(({input},i)=>{input.value=selections[i]??'';});
       let correct = 0;
       const wrong = [];
       for (const [index, { input, answer, feedback }] of inputs.entries()) {
@@ -282,7 +278,7 @@
         feedback.textContent = good ? '정답' : (input.value.trim() ? '답을 다시 확인하세요.' : '미응답');
       }
       status.textContent = correct + '/' + inputs.length + ' 정답';
-      practice?.setWeak(wrong);
+
       const answered = inputs.map(({ input }, index) => input.value.trim() ? index + 1 : null).filter(Boolean);
       const itemId = i => 'CERT-W01-' + unit.id.toUpperCase() + '-Q' + (i + 1);
       resultNote.value = [
@@ -296,7 +292,8 @@
         '실제 학습 시간 및 틀린 이유:',
       ].join('\n');
       resultPanel.hidden = false;
-    });
+    }
+    form.addEventListener('submit',event=>{event.preventDefault();gradeCert(inputs.map(x=>x.input.value));});
     const resultPanel = disclosure('Notion 기록용 결과', node('p', '아래 내용을 복사해 Academy 채팅에 붙여 넣고 첫 풀이인지 재풀이인지 기록하세요.'));
     const resultNote = node('textarea');
     resultNote.readOnly = true;
@@ -305,13 +302,16 @@
     resultPanel.append(resultNote);
     resultPanel.hidden = true;
     exercises.append(form, resultPanel);
+    const studyReady=Boolean(window.academyStudy&&window.academyStudyContent&&window.academyMastery);
+    const widget=window.academyMastery?.mount(mastery,{id:'cert',slot:unit.id,title:unit.title,drills:unit.questions.map(([q,a,e])=>[q,a+' · '+e]),quizItems:studyReady?window.academyStudyContent.questions('certification',unit.id):undefined,onQuizComplete:gradeCert,onRecord:()=>{resultPanel.open=true;resultPanel.scrollIntoView({block:'start'});},onReset:()=>{resultPanel.hidden=true;}});
+    if(studyReady&&widget){form.hidden=true;const open=node('button','카드형 회상 퀴즈 열기','primary');open.type='button';open.addEventListener('click',()=>widget.openQuiz());exercises.prepend(open);}
     return [headings, mastery, notes, exercises, extra];
   }
 
   function certificationContent(view, params) {
     if (view === 'topics') {
       const unit = certification.sessions.find(item => item.id === params.get('unit'));
-      return unit ? certificationLesson(unit) : [certificationTopics()];
+      return unit ? certificationLesson(unit) : [conceptOverview('certification'),certificationTopics()];
     }
     if (view === 'review') return certificationLesson(certification.sessions.at(-1));
     if (view === 'vocabulary') {
@@ -342,7 +342,7 @@
     });
     const lab = node('div', undefined, 'review-links');
     lab.append(link('토요일 Wireshark 실습', lesson('w01-d06')), link('일요일 주간 복습', lesson('w01-review')));
-    return [list, card('주말 실습과 복습', lab),
+    return [conceptOverview('network'),list, card('주말 실습과 복습', lab),
       card('다음 개념', bullet(['Ethernet과 주소 결정 프로토콜', 'IPv4와 서브넷', '스위치의 프레임 전달', '라우팅과 방화벽']))];
   }
 
@@ -397,6 +397,21 @@
           node('p', '의도 · ' + item.intent), node('p', '예시 답안 · ' + item.answer)));
     });
     return [exercises, verbs];
+  }
+
+  function conceptOverview(track){
+    const root=node('section');if(!window.academyStudyContent||!window.academyStudy)return root;
+    const items=window.academyStudyContent.overviewItems(track);
+    window.academyStudy.overview(root,{scope:window.academyStudyContent.courseScope(track),items,questionItems:items.flatMap(x=>x.questions),title:track==='network'?'네트워크':'정보처리기사',accent:'개념 학습 현황',description:'이해한 개념, 복습할 개념과 오답 문항을 별도로 추적합니다. 각 회차에서 개념 이해 상태를 직접 표시할 수 있습니다.'});
+    return root;
+  }
+  function englishStudy(track,params){
+    const root=node('div'),nav=node('nav',undefined,'category-menu'),kind=params.get('part')==='passages'?'passages':'words';
+    nav.setAttribute('aria-label','영어 학습 카테고리');
+    nav.append(link('영어 단어',route('english',track)+'&part=words',kind==='words'),link('영어 지문',route('english',track)+'&part=passages',kind==='passages'));root.append(nav);
+    const holder=node('section');root.append(holder);const content=window.academyStudyContent;
+    window.academyStudy.mount(holder,{scope:track+':'+kind,items:kind==='words'?content.words(track):content.passages(track),title:track==='network'?'네트워크 CCNA':'정보처리기사',accent:kind==='words'?'실무 영어 단어장':'영어 지문·문제 의도',description:kind==='words'?'약어, 풀네임, 한글 뜻과 기술 영어 문장을 카드로 익히세요.':'문제의 지시 동사, 조건과 요구 답안 형식을 먼저 파악하고 해석과 근거를 확인하세요.',kind});
+    return root;
   }
 
   function notionAddress(raw) {
@@ -492,7 +507,7 @@
     Lesson.hidden = !launchLesson;
     Dashboard.hidden = launchLesson;
     const track = !launchLesson && params.get('track') === 'certification' ? 'certification' : 'network';
-    const candidate = params.get('view');
+    const candidate = params.get('view')==='vocabulary'?'english':params.get('view');
     const view = candidate === 'evidence' || categories.some(([id]) => candidate === id) ? candidate : 'home';
     document.getElementById('crumb').textContent = launchLesson ? 'Week 01 수업' : tracks[track].title;
     const current = track === 'certification' ? ['정보처리기사 Week 01', route('topics', track)] : currentLesson();
@@ -519,6 +534,8 @@
         const inner = node('div', undefined, 'section-page');
         if (view === 'evidence') {
           inner.append(window.academyQuality.sourceCatalog(track));
+        } else if(view==='english'&&window.academyStudy&&window.academyStudyContent){
+          inner.append(englishStudy(track,params));
         } else if (track === 'certification') {
           inner.append(...certificationContent(view, params));
         } else {
