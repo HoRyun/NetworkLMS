@@ -36,7 +36,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "TCP 기반 HTTPS의 첫 Ethernet 프레임에서 목적지 포트 443과 목적지 MAC은 어떤 역할인가?",
-    "answer": "443은 TCP 서비스 종단을 구분하고 MAC은 현재 링크의 다음 수신자를 지정한다."
+    "answer": "443은 TCP 서비스 종단을 구분하고 MAC은 현재 링크의 다음 수신자를 지정한다.",
+    "englishKo": "원격 호스트는 목적지 IP 주소로 식별한다. 로컬 링크에서는 다음 홉 MAC 주소를 사용한다.",
+    "examEnglish": {
+      "question": "For a TCP-based HTTPS request to a remote server, identify the address used in the first Ethernet frame.",
+      "translation": "원격 서버로 가는 TCP 기반 HTTPS 요청의 첫 Ethernet 프레임에 쓰이는 목적지 주소를 식별하세요.",
+      "intent": "Identify → 특정 값이나 필드를 답한다. first Ethernet frame은 현재 링크만을 묻는 조건이다.",
+      "answer": "The next-hop MAC address. 최종 서버의 IPv4 주소와 구분한다."
+    }
   },
   "w01-d01/pm": {
     "title": "첫 홉과 ARP",
@@ -73,7 +80,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "같은 /24의 192.0.2.70과 원격 198.51.100.20 중 원격 목적지일 때 기본 경로의 다음 홉이 192.0.2.1이면 ARP 대상은?",
-    "answer": "192.0.2.1. 최종 IPv4 목적지는 원격 서버 주소로 유지된다."
+    "answer": "192.0.2.1. 최종 IPv4 목적지는 원격 서버 주소로 유지된다.",
+    "englishKo": "목적지가 원격이면 선택한 다음 홉의 MAC 주소를 결정한다.",
+    "examEnglish": {
+      "question": "A host has a default route through 192.0.2.1. It sends a packet to 198.51.100.20. Which IPv4 address does it resolve with ARP?",
+      "translation": "기본 경로의 다음 홉이 192.0.2.1인 호스트가 198.51.100.20에 패킷을 보낼 때 ARP로 해석하는 IPv4 주소는?",
+      "intent": "Which IPv4 address → 주소 하나. default route와 remote destination이 조건이다.",
+      "answer": "192.0.2.1"
+    }
   },
   "w01-d02/am": {
     "title": "캡슐화와 프로토콜 번호",
@@ -112,7 +126,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "IPv4 Protocol이 1인 Echo 패킷에서 TCP 목적지 포트를 찾을 수 있는가?",
-    "answer": "아니다. ICMP Echo 헤더에 TCP 포트가 없다."
+    "answer": "아니다. ICMP Echo 헤더에 TCP 포트가 없다.",
+    "englishKo": "다음 헤더를 검사하기 전에 Protocol 필드를 읽는다.",
+    "examEnglish": {
+      "question": "An IPv4 packet has Protocol 17. Determine the next header.",
+      "translation": "IPv4 패킷의 Protocol 값이 17일 때 다음 헤더를 판단하세요.",
+      "intent": "Determine → 필드 값으로 프로토콜을 식별한다.",
+      "answer": "UDP header. 포트 17이 아니다."
+    }
   },
   "w01-d02/pm": {
     "title": "라우터의 헤더 재작성",
@@ -149,7 +170,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "입구 TTL 64, NAT 없는 라우터 1대를 지난 IPv4의 목적지 IP와 TTL은?",
-    "answer": "목적지 IP는 유지되고 일반적인 이 예제의 TTL은 63이다."
+    "answer": "목적지 IP는 유지되고 일반적인 이 예제의 TTL은 63이다.",
+    "englishKo": "IPv4 패킷을 전달하기 전에 TTL을 감소시킨다.",
+    "examEnglish": {
+      "question": "Compare the IPv4 destination and TTL before and after one Ethernet router forwards a packet without NAT. The incoming TTL is 64.",
+      "translation": "NAT 없이 Ethernet 라우터 한 대를 지나기 전후의 IPv4 목적지와 TTL을 비교하세요. 입구 TTL은 64입니다.",
+      "intent": "Compare → 두 시점의 값과 변화 여부를 모두 답한다. without NAT는 주소 유지 조건이다.",
+      "answer": "Destination unchanged; TTL 63 in the ordinary single-hop example."
+    }
   },
   "w01-d03/am": {
     "title": "전달 주소와 수신 범위",
@@ -186,7 +214,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "B의 개별 MAC 프레임이 B와 C 포트에서 보이면 주소 유형은?",
-    "answer": "유니캐스트이다. 목적지 MAC이 개별 주소이며 미학습 복제일 수 있다."
+    "answer": "유니캐스트이다. 목적지 MAC이 개별 주소이며 미학습 복제일 수 있다.",
+    "englishKo": "트래픽 유형을 분류하기 전에 목적지 주소를 식별한다.",
+    "examEnglish": {
+      "question": "A frame with an individual destination MAC appears on two forwarding ports. Is its address type broadcast or unicast?",
+      "translation": "개별 목적지 MAC의 프레임이 두 전달 포트에서 보일 때 주소 유형이 브로드캐스트인지 유니캐스트인지 판단하세요.",
+      "intent": "individual destination은 주소 유형의 기준이다. 관측 포트 수로 분류하지 않는다.",
+      "answer": "Unicast. Unknown-unicast flooding can replicate it."
+    }
   },
   "w01-d03/pm": {
     "title": "MAC 학습과 플러딩",
@@ -223,7 +258,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "B의 MAC이 이미 학습됐을 때 A가 B로 보내는 프레임의 전달 방식은?",
-    "answer": "일반적으로 해당 VLAN의 B에 대응하는 전달 포트를 사용한다."
+    "answer": "일반적으로 해당 VLAN의 B에 대응하는 전달 포트를 사용한다.",
+    "englishKo": "출발지 MAC을 학습한다. 목적지 MAC을 조회한다.",
+    "examEnglish": {
+      "question": "Which two fields or observations are useful to distinguish unknown-unicast flooding from broadcast? Choose two: destination MAC type, MAC-table entry, TCP port.",
+      "translation": "미학습 유니캐스트 복제와 브로드캐스트를 구분할 두 정보를 고르세요: 목적지 MAC 유형, MAC 테이블 항목, TCP 포트.",
+      "intent": "Choose two → 정확히 두 개. distinguish는 서로 다른 원인을 구분하라는 뜻이다.",
+      "answer": "Destination MAC type and MAC-table entry."
+    }
   },
   "w01-d04/am": {
     "title": "장비별 판단 범위",
@@ -261,7 +303,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "스위치에 클라이언트 MAC이 학습됐고 경로도 있다면 HTTPS 성공을 확정할 수 있는가?",
-    "answer": "아니다. 정책, TCP 연결 및 응용 응답을 별도로 확인해야 한다."
+    "answer": "아니다. 정책, TCP 연결 및 응용 응답을 별도로 확인해야 한다.",
+    "englishKo": "전달 정보와 보안 정책을 따로 확인한다.",
+    "examEnglish": {
+      "question": "A router has a matching route. Does this alone verify that a stateful firewall permits the connection? Explain why.",
+      "translation": "라우터에 일치 경로가 있는 사실만으로 상태 기반 방화벽이 연결을 허용함을 검증할 수 있나요? 이유를 설명하세요.",
+      "intent": "alone → 그 사실만으로 증명 가능한지 묻는다. Explain why → 이유를 포함한다.",
+      "answer": "No. Forwarding and policy/connection state are distinct checks."
+    }
   },
   "w01-d04/pm": {
     "title": "관측과 가설 분리",
@@ -298,7 +347,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "ping 성공 후 TCP 443이 실패한다면 전송 계층에서 무엇을 확인하는가?",
-    "answer": "TCP 연결 수립 여부와 관련 SYN/SYN-ACK 및 정책 관측을 확인한다."
+    "answer": "TCP 연결 수립 여부와 관련 SYN/SYN-ACK 및 정책 관측을 확인한다.",
+    "englishKo": "TCP 연결을 따로 시험한다. 관측 결과를 비교한다.",
+    "examEnglish": {
+      "question": "Ping succeeds but a TCP-based HTTPS service fails. Which transport-layer test should you perform first?",
+      "translation": "ping은 성공하지만 TCP 기반 HTTPS가 실패합니다. 첫 전송 계층 시험은 무엇인가요?",
+      "intent": "first → 우선순위 하나. transport-layer는 시험 범위 조건이다.",
+      "answer": "Test TCP port 443 connection establishment."
+    }
   },
   "w01-d05/am": {
     "title": "ICMP Echo 캡처 판독",
@@ -335,7 +391,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "같은 가상 요청의 IPv4 Echo Reply 타입은 무엇인가?",
-    "answer": "0. 주소 방향과 식별자·순번도 함께 비교한다."
+    "answer": "0. 주소 방향과 식별자·순번도 함께 비교한다.",
+    "englishKo": "식별자와 순번을 대응시킨다. 주소 방향을 확인한다.",
+    "examEnglish": {
+      "question": "An Echo Request has identifier 12 and sequence number 3. What two values should match in its Echo Reply in the same untranslated flow?",
+      "translation": "Echo 요청의 식별자가 12, 순번이 3일 때 주소 변환 없는 동일 흐름의 응답에서 일치할 두 값은?",
+      "intent": "two values → 식별자·순번 두 필드. same untranslated flow는 예제 조건이다.",
+      "answer": "Identifier 12 and sequence number 3."
+    }
   },
   "w01-d05/pm": {
     "title": "캡처 필터와 관측 위치",
@@ -372,7 +435,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "B가 응답을 송신했는데 A에 보이지 않으면 다음에 어디를 확인하는가?",
-    "answer": "A 캡처 조건을 확인하고 반환 경로의 중간 관측 지점을 비교한다."
+    "answer": "A 캡처 조건을 확인하고 반환 경로의 중간 관측 지점을 비교한다.",
+    "englishKo": "표시 필터를 제거한다. 목적지에서 같은 흐름을 확인한다.",
+    "examEnglish": {
+      "question": "A display filter shows only Echo Requests. How can you verify that a reply is present in the saved capture?",
+      "translation": "표시 필터가 Echo 요청만 보여줍니다. 저장된 캡처에 응답이 있는지 어떻게 검증하나요?",
+      "intent": "Verify → 조치와 확인 기준을 제시한다. saved capture는 이미 수집된 파일을 뜻한다.",
+      "answer": "Clear the display filter or select icmp.type == 0 and match the reply fields."
+    }
   },
   "w01-d06/": {
     "title": "격리 가상망 검증 실습",
@@ -409,7 +479,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "합성 캡처만 사용한 경우 기록에서 무엇을 구분해야 하는가?",
-    "answer": "합성 자료를 분석한 결과와 직접 장비에서 수집한 실습 결과를 구분한다."
+    "answer": "합성 자료를 분석한 결과와 직접 장비에서 수집한 실습 결과를 구분한다.",
+    "englishKo": "격리된 시험 인터페이스에서 캡처를 시작한다.",
+    "examEnglish": {
+      "question": "Which statement is NOT an observed result when you only use a synthetic capture: the recorded type field, the recorded identifier, a claim of a live production test?",
+      "translation": "합성 캡처만 사용했을 때 관측 결과가 아닌 것은: 기록된 타입, 기록된 식별자, 운영망에서 실제 시험했다는 주장?",
+      "intent": "NOT → 사실인 관측값이 아니라 부정 조건에 맞는 항목을 고른다.",
+      "answer": "A claim of a live production test."
+    }
   },
   "w01-review/": {
     "title": "계층·첫 홉·증거 종합",
@@ -448,7 +525,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "원격 서버와 같은 링크 서버를 비교할 때 기본 경로 예제에서 바뀌는 ARP 대상은?",
-    "answer": "원격은 다음 홉 게이트웨이, 같은 링크는 직접 연결된 목적지 호스트이다."
+    "answer": "원격은 다음 홉 게이트웨이, 같은 링크는 직접 연결된 목적지 호스트이다.",
+    "englishKo": "다음 홉과 최종 목적지를 자신의 말로 설명한다.",
+    "examEnglish": {
+      "question": "Explain how the ARP target changes when a destination moves from the local subnet to a remote subnet reached through a default gateway.",
+      "translation": "목적지가 같은 서브넷에서 기본 게이트웨이를 경유하는 원격 서브넷으로 바뀔 때 ARP 대상이 어떻게 바뀌는지 설명하세요.",
+      "intent": "Explain how → 전후 비교와 규칙을 함께 답한다.",
+      "answer": "The ARP target changes from the destination host to the selected gateway."
+    }
   },
   "cert/c": {
     "title": "C 반복문의 상태 추적",
@@ -484,7 +568,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "s=0; for(int i=1;i<=4;++i){if(i%2==0)continue;s+=i;} 최종 s는?",
-    "answer": "4. i=1과 3만 더한다."
+    "answer": "4. i=1과 3만 더한다.",
+    "englishKo": "반복문 본문을 실행하기 전에 조건을 확인한다.",
+    "examEnglish": {
+      "question": "Trace the value of s after each iteration for the odd-only loop with i=1 to 4.",
+      "translation": "i=1부터 4까지 홀수만 누적하는 반복문에서 각 반복 후 s를 추적하세요.",
+      "intent": "Trace / after each iteration → 최종값만이 아니라 반복별 값이 답이다.",
+      "answer": "1, 1, 4, 4"
+    }
   },
   "cert/java": {
     "title": "Java 배열과 인자 전달",
@@ -521,7 +612,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "a={4}; f(a)에서 z=new int[]{8}만 실행하면 호출자 a[0]은?",
-    "answer": "4. z의 참조만 바뀌고 호출자의 a는 유지된다."
+    "answer": "4. z의 참조만 바뀌고 호출자의 a는 유지된다.",
+    "englishKo": "참조 값을 복사한다. 공유 배열의 원소를 변경한다.",
+    "examEnglish": {
+      "question": "Predict the caller's a[0] after a method reassigns its array parameter to a new array without changing the old array.",
+      "translation": "메서드가 기존 배열을 변경하지 않고 배열 매개변수를 새 배열로 재대입했을 때 호출자의 a[0]을 예측하세요.",
+      "intent": "Predict → 호출자 변수의 결과. without changing은 공유 객체가 수정되지 않는 조건이다.",
+      "answer": "The original element value remains."
+    }
   },
   "cert/python": {
     "title": "Python 범위와 리스트 별칭",
@@ -558,7 +656,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "a=[1,2]; b=a[:]; b[0]=5 이후 a는?",
-    "answer": "[1,2]. 이 정수 리스트의 바깥 리스트는 별도로 복사됐다."
+    "answer": "[1,2]. 이 정수 리스트의 바깥 리스트는 별도로 복사됐다.",
+    "englishKo": "종료값을 제외한다. 어떤 이름들이 같은 리스트를 가리키는지 확인한다.",
+    "examEnglish": {
+      "question": "Write the exact list produced by range(1, 6, 2).",
+      "translation": "range(1,6,2)로 생성되는 리스트를 정확히 작성하세요.",
+      "intent": "exact list → 숫자, 순서, 리스트 표기를 확인한다.",
+      "answer": "[1, 3, 5]"
+    }
   },
   "cert/sql": {
     "title": "SQL 조건과 집계",
@@ -595,7 +700,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "필터 없이 점수 80,NULL,60,40에 COUNT(*)와 COUNT(score)는?",
-    "answer": "4와 3. COUNT(score)는 NULL 값을 제외한다."
+    "answer": "4와 3. COUNT(score)는 NULL 값을 제외한다.",
+    "englishKo": "조건이 참인 행을 남긴다. NULL이 아닌 값을 센다.",
+    "examEnglish": {
+      "question": "For scores 80, NULL, 60, 40, compare COUNT(*) and COUNT(score) with no filter.",
+      "translation": "점수 80,NULL,60,40에서 필터 없이 COUNT(*)와 COUNT(score)를 비교하세요.",
+      "intent": "compare → 집계값 둘과 NULL 처리 차이를 답한다.",
+      "answer": "4 and 3, respectively."
+    }
   },
   "cert/reading": {
     "title": "출력·반환·최종 상태",
@@ -632,7 +744,14 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "x=f(3)에서 f가 4를 출력하고 6을 반환하면 화면 출력과 x는?",
-    "answer": "화면에는 4, x에는 6이 저장된다."
+    "answer": "화면에는 4, x에는 6이 저장된다.",
+    "englishKo": "출력값과 반환값을 분리한다.",
+    "examEnglish": {
+      "question": "Write the exact output, not the return value, when f(3) prints n+1 and returns n*2.",
+      "translation": "f(3)이 n+1을 출력하고 n*2를 반환할 때 반환값이 아니라 정확한 출력값을 적으세요.",
+      "intent": "not the return value → 제외 조건. 답은 화면 출력만이다.",
+      "answer": "4"
+    }
   },
   "cert/review": {
     "title": "조건 변경과 오답 재풀이",
@@ -671,6 +790,13 @@ globalThis.academyIntoWeek01 = {
       ]
     ],
     "question": "range(1,5,2)의 값과 range(1,6,2)와의 차이는?",
-    "answer": "[1,3]. 5는 stop 자체라 제외되고 6은 포함되지 않지만 5는 6 미만이므로 포함된다."
+    "answer": "[1,3]. 5는 stop 자체라 제외되고 6은 포함되지 않지만 5는 6 미만이므로 포함된다.",
+    "englishKo": "조건 하나를 바꾼다. 결과가 바뀌는 이유를 설명한다.",
+    "examEnglish": {
+      "question": "Change the stop value in range(1,6,2) to 5. Explain which value disappears.",
+      "translation": "range(1,6,2)의 종료값을 5로 바꾸고 사라지는 값과 이유를 설명하세요.",
+      "intent": "Change / Explain → 변경된 값과 규칙을 모두 제시한다.",
+      "answer": "5 disappears because the stop value is excluded."
+    }
   }
 };
