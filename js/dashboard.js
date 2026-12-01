@@ -116,7 +116,7 @@
     center.append(node('strong', String(sum)), node('span', '분 계획'));
     ring.append(center);
     const legend = node('ul', undefined, 'legend');
-    ['출퇴근', '주말 실습', '주간 복습'].forEach((label, i) => {
+    ['평일 학습', '주말 실습', '주간 복습'].forEach((label, i) => {
       const row = node('li');
       row.append(node('span', label), node('strong', amounts[i] + '분'));
       legend.append(row);
@@ -143,8 +143,9 @@
   function studyList() {
     const panel=node('section',undefined,'syllabus');
     const heading=node('div',undefined,'section-caption');heading.append(node('h2','이번 주 학습 토픽'),node('span','Week 01'));panel.append(heading);
-    const topics=window.academyStudyContent.overviewItems('network');
+    const topics=window.academyStudyContent.navigationItems('network');let group;
     for(const [i,t] of topics.entries()){
+      if(t.group!==group){group=t.group;panel.append(node('h3',group,'topic-group'));}
       const row=node('div',undefined,'topic-row');const title=globalThis.academyIntoWeek01?.[t.id]?.title||t.front;
       const a=link(String(i+1).padStart(2,'0')+' · '+title,t.href);a.className='topic-entry';row.append(a);panel.append(row);
     }
@@ -363,7 +364,7 @@
 
   function conceptOverview(track){
     const root=node('section');if(!window.academyStudyContent||!window.academyStudy)return root;
-    const items=window.academyStudyContent.overviewItems(track).map(t=>({...t,front:globalThis.academyIntoWeek01?.[t.id]?.title||t.front}));
+    const items=window.academyStudyContent.navigationItems(track).map(t=>({...t,front:globalThis.academyIntoWeek01?.[t.id]?.title||t.front}));
     window.academyStudy.overview(root,{scope:window.academyStudyContent.courseScope(track),items,questionItems:items.flatMap(x=>x.questions),title:track==='network'?'네트워크':'정보처리기사',accent:'개념 학습 현황',description:'이해한 개념, 복습할 개념과 오답 문항을 별도로 추적합니다. 각 회차에서 개념 이해 상태를 직접 표시할 수 있습니다.'});
     return root;
   }
