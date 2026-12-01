@@ -19,9 +19,10 @@ function reveal(label, ...paragraphs) {
   return details;
 }
 
-window.academyParkLessonUI = () => { const park=element('lesson-parking'); if(!park)return; for(const id of ['packet-example','activity-section','example-section','writing','network-extra-practice','result']){const n=element(id);if(n){park.append(n);if(id!=='result')n.hidden=true;}} };
+window.academyParkLessonUI = () => { const park=element('lesson-parking'); if(!park)return; for(const id of ['packet-example','activity-section','example-section','writing','network-extra-practice']){const n=element(id);if(n){park.append(n);if(id!=='result')n.hidden=true;}} };
 function showLesson({ lessons, terms }, commute) {
   window.academyParkLessonUI();
+  for(const sheet of document.querySelectorAll('.study-sheet[open]'))sheet.close();
   const fragment = new URLSearchParams(location.hash.slice(1));
   const query = new URLSearchParams(location.search);
   const selected = fragment.get('lesson') ?? query.get('lesson');
@@ -168,7 +169,6 @@ function showLesson({ lessons, terms }, commute) {
     }
   };
   const submitLog = log.onsubmit;
-  element('legacy-quiz').append(element('result'));
   element('result').hidden = true;
   element('quiz').oninput = () => {
     graded = null;
@@ -190,10 +190,10 @@ function showLesson({ lessons, terms }, commute) {
   }
   element('quiz').onsubmit = (event) => {
     event.preventDefault();const answers=new FormData(event.currentTarget);
-    gradeSelections(questions.map(([qid])=>{const v=answers.get(qid);return v===null?null:Number(v);}));
+    if(gradeSelections(questions.map(([qid])=>{const v=answers.get(qid);return v===null?null:Number(v);})))openRecordSheet();
   };
   const studyReady=Boolean(window.academyStudy&&window.academyStudyContent&&window.academyMastery);
-  const mastery=window.academyMastery?.mount(element('concept-mastery'),{id,slot:recordSlot,title,drills:content?.drills??[],quizItems:studyReady?window.academyStudyContent.questions('network',id,recordSlot):undefined,onQuizComplete:gradeSelections,onRecord:()=>element('result').scrollIntoView({block:'start'}),onReset:()=>{graded=null;element('result').hidden=true;}});
+  const mastery=window.academyMastery?.mount(element('concept-mastery'),{id,slot:recordSlot,title,drills:content?.drills??[],quizItems:studyReady?window.academyStudyContent.questions('network',id,recordSlot):undefined,onQuizComplete:gradeSelections,onRecord:openRecordSheet,onReset:()=>{graded=null;element('result').hidden=true;}});
   element('quiz').hidden=Boolean(studyReady&&mastery);
   element('legacy-quiz').hidden=Boolean(studyReady&&mastery);
   if(studyReady&&mastery){element('activity-section').hidden=true;element('example-section').hidden=true;element('writing').hidden=true;element('plan-section').hidden=true;}else{element('legacy-concepts').hidden=false;}
@@ -218,6 +218,7 @@ function showLesson({ lessons, terms }, commute) {
 }
 
 
+function openRecordSheet(){const sheet=element('record-sheet');if(element('result').hidden)return;if(!sheet.open)sheet.showModal();document.body.classList.add('sheet-open');}
 function setupTopicNavigation(id,slot){
   const topics=window.academyStudyContent.overviewItems('network');
   const select=element('topic-select');
