@@ -362,6 +362,9 @@
         for(const [name,value,,ko] of rows){const row=make('tr');row.append(make('td',name),make('td',value),make('td',ko));body.append(row);}
         panel.append(table);
       } else if(mode === 2) {
+        const visualLink = make('a','Visualize · 인터랙티브 HTML 열기');
+        visualLink.href = 'visualizations/week-01-interactive.html?session=' + encodeURIComponent(id + '/' + slot);
+        panel.append(visualLink);
         let current=0; const area=make('div'), detail=make('div'); detail.setAttribute('aria-live','polite');
         const controls=make('div'); const prev=button('이전',()=>draw(current-1)), next=button('다음',()=>draw(current+1));
         controls.append(prev,next); panel.append(area,detail,controls);
