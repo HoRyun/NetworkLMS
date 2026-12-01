@@ -1,0 +1,5 @@
+# Agent instructions
+
+## NetworkLMS learning content: required into skill
+
+Before authoring or revising learning explanations, read `.agents/skills/into/SKILL.md` and follow its actual format selection and workflow. For concept lessons read `formats/concept.md`; for quizzes and shorts also read `outputs/quiz.md` and `outputs/shorts.md` under that same skill directory. Read and verify the technical source material before writing. Do not substitute a remembered outline for the original files. Apply ASD-STE100-inspired wording after the selected format, preserve technical exceptions and existing question IDs, and reuse the existing HTML renderer. Record the upstream commit from `UPSTREAM.json` and files actually read in the authoring result. If required skill or source files cannot be loaded, stop new content generation and report the blocker. Existing Week 01 mastery content authored before the upstream files were loaded is pending reauthoring and must not be described as into-verified. Do not publish private learner data or institution details.
