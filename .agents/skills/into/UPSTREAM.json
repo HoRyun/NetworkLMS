@@ -1,0 +1,23 @@
+{
+  "repository": "jha0313/skills_repo",
+  "commit": "1ca1b0dc8405d5e0b458c72ad91582b143cd67fc",
+  "files": {
+    "SKILL.md": "d1844ae410477fffa2ae251e8a0e8e5f6f08d17d",
+    "formats/pr.md": "5869a4616603ad8ca9fbbd81d972341d575bb1e9",
+    "formats/codebase.md": "973a5776eb8d255a8964a6c419658f8d426950b9",
+    "formats/design-doc.md": "13479d5537523f449d97ed8d46f8a165f7269443",
+    "formats/paper.md": "4ee3955b65199d30e866227083db54d62fac1181",
+    "formats/concept.md": "748b3b9f60d525b4e16d6be8e4bf124246f91c64",
+    "formats/video.md": "8e15d56e7c04fe9cb4dff7bb8c991b6d7ec48b9f",
+    "formats/social-post.md": "24588dfb4992199228bd2fad1e22c0116bac4943",
+    "formats/community-post.md": "fa3cc8b4dd6bfb2c7810011a7883c4a39c4f2468",
+    "formats/local-file.md": "cb7034fcbb3b10ce002bf7bc40119b417d19bdb5",
+    "formats/skill.md": "805ad869f37297a625efa1d383110f38b6f3056f",
+    "formats/curriculum.md": "d78858b89411ee9291ce0439964ad4a25d9b20fa",
+    "formats/general.md": "78535be48a64c066fdf1692c1dc227c83babc7f3",
+    "outputs/quiz.md": "afbd448cfb81889b8e89bb1ed2227486c64302f5",
+    "outputs/shorts.md": "c6f704046053172546ab06f00607cb872386d01f",
+    "outputs/longform.md": "1c0c76f962c163997edf6afc35d6b29a779283f7",
+    "LICENSE": "43f9953aa699b47b61482717bd2817180551eb03"
+  }
+}
