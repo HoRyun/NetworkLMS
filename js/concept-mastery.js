@@ -534,7 +534,7 @@
         draw(0);
       } else if(mode === 3) {
         panel.append(make('p','회상 문제 · 확실/찍음으로 자기 평가하세요. 기존 채점과 기록에는 영향을 주지 않습니다.'));
-        const questions = concept ? [[concept.question,concept.answer],...(drills||[]).slice(0,5)] : drills;
+        const questions = concept ? [[concept.question,concept.answer],...rows.map(([label,value,en,ko])=>[label+'에서 확인할 값 또는 동작과 이유를 내 말로 설명하세요.',value+' · '+ko]),['내 말로: '+concept.title+'에서 흔히 잘못 판단하는 조건과 올바른 판단 기준을 설명하세요.',concept.second+' · '+concept.misconception]] : drills;
         const review=make('div'); const retry=[];
         questions.forEach(([q,answer],i)=>{const card=make('div');card.className='mastery-note';card.append(make('h4',(i+1)+'. '+q));const response=make('textarea');response.setAttribute('aria-label','내 답 '+(i+1));const feedback=make('div');feedback.setAttribute('aria-live','polite');const reveal=button('해설 확인',()=>{feedback.replaceChildren(make('p','모범 답 · '+answer));if(concept)feedback.append(make('p','근거 · '+concept.definition));});const sure=button('확실 · 맞힘',()=>{retry[i]=false;showRetry();});const unsure=button('찍음 / 틀림',()=>{retry[i]=true;showRetry();});card.append(response,reveal,sure,unsure,feedback);panel.append(card);});
         function showRetry(){review.replaceChildren(make('h4','다시 풀기 · 내일 / 1주 뒤'),make('p',retry.map((x,i)=>x?String(i+1):'').filter(Boolean).join(', ')||'표시한 복습 문항 없음'));if(concept&&retry.some(Boolean)){const d=make('details');d.append(make('summary','조건을 바꾼 예를 다시 설명하기'),make('p',concept.second),make('p','기존 규칙과 무엇이 같고 다른지 설명하세요.'));review.append(d);}}
