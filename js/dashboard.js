@@ -322,6 +322,7 @@
       node('p', '지시 표현을 먼저 읽고 문제에서 요구하는 값을 구분하세요.'),
       ...certification.terms.filter(([term]) => ['Trace', 'Output', 'Return value', 'Exactly / at least'].includes(term))
         .map(([term, meaning, example]) => disclosure(example, node('p', term + ' · ' + meaning))),
+      ...Object.entries(globalThis.academyIntoWeek01||{}).filter(([id])=>id.startsWith('cert/')).map(([,c])=>disclosure(c.examEnglish.question,node('p','해석 · '+c.examEnglish.translation),node('p','의도 · '+c.examEnglish.intent),node('p','예시 답안 · '+c.examEnglish.answer))),
       link('금요일 지문 연습 5문항', certificationRoute('reading')))];
   }
 
@@ -387,7 +388,7 @@
       ...data.clues.map(([word, meaning]) => disclosure(word, node('p', meaning))));
     const exercises = card('Week 01 · CCNA 문제 의도 해석',
       node('p', '기존 지문 12개와 새 개념 기술 영어 해석 연습을 제공합니다.'));
-    const newCases=Object.entries(globalThis.academyIntoWeek01||{}).filter(([id])=>!id.startsWith('cert/')).map(([id,c])=>({title:id+' · '+c.title,question:c.english,translation:'기술 문장에 나온 동작과 조건을 한국어로 설명하세요.',intent:'동사·대상·조건을 분리한 뒤 '+c.title+'의 규칙을 적용합니다.',answer:c.summary+' '+c.boundary}));
+    const newCases=Object.entries(globalThis.academyIntoWeek01||{}).filter(([id])=>!id.startsWith('cert/')).map(([id,c])=>({title:id+' · '+c.title,...c.examEnglish}));
     [...data.cases,...newCases].forEach((item, index) => {
       const question = node('blockquote', item.question);
       question.lang = 'en';
