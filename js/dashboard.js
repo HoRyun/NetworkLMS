@@ -141,34 +141,13 @@
   }
 
   function studyList() {
-    const panel = node('section', undefined, 'syllabus');
-    const heading = node('div', undefined, 'section-caption');
-    heading.append(node('h2', '이번 주 학습'),
-      node('span', 'Week 01'));
-    panel.append(heading);
-    const lessons = window.academyWeek.lessons;
-    weekTopics.forEach(([name], index) => {
-      const item = node('details', undefined, 'unit');
-      item.open = index === 0;
-      const summary = node('summary');
-      const num = node('span', String(index + 1).padStart(2, '0'), 'unit-number');
-      num.setAttribute('aria-hidden', 'true');
-      const week = lessons[index][1];
-      summary.append(num, node('span', name, 'unit-name'),
-        node('span', week, 'unit-tag'), icon('chevron'));
-      const body = node('div', undefined, 'unit-body');
-      const [id, , , , goal] = lessons[index];
-      body.append(node('p', goal));
-      const pair = node('div', undefined, 'commute-pair');
-      for (const [slot, label] of [['am', '출근'], ['pm', '퇴근']]) {
-        const action = link('', lesson(id, slot));
-        action.append(node('small', label + ' · 40분'), node('strong', window.academyCommute.sessions[id][slot].title));
-        pair.append(action);
-      }
-      body.append(pair);
-      item.append(summary, body);
-      panel.append(item);
-    });
+    const panel=node('section',undefined,'syllabus');
+    const heading=node('div',undefined,'section-caption');heading.append(node('h2','이번 주 학습 토픽'),node('span','Week 01'));panel.append(heading);
+    const topics=window.academyStudyContent.overviewItems('network');
+    for(const [i,t] of topics.entries()){
+      const row=node('div',undefined,'topic-row');const title=globalThis.academyIntoWeek01?.[t.id]?.title||t.front;
+      const a=link(String(i+1).padStart(2,'0')+' · '+title,t.href);a.className='topic-entry';row.append(a);panel.append(row);
+    }
     return panel;
   }
 
@@ -327,26 +306,9 @@
   }
 
   function concepts() {
-    const list = card('Week 01 · 주제별 수업');
-    weekTopics.forEach(([title, context], index) => {
-      const date = window.academyWeek.lessons[index][1];
-      const id = window.academyWeek.lessons[index][0];
-      const row = node('div', undefined, 'topic-row');
-      const info = node('div');
-      info.append(node('h3', title), node('p', date + ' · ' + context));
-      const actions = node('div', undefined, 'topic-links');
-      actions.append(link('출근 40분', lesson(id, 'am')), link('퇴근 40분', lesson(id, 'pm')));
-      for (const item of actions.children) item.setAttribute('aria-label', title + ' ' + item.textContent);
-      row.append(info, actions);
-      list.append(row);
-    });
-    const lab = node('div', undefined, 'review-links');
-    lab.append(link('토요일 Wireshark 실습', lesson('w01-d06')), link('일요일 주간 복습', lesson('w01-review')));
-    return [conceptOverview('network'),list, card('주말 실습과 복습', lab),
-      card('다음 개념', bullet(['Ethernet과 주소 결정 프로토콜', 'IPv4와 서브넷', '스위치의 프레임 전달', '라우팅과 방화벽']))];
+    return [conceptOverview('network')];
   }
 
-  function uniqueTerms(rows) {const seen=new Set();return rows.filter(r=>{const k=r[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});}
   function vocabulary() {
     const { core, phrases, general } = window.academyEnglish.vocabulary;
     const added = uniqueTerms(Object.entries(globalThis.academyIntoWeek01||{}).filter(([id])=>!id.startsWith('cert/')).flatMap(([,item])=>item.terms)).filter(r=>![...core,...phrases,...general].some(x=>x[0].toLowerCase()===r[0].toLowerCase()));
@@ -401,7 +363,7 @@
 
   function conceptOverview(track){
     const root=node('section');if(!window.academyStudyContent||!window.academyStudy)return root;
-    const items=window.academyStudyContent.overviewItems(track);
+    const items=window.academyStudyContent.overviewItems(track).map(t=>({...t,front:globalThis.academyIntoWeek01?.[t.id]?.title||t.front}));
     window.academyStudy.overview(root,{scope:window.academyStudyContent.courseScope(track),items,questionItems:items.flatMap(x=>x.questions),title:track==='network'?'네트워크':'정보처리기사',accent:'개념 학습 현황',description:'이해한 개념, 복습할 개념과 오답 문항을 별도로 추적합니다. 각 회차에서 개념 이해 상태를 직접 표시할 수 있습니다.'});
     return root;
   }
