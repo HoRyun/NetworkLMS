@@ -66,6 +66,7 @@ function showLesson({ lessons, terms }, commute) {
     list.append(...concepts.map((text) => create('li', text)));
     element('concepts').replaceChildren(list);
   }
+  window.academyMastery?.mount(element('concept-mastery'), { id, slot: recordSlot, title, drills: content?.drills ?? [] });
   element('activity-section').hidden = Boolean(content) && id !== 'w01-d05';
   element('activity').hidden = Boolean(content);
   element('activity').textContent = activity;
