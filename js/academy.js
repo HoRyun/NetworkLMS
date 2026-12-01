@@ -19,7 +19,9 @@ function reveal(label, ...paragraphs) {
   return details;
 }
 
+window.academyParkLessonUI = () => { const park=element('lesson-parking'); if(!park)return; for(const id of ['packet-example','activity-section','example-section','writing','network-extra-practice','result']){const n=element(id);if(n){park.append(n);if(id!=='result')n.hidden=true;}} };
 function showLesson({ lessons, terms }, commute) {
+  window.academyParkLessonUI();
   const fragment = new URLSearchParams(location.hash.slice(1));
   const query = new URLSearchParams(location.search);
   const selected = fragment.get('lesson') ?? query.get('lesson');
@@ -195,6 +197,7 @@ function showLesson({ lessons, terms }, commute) {
   element('legacy-quiz').hidden=Boolean(studyReady&&mastery);
   if(studyReady&&mastery){element('activity-section').hidden=true;element('example-section').hidden=true;element('writing').hidden=true;element('plan-section').hidden=true;}else{element('legacy-concepts').hidden=false;}
   setupTopicNavigation(id,recordSlot);
+  if(!mastery){for(const name of ['activity-section','example-section','writing','network-extra-practice']){const n=element(name);element('lesson').append(n);n.hidden=false;}}
   element('open-recall').hidden=true;
   element('open-recall').onclick=()=>mastery?.openQuiz();
   if(studyReady&&mastery&&fragment.get('mode')==='quiz')mastery.openQuiz(fragment.get('review')==='1',false);
