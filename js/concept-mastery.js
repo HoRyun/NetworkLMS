@@ -513,7 +513,7 @@
           section(panel,'예시',concept.example);section(panel,'예가 아닌 것',concept.boundary);section(panel,'쓰임과 검증',concept.use);
           const deep=make('details');deep.append(make('summary','자세히 · 조건 변경과 오해'));section(deep,'두 번째 예',concept.second);section(deep,'흔한 오해',concept.misconception);section(deep,'정확한 정의와 내부 동작',concept.definition);panel.append(deep);
           const more=make('details');more.append(make('summary','아주 자세히 · 한계와 공식 자료'));section(more,'쓰지 않을 때 / 한계',concept.limit);for(const url of concept.sources){const a=make('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';more.append(a,make('br'));}panel.append(more);
-          const en=make('p',concept.english);en.lang='en';panel.append(make('h4','Technical English · STE-inspired'),en);
+          const en=make('p',concept.english);en.lang='en';panel.append(make('h4','Technical English · STE-inspired'),en,make('p',concept.englishKo||''));
           for(const [term,meaning,example] of concept.terms){const d=make('details');d.append(make('summary',term),make('p',meaning),make('p',example));panel.append(d);}
         } else {for(const [name,value,en,ko] of rows){const item=make('div');item.className='mastery-note';const p=make('p',en);p.lang='en';item.append(make('h4',name),make('p',value),p,make('p',ko));panel.append(item);}}
       } else if(mode === 1) {
