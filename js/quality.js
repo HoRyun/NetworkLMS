@@ -159,7 +159,7 @@
       panel.append(details);
     }
     panel.append(make('h3', '학습 효과 확인'),
-      make('p', '수업 아래 "처음 보는 문제로 점검"은 변형 복습과 별도로 준비한 주제별 2문항입니다. 첫 학습 3–7일 뒤에 열어 보세요. 같은 브라우저에서 다시 열면 재풀이로 표시합니다.'),
+      make('p', '조건이 달라진 적용 문제는 수업의 회상 퀴즈에 통합합니다. 학습한 뒤 3–7일 후 복습 필요 필터로 다시 풀어 보세요.'),
       make('p', '첫 풀이 점수, 봤던 문제를 다시 푼 점수, 3–7일 뒤 처음 보는 변형 문제 점수를 구분해서 기록합니다. 같은 분야를 두 번 놓치면 해당 개념을 우선 복습합니다.'),
       make('p', network ? '개념 판단은 다른 토폴로지에 적용하고, 실습에서는 예상한 결과와 실제 관측 필드를 비교합니다.' :
         '기존 퀴즈와 별개로 150분 모의고사 두 회에 서로 다른 문제를 사용합니다. 점수와 시간, 미응답, 반복 오답을 따로 봅니다. 이 연습 지표는 실제 시험 결과와 비교하기 위한 자료입니다.'));
@@ -398,5 +398,9 @@
     };
   }
 
-  window.academyQuality = { mount, sourceCatalog };
+  function reviewItems(track,key,slot='') {
+    const selected=track==='network'?({'w01-d01':slot==='pm'?['hop']:['layers','hop'],'w01-d02':slot==='pm'?['ttl']:['layers'],'w01-d03':['delivery'],'w01-d04':['device'],'w01-d05':['ping'],'w01-d06':['ping'],'w01-review':['hop','layers','ttl','delivery','device','ping']}[key]||[]):key==='review'?['c','java','python','sql','reading']:[key];
+    return selected.flatMap(id=>(unseen[id]||[]).map(([prompt,answer,why],i)=>({id:[track==='network'?'NET':'CERT',id.toUpperCase(),'T1','Q'+(i+1)].join('-'),prompt,answer,why,topic:evidence.cases[track].find(row=>row[0]===id)?.[1]||id})));
+  }
+  window.academyQuality = { mount, sourceCatalog, sources, reviewItems };
 })();
