@@ -75,6 +75,7 @@ function showLesson({ lessons, terms }, commute) {
   element('capture').hidden = !['w01-d05', 'w01-d06', 'w01-review'].includes(id);
 
   for (const section of ['plan-section', 'example-section', 'writing']) element(section).hidden = !content;
+  element('drills').replaceChildren();
   if (content) {
     element('plan').replaceChildren(...plans[slot].map(([minutes, task]) => create('li', minutes + '분 · ' + task)));
     const [scenario, ...steps] = content.example;
@@ -231,7 +232,7 @@ function setupTopicNavigation(id,slot){
     const all=window.academyStudyContent.words('network');
     const terms=globalThis.academyIntoWeek01?.[id+'/'+slot]?.terms||[];
     const keys=new Set(terms.map(t=>t[0].trim().toLowerCase()));
-    const current=all.filter(t=>keys.has(t.front.toLowerCase()));
+    const current=all.filter(t=>keys.has(t.front.toLowerCase())||[...keys].some(k=>t.front.toLowerCase().split(' / ').includes(k)));
     const nav=create('div');nav.className='sheet-tabs';const holder=create('div');
     function draw(only){nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(only?0:1))));window.academyStudy.mount(holder,{scope:'network:words',items:only&&current.length?current:all,title:'용어집',accent:'',description:'',kind:'words',compact:true});}
     for(const [label,only] of [['현재 토픽',true],['전체 용어',false]]){const b=create('button',label);b.type='button';b.onclick=()=>draw(only);nav.append(b);}
