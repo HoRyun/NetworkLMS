@@ -322,6 +322,7 @@
     stopPrevious();
     if (!root) return;
     const rows = scenarios[id + '/' + slot];
+    const comparison = ['w01-d01/pm','w01-d02/am','w01-d03/am'].includes(id + '/' + slot);
     root.replaceChildren();
     root.hidden = !rows;
     if (!rows) return;
@@ -335,7 +336,7 @@
     const tabButtons = modes.map((label, i) => button(label, () => render(i)));
     tabs.append(...tabButtons);
     function flow(selected, onSelect) {
-      const diagram = make('ol'); diagram.className = 'mastery-flow'; diagram.setAttribute('aria-label','개념 단계 흐름');
+      const diagram = make('ol'); diagram.className = comparison ? 'mastery-flow mastery-comparison' : 'mastery-flow'; diagram.setAttribute('aria-label',comparison ? '개념 비교 항목' : '개념 단계 흐름');
       rows.forEach(([label,value], i) => {
         const li = make('li');
         const name = label + ' · ' + value;
@@ -354,7 +355,7 @@
         }
         panel.append(make('p','약어 풀네임과 공식 출처는 아래 기술 영어 및 출처와 검증 영역에서 확인하세요.'));
       } else if(mode === 1) {
-        panel.append(make('p','흐름을 위에서 아래로 읽으세요. 비교형 수업은 순서가 아닌 항목별 비교입니다.'),flow());
+        panel.append(make('p',comparison ? '각 항목을 비교하세요. 시간 순서가 아닙니다.' : '흐름을 위에서 아래로 읽으세요.'),flow());
         const table=make('table'), head=make('thead'), tr=make('tr'), body=make('tbody');
         for(const label of ['단계/항목','값','의미']) {const cell=make('th',label);cell.scope='col';tr.append(cell);}
         head.append(tr); table.append(head,body);
