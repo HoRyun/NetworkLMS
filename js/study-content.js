@@ -4,7 +4,7 @@
   const entries=track=>Object.entries(concepts()).filter(([id])=>(track==='certification')===id.startsWith('cert/'));
   const courseScope=track=>track+':concepts';
   const questionScope=track=>courseScope(track)+':questions';
-  const unique=(rows)=>{const seen=new Set();return rows.filter(x=>{const k=x.front.trim().toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});};
+  
   function words(track){
     const out=[],put=(front,back,category,full='',example='',detail='')=>{if(front&&back)out.push({id:'word:'+front.trim().toLowerCase(),front,back,category,full,example,detail});};
     if(track==='network'){
@@ -79,13 +79,13 @@
     'cert/java':['Java에서 int[] a={2}; f(a); 를 호출한다. f는 z[0]=7; z=new int[]{9}; z[0]=10;을 순서대로 실행한다. 호출 뒤 a[0]은?', ['2','7','10'],1,['첫 번째 원소 변경은 공유 배열에 반영된다.','재대입 전 공유 배열의 값이 7로 바뀐다.','10은 재대입 후 새 배열의 값이다.']],
     'cert/python':['Python에서 a=[[1],[2]]; b=a[:]; b[0].append(9) 뒤 a는?', ['[[1],[2]]','[[1],[2,9]]','[[1,9],[2]]'],2,['슬라이스는 바깥 리스트만 복사한다.','b[0]은 첫 번째 내부 리스트다.','내부 리스트를 공유하므로 첫 번째 리스트가 바뀐다.']],
     'cert/sql':['score 열이 NULL, 0, 50, 80인 네 행이다. WHERE score >= 0을 거친 COUNT(*)와 COUNT(score)는?', ['3, 3','4, 3','3, 2'],0,['NULL은 UNKNOWN으로 제외되고 0,50,80이 통과한다.','WHERE 조건을 적용하지 않았을 때의 집계다.','0도 NULL이 아닌 값이므로 COUNT(score)에 포함된다.']],
-    'cert/reading':['Python에서 def f(x): print(x+1); return x*2 를 정의했다. r=f(3)을 실행한다. 지문이 “Write the exact output”이면 답은?', ['6','4','4와 6'],1,['6은 반환값과 r의 값이다.','print(n+1)에 해당하는 화면 출력은 4다.','반환값은 별도 출력문 없이는 화면에 나타나지 않는다.']],
+    'cert/reading':['Python에서 def f(x): print(x+1); return x*2 를 정의했다. r=f(3)을 실행한다. 지문이 “Write the exact output”이면 답은?', ['6','4','4와 6'],1,['6은 반환값과 r의 값이다.','print(x+1)에 해당하는 화면 출력은 4다.','반환값은 별도 출력문 없이는 화면에 나타나지 않는다.']],
     'cert/review':['Python에서 list(range(9,2,-3)) 결과는?','[9, 6, 3]|[9, 6, 3, 0]|[9, 6]'.split('|'),0,['9,6,3은 모두 stop 2보다 크다.','0은 종료 경계를 넘어가므로 제외된다.','3은 아직 2보다 크므로 포함된다.']]
   };
   function questions(track,id,slot=''){
     const k=track==='network'?id+'/'+slot:'cert/'+id,c=concepts()[k],items=[];
     if(track==='network'){const q=window.academyNetworkQuiz.lesson(id,slot,window.academyWeek.lessons,window.academyCommute)?.questions||[];for(const [qid,skill,prompt,options,expected,why] of q)items.push({id:qid,front:prompt,back:options[expected],detail:why,category:'핵심 회상',quiz:{prompt,answer:options[expected],choices:options,correctIndex:expected,explanation:why},required:true});}
-    else{const unit=window.academyCertification.sessions.find(x=>x.id===id);for(const [i,[prompt,answer,why]] of (unit?.questions||[]).entries())items.push({id:'CERT-W01-'+id.toUpperCase()+'-Q'+(i+1),front:prompt,back:answer,detail:why,category:'핵심 회상',quiz:{prompt,answer,explanation:why},required:true});}
+    else{const unit=window.academyCertification.sessions.find(x=>x.id===id);for(const [i,[raw,answer,why]] of (unit?.questions||[]).entries()){const prompt=id==='sql'?'점수표 (id, score): (1,80), (2,NULL), (3,60), (4,40).\n'+raw:id==='reading'&&i<2?'def f(n):\n    print(n+1)\n    return n*2\nx=f(3)\n\n'+raw:raw;items.push({id:'CERT-W01-'+id.toUpperCase()+'-Q'+(i+1),front:prompt,back:answer,detail:why,category:'핵심 회상',quiz:{prompt,answer,explanation:why},required:true});}}
     const s=scenarios[k];if(s){const [prompt,choices,correctIndex,feedback]=s;items.push({id:'APPLY-W01-'+k,front:prompt,back:choices[correctIndex],detail:feedback[correctIndex],category:'상황 판단',quiz:{prompt,answer:choices[correctIndex],choices,correctIndex,feedback,explanation:feedback[correctIndex]}});}
     for(const q of window.academyQuality?.reviewItems(track,id,slot)||[]){if(items.some(item=>item.front===q.prompt))continue;items.push({id:k+':'+q.id,front:q.prompt,back:q.answer,detail:q.why,category:'조건 변경 · 적용',quiz:{prompt:q.prompt,answer:q.answer,explanation:q.why,self:true}});}
     if(c)items.push({id:'EXPLAIN-W01-'+k,front:c.title+'의 핵심 동작과 흔한 오해를 예시 하나로 설명하세요.',back:c.summary,detail:c.misconception,example:c.example,category:'내 말로 설명',quiz:{prompt:c.title+'의 핵심 동작과 흔한 오해를 예시 하나로 설명하세요.',answer:c.summary,explanation:c.misconception+'\n'+c.example,self:true}});
