@@ -510,7 +510,7 @@
     root.replaceChildren();
     root.hidden = !rows;
     if (!rows) return;
-    root.append(make('h3','개념 체화 · ' + title), make('p','into 원본 개념 포맷 · STE-inspired 기술 영어 · 공개 가상 예제'));
+    
     const track=id==='cert'?'certification':'network';
     const course=window.academyStudyContent?.courseScope(track);
     const conceptState=make('p');conceptState.setAttribute('role','status');
@@ -520,8 +520,8 @@
     const panel = make('div'); root.append(tabs, panel);
     const stop = () => {};
     stopPrevious = stop;
-    const modes = ['기술 설명','시각화','인터랙티브','퀴즈','쇼츠'];
-    const tabButtons = modes.map((label, i) => button(label, () => render(i)));
+    const modes = ['개념','시각화','퀴즈','쇼츠','실습'];
+    const tabButtons = modes.map((label, i) => button(label, () => render([0,1,3,4,5][i])));
     tabs.append(...tabButtons);
     function flow(selected, onSelect) {
       const diagram = make('ol'); diagram.className = comparison ? 'mastery-flow mastery-comparison' : 'mastery-flow'; diagram.setAttribute('aria-label',comparison ? '개념 비교 항목' : '개념 단계 흐름');
@@ -533,44 +533,49 @@
         diagram.append(li);
       }); return diagram;
     }
-    let pendingQuiz=false,pendingReview=false;
+    let pendingQuiz=false,pendingReview=false; let quizHolder=null; const network=id!=='cert'; const attach=(target,name)=>{if(!network)return;const n=document.getElementById(name);if(n){target.append(n);n.hidden=false;}};
     function render(mode) {
       stop(); panel.replaceChildren();
-      tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === mode)));
+      tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String([0,1,3,4,5][i] === mode)));
       if(mode === 0) {
         if(concept){
           const section=(parent,label,value)=>{const item=make('div');item.className='mastery-note';item.append(make('h4',label),make('p',value));parent.append(item);};
-          section(panel,'한 줄 요약',concept.summary);section(panel,'왜 있나',concept.why);section(panel,'전체 구조',concept.structure);panel.append(flow());
-          section(panel,'예시',concept.example);section(panel,'예가 아닌 것',concept.boundary);section(panel,'쓰임과 검증',concept.use);
-          const deep=make('details');deep.append(make('summary','자세히 · 조건 변경과 오해'));section(deep,'두 번째 예',concept.second);section(deep,'흔한 오해',concept.misconception);section(deep,'정확한 정의와 내부 동작',concept.definition);panel.append(deep);
-          const more=make('details');more.append(make('summary','아주 자세히 · 한계와 적용 조건'));section(more,'쓰지 않을 때 / 한계',concept.limit);panel.append(more);
-          const en=make('p',concept.english);en.lang='en';panel.append(make('h4','Technical English · STE-inspired'),en,make('p',concept.englishKo||''));
-          for(const [term,meaning,example] of concept.terms){const d=make('details');d.append(make('summary',term),make('p',meaning),make('p',example));panel.append(d);}
-          panel.append(references(concept));
+          const pages=[
+            ['핵심 원리',[['한 줄 요약',concept.summary],['왜 있나',concept.why],['전체 구조',concept.structure]]],
+            ['예시',[['예시',concept.example],['예가 아닌 것',concept.boundary],['쓰임과 검증',concept.use]]],
+            ['심화 설명',[['두 번째 예',concept.second],['흔한 오해',concept.misconception],['정확한 정의와 내부 동작',concept.definition],['쓰지 않을 때 / 한계',concept.limit]]],
+            ['기술 영어',[['English',concept.english],['한국어',concept.englishKo]]],
+            ['공식 출처',[]]
+          ];
+          const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
+          const buttons=pages.map(([label],i)=>button(label,()=>draw(i)));
+          function draw(i){body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));for(const [label,value] of pages[i][1])if(value)section(body,label,value);if(i===4){body.append(references(concept));if(network)attach(body,'network-extra-practice');}}
+          nav.append(...buttons);panel.append(nav,body);draw(0);
         } else {for(const [name,value,en,ko] of rows){const item=make('div');item.className='mastery-note';const p=make('p',en);p.lang='en';item.append(make('h4',name),make('p',value),p,make('p',ko));panel.append(item);}}
-      } else if(mode === 1) {
-        panel.append(make('p',comparison ? '각 항목을 비교하세요. 시간 순서가 아닙니다.' : '흐름을 위에서 아래로 읽으세요.'),flow());
-        const table=make('table'), head=make('thead'), tr=make('tr'), body=make('tbody');
-        for(const label of ['단계/항목','값','의미']) {const cell=make('th',label);cell.scope='col';tr.append(cell);}
-        head.append(tr); table.append(head,body);
-        for(const [name,value,,ko] of rows){const row=make('tr');row.append(make('td',name),make('td',value),make('td',ko));body.append(row);}
-        panel.append(table);
-      } else if(mode === 2) {
-        const visualLink = make('a','Visualize · 인터랙티브 HTML 열기');
-        visualLink.href = 'visualizations/week-01-interactive.html?session=' + encodeURIComponent(key);
-        panel.append(visualLink);
-        let current=0; const area=make('div'), detail=make('div'); detail.setAttribute('aria-live','polite');
-        const controls=make('div'); const prev=button('이전',()=>draw(current-1)), next=button('다음',()=>draw(current+1));
-        controls.append(prev,next); panel.append(area,detail,controls);
-        function draw(i){current=Math.max(0,Math.min(rows.length-1,i));area.replaceChildren(flow(current,draw));const [name,value,en,ko]=rows[current];const p=make('p',en);p.lang='en';detail.replaceChildren(make('h4',name),make('p',value),make('p',ko),p);prev.disabled=current===0;next.disabled=current===rows.length-1;}
-        draw(0);
+      } else if(mode === 1 || mode === 2) {
+        const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
+        const views=['데이터 흐름','인터랙티브 HTML',...(network?['ping 프레임']:[])];
+        const buttons=views.map((label,i)=>button(label,()=>drawView(i)));
+        function drawView(i){
+          body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+          if(i===0){
+            let current=0;const area=make('div'),detail=make('div');detail.setAttribute('aria-live','polite');
+            const prev=button('이전 단계',()=>draw(current-1)),next=button('다음 단계',()=>draw(current+1));
+            const controls=make('div');controls.className='mastery-subtabs';controls.append(prev,next);body.append(area,detail,controls);
+            function draw(n){current=Math.max(0,Math.min(rows.length-1,n));const [name,value,en,ko]=rows[current];area.replaceChildren(make('p',(current+1)+' / '+rows.length));detail.replaceChildren(make('h4',name),make('p',value),make('p',ko),make('p',en));prev.disabled=current===0;next.disabled=current===rows.length-1;}draw(0);
+          }else if(i===1){const link=make('a','Visualize · 인터랙티브 HTML 열기');link.href='visualizations/week-01-interactive.html?session='+encodeURIComponent(key);body.append(link);}
+          else attach(body,'packet-example');
+        }
+        nav.append(...buttons);panel.append(nav,body);drawView(mode===2?1:0);
       } else if(mode === 3) {
         if(window.academyStudy&&window.academyStudyContent){
           const items=quizItems||window.academyStudyContent.questions(track,id==='cert'?slot:id,id==='cert'?'':slot);
-          const holder=make('div');panel.append(holder);
-          window.academyStudy.mount(holder,{scope:window.academyStudyContent.questionScope(track),items,title:'개념',accent:'회상 퀴즈 & 카드',description:'문제를 먼저 떠올리고 카드를 뒤집어 근거를 확인하세요. 회상 퀴즈는 한 문제씩 답하고 즉시 해설을 확인합니다.',kind:'concept',initialTab:pendingQuiz?'quiz':'study',initialFilter:pendingReview?'review':'all',requiredIds:items.filter(x=>x.required).map(x=>x.id),onComplete:onQuizComplete,onRecord,onReset,onAttempt:(item,ok,unsure)=>{if(!ok||unsure){window.academyStudy.mark(course,key,'review');showState();}}});
-          pendingQuiz=false;pendingReview=false;
+          if(quizHolder&&!pendingQuiz){panel.append(quizHolder);if(network){const result=document.getElementById('result');if(result)panel.append(result);}return;} const holder=make('div');quizHolder=holder;panel.append(holder);
+          window.academyStudy.mount(holder,{scope:window.academyStudyContent.questionScope(track),items,title:'개념',accent:'회상 퀴즈 & 카드',description:'문제를 먼저 떠올리고 카드를 뒤집어 근거를 확인하세요. 회상 퀴즈는 한 문제씩 답하고 즉시 해설을 확인합니다.',kind:'concept',initialTab:'quiz',initialFilter:pendingReview?'review':'all',requiredIds:items.filter(x=>x.required).map(x=>x.id),onComplete:onQuizComplete,onRecord,onReset,onAttempt:(item,ok,unsure)=>{if(!ok||unsure){window.academyStudy.mark(course,key,'review');showState();}}});
+          pendingQuiz=false;pendingReview=false;if(network){const result=document.getElementById('result');if(result)panel.append(result);}
         }else panel.append(make('p','학습 카드 모듈을 불러오지 못했습니다. 새로고침해 주세요.'));
+      } else if(mode===5){
+        if(network){attach(panel,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;attach(panel,'example-section');attach(panel,'writing');}else{panel.append(make('p',concept?.use||'퀴즈 탭에서 직접 풀어 보세요.'));}
       } else {
         const cards=[
           ['01 · 질문',concept?.title||title,concept?.question||rows[0][3],'답을 예상한 뒤 다음 장을 보세요.'],
@@ -598,7 +603,7 @@
       }
     }
     render(0);
-    return {openQuiz(review=false,scroll=true){pendingQuiz=true;pendingReview=review;render(3);if(scroll)root.scrollIntoView({block:'start'});}};
+    return {openTab(mode){render(mode);},openQuiz(review=false,scroll=true){pendingQuiz=true;pendingReview=review;render(3);if(scroll)root.scrollIntoView({block:'start'});}};
   }
   globalThis.academyMastery = { mount, scenarios };
 })();
