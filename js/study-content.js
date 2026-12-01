@@ -94,5 +94,21 @@
     return items;
   }
   function overviewItems(track){return entries(track).map(([key,c])=>{const [id,slot]=key.split('/'),q=track==='network'?questions(track,id,slot):questions(track,slot);return {id:key,front:c.title,href:track==='network'?'#lesson='+encodeURIComponent(id)+(slot?'&session='+encodeURIComponent(slot):''):'#view=topics&track=certification&unit='+encodeURIComponent(slot),questionIds:q.map(x=>x.id),questions:q};});}
-  window.academyStudyContent={words,passages,questions,overviewItems,courseScope,questionScope};
+  // Reference lesson taxonomy; presentation order only, not the dated curriculum or session IDs.
+  const networkGroups=[
+    ['01 · 데이터가 출발하는 순간',['w01-d01/am','w01-d02/am','w01-d03/am','w01-d03/pm','w01-d01/pm']],
+    ['02 · L2 구간을 설계하는 원리',[]],
+    ['03 · 장비 자체의 장애에 대비',[]],
+    ['04 · 상위 네트워크로 확장',['w01-d02/pm']],
+    ['05 · 보안 경계를 통과',['w01-d04/am']],
+    ['06 · 장애에 대비하는 구조',[]],
+    ['07 · DR 전체 경로를 한 번에 추적',['w01-d04/pm','w01-d05/am','w01-d05/pm','w01-d06/','w01-review/']]
+  ];
+  function navigationItems(track){
+    const items=overviewItems(track);if(track!=='network')return items;
+    const byId=new Map(items.map(t=>[t.id,t])),out=[];
+    for(const [group,keys] of networkGroups)for(const key of keys){const t=byId.get(key);if(t){out.push({...t,group});byId.delete(key);}}
+    return [...out,...byId.values()];
+  }
+  window.academyStudyContent={words,passages,questions,overviewItems,navigationItems,courseScope,questionScope};
 })();
