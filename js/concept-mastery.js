@@ -500,7 +500,7 @@
     const list=make('ul');for(const url of concept.sources){const a=make('a',sourceLabels[url.split('/').at(-1)]||'공식 기술 문서');a.href=url;a.target='_blank';a.rel='noopener noreferrer';const li=make('li');li.append(a);list.append(li);}box.append(list);return box;
   }
   let stopPrevious = () => {};
-  function mount(root, {id, slot, title, drills = []}) {
+  function mount(root, {id, slot, title, drills = [], quizItems, onQuizComplete, onRecord, onReset}) {
     stopPrevious();
     if (!root) return;
     const key = id === 'cert' ? 'cert/' + slot : id + '/' + slot;
@@ -511,6 +511,11 @@
     root.hidden = !rows;
     if (!rows) return;
     root.append(make('h3','개념 체화 · ' + title), make('p','into 원본 개념 포맷 · STE-inspired 기술 영어 · 공개 가상 예제'));
+    const track=id==='cert'?'certification':'network';
+    const course=window.academyStudyContent?.courseScope(track);
+    const conceptState=make('p');conceptState.setAttribute('role','status');
+    const showState=()=>{const s=window.academyStudy?.state(course,key);conceptState.textContent='개념 이해 상태 · '+(s==='known'?'이해했어요':s==='review'?'복습 필요':'미학습');};
+    if(window.academyStudy&&course){const stateBox=make('div');stateBox.className='study-ui';stateBox.append(conceptState);const actions=make('div');actions.className='su-actions';const mark=(s)=>{window.academyStudy.mark(course,key,s);showState();};const known=button('✓ 개념 이해했어요',()=>mark('known'));known.className='su-action su-mint';const review=button('↺ 개념 복습 필요',()=>mark('review'));review.className='su-action su-amber';actions.append(review,known);stateBox.append(actions);root.append(stateBox);showState();}
     const tabs = make('div'); tabs.className = 'mastery-tabs';
     const panel = make('div'); root.append(tabs, panel);
     const stop = () => {};
@@ -528,6 +533,7 @@
         diagram.append(li);
       }); return diagram;
     }
+    let pendingQuiz=false;
     function render(mode) {
       stop(); panel.replaceChildren();
       tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === mode)));
@@ -559,13 +565,12 @@
         function draw(i){current=Math.max(0,Math.min(rows.length-1,i));area.replaceChildren(flow(current,draw));const [name,value,en,ko]=rows[current];const p=make('p',en);p.lang='en';detail.replaceChildren(make('h4',name),make('p',value),make('p',ko),p);prev.disabled=current===0;next.disabled=current===rows.length-1;}
         draw(0);
       } else if(mode === 3) {
-        panel.append(make('p','회상 문제 · 확실/찍음으로 자기 평가하세요. 기존 채점과 기록에는 영향을 주지 않습니다.'));
-        const questions = concept ? [[concept.question,concept.answer],...rows.map(([label,value,en,ko])=>[label+'에서 확인할 값 또는 동작과 이유를 내 말로 설명하세요.',value+' · '+ko]),['내 말로: '+concept.title+'에서 흔히 잘못 판단하는 조건과 올바른 판단 기준을 설명하세요.',concept.second+' · '+concept.misconception]] : drills;
-        const review=make('div'); const retry=[];
-        questions.forEach(([q,answer],i)=>{const card=make('div');card.className='mastery-note';card.append(make('h4',(i+1)+'. '+q));const response=make('textarea');response.setAttribute('aria-label','내 답 '+(i+1));const feedback=make('div');feedback.setAttribute('aria-live','polite');const reveal=button('해설 확인',()=>{feedback.replaceChildren(make('p','모범 답 · '+answer));if(concept)feedback.append(make('p','근거 · '+concept.definition));});const sure=button('확실 · 맞힘',()=>{retry[i]=false;showRetry();});const unsure=button('찍음 / 틀림',()=>{retry[i]=true;showRetry();});card.append(response,reveal,sure,unsure,feedback);panel.append(card);});
-        function showRetry(){review.replaceChildren(make('h4','다시 풀기 · 내일 / 1주 뒤'),make('p',retry.map((x,i)=>x?String(i+1):'').filter(Boolean).join(', ')||'표시한 복습 문항 없음'));if(concept&&retry.some(Boolean)){const d=make('details');d.append(make('summary','조건을 바꾼 예를 다시 설명하기'),make('p',concept.second),make('p','기존 규칙과 무엇이 같고 다른지 설명하세요.'));review.append(d);}}
-        const recap=make('details');recap.append(make('summary','한 장 정리 · 풀고 나서 열기'));if(concept)recap.append(make('p',concept.summary),make('p',concept.why),make('p',concept.boundary),make('p',concept.definition));panel.append(recap,review);showRetry();
-        if(id!=='cert')panel.append(button('기존 회상 퀴즈 및 채점으로 이동',()=>document.getElementById('quiz-title')?.scrollIntoView({block:'start'})));
+        if(window.academyStudy&&window.academyStudyContent){
+          const items=quizItems||window.academyStudyContent.questions(track,id==='cert'?slot:id,id==='cert'?'':slot);
+          const holder=make('div');panel.append(holder);
+          window.academyStudy.mount(holder,{scope:window.academyStudyContent.questionScope(track),items,title:'개념',accent:'회상 퀴즈 & 카드',description:'문제를 먼저 떠올리고 카드를 뒤집어 근거를 확인하세요. 회상 퀴즈는 한 문제씩 답하고 즉시 해설을 확인합니다.',kind:'concept',initialTab:pendingQuiz?'quiz':'study',requiredIds:items.filter(x=>x.required).map(x=>x.id),onComplete:onQuizComplete,onRecord,onReset,onAttempt:(item,ok,unsure)=>{if(!ok||unsure){window.academyStudy.mark(course,key,'review');showState();}}});
+          pendingQuiz=false;
+        }else panel.append(make('p','학습 카드 모듈을 불러오지 못했습니다. 새로고침해 주세요.'));
       } else {
         const cards=[
           ['01 · 질문',concept?.title||title,concept?.question||rows[0][3],'답을 예상한 뒤 다음 장을 보세요.'],
@@ -593,6 +598,7 @@
       }
     }
     render(0);
+    return {openQuiz(){pendingQuiz=true;render(3);root.scrollIntoView({block:'start'});}};
   }
   globalThis.academyMastery = { mount, scenarios };
 })();
