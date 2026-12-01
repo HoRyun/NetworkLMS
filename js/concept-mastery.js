@@ -545,11 +545,11 @@
             ['예시',[['예시',concept.example],['예가 아닌 것',concept.boundary],['쓰임과 검증',concept.use]]],
             ['심화 설명',[['두 번째 예',concept.second],['흔한 오해',concept.misconception],['정확한 정의와 내부 동작',concept.definition],['쓰지 않을 때 / 한계',concept.limit]]],
             ['기술 영어',[['English',concept.english],['한국어',concept.englishKo]]],
-            ['공식 출처',[]]
+            ...(network?[['보충 요약',[]]]:[]),['공식 출처',[]]
           ];
           const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
           const buttons=pages.map(([label],i)=>button(label,()=>draw(i)));
-          function draw(i){if(network)window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));for(const [label,value] of pages[i][1])if(value)section(body,label,value);if(i===4){body.append(references(concept));if(network)attach(body,'network-extra-practice');}}
+          function draw(i){if(network)window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));for(const [label,value] of pages[i][1])if(value)section(body,label,value);if(pages[i][0]==='공식 출처'){body.append(references(concept));if(network)attach(body,'network-extra-practice');}if(pages[i][0]==='보충 요약'){const legacy=document.getElementById('concepts');const known=new Set(pages.flatMap(p=>p[1].map(x=>String(x[1]||'').replace(/\s+/g,'').trim())));const unique=Array.from(legacy?.querySelectorAll('.concept,li')||[]).filter(n=>{const v=n.querySelector('p')?.textContent||n.textContent;const k=v.replace(/\s+/g,'').trim();if(!k||known.has(k))return false;known.add(k);return true;});if(!unique.length)body.append(make('p','별도의 보충 설명이 없습니다.'));else{let page=0;const area=make('div'),controls=make('div');controls.className='mastery-subtabs';const prev=button('이전',()=>renderNote(page-1)),next=button('다음',()=>renderNote(page+1));function renderNote(n){page=Math.max(0,Math.min(unique.length-1,n));area.replaceChildren(make('p',(page+1)+' / '+unique.length),unique[page].cloneNode(true));prev.disabled=page===0;next.disabled=page===unique.length-1;}controls.append(prev,next);body.append(area,controls);renderNote(0);}}}
           nav.append(...buttons);panel.append(nav,body);draw(0);
         } else {for(const [name,value,en,ko] of rows){const item=make('div');item.className='mastery-note';const p=make('p',en);p.lang='en';item.append(make('h4',name),make('p',value),p,make('p',ko));panel.append(item);}}
       } else if(mode === 1 || mode === 2) {
