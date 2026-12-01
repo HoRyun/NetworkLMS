@@ -19,7 +19,10 @@ function reveal(label, ...paragraphs) {
   return details;
 }
 
+window.academyParkLessonUI = () => { const park=element('lesson-parking'); if(!park)return; for(const id of ['packet-example','activity-section','example-section','writing','network-extra-practice']){const n=element(id);if(n){park.append(n);if(id!=='result')n.hidden=true;}} };
 function showLesson({ lessons, terms }, commute) {
+  window.academyParkLessonUI();
+  for(const sheet of document.querySelectorAll('.study-sheet[open]'))sheet.close();
   const fragment = new URLSearchParams(location.hash.slice(1));
   const query = new URLSearchParams(location.search);
   const selected = fragment.get('lesson') ?? query.get('lesson');
@@ -40,15 +43,15 @@ function showLesson({ lessons, terms }, commute) {
     return link;
   }));
   const sessions = element('sessions');
-  sessions.hidden = !weekday;
+  sessions.hidden = true;
   sessions.replaceChildren(...(weekday ? Object.entries(sessionLabels).map(([key, label]) => {
     const link = create('a', label + ' 40분');
     link.href = '#lesson=' + encodeURIComponent(id) + '&session=' + key;
     if (key === slot) link.setAttribute('aria-current', 'page');
     return link;
   }) : []));
-  element('session').textContent = content ? sessionName + ' · 40분' : schedule;
-  element('lesson-title').textContent = title;
+  element('session').hidden = true;
+  element('lesson-title').textContent = globalThis.academyIntoWeek01?.[id+'/'+recordSlot]?.title || title;
   element('objective').textContent = content?.objective ?? baseObjective;
   window.academyChatQuestion?.setLesson({
     week: 'Week 01', id, slot: recordSlot, session: sessionName, title,
@@ -73,6 +76,7 @@ function showLesson({ lessons, terms }, commute) {
   element('capture').hidden = !['w01-d05', 'w01-d06', 'w01-review'].includes(id);
 
   for (const section of ['plan-section', 'example-section', 'writing']) element(section).hidden = !content;
+  element('drills').replaceChildren();
   if (content) {
     element('plan').replaceChildren(...plans[slot].map(([minutes, task]) => create('li', minutes + '분 · ' + task)));
     const [scenario, ...steps] = content.example;
@@ -186,12 +190,16 @@ function showLesson({ lessons, terms }, commute) {
   }
   element('quiz').onsubmit = (event) => {
     event.preventDefault();const answers=new FormData(event.currentTarget);
-    gradeSelections(questions.map(([qid])=>{const v=answers.get(qid);return v===null?null:Number(v);}));
+    if(gradeSelections(questions.map(([qid])=>{const v=answers.get(qid);return v===null?null:Number(v);})))openRecordSheet();
   };
   const studyReady=Boolean(window.academyStudy&&window.academyStudyContent&&window.academyMastery);
-  const mastery=window.academyMastery?.mount(element('concept-mastery'),{id,slot:recordSlot,title,drills:content?.drills??[],quizItems:studyReady?window.academyStudyContent.questions('network',id,recordSlot):undefined,onQuizComplete:gradeSelections,onRecord:()=>element('result').scrollIntoView({block:'start'}),onReset:()=>{graded=null;element('result').hidden=true;}});
+  const mastery=window.academyMastery?.mount(element('concept-mastery'),{id,slot:recordSlot,title,drills:content?.drills??[],quizItems:studyReady?window.academyStudyContent.questions('network',id,recordSlot):undefined,onQuizComplete:gradeSelections,onRecord:openRecordSheet,onReset:()=>{graded=null;element('result').hidden=true;}});
   element('quiz').hidden=Boolean(studyReady&&mastery);
-  element('open-recall').hidden=!studyReady||!mastery;
+  element('legacy-quiz').hidden=Boolean(studyReady&&mastery);
+  if(studyReady&&mastery){element('activity-section').hidden=true;element('example-section').hidden=true;element('writing').hidden=true;element('plan-section').hidden=true;}else{element('legacy-concepts').hidden=false;}
+  setupTopicNavigation(id,recordSlot);
+  if(!mastery){for(const name of ['activity-section','example-section','writing','network-extra-practice']){const n=element(name);element('lesson').append(n);n.hidden=false;}}
+  element('open-recall').hidden=true;
   element('open-recall').onclick=()=>mastery?.openQuiz();
   if(studyReady&&mastery&&fragment.get('mode')==='quiz')mastery.openQuiz(fragment.get('review')==='1',false);
   if(studyReady)element('question-count').textContent='기존 채점 '+questions.length+'문항 · 상황 판단과 조건 변경 문제를 포함한 카드형 회상 퀴즈에서 학습하세요.';
@@ -207,6 +215,37 @@ function showLesson({ lessons, terms }, commute) {
       element('copy-status').textContent = '선택한 결과를 복사 메뉴에서 복사하세요.';
     }
   };
+}
+
+
+function openRecordSheet(){const sheet=element('record-sheet');if(element('result').hidden)return;if(!sheet.open)sheet.showModal();document.body.classList.add('sheet-open');}
+function setupTopicNavigation(id,slot){
+  const topics=window.academyStudyContent.navigationItems('network');
+  const select=element('topic-select');
+  select.replaceChildren();let group='',holder=select;for(const t of topics){if(t.group!==group){group=t.group;holder=create('optgroup');holder.label=group||'기타';select.append(holder);}const o=create('option',t.front);o.value=t.id;holder.append(o);}
+  const index=Math.max(0,topics.findIndex(t=>t.id===id+'/'+slot));select.value=topics[index].id;
+  const go=i=>{if(topics[i])location.hash=topics[i].href;};
+  select.onchange=()=>go(topics.findIndex(t=>t.id===select.value));
+  element('topic-prev').disabled=index===0;element('topic-next').disabled=index===topics.length-1;
+  element('topic-prev').onclick=()=>go(index-1);element('topic-next').onclick=()=>go(index+1);
+  element('glossary-open').onclick=()=>{
+    const sheet=element('glossary-sheet');const root=element('glossary-root');
+    const all=window.academyStudyContent.words('network');
+    const terms=globalThis.academyIntoWeek01?.[id+'/'+slot]?.terms||[];
+    const keys=new Set(terms.map(t=>t[0].trim().toLowerCase()));
+    const current=all.filter(t=>keys.has(t.front.toLowerCase())||[...keys].some(k=>t.front.toLowerCase().split(' / ').includes(k)));
+    const nav=create('div');nav.className='sheet-tabs';const holder=create('div');
+    function draw(only){nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(only?0:1))));window.academyStudy.mount(holder,{scope:'network:words',items:only&&current.length?current:all,title:'용어집',accent:'',description:'',kind:'words',compact:true});}
+    for(const [label,only] of [['현재 토픽',true],['전체 용어',false]]){const b=create('button',label);b.type='button';b.onclick=()=>draw(only);nav.append(b);}
+    root.replaceChildren(nav,holder);draw(Boolean(current.length));sheet.showModal();document.body.classList.add('sheet-open');
+  };
+}
+function bindSheets(){
+  const sheet=element('ai-sheet'), tabs=element('ai-tabs');
+  function show(tab){for(const [key,id] of [['question','ai-question'],['history','chat-history'],['settings','ai-settings']])element(id).hidden=key!==tab;tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ai===tab)));}
+  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.ai));
+  element('chat-question-shortcut').addEventListener('click',()=>{show('question');if(!sheet.open)sheet.showModal();document.body.classList.add('sheet-open');element('chat-question').focus({preventScroll:true});});
+  for(const d of document.querySelectorAll('.study-sheet')){d.querySelector('[data-close-sheet]').onclick=()=>d.close();d.addEventListener('close',()=>document.body.classList.remove('sheet-open'));d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)d.close();}});}
 }
 
 function showPacket() {
@@ -247,6 +286,7 @@ if (window.academyWeek) {
     if (location.hash === '' || location.hash.startsWith('#lesson=')) showLesson(window.academyWeek, window.academyCommute);
   });
   showPacket();
+  bindSheets();
 } else {
   element('app-error').textContent = '학습 데이터를 불러오지 못했습니다.';
   element('app-error').hidden = false;
