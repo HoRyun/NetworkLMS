@@ -63,8 +63,9 @@ try{
  await swipe(100);assert.equal(await cardNumber(),1,'right swipe returns');
  await swipe(-20);assert.equal(await cardNumber(),1,'short swipe does not advance');
  await swipe(0,-65);assert.equal(await cardNumber(),1,'vertical swipe does not advance');
- await button('다음 →').click();assert.equal(await cardNumber(),2);
- await button('← 이전').click();assert.equal(await cardNumber(),1);
+ const cardControls=page.locator('.mastery-card-controls');
+ await cardControls.getByRole('button',{name:'다음 →',exact:true}).click();assert.equal(await cardNumber(),2);
+ await cardControls.getByRole('button',{name:'← 이전',exact:true}).click();assert.equal(await cardNumber(),1);
  await card.focus();await card.press('ArrowRight');assert.equal(await cardNumber(),2);
  await card.press('ArrowLeft');assert.equal(await cardNumber(),1);
  const last=await page.locator('.mastery-card-dots button').count();
