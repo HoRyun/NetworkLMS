@@ -190,9 +190,10 @@ function showLesson({ lessons, terms }, commute) {
   };
   const studyReady=Boolean(window.academyStudy&&window.academyStudyContent&&window.academyMastery);
   const mastery=window.academyMastery?.mount(element('concept-mastery'),{id,slot:recordSlot,title,drills:content?.drills??[],quizItems:studyReady?window.academyStudyContent.questions('network',id,recordSlot):undefined,onQuizComplete:gradeSelections,onRecord:()=>element('result').scrollIntoView({block:'start'}),onReset:()=>{graded=null;element('result').hidden=true;}});
-  element('quiz').hidden=!(!studyReady||!mastery);
+  element('quiz').hidden=Boolean(studyReady&&mastery);
   element('open-recall').hidden=!studyReady||!mastery;
   element('open-recall').onclick=()=>mastery?.openQuiz();
+  if(studyReady&&mastery&&fragment.get('mode')==='quiz')mastery.openQuiz(fragment.get('review')==='1',false);
   if(studyReady)element('question-count').textContent='기존 채점 '+questions.length+'문항 · 상황 판단과 조건 변경 문제를 포함한 카드형 회상 퀴즈에서 학습하세요.';
 
   element('copy').onclick = async () => {
