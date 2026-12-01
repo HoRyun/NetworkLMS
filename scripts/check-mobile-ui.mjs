@@ -43,6 +43,37 @@ try{
    }
  }
  await page.locator('#topic-select').selectOption(keys[0]);await page.waitForTimeout(100);
+ await button('쇼츠').click();
+ const card=page.locator('.mastery-short'), counter=page.locator('.mastery-card-count');
+ const cdp=await page.context().newCDPSession(page);
+ const swipe=async(dx,dy=0)=>{
+   await card.scrollIntoViewIfNeeded();
+   const box=await card.boundingBox();
+   assert(box&&box.width>220);
+   const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height/2);
+   const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+   await send('touchStart',[{x,y}]);
+   for(let i=1;i<=5;i++)await send('touchMove',[{x:x+dx*i/5,y:y+dy*i/5}]);
+   await send('touchEnd',[]);
+ };
+ const cardNumber=async()=>Number((await counter.innerText()).split('/')[0].trim());
+ assert.equal(await cardNumber(),1);
+ await swipe(100);assert.equal(await cardNumber(),1,'first card cannot go back');
+ await swipe(-100);assert.equal(await cardNumber(),2,'left swipe advances');
+ await swipe(100);assert.equal(await cardNumber(),1,'right swipe returns');
+ await swipe(-20);assert.equal(await cardNumber(),1,'short swipe does not advance');
+ await swipe(0,-65);assert.equal(await cardNumber(),1,'vertical swipe does not advance');
+ const cardControls=page.locator('.mastery-card-controls');
+ await cardControls.getByRole('button',{name:'다음 →',exact:true}).click();assert.equal(await cardNumber(),2);
+ await cardControls.getByRole('button',{name:'← 이전',exact:true}).click();assert.equal(await cardNumber(),1);
+ await card.focus();await card.press('ArrowRight');assert.equal(await cardNumber(),2);
+ await card.press('ArrowLeft');assert.equal(await cardNumber(),1);
+ const last=await page.locator('.mastery-card-dots button').count();
+ await page.locator('.mastery-card-dots button').last().click();
+ assert.equal(await cardNumber(),last);
+ await swipe(-100);assert.equal(await cardNumber(),last,'last card cannot advance');
+ await swipe(100);assert.equal(await cardNumber(),last-1);
+ await cdp.detach();
  await button('시각화').click();await button('ping 프레임').click();await visible('#packet-example');
  await button('개념').click();await hidden('#packet-example');
  await button('시각화').click();await button('ping 프레임').click();await visible('#packet-example');
