@@ -535,7 +535,7 @@
     }
     let pendingQuiz=false,pendingReview=false; let quizHolder=null; const network=id!=='cert'; const attach=(target,name)=>{if(!network)return;const n=document.getElementById(name);if(n){target.append(n);n.hidden=false;}};
     function render(mode) {
-      stop(); panel.replaceChildren();
+      stop(); if(network)window.academyParkLessonUI?.(); panel.replaceChildren();
       tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String([0,1,3,4,5][i] === mode)));
       if(mode === 0) {
         if(concept){
@@ -549,7 +549,7 @@
           ];
           const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
           const buttons=pages.map(([label],i)=>button(label,()=>draw(i)));
-          function draw(i){body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));for(const [label,value] of pages[i][1])if(value)section(body,label,value);if(i===4){body.append(references(concept));if(network)attach(body,'network-extra-practice');}}
+          function draw(i){if(network)window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));for(const [label,value] of pages[i][1])if(value)section(body,label,value);if(i===4){body.append(references(concept));if(network)attach(body,'network-extra-practice');}}
           nav.append(...buttons);panel.append(nav,body);draw(0);
         } else {for(const [name,value,en,ko] of rows){const item=make('div');item.className='mastery-note';const p=make('p',en);p.lang='en';item.append(make('h4',name),make('p',value),p,make('p',ko));panel.append(item);}}
       } else if(mode === 1 || mode === 2) {
@@ -557,7 +557,7 @@
         const views=['데이터 흐름','인터랙티브 HTML',...(network?['ping 프레임']:[])];
         const buttons=views.map((label,i)=>button(label,()=>drawView(i)));
         function drawView(i){
-          body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+          if(network)window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
           if(i===0){
             let current=0;const area=make('div'),detail=make('div');detail.setAttribute('aria-live','polite');
             const prev=button('이전 단계',()=>draw(current-1)),next=button('다음 단계',()=>draw(current+1));
@@ -575,7 +575,7 @@
           pendingQuiz=false;pendingReview=false;if(network){const result=document.getElementById('result');if(result)panel.append(result);}
         }else panel.append(make('p','학습 카드 모듈을 불러오지 못했습니다. 새로고침해 주세요.'));
       } else if(mode===5){
-        if(network){attach(panel,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;attach(panel,'example-section');attach(panel,'writing');}else{panel.append(make('p',concept?.use||'퀴즈 탭에서 직접 풀어 보세요.'));}
+        if(network){attach(panel,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;attach(panel,'example-section');const drillsNode=document.getElementById('drills');if(drillsNode?.children.length){const prompts=Array.from(drillsNode.children);const nav=make('div');nav.className='mastery-subtabs';const body=make('div');let current=0;const prev=button('이전 연습',()=>draw(current-1)),next=button('다음 연습',()=>draw(current+1));function draw(i){current=Math.max(0,Math.min(prompts.length-1,i));const d=prompts[current];body.replaceChildren(make('h4',d.querySelector('summary')?.textContent||'직접 설명하기'));const answer=make('div');answer.hidden=true;for(const child of Array.from(d.children).slice(1))answer.append(child.cloneNode(true));const reveal=button('답안 기준 확인',()=>{answer.hidden=!answer.hidden;});body.append(reveal,answer);prev.disabled=current===0;next.disabled=current===prompts.length-1;}nav.append(prev,next);panel.append(nav,body);draw(0);}}else{panel.append(make('p',concept?.use||'퀴즈 탭에서 직접 풀어 보세요.'));}
       } else {
         const cards=[
           ['01 · 질문',concept?.title||title,concept?.question||rows[0][3],'답을 예상한 뒤 다음 장을 보세요.'],
