@@ -266,3 +266,6 @@ button, input, textarea { font: inherit; }
 #lesson-screen .study-ui button[aria-pressed=true]{color:#253b76;background:#e0e8fa;border-color:var(--blue)}
 #lesson-screen .record-copy textarea{width:100%}
 @media(max-width:780px){.lesson-bottom{left:0}#lesson-screen .wrap{width:calc(100% - 20px)}#lesson-screen .hero h1{font-size:20px}.study-sheet{width:100%;max-height:92dvh}.topic-row{padding:6px 0}}
+
+.topic-group,.study-ui .su-group{font-size:14px;line-height:1.5;color:var(--blue);margin:10px 0 3px;font-weight:750}
+.topic-entry{display:flex;align-items:center;min-height:44px;line-height:1.5;font-size:16px}
