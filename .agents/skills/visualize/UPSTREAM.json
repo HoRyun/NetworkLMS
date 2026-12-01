@@ -1,0 +1,14 @@
+{
+  "repository": "careerhackeralex/visualize",
+  "commit": "301077038e988088f720e8f6452c8c8e8cbea6f1",
+  "files": {
+    "SKILL.md": "df88886e0f6f311ad104c472e228d152d3a61569",
+    "references/skeleton.md": "14b2b943052e0e252357ce4c32d021734cd99e3e",
+    "references/design-system.md": "fe8ed8ffedc726ed9b43fe19e973278878d656ce",
+    "references/libraries.md": "6ab9b3a5ee96a7309e7f294f262f0fd2f47b78a6",
+    "references/types.md": "a4efb6995cc780edb3b1826c99097f2ecd268485",
+    "references/css-techniques.md": "7b72583406080c32c957b2d1bc022025b5b899f9",
+    "references/animations.md": "728a77ae858435493c3dc8e904f1a76c11ae126b",
+    "LICENSE": "fb5c6bef9e91e511d9e42d6f70ba851218506cfe"
+  }
+}
