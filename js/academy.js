@@ -220,9 +220,9 @@ function showLesson({ lessons, terms }, commute) {
 
 function openRecordSheet(){const sheet=element('record-sheet');if(element('result').hidden)return;if(!sheet.open)sheet.showModal();document.body.classList.add('sheet-open');}
 function setupTopicNavigation(id,slot){
-  const topics=window.academyStudyContent.overviewItems('network');
+  const topics=window.academyStudyContent.navigationItems('network');
   const select=element('topic-select');
-  select.replaceChildren(...topics.map(t=>{const o=create('option',globalThis.academyIntoWeek01?.[t.id]?.title||t.front);o.value=t.id;return o;}));
+  select.replaceChildren();let group='',holder=select;for(const t of topics){if(t.group!==group){group=t.group;holder=create('optgroup');holder.label=group||'기타';select.append(holder);}const o=create('option',t.front);o.value=t.id;holder.append(o);}
   const index=Math.max(0,topics.findIndex(t=>t.id===id+'/'+slot));select.value=topics[index].id;
   const go=i=>{if(topics[i])location.hash=topics[i].href;};
   select.onchange=()=>go(topics.findIndex(t=>t.id===select.value));
