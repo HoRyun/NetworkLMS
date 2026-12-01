@@ -38,5 +38,20 @@ for(const track of ['network','certification']){
 }
 assert.equal(sessions,18);assert(questions>105);
 const first=C.words('network')[0];load('js/study-ui.js');assert.equal(window.academyStudy.state('network:words',first.id),'review');
+// Mobile shared glossary must flip in both directions without changing the stored ID.
+const wordsRoot=new E('section'),wordItems=C.words('network');
+S.mount(wordsRoot,{scope:'network:words',items:wordItems,title:'Glossary',accent:'',description:'',kind:'words',compact:true});
+assert.equal(cls(wordsRoot,'su-term').textContent,wordItems[0].front);
+find(wordsRoot,'한국어 → 영어').click();
+assert.equal(cls(wordsRoot,'su-term').textContent,wordItems[0].back);
+cls(wordsRoot,'su-flip').click();assert.equal(cls(wordsRoot,'su-flip').attrs['aria-pressed'],'true');
+assert.equal(cls(wordsRoot,'su-answer').textContent,wordItems[0].front);
+find(wordsRoot,'영어 → 한국어').click();assert.equal(cls(wordsRoot,'su-term').textContent,wordItems[0].front);
+const cleanOverview=new E('div');
+S.overview(cleanOverview,{scope:'mobile-test',items:C.overviewItems('network'),title:'test',accent:'',description:''});
+assert(!find(cleanOverview,'복습 필요 문제 0개'));
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert(html.includes('js/study-ui.js')&&html.includes('js/study-content.js'));
+for(const id of ['topic-select','glossary-sheet','ai-sheet','record-sheet','lesson-parking','topic-prev','topic-next'])assert(html.includes('id="'+id+'"'),id);
+assert(!html.includes('2026.11.30–12.06'));
+assert(!html.includes('기존 핵심 개념 · 보충 요약'));
 console.log('Study UI: '+sessions+' sessions, '+questions+' questions; flip, immediate feedback, legacy score, progress, review links and persistence passed');
