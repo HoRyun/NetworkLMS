@@ -575,7 +575,23 @@
           pendingQuiz=false;pendingReview=false;
         }else panel.append(make('p','학습 카드 모듈을 불러오지 못했습니다. 새로고침해 주세요.'));
       } else if(mode===5){
-        if(network){attach(panel,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;attach(panel,'example-section');const drillsNode=document.getElementById('drills');if(drillsNode?.children.length){const prompts=Array.from(drillsNode.children);const nav=make('div');nav.className='mastery-subtabs';const body=make('div');let current=0;const prev=button('이전 연습',()=>draw(current-1)),next=button('다음 연습',()=>draw(current+1));function draw(i){current=Math.max(0,Math.min(prompts.length-1,i));const d=prompts[current];body.replaceChildren(make('h4',d.querySelector('summary')?.textContent||'직접 설명하기'));const answer=make('div');answer.hidden=true;for(const child of Array.from(d.children).slice(1))answer.append(child.cloneNode(true));const reveal=button('답안 기준 확인',()=>{answer.hidden=!answer.hidden;});body.append(reveal,answer);prev.disabled=current===0;next.disabled=current===prompts.length-1;}nav.append(prev,next);panel.append(nav,body);draw(0);}}else{panel.append(make('p',concept?.use||'퀴즈 탭에서 직접 풀어 보세요.'));}
+        if(network){
+          const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
+          const pages=['실습 자료',...(slot?['예제']:[]),...(drills.length?['직접 설명']:[])];
+          const buttons=pages.map((label,i)=>button(label,()=>drawLab(i)));
+          function drawLab(i){
+            window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+            if(pages[i]==='실습 자료'){attach(body,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;}
+            else if(pages[i]==='예제')attach(body,'example-section');
+            else{
+              let current=0;const area=make('div'),controls=make('div');controls.className='mastery-subtabs';
+              const prev=button('이전 연습',()=>draw(current-1)),next=button('다음 연습',()=>draw(current+1));
+              function draw(i){current=Math.max(0,Math.min(drills.length-1,i));const [prompt,model]=drills[current];area.replaceChildren(make('p',(current+1)+' / '+drills.length),make('h4',prompt));const answer=make('p',model);answer.hidden=true;const reveal=button('답안 기준 확인',()=>{answer.hidden=!answer.hidden;});area.append(reveal,answer);prev.disabled=current===0;next.disabled=current===drills.length-1;}
+              controls.append(prev,next);body.append(area,controls);draw(0);
+            }
+          }
+          nav.append(...buttons);panel.append(nav,body);drawLab(0);
+        }else{panel.append(make('p',concept?.use||'퀴즈 탭에서 직접 풀어 보세요.'));}
       } else {
         const cards=[
           ['01 · 질문',concept?.title||title,concept?.question||rows[0][3],'답을 예상한 뒤 다음 장을 보세요.'],
