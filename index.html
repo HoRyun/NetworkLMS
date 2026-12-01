@@ -15,10 +15,13 @@
   <script src="js/network-quiz.js" defer></script>
   <script src="js/notion-save.js?v=2" defer></script>
   <script src="js/chat-question.js?v=3" defer></script>
-  <script src="js/academy.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/concept-mastery.css?v=1">
+  <script src="data/into-week-01.js?v=2" defer></script>
+  <script src="js/concept-mastery.js?v=3" defer></script>
+  <script src="js/academy.js?v=10" defer></script>
   <script src="data/week-01-english.js?v=3" defer></script>
   <script src="data/certification.js?v=5" defer></script>
-  <script src="js/dashboard.js?v=6" defer></script>
+  <script src="js/dashboard.js?v=8" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -67,7 +70,8 @@
         <span class="chat-shortcut-arrow" aria-hidden="true">→</span>
       </button>
       <section id="plan-section" aria-labelledby="plan-heading" hidden><h3 id="plan-heading">40분 학습 순서</h3><ol id="plan"></ol></section>
-      <section aria-labelledby="concept-heading"><h3 id="concept-heading">핵심 개념</h3><div id="concepts"></div></section>
+      <section id="concept-mastery" class="mastery-panel" aria-label="개념 체화 학습 도구" hidden></section>
+      <details aria-labelledby="concept-heading"><summary id="concept-heading">기존 핵심 개념 · 보충 요약</summary><div id="concepts"></div></details>
       <details class="chat-question-panel" id="chat-question-panel">
         <summary><span class="chat-service-icon" aria-hidden="true"></span><span>ChatGPT에 질문하기</span></summary>
         <p class="meta" id="chat-question-hint">현재 수업 문맥과 짧은 답변·Notion 질문 기록 요청이 자동으로 포함됩니다. 복사한 뒤 ChatGPT에 붙여 넣고 전송하세요. 업무 정보, 개인정보와 인증 정보는 입력하지 마세요.</p>

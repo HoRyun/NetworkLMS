@@ -1,0 +1,558 @@
+'use strict';
+// Public synthetic examples. English is STE-inspired, not certified STE.
+(() => {
+  const scenarios = {
+  "w01-d01/am": [
+    [
+      "응용 · HTTPS",
+      "웹 요청",
+      "Prepare the web request.",
+      "웹 요청을 준비한다."
+    ],
+    [
+      "전송 · TCP",
+      "목적지 포트 443",
+      "Put destination port 443 in the TCP header.",
+      "TCP 헤더에 목적지 포트 443을 기록한다."
+    ],
+    [
+      "인터넷 · IPv4",
+      "198.51.100.20",
+      "Put the server IP address in the IPv4 header.",
+      "서버 IP를 IPv4 헤더에 기록한다."
+    ],
+    [
+      "링크 · Ethernet",
+      "다음 홉 MAC",
+      "Use the MAC address of the next hop in the frame.",
+      "프레임에는 다음 홉 MAC을 사용한다."
+    ]
+  ],
+  "w01-d01/pm": [
+    [
+      "호스트 A",
+      "192.0.2.10/24",
+      "Compare the destination IP address with the local subnet.",
+      "목적지가 로컬 서브넷에 속하는지 판단한다."
+    ],
+    [
+      "로컬 목적지",
+      "192.0.2.20",
+      "If the destination is on the local link, use its MAC address.",
+      "로컬 링크 목적지이면 그 호스트의 MAC을 사용한다."
+    ],
+    [
+      "원격 목적지",
+      "198.51.100.20",
+      "If the destination is remote, select the next hop from the routing table.",
+      "원격이면 경로 테이블에서 다음 홉을 선택한다."
+    ],
+    [
+      "ARP / 첫 프레임",
+      "192.0.2.1 → 게이트웨이 MAC",
+      "If the next-hop MAC address is unknown, send an ARP request on the local link.",
+      "다음 홉 MAC을 모르면 로컬 링크에 ARP 요청을 보낸다. 목적지 IP는 서버 주소로 유지된다."
+    ]
+  ],
+  "w01-d02/am": [
+    [
+      "Ethernet",
+      "EtherType 0x0800",
+      "Read the EtherType to identify the IPv4 packet.",
+      "EtherType으로 내부 IPv4 패킷을 식별한다."
+    ],
+    [
+      "IPv4",
+      "Protocol 6 / 17 / 1",
+      "Read the Protocol field to identify the next header.",
+      "Protocol 필드로 다음 헤더를 식별한다."
+    ],
+    [
+      "TCP / UDP",
+      "포트 번호",
+      "Read the port numbers in the TCP or UDP header.",
+      "TCP 또는 UDP 헤더에서 포트 번호를 읽는다."
+    ],
+    [
+      "ICMP",
+      "Type 8 또는 0",
+      "Read the ICMP Type field. ICMP Echo has no TCP or UDP ports.",
+      "ICMP 타입을 읽는다. Echo 메시지에는 TCP/UDP 포트가 없다."
+    ]
+  ],
+  "w01-d02/pm": [
+    [
+      "라우터 입구",
+      "목적지 MAC: 라우터 / TTL 64",
+      "Read the IPv4 destination address in the incoming packet.",
+      "들어온 패킷의 목적지 IPv4를 읽는다."
+    ],
+    [
+      "경로 결정",
+      "목적지 IP: 198.51.100.20",
+      "Select the outgoing interface from the routing table.",
+      "라우팅 테이블로 출력 인터페이스를 선택한다."
+    ],
+    [
+      "IPv4 전달",
+      "TTL 64 → 63",
+      "Decrease the TTL before you forward the packet.",
+      "이 예제의 라우터는 전달 시 TTL을 1 감소시킨다."
+    ],
+    [
+      "라우터 출구",
+      "목적지 MAC: 서버 / TTL 63",
+      "Make a new Ethernet frame for the outgoing link.",
+      "출구 링크용 프레임을 새로 만든다. NAT가 없으면 목적지 IP는 유지된다."
+    ]
+  ],
+  "w01-d03/am": [
+    [
+      "유니캐스트",
+      "개별 MAC",
+      "Send the frame to one destination address.",
+      "개별 목적지 MAC을 사용한다."
+    ],
+    [
+      "브로드캐스트",
+      "ff:ff:ff:ff:ff:ff",
+      "Send the broadcast frame within the local broadcast domain.",
+      "로컬 브로드캐스트 도메인에 전송한다."
+    ],
+    [
+      "멀티캐스트",
+      "그룹 주소",
+      "Send the packet to a multicast group address.",
+      "그룹 주소로 패킷을 전송한다. 실제 복제는 장비 설정에 따른다."
+    ],
+    [
+      "ARP 요청 / 응답",
+      "브로드캐스트 / 보통 유니캐스트",
+      "Send the request on the local link. The target usually sends a unicast reply.",
+      "일반적 ARP 요청은 브로드캐스트, 대상의 응답은 보통 유니캐스트이다."
+    ]
+  ],
+  "w01-d03/pm": [
+    [
+      "A → 스위치",
+      "출발지 MAC A",
+      "Learn the source MAC address on the input port.",
+      "스위치는 수신 포트와 출발지 MAC을 연결한다."
+    ],
+    [
+      "목적지 조회",
+      "B MAC 미학습",
+      "If the destination MAC is unknown, flood the frame on eligible ports in the VLAN.",
+      "미학습 유니캐스트는 같은 VLAN의 적절한 전달 포트로 복제될 수 있다."
+    ],
+    [
+      "B → 스위치",
+      "출발지 MAC B",
+      "Learn the MAC address of B from its reply.",
+      "B의 응답을 통해 B의 MAC을 학습한다."
+    ],
+    [
+      "A → B 재전송",
+      "B 포트",
+      "If the table has a valid entry for B, use the corresponding forwarding port.",
+      "B의 유효한 MAC 항목이 있으면 해당 포트로 전달한다."
+    ]
+  ],
+  "w01-d04/am": [
+    [
+      "PC",
+      "가상 웹 요청",
+      "Send a packet to the server.",
+      "서버로 향하는 패킷을 전송한다."
+    ],
+    [
+      "스위치",
+      "MAC / VLAN",
+      "Use the destination MAC address and VLAN to select the forwarding port.",
+      "목적지 MAC과 VLAN으로 전달 포트를 선택한다."
+    ],
+    [
+      "라우터",
+      "목적지 IP / 경로",
+      "Select the most specific matching route.",
+      "목적지 IP에 가장 구체적으로 일치하는 경로를 선택한다."
+    ],
+    [
+      "상태 기반 방화벽",
+      "정책 / 연결 상태",
+      "Check the packet against the policy and connection state.",
+      "정책과 연결 상태를 확인한다. 허용 여부와 경로 선택은 별개다."
+    ]
+  ],
+  "w01-d04/pm": [
+    [
+      "관측 1",
+      "ICMP Echo 성공",
+      "Record the successful ICMP test.",
+      "ICMP 왕복 도달성을 기록한다."
+    ],
+    [
+      "관측 2",
+      "TCP 443 실패",
+      "Test the TCP connection separately.",
+      "TCP 443 연결을 별도로 시험한다."
+    ],
+    [
+      "경계 관측",
+      "입구 / 출구 / 로그",
+      "Compare the packet at two observation points.",
+      "동일 트래픽의 두 관측 지점을 비교한다."
+    ],
+    [
+      "결론",
+      "가설 / 다음 확인",
+      "Use the evidence to select the next test.",
+      "증거로 다음 점검을 선택한다. 단일 관측으로 원인을 확정하지 않는다."
+    ]
+  ],
+  "w01-d05/am": [
+    [
+      "캡처 목록",
+      "2개 합성 패킷",
+      "Open the synthetic capture file.",
+      "합성 캡처 파일을 연다."
+    ],
+    [
+      "Echo Request",
+      "Type 8 · 0x1001 · seq 1",
+      "Read the request type, identifier and sequence number.",
+      "요청 타입, 식별자, 순번을 읽는다."
+    ],
+    [
+      "Echo Reply",
+      "Type 0 · 0x1001 · seq 1",
+      "Compare the reply with the request.",
+      "주소 방향과 식별자·순번을 비교한다."
+    ],
+    [
+      "표시 필터",
+      "icmp.type == 0",
+      "Apply the display filter to show the reply.",
+      "표시 필터는 응답만 보여주며 원본은 바꾸지 않는다."
+    ]
+  ],
+  "w01-d05/pm": [
+    [
+      "PC A",
+      "요청만 관측",
+      "Record the observation point and time.",
+      "관측 위치와 시간을 기록한다."
+    ],
+    [
+      "필터 확인",
+      "표시 필터 제거",
+      "Remove the display filter and inspect the capture.",
+      "표시 필터를 지우고 원본을 확인한다."
+    ],
+    [
+      "PC B",
+      "요청 및 응답 송신 여부",
+      "Check for the request and reply at the destination.",
+      "목적지에서 요청과 응답을 확인한다."
+    ],
+    [
+      "다음 점검",
+      "순방향 / 반환 경로",
+      "Select the next observation point from the results.",
+      "관측에 따라 순방향 또는 반환 경로와 필터를 확인한다."
+    ]
+  ],
+  "w01-d06/": [
+    [
+      "격리 가상망",
+      "192.0.2.10 / .20",
+      "Set the addresses on the isolated lab network.",
+      "격리된 개인 가상망의 주소를 설정한다."
+    ],
+    [
+      "캡처 시작",
+      "테스트 인터페이스",
+      "Start the capture on the test interface.",
+      "테스트 인터페이스에서 캡처를 시작한다."
+    ],
+    [
+      "ping",
+      "ICMP 요청 및 응답",
+      "Send a test ping to the other host.",
+      "다른 가상 호스트에 테스트 ping을 보낸다."
+    ],
+    [
+      "검증",
+      "타입 / 식별자 / 순번",
+      "Compare the expected fields with the captured fields.",
+      "기대 필드와 캡처 필드를 비교하고 차이를 기록한다."
+    ]
+  ],
+  "w01-review/": [
+    [
+      "계층 회상",
+      "Ethernet → IPv4 → ICMP",
+      "Identify the headers from the outside to the inside.",
+      "바깥부터 안쪽으로 헤더를 식별한다."
+    ],
+    [
+      "첫 홉",
+      "목적지 MAC / 목적지 IP",
+      "Identify the next hop and the final IP destination.",
+      "다음 홉과 최종 IP 목적지를 구분한다."
+    ],
+    [
+      "관측",
+      "요청 type 8 / 응답 type 0",
+      "Match the request and reply by their fields.",
+      "필드를 기준으로 요청과 응답을 대응시킨다."
+    ],
+    [
+      "다음 학습",
+      "ARP / MAC 학습",
+      "If the next-hop MAC is unknown, identify the address to resolve.",
+      "다음 홉 MAC을 모를 때 어느 IP를 조회하는지 설명한다."
+    ]
+  ],
+  "cert/c": [
+    [
+      "초기화",
+      "i=1, s=0",
+      "Initialize the variables.",
+      "초깃값을 기록한다."
+    ],
+    [
+      "홀수 i=1",
+      "s=1",
+      "Add 1 to s.",
+      "조건 참, 홀수 누적."
+    ],
+    [
+      "짝수 i=2",
+      "s=1",
+      "Skip the even value.",
+      "continue 뒤 증감식으로 이동."
+    ],
+    [
+      "i=3,4",
+      "s=4",
+      "Add 3. Skip 4.",
+      "i=5 조건 거짓, 출력 4."
+    ]
+  ],
+  "cert/java": [
+    [
+      "호출자",
+      "a=[2,5], n=3",
+      "Pass the arguments.",
+      "참조 값과 정수 값을 복사한다."
+    ],
+    [
+      "메서드",
+      "values → a",
+      "Change the shared array element.",
+      "values[0]은 5가 된다."
+    ],
+    [
+      "내부 n",
+      "n=9",
+      "Assign the local parameter.",
+      "호출자의 n은 3이다."
+    ],
+    [
+      "반환",
+      "r=5, n=3, a[0]=5",
+      "Return the first element.",
+      "출력 5,3,5."
+    ]
+  ],
+  "cert/python": [
+    [
+      "원본",
+      "a=[2,4,6]",
+      "Create the list.",
+      "리스트 하나를 생성한다."
+    ],
+    [
+      "별칭/복사",
+      "b=a, c=a[:]",
+      "Copy the outer list for c.",
+      "b와 a는 같은 객체, c는 별도 객체."
+    ],
+    [
+      "반복",
+      "i=0,1",
+      "Change the elements through b.",
+      "a는 [3,6,6]."
+    ],
+    [
+      "출력",
+      "a=[3,6,6], c=[2,4,6]",
+      "Inspect both lists.",
+      "c는 기존 원소를 유지한다."
+    ]
+  ],
+  "cert/sql": [
+    [
+      "입력",
+      "80, NULL, 60, 40",
+      "Read the four rows.",
+      "원본 4행."
+    ],
+    [
+      "WHERE",
+      "score >= 60",
+      "Keep the true rows.",
+      "80, 60만 통과."
+    ],
+    [
+      "SELECT",
+      "id=1,3",
+      "Select the id values.",
+      "지정된 열을 출력."
+    ],
+    [
+      "ORDER BY",
+      "80 → 60",
+      "Sort by score in descending order.",
+      "결과 id 1, 3."
+    ]
+  ],
+  "cert/reading": [
+    [
+      "함수 호출",
+      "n=3",
+      "Call f with 3.",
+      "매개변수 값 3."
+    ],
+    [
+      "print",
+      "4",
+      "Print n plus one.",
+      "화면 출력 4."
+    ],
+    [
+      "return",
+      "6",
+      "Return n times two.",
+      "반환 6."
+    ],
+    [
+      "호출자",
+      "x=6",
+      "Store the return value.",
+      "x=6, 화면은 4."
+    ]
+  ],
+  "cert/review": [
+    [
+      "기본 사례",
+      "range(1,6,2)",
+      "List the values below 6.",
+      "1,3,5."
+    ],
+    [
+      "조건 변경",
+      "stop=5",
+      "Change the stop value.",
+      "다른 조건 하나만 변경."
+    ],
+    [
+      "예측",
+      "1,3",
+      "Exclude 5.",
+      "종료값 5 제외."
+    ],
+    [
+      "검증",
+      "[1,3]",
+      "Explain the rule.",
+      "종료 경계는 제외된다."
+    ]
+  ]
+};
+  const make = (tag, value) => { const el = document.createElement(tag); if (value !== undefined) el.textContent = value; return el; };
+  const button = (label, fn) => { const el = make('button', label); el.type = 'button'; el.onclick = fn; return el; };
+  let stopPrevious = () => {};
+  function mount(root, {id, slot, title, drills = []}) {
+    stopPrevious();
+    if (!root) return;
+    const key = id === 'cert' ? 'cert/' + slot : id + '/' + slot;
+    const rows = scenarios[key];
+    const concept = globalThis.academyIntoWeek01?.[key];
+    const comparison = ['w01-d01/pm','w01-d02/am','w01-d03/am'].includes(id + '/' + slot);
+    root.replaceChildren();
+    root.hidden = !rows;
+    if (!rows) return;
+    root.append(make('h3','개념 체화 · ' + title), make('p','into 원본 개념 포맷 · STE-inspired 기술 영어 · 공개 가상 예제'));
+    const tabs = make('div'); tabs.className = 'mastery-tabs';
+    const panel = make('div'); root.append(tabs, panel);
+    let timer = null;
+    const stop = () => { if(timer !== null) clearInterval(timer); timer = null; };
+    stopPrevious = stop;
+    const modes = ['기술 설명','시각화','인터랙티브','퀴즈','쇼츠'];
+    const tabButtons = modes.map((label, i) => button(label, () => render(i)));
+    tabs.append(...tabButtons);
+    function flow(selected, onSelect) {
+      const diagram = make('ol'); diagram.className = comparison ? 'mastery-flow mastery-comparison' : 'mastery-flow'; diagram.setAttribute('aria-label',comparison ? '개념 비교 항목' : '개념 단계 흐름');
+      rows.forEach(([label,value], i) => {
+        const li = make('li');
+        const name = label + ' · ' + value;
+        if(onSelect) { const b = button(name, () => onSelect(i)); b.setAttribute('aria-pressed', String(i === selected)); li.append(b); }
+        else li.append(make('strong',name));
+        diagram.append(li);
+      }); return diagram;
+    }
+    function render(mode) {
+      stop(); panel.replaceChildren();
+      tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === mode)));
+      if(mode === 0) {
+        if(concept){
+          const section=(parent,label,value)=>{const item=make('div');item.className='mastery-note';item.append(make('h4',label),make('p',value));parent.append(item);};
+          section(panel,'한 줄 요약',concept.summary);section(panel,'왜 있나',concept.why);section(panel,'전체 구조',concept.structure);panel.append(flow());
+          section(panel,'예시',concept.example);section(panel,'예가 아닌 것',concept.boundary);section(panel,'쓰임과 검증',concept.use);
+          const deep=make('details');deep.append(make('summary','자세히 · 조건 변경과 오해'));section(deep,'두 번째 예',concept.second);section(deep,'흔한 오해',concept.misconception);section(deep,'정확한 정의와 내부 동작',concept.definition);panel.append(deep);
+          const more=make('details');more.append(make('summary','아주 자세히 · 한계와 공식 자료'));section(more,'쓰지 않을 때 / 한계',concept.limit);for(const url of concept.sources){const a=make('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';more.append(a,make('br'));}panel.append(more);
+          const en=make('p',concept.english);en.lang='en';panel.append(make('h4','Technical English · STE-inspired'),en,make('p',concept.englishKo||''));
+          for(const [term,meaning,example] of concept.terms){const d=make('details');d.append(make('summary',term),make('p',meaning),make('p',example));panel.append(d);}
+        } else {for(const [name,value,en,ko] of rows){const item=make('div');item.className='mastery-note';const p=make('p',en);p.lang='en';item.append(make('h4',name),make('p',value),p,make('p',ko));panel.append(item);}}
+      } else if(mode === 1) {
+        panel.append(make('p',comparison ? '각 항목을 비교하세요. 시간 순서가 아닙니다.' : '흐름을 위에서 아래로 읽으세요.'),flow());
+        const table=make('table'), head=make('thead'), tr=make('tr'), body=make('tbody');
+        for(const label of ['단계/항목','값','의미']) {const cell=make('th',label);cell.scope='col';tr.append(cell);}
+        head.append(tr); table.append(head,body);
+        for(const [name,value,,ko] of rows){const row=make('tr');row.append(make('td',name),make('td',value),make('td',ko));body.append(row);}
+        panel.append(table);
+      } else if(mode === 2) {
+        const visualLink = make('a','Visualize · 인터랙티브 HTML 열기');
+        visualLink.href = 'visualizations/week-01-interactive.html?session=' + encodeURIComponent(key);
+        panel.append(visualLink);
+        let current=0; const area=make('div'), detail=make('div'); detail.setAttribute('aria-live','polite');
+        const controls=make('div'); const prev=button('이전',()=>draw(current-1)), next=button('다음',()=>draw(current+1));
+        controls.append(prev,next); panel.append(area,detail,controls);
+        function draw(i){current=Math.max(0,Math.min(rows.length-1,i));area.replaceChildren(flow(current,draw));const [name,value,en,ko]=rows[current];const p=make('p',en);p.lang='en';detail.replaceChildren(make('h4',name),make('p',value),make('p',ko),p);prev.disabled=current===0;next.disabled=current===rows.length-1;}
+        draw(0);
+      } else if(mode === 3) {
+        panel.append(make('p','회상 문제 · 확실/찍음으로 자기 평가하세요. 기존 채점과 기록에는 영향을 주지 않습니다.'));
+        const questions = concept ? [[concept.question,concept.answer],...rows.map(([label,value,en,ko])=>[label+'에서 확인할 값 또는 동작과 이유를 내 말로 설명하세요.',value+' · '+ko]),['내 말로: '+concept.title+'에서 흔히 잘못 판단하는 조건과 올바른 판단 기준을 설명하세요.',concept.second+' · '+concept.misconception]] : drills;
+        const review=make('div'); const retry=[];
+        questions.forEach(([q,answer],i)=>{const card=make('div');card.className='mastery-note';card.append(make('h4',(i+1)+'. '+q));const response=make('textarea');response.setAttribute('aria-label','내 답 '+(i+1));const feedback=make('div');feedback.setAttribute('aria-live','polite');const reveal=button('해설 확인',()=>{feedback.replaceChildren(make('p','모범 답 · '+answer));if(concept)feedback.append(make('p','근거 · '+concept.definition));});const sure=button('확실 · 맞힘',()=>{retry[i]=false;showRetry();});const unsure=button('찍음 / 틀림',()=>{retry[i]=true;showRetry();});card.append(response,reveal,sure,unsure,feedback);panel.append(card);});
+        function showRetry(){review.replaceChildren(make('h4','다시 풀기 · 내일 / 1주 뒤'),make('p',retry.map((x,i)=>x?String(i+1):'').filter(Boolean).join(', ')||'표시한 복습 문항 없음'));if(concept&&retry.some(Boolean)){const d=make('details');d.append(make('summary','조건을 바꾼 예를 다시 설명하기'),make('p',concept.second),make('p','기존 규칙과 무엇이 같고 다른지 설명하세요.'));review.append(d);}}
+        const recap=make('details');recap.append(make('summary','한 장 정리 · 풀고 나서 열기'));if(concept)recap.append(make('p',concept.summary),make('p',concept.why),make('p',concept.boundary),make('p',concept.definition));panel.append(recap,review);showRetry();
+        if(id!=='cert')panel.append(button('기존 회상 퀴즈 및 채점으로 이동',()=>document.getElementById('quiz-title')?.scrollIntoView({block:'start'})));
+      } else {
+        let elapsed=0;
+        const screen=make('div');screen.className='mastery-short';screen.setAttribute('aria-live','polite');
+        const controls=make('div');let last=-1;
+        const draw=()=>{let phase=elapsed<4?0:elapsed<10?1:elapsed<18?2:elapsed<40?3:elapsed<50?4:5;let i=Math.min(rows.length-1,Math.floor(Math.max(0,elapsed-18)*rows.length/22));const k=phase===3?phase*10+i:phase;if(k!==last){last=k;const r=rows[i];screen.replaceChildren(make('small','Week 01 · '+['훅','한 줄 요약','구조','예시','답과 조건','다음'][phase]),make('h4',phase===3?r[0]:(concept?.title||title)),make('p',[concept?.question,concept?.summary,concept?.structure,r[3],concept?.answer,concept?.use][phase]||r[3]));if(phase===3)screen.append(make('strong',r[1]));}clock.textContent=elapsed+' / 55초';};
+        const clock=make('p');clock.setAttribute('role','status');
+        const play=button('재생',()=>{if(timer!==null)return;if(elapsed>=55){elapsed=0;last=-1;draw();}timer=setInterval(()=>{elapsed++;draw();if(elapsed>=55)stop();},1000);});
+        const pause=button('일시정지',stop),restart=button('처음부터',()=>{stop();elapsed=0;last=-1;draw();play.click();});
+        controls.append(play,pause,restart);panel.append(make('p','55초 세로형 HTML 쇼츠 · 무음 자막 · 영상 파일 아님'),screen,clock,controls);draw();
+
+      }
+    }
+    render(0);
+  }
+  globalThis.academyMastery = { mount, scenarios };
+})();

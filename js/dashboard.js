@@ -241,7 +241,9 @@
     const practice = window.academyQuality?.mount(extra.appendChild(node('div')), {
       track: 'certification', key: unit.id, title: unit.title,
     });
-    const notes = card('개념과 읽는 순서');
+    const mastery = node('section', undefined, 'mastery-panel');
+    window.academyMastery?.mount(mastery,{id:'cert',slot:unit.id,title:unit.title,drills:unit.questions.map(([q,a,e])=>[q,a+' · '+e])});
+    const notes = card('기존 개념과 코드 추적');
     unit.notes.forEach(([title, body]) => notes.append(node('h3', title), node('p', body)));
     if (unit.example) {
       const [title, source, explanation] = unit.example;
@@ -303,7 +305,7 @@
     resultPanel.append(resultNote);
     resultPanel.hidden = true;
     exercises.append(form, resultPanel);
-    return [headings, notes, exercises, extra];
+    return [headings, mastery, notes, exercises, extra];
   }
 
   function certificationContent(view, params) {
@@ -313,13 +315,14 @@
     }
     if (view === 'review') return certificationLesson(certification.sessions.at(-1));
     if (view === 'vocabulary') {
-      return [card('Week 01 · 실기 용어', ...certification.terms.map(([term, meaning, example]) =>
+      return [card('Week 01 · 실기 용어', ...uniqueTerms([...certification.terms,...Object.entries(globalThis.academyIntoWeek01||{}).filter(([id])=>id.startsWith('cert/')).flatMap(([,item])=>item.terms)]).map(([term, meaning, example]) =>
         disclosure(term, node('p', meaning), node('p', example))))];
     }
     return [card('Week 01 · 코드와 영어 지문 읽기',
       node('p', '지시 표현을 먼저 읽고 문제에서 요구하는 값을 구분하세요.'),
       ...certification.terms.filter(([term]) => ['Trace', 'Output', 'Return value', 'Exactly / at least'].includes(term))
         .map(([term, meaning, example]) => disclosure(example, node('p', term + ' · ' + meaning))),
+      ...Object.entries(globalThis.academyIntoWeek01||{}).filter(([id])=>id.startsWith('cert/')).map(([,c])=>disclosure(c.examEnglish.question,node('p','해석 · '+c.examEnglish.translation),node('p','의도 · '+c.examEnglish.intent),node('p','예시 답안 · '+c.examEnglish.answer))),
       link('금요일 지문 연습 5문항', certificationRoute('reading')))];
   }
 
@@ -343,8 +346,10 @@
       card('다음 개념', bullet(['Ethernet과 주소 결정 프로토콜', 'IPv4와 서브넷', '스위치의 프레임 전달', '라우팅과 방화벽']))];
   }
 
+  function uniqueTerms(rows) {const seen=new Set();return rows.filter(r=>{const k=r[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});}
   function vocabulary() {
     const { core, phrases, general } = window.academyEnglish.vocabulary;
+    const added = uniqueTerms(Object.entries(globalThis.academyIntoWeek01||{}).filter(([id])=>!id.startsWith('cert/')).flatMap(([,item])=>item.terms)).filter(r=>![...core,...phrases,...general].some(x=>x[0].toLowerCase()===r[0].toLowerCase()));
     const label = node('label', '단어 또는 뜻 검색');
     label.htmlFor = 'vocab-search';
     const search = node('input', undefined, 'vocab-search');
@@ -359,7 +364,7 @@
       const query = search.value.trim().toLocaleLowerCase();
       root.replaceChildren();
       let total = 0;
-      for (const [title, rows] of [['약어와 풀네임', core], ['네트워크 표현', phrases], ['예문의 일반 단어', general]]) {
+      for (const [title, rows] of [['약어와 풀네임', core], ['네트워크 표현', phrases], ['예문의 일반 단어', general], ['새 개념 · 예문과 회상', added]]) {
         const relevant = rows.filter(row => row.join(' ').toLocaleLowerCase().includes(query));
         if (!relevant.length) continue;
         total += relevant.length;
@@ -382,8 +387,9 @@
       ...data.verbs.map(([word, meaning, output]) => disclosure(word, node('p', meaning), node('p', output))),
       ...data.clues.map(([word, meaning]) => disclosure(word, node('p', meaning))));
     const exercises = card('Week 01 · CCNA 문제 의도 해석',
-      node('p', '가상 네트워크 사례로 만든 자체 연습 문제 12개입니다.'));
-    data.cases.forEach((item, index) => {
+      node('p', '기존 지문 12개와 새 개념 기술 영어 해석 연습을 제공합니다.'));
+    const newCases=Object.entries(globalThis.academyIntoWeek01||{}).filter(([id])=>!id.startsWith('cert/')).map(([id,c])=>({title:id+' · '+c.title,...c.examEnglish}));
+    [...data.cases,...newCases].forEach((item, index) => {
       const question = node('blockquote', item.question);
       question.lang = 'en';
       exercises.append(node('h3', (index + 1) + '. ' + item.title), question,
