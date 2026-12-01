@@ -11,17 +11,20 @@
   <script src="data/week-01.js?v=2" defer></script>
   <script src="data/week-01-commute.js?v=3" defer></script>
   <script src="data/evidence.js?v=6" defer></script>
-  <script src="js/quality.js?v=7" defer></script>
+  <script src="js/quality.js?v=8" defer></script>
   <script src="js/network-quiz.js" defer></script>
   <script src="js/notion-save.js?v=2" defer></script>
   <script src="js/chat-question.js?v=3" defer></script>
   <link rel="stylesheet" href="css/concept-mastery.css?v=2">
+  <link rel="stylesheet" href="css/study-ui.css?v=1">
+  <script src="js/study-ui.js?v=1" defer></script>
+  <script src="js/study-content.js?v=1" defer></script>
   <script src="data/into-week-01.js?v=3" defer></script>
-  <script src="js/concept-mastery.js?v=4" defer></script>
-  <script src="js/academy.js?v=10" defer></script>
+  <script src="js/concept-mastery.js?v=5" defer></script>
+  <script src="js/academy.js?v=11" defer></script>
   <script src="data/week-01-english.js?v=3" defer></script>
   <script src="data/certification.js?v=5" defer></script>
-  <script src="js/dashboard.js?v=8" defer></script>
+  <script src="js/dashboard.js?v=9" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -140,6 +143,7 @@
     <section class="card" aria-labelledby="quiz-title">
       <h2 id="quiz-title">회상 퀴즈</h2>
       <p id="question-count"></p>
+      <button id="open-recall" type="button" class="primary" hidden>카드형 회상 퀴즈 열기</button>
       <form id="quiz"><div id="questions"></div><button class="primary" type="submit">채점</button></form>
       <section id="result" hidden>
         <p id="score" role="status"></p><ul id="feedback"></ul>
@@ -173,7 +177,7 @@
         </details>
       </section>
     </section>
-    <section class="card" id="network-extra-practice" aria-label="출처와 추가 연습"></section>
+    <section class="card" id="network-extra-practice" aria-label="공식 출처"></section>
     <footer><a href="https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection.html">Wireshark 표시 필터 공식 가이드</a></footer>
     </div>
     </div>
