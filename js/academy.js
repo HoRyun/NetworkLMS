@@ -66,7 +66,7 @@ function showLesson({ lessons, terms }, commute) {
     list.append(...concepts.map((text) => create('li', text)));
     element('concepts').replaceChildren(list);
   }
-  window.academyMastery?.mount(element('concept-mastery'), { id, slot: recordSlot, title, drills: content?.drills ?? [] });
+  // Mount after the original grading and logging callbacks are prepared.
   element('activity-section').hidden = Boolean(content) && id !== 'w01-d05';
   element('activity').hidden = Boolean(content);
   element('activity').textContent = activity;
@@ -106,9 +106,8 @@ function showLesson({ lessons, terms }, commute) {
     return field;
   }));
 
-  const practice = window.academyQuality?.mount(element('network-extra-practice'), {
-    track: 'network', key: id, title,
-  });
+  const sources=window.academyQuality?.sources('network',id);
+  element('network-extra-practice').replaceChildren(...(sources?[sources]:[]));
   const log = element('learning-log');
   const save = element('save-notion');
   const saveStatus = element('notion-save-status');
@@ -171,13 +170,7 @@ function showLesson({ lessons, terms }, commute) {
     graded = null;
     element('result').hidden = true;
   };
-  element('quiz').onsubmit = (event) => {
-    event.preventDefault();
-    const answers = new FormData(event.currentTarget);
-    const selections = questions.map(([questionId]) => {
-      const value = answers.get(questionId);
-      return value === null ? null : Number(value);
-    });
+  function gradeSelections(selections) {
     const result = window.academyNetworkQuiz.grade(questions, selections);
     if (!result) return;
     const { rows, correctCount, score, weak } = result;
@@ -189,8 +182,18 @@ function showLesson({ lessons, terms }, commute) {
     refreshCopy();
     saveStatus.textContent = '';
     element('result').hidden = false;
-    practice?.setWeak(weak);
+    return result;
+  }
+  element('quiz').onsubmit = (event) => {
+    event.preventDefault();const answers=new FormData(event.currentTarget);
+    gradeSelections(questions.map(([qid])=>{const v=answers.get(qid);return v===null?null:Number(v);}));
   };
+  const studyReady=Boolean(window.academyStudy&&window.academyStudyContent&&window.academyMastery);
+  const mastery=window.academyMastery?.mount(element('concept-mastery'),{id,slot:recordSlot,title,drills:content?.drills??[],quizItems:studyReady?window.academyStudyContent.questions('network',id,recordSlot):undefined,onQuizComplete:gradeSelections,onRecord:()=>element('result').scrollIntoView({block:'start'}),onReset:()=>{graded=null;element('result').hidden=true;}});
+  element('quiz').hidden=!(!studyReady||!mastery);
+  element('open-recall').hidden=!studyReady||!mastery;
+  element('open-recall').onclick=()=>mastery?.openQuiz();
+  if(studyReady)element('question-count').textContent='기존 채점 '+questions.length+'문항 · 상황 판단과 조건 변경 문제를 포함한 카드형 회상 퀴즈에서 학습하세요.';
 
   element('copy').onclick = async () => {
     const record = element('record');
