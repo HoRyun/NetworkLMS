@@ -585,10 +585,10 @@
         function draw(){const [phase,heading,body,foot]=cards[page];const label=make('small',phase);const content=make('div');content.className='mastery-card-body';content.append(make('h4',heading),make('p',body));if(page===2||page>=3&&page<3+rows.length){const track=make('div');track.className='mastery-card-flow';rows.forEach(([name],i)=>{const item=make('span',name);if(page===i+3)item.className='active';track.append(item);});content.append(track);}screen.replaceChildren(label,content,make('strong',foot));count.textContent=(page+1)+' / '+cards.length+'장';prev.disabled=page===0;next.disabled=page===cards.length-1;dotButtons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===page));if(i===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
         function go(i){const n=Math.max(0,Math.min(cards.length-1,i));if(n!==page){page=n;draw();}}
         screen.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.pointerType==='mouse'&&e.button!==0)return;touch={x:e.clientX,y:e.clientY,id:e.pointerId};if(screen.setPointerCapture)screen.setPointerCapture(e.pointerId);});
-        screen.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)go(page+(dx<0?1:-1));});
+        screen.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)go(page+(dx>0?1:-1));});
         screen.addEventListener('pointercancel',()=>{touch=null;});
         screen.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1));}});
-        controls.append(prev,count,next);frame.append(screen,controls,dots);panel.append(make('p','카드형 쇼츠 · 왼쪽으로 밀면 다음 장, 오른쪽으로 밀면 이전 장입니다. 자동 재생 없이 원하는 속도로 읽으세요.'),frame);draw();
+        controls.append(prev,count,next);frame.append(screen,controls,dots);panel.append(make('p','카드형 쇼츠 · 오른쪽으로 밀면 다음 장, 왼쪽으로 밀면 이전 장입니다. 자동 재생 없이 원하는 속도로 읽으세요.'),frame);draw();
 
       }
     }
