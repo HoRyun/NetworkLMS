@@ -313,6 +313,162 @@
       "If the next-hop MAC is unknown, identify the address to resolve.",
       "다음 홉 MAC을 모를 때 어느 IP를 조회하는지 설명한다."
     ]
+  ],
+  "cert/c": [
+    [
+      "초기화",
+      "i=1, s=0",
+      "Initialize the variables.",
+      "초깃값을 기록한다."
+    ],
+    [
+      "홀수 i=1",
+      "s=1",
+      "Add 1 to s.",
+      "조건 참, 홀수 누적."
+    ],
+    [
+      "짝수 i=2",
+      "s=1",
+      "Skip the even value.",
+      "continue 뒤 증감식으로 이동."
+    ],
+    [
+      "i=3,4",
+      "s=4",
+      "Add 3. Skip 4.",
+      "i=5 조건 거짓, 출력 4."
+    ]
+  ],
+  "cert/java": [
+    [
+      "호출자",
+      "a=[2,5], n=3",
+      "Pass the arguments.",
+      "참조 값과 정수 값을 복사한다."
+    ],
+    [
+      "메서드",
+      "values → a",
+      "Change the shared array element.",
+      "values[0]은 5가 된다."
+    ],
+    [
+      "내부 n",
+      "n=9",
+      "Assign the local parameter.",
+      "호출자의 n은 3이다."
+    ],
+    [
+      "반환",
+      "r=5, n=3, a[0]=5",
+      "Return the first element.",
+      "출력 5,3,5."
+    ]
+  ],
+  "cert/python": [
+    [
+      "원본",
+      "a=[2,4,6]",
+      "Create the list.",
+      "리스트 하나를 생성한다."
+    ],
+    [
+      "별칭/복사",
+      "b=a, c=a[:]",
+      "Copy the outer list for c.",
+      "b와 a는 같은 객체, c는 별도 객체."
+    ],
+    [
+      "반복",
+      "i=0,1",
+      "Change the elements through b.",
+      "a는 [3,6,6]."
+    ],
+    [
+      "출력",
+      "a=[3,6,6], c=[2,4,6]",
+      "Inspect both lists.",
+      "c는 기존 원소를 유지한다."
+    ]
+  ],
+  "cert/sql": [
+    [
+      "입력",
+      "80, NULL, 60, 40",
+      "Read the four rows.",
+      "원본 4행."
+    ],
+    [
+      "WHERE",
+      "score >= 60",
+      "Keep the true rows.",
+      "80, 60만 통과."
+    ],
+    [
+      "SELECT",
+      "id=1,3",
+      "Select the id values.",
+      "지정된 열을 출력."
+    ],
+    [
+      "ORDER BY",
+      "80 → 60",
+      "Sort by score in descending order.",
+      "결과 id 1, 3."
+    ]
+  ],
+  "cert/reading": [
+    [
+      "함수 호출",
+      "n=3",
+      "Call f with 3.",
+      "매개변수 값 3."
+    ],
+    [
+      "print",
+      "4",
+      "Print n plus one.",
+      "화면 출력 4."
+    ],
+    [
+      "return",
+      "6",
+      "Return n times two.",
+      "반환 6."
+    ],
+    [
+      "호출자",
+      "x=6",
+      "Store the return value.",
+      "x=6, 화면은 4."
+    ]
+  ],
+  "cert/review": [
+    [
+      "기본 사례",
+      "range(1,6,2)",
+      "List the values below 6.",
+      "1,3,5."
+    ],
+    [
+      "조건 변경",
+      "stop=5",
+      "Change the stop value.",
+      "다른 조건 하나만 변경."
+    ],
+    [
+      "예측",
+      "1,3",
+      "Exclude 5.",
+      "종료값 5 제외."
+    ],
+    [
+      "검증",
+      "[1,3]",
+      "Explain the rule.",
+      "종료 경계는 제외된다."
+    ]
   ]
 };
   const make = (tag, value) => { const el = document.createElement(tag); if (value !== undefined) el.textContent = value; return el; };
@@ -321,12 +477,14 @@
   function mount(root, {id, slot, title, drills = []}) {
     stopPrevious();
     if (!root) return;
-    const rows = scenarios[id + '/' + slot];
+    const key = id === 'cert' ? 'cert/' + slot : id + '/' + slot;
+    const rows = scenarios[key];
+    const concept = globalThis.academyIntoWeek01?.[key];
     const comparison = ['w01-d01/pm','w01-d02/am','w01-d03/am'].includes(id + '/' + slot);
     root.replaceChildren();
     root.hidden = !rows;
     if (!rows) return;
-    root.append(make('h3','개념 체화 · ' + title), make('p','STE-inspired 기술 영어 · 가상 예제 · 기존 문제와 함께 학습'));
+    root.append(make('h3','개념 체화 · ' + title), make('p','into 원본 개념 포맷 · STE-inspired 기술 영어 · 공개 가상 예제'));
     const tabs = make('div'); tabs.className = 'mastery-tabs';
     const panel = make('div'); root.append(tabs, panel);
     let timer = null;
@@ -349,11 +507,15 @@
       stop(); panel.replaceChildren();
       tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === mode)));
       if(mode === 0) {
-        for(const [name,value,en,ko] of rows) {
-          const item = make('div'); item.className='mastery-note'; const english=make('p',en); english.lang='en';
-          item.append(make('h4',name),make('p',value),english,make('p',ko)); panel.append(item);
-        }
-        panel.append(make('p','약어 풀네임과 공식 출처는 아래 기술 영어 및 출처와 검증 영역에서 확인하세요.'));
+        if(concept){
+          const section=(parent,label,value)=>{const item=make('div');item.className='mastery-note';item.append(make('h4',label),make('p',value));parent.append(item);};
+          section(panel,'한 줄 요약',concept.summary);section(panel,'왜 있나',concept.why);section(panel,'전체 구조',concept.structure);panel.append(flow());
+          section(panel,'예시',concept.example);section(panel,'예가 아닌 것',concept.boundary);section(panel,'쓰임과 검증',concept.use);
+          const deep=make('details');deep.append(make('summary','자세히 · 조건 변경과 오해'));section(deep,'두 번째 예',concept.second);section(deep,'흔한 오해',concept.misconception);section(deep,'정확한 정의와 내부 동작',concept.definition);panel.append(deep);
+          const more=make('details');more.append(make('summary','아주 자세히 · 한계와 공식 자료'));section(more,'쓰지 않을 때 / 한계',concept.limit);for(const url of concept.sources){const a=make('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';more.append(a,make('br'));}panel.append(more);
+          const en=make('p',concept.english);en.lang='en';panel.append(make('h4','Technical English · STE-inspired'),en);
+          for(const [term,meaning,example] of concept.terms){const d=make('details');d.append(make('summary',term),make('p',meaning),make('p',example));panel.append(d);}
+        } else {for(const [name,value,en,ko] of rows){const item=make('div');item.className='mastery-note';const p=make('p',en);p.lang='en';item.append(make('h4',name),make('p',value),p,make('p',ko));panel.append(item);}}
       } else if(mode === 1) {
         panel.append(make('p',comparison ? '각 항목을 비교하세요. 시간 순서가 아닙니다.' : '흐름을 위에서 아래로 읽으세요.'),flow());
         const table=make('table'), head=make('thead'), tr=make('tr'), body=make('tbody');
@@ -363,7 +525,7 @@
         panel.append(table);
       } else if(mode === 2) {
         const visualLink = make('a','Visualize · 인터랙티브 HTML 열기');
-        visualLink.href = 'visualizations/week-01-interactive.html?session=' + encodeURIComponent(id + '/' + slot);
+        visualLink.href = 'visualizations/week-01-interactive.html?session=' + encodeURIComponent(key);
         panel.append(visualLink);
         let current=0; const area=make('div'), detail=make('div'); detail.setAttribute('aria-live','polite');
         const controls=make('div'); const prev=button('이전',()=>draw(current-1)), next=button('다음',()=>draw(current+1));
@@ -371,17 +533,23 @@
         function draw(i){current=Math.max(0,Math.min(rows.length-1,i));area.replaceChildren(flow(current,draw));const [name,value,en,ko]=rows[current];const p=make('p',en);p.lang='en';detail.replaceChildren(make('h4',name),make('p',value),make('p',ko),p);prev.disabled=current===0;next.disabled=current===rows.length-1;}
         draw(0);
       } else if(mode === 3) {
-        panel.append(make('p','답을 먼저 말한 뒤 해설을 펼치세요. 이 보조 도구는 별도 점수를 기록하지 않습니다.'));
-        for(const [q,a] of drills){const d=make('details');d.append(make('summary',q),make('p',a));panel.append(d);}
-        const link=button('기존 회상 퀴즈 및 채점으로 이동',()=>{document.getElementById('quiz-title')?.scrollIntoView({block:'start'});});
-        panel.append(link);
+        panel.append(make('p','회상 문제 · 확실/찍음으로 자기 평가하세요. 기존 채점과 기록에는 영향을 주지 않습니다.'));
+        const questions = concept ? [[concept.question,concept.answer],...(drills||[]).slice(0,5)] : drills;
+        const review=make('div'); const retry=[];
+        questions.forEach(([q,answer],i)=>{const card=make('div');card.className='mastery-note';card.append(make('h4',(i+1)+'. '+q));const response=make('textarea');response.setAttribute('aria-label','내 답 '+(i+1));const feedback=make('div');feedback.setAttribute('aria-live','polite');const reveal=button('해설 확인',()=>{feedback.replaceChildren(make('p','모범 답 · '+answer));if(concept)feedback.append(make('p','근거 · '+concept.definition));});const sure=button('확실 · 맞힘',()=>{retry[i]=false;showRetry();});const unsure=button('찍음 / 틀림',()=>{retry[i]=true;showRetry();});card.append(response,reveal,sure,unsure,feedback);panel.append(card);});
+        function showRetry(){review.replaceChildren(make('h4','다시 풀기 · 내일 / 1주 뒤'),make('p',retry.map((x,i)=>x?String(i+1):'').filter(Boolean).join(', ')||'표시한 복습 문항 없음'));if(concept&&retry.some(Boolean)){const d=make('details');d.append(make('summary','조건을 바꾼 예를 다시 설명하기'),make('p',concept.second),make('p','기존 규칙과 무엇이 같고 다른지 설명하세요.'));review.append(d);}}
+        const recap=make('details');recap.append(make('summary','한 장 정리 · 풀고 나서 열기'));if(concept)recap.append(make('p',concept.summary),make('p',concept.why),make('p',concept.boundary),make('p',concept.definition));panel.append(recap,review);showRetry();
+        if(id!=='cert')panel.append(button('기존 회상 퀴즈 및 채점으로 이동',()=>document.getElementById('quiz-title')?.scrollIntoView({block:'start'})));
       } else {
-        let i=0;
+        let elapsed=0;
         const screen=make('div');screen.className='mastery-short';screen.setAttribute('aria-live','polite');
-        const controls=make('div');const play=button('재생',()=>{if(timer!==null)return;if(i===rows.length){i=0;draw();}timer=setInterval(()=>{i++;if(i===rows.length){stop();screen.append(make('p','끝 · 다시 보기로 복습하세요.'));}else draw();},8000);});
-        const pause=button('일시정지',stop), restart=button('처음부터',()=>{stop();i=0;draw();play.click();});
-        function draw(){const [name,value,en,ko]=rows[i];const p=make('p',en);p.lang='en';screen.replaceChildren(make('small',(i+1)+' / '+rows.length+' · '+(i*8)+'초'),make('h4',name),make('strong',value),make('p',ko),p);}
-        controls.append(play,pause,restart); panel.append(make('p','32초 세로형 HTML 쇼츠 · 무음 자막 · 영상 파일이 아닙니다.'),screen,controls);draw();
+        const controls=make('div');let last=-1;
+        const draw=()=>{let phase=elapsed<4?0:elapsed<10?1:elapsed<18?2:elapsed<40?3:elapsed<50?4:5;let i=Math.min(rows.length-1,Math.floor(Math.max(0,elapsed-18)*rows.length/22));const k=phase===3?phase*10+i:phase;if(k!==last){last=k;const r=rows[i];screen.replaceChildren(make('small','Week 01 · '+['훅','한 줄 요약','구조','예시','답과 조건','다음'][phase]),make('h4',phase===3?r[0]:(concept?.title||title)),make('p',[concept?.question,concept?.summary,concept?.structure,r[3],concept?.answer,concept?.use][phase]||r[3]));if(phase===3)screen.append(make('strong',r[1]));}clock.textContent=elapsed+' / 55초';};
+        const clock=make('p');clock.setAttribute('role','status');
+        const play=button('재생',()=>{if(timer!==null)return;if(elapsed>=55){elapsed=0;last=-1;draw();}timer=setInterval(()=>{elapsed++;draw();if(elapsed>=55)stop();},1000);});
+        const pause=button('일시정지',stop),restart=button('처음부터',()=>{stop();elapsed=0;last=-1;draw();play.click();});
+        controls.append(play,pause,restart);panel.append(make('p','55초 세로형 HTML 쇼츠 · 무음 자막 · 영상 파일 아님'),screen,clock,controls);draw();
+
       }
     }
     render(0);
