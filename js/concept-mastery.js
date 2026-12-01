@@ -473,6 +473,32 @@
 };
   const make = (tag, value) => { const el = document.createElement(tag); if (value !== undefined) el.textContent = value; return el; };
   const button = (label, fn) => { const el = make('button', label); el.type = 'button'; el.onclick = fn; return el; };
+  const sourceLabels = {
+  "rfc1122": "RFC 1122 · 인터넷 호스트의 통신 계층 요구사항",
+  "rfc9293": "RFC 9293 · TCP 전송 제어 프로토콜",
+  "rfc826": "RFC 826 · ARP 주소 결정 프로토콜",
+  "rfc791": "RFC 791 · IPv4 인터넷 프로토콜",
+  "rfc768": "RFC 768 · UDP 사용자 데이터그램 프로토콜",
+  "rfc792": "RFC 792 · ICMP 인터넷 제어 메시지 프로토콜",
+  "rfc1812": "RFC 1812 · IPv4 라우터 요구사항",
+  "rfc1112": "RFC 1112 · IP 멀티캐스트 호스트 확장",
+  "c-configure-mac.html": "Cisco 공식 문서 · MAC 주소 학습과 전달",
+  "ChWorkBuildDisplayFilterSection.html": "Wireshark 사용자 안내서 · 표시 필터 작성",
+  "n1570.pdf": "C11 표준 초안 N1570 · 반복문과 연산",
+  "jls-15.html": "Java 언어 명세 21 · 표현식과 메서드 호출",
+  "jls-10.html": "Java 언어 명세 21 · 배열",
+  "introduction.html": "Python 공식 튜토리얼 · 자료형과 리스트",
+  "controlflow.html": "Python 공식 튜토리얼 · 제어 흐름과 함수",
+  "queries-table-expressions.html": "PostgreSQL 공식 문서 · 테이블 표현식과 WHERE",
+  "functions-aggregate.html": "PostgreSQL 공식 문서 · 집계 함수"
+};
+  function references(concept) {
+    const box=make('details');box.className='mastery-references';
+    box.append(make('summary','공식 출처 · '+concept.sources.length+'개'));
+    box.append(make('p','RFC(Request for Comments)는 인터넷 기술의 명세·운영 지침 등을 공개하는 문서 시리즈입니다. RFC 뒤 숫자는 문서 번호이고, §(Section sign, 절 기호)는 문서 내부의 절을 뜻합니다. 예: RFC 1122의 1.1.3절은 인터넷 프로토콜 체계를 다룹니다. JLS는 Java Language Specification(자바 언어 명세)입니다. 출처 번호를 외울 필요는 없습니다.'));
+    if(concept.referenceNote)box.append(make('p','참고 위치 · '+concept.referenceNote));
+    const list=make('ul');for(const url of concept.sources){const a=make('a',sourceLabels[url.split('/').at(-1)]||'공식 기술 문서');a.href=url;a.target='_blank';a.rel='noopener noreferrer';const li=make('li');li.append(a);list.append(li);}box.append(list);return box;
+  }
   let stopPrevious = () => {};
   function mount(root, {id, slot, title, drills = []}) {
     stopPrevious();
@@ -487,8 +513,7 @@
     root.append(make('h3','개념 체화 · ' + title), make('p','into 원본 개념 포맷 · STE-inspired 기술 영어 · 공개 가상 예제'));
     const tabs = make('div'); tabs.className = 'mastery-tabs';
     const panel = make('div'); root.append(tabs, panel);
-    let timer = null;
-    const stop = () => { if(timer !== null) clearInterval(timer); timer = null; };
+    const stop = () => {};
     stopPrevious = stop;
     const modes = ['기술 설명','시각화','인터랙티브','퀴즈','쇼츠'];
     const tabButtons = modes.map((label, i) => button(label, () => render(i)));
@@ -512,9 +537,10 @@
           section(panel,'한 줄 요약',concept.summary);section(panel,'왜 있나',concept.why);section(panel,'전체 구조',concept.structure);panel.append(flow());
           section(panel,'예시',concept.example);section(panel,'예가 아닌 것',concept.boundary);section(panel,'쓰임과 검증',concept.use);
           const deep=make('details');deep.append(make('summary','자세히 · 조건 변경과 오해'));section(deep,'두 번째 예',concept.second);section(deep,'흔한 오해',concept.misconception);section(deep,'정확한 정의와 내부 동작',concept.definition);panel.append(deep);
-          const more=make('details');more.append(make('summary','아주 자세히 · 한계와 공식 자료'));section(more,'쓰지 않을 때 / 한계',concept.limit);for(const url of concept.sources){const a=make('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';more.append(a,make('br'));}panel.append(more);
+          const more=make('details');more.append(make('summary','아주 자세히 · 한계와 적용 조건'));section(more,'쓰지 않을 때 / 한계',concept.limit);panel.append(more);
           const en=make('p',concept.english);en.lang='en';panel.append(make('h4','Technical English · STE-inspired'),en,make('p',concept.englishKo||''));
           for(const [term,meaning,example] of concept.terms){const d=make('details');d.append(make('summary',term),make('p',meaning),make('p',example));panel.append(d);}
+          panel.append(references(concept));
         } else {for(const [name,value,en,ko] of rows){const item=make('div');item.className='mastery-note';const p=make('p',en);p.lang='en';item.append(make('h4',name),make('p',value),p,make('p',ko));panel.append(item);}}
       } else if(mode === 1) {
         panel.append(make('p',comparison ? '각 항목을 비교하세요. 시간 순서가 아닙니다.' : '흐름을 위에서 아래로 읽으세요.'),flow());
@@ -541,14 +567,28 @@
         const recap=make('details');recap.append(make('summary','한 장 정리 · 풀고 나서 열기'));if(concept)recap.append(make('p',concept.summary),make('p',concept.why),make('p',concept.boundary),make('p',concept.definition));panel.append(recap,review);showRetry();
         if(id!=='cert')panel.append(button('기존 회상 퀴즈 및 채점으로 이동',()=>document.getElementById('quiz-title')?.scrollIntoView({block:'start'})));
       } else {
-        let elapsed=0;
-        const screen=make('div');screen.className='mastery-short';screen.setAttribute('aria-live','polite');
-        const controls=make('div');let last=-1;
-        const draw=()=>{let phase=elapsed<4?0:elapsed<10?1:elapsed<18?2:elapsed<40?3:elapsed<50?4:5;let i=Math.min(rows.length-1,Math.floor(Math.max(0,elapsed-18)*rows.length/22));const k=phase===3?phase*10+i:phase;if(k!==last){last=k;const r=rows[i];screen.replaceChildren(make('small','Week 01 · '+['훅','한 줄 요약','구조','예시','답과 조건','다음'][phase]),make('h4',phase===3?r[0]:(concept?.title||title)),make('p',[concept?.question,concept?.summary,concept?.structure,r[3],concept?.answer,concept?.use][phase]||r[3]));if(phase===3)screen.append(make('strong',r[1]));}clock.textContent=elapsed+' / 55초';};
-        const clock=make('p');clock.setAttribute('role','status');
-        const play=button('재생',()=>{if(timer!==null)return;if(elapsed>=55){elapsed=0;last=-1;draw();}timer=setInterval(()=>{elapsed++;draw();if(elapsed>=55)stop();},1000);});
-        const pause=button('일시정지',stop),restart=button('처음부터',()=>{stop();elapsed=0;last=-1;draw();play.click();});
-        controls.append(play,pause,restart);panel.append(make('p','55초 세로형 HTML 쇼츠 · 무음 자막 · 영상 파일 아님'),screen,clock,controls);draw();
+        const cards=[
+          ['01 · 질문',concept?.title||title,concept?.question||rows[0][3],'답을 예상한 뒤 다음 장을 보세요.'],
+          ['02 · 핵심',concept?.title||title,concept?.summary||rows[0][3],'무엇을 하는 기능인가?'],
+          ['03 · 전체 구조','흐름 한눈에 보기',concept?.structure||rows.map(r=>r[0]).join(' → '),comparison?'조건별 비교':'단계별 흐름'],
+          ...rows.map(([name,value,en,ko],i)=>['예시 · '+(i+1)+'/'+rows.length,name,ko,value]),
+          ['정리 · 답과 조건','핵심 판단',concept?.answer||rows.at(-1)[3],concept?.limit||''],
+          ['복습 · 내 말로','한 번 더 설명하기',concept?.use||rows.at(-1)[3],'기술 설명 또는 퀴즈에서 확인하세요.']
+        ];
+        let page=0;let touch=null;
+        const frame=make('div');frame.className='mastery-short-frame';
+        const screen=make('div');screen.className='mastery-short';screen.tabIndex=0;screen.setAttribute('role','region');screen.setAttribute('aria-label','스와이프 학습 카드');screen.setAttribute('aria-live','polite');
+        const count=make('p');count.className='mastery-card-count';count.setAttribute('role','status');
+        const controls=make('div');controls.className='mastery-card-controls';
+        const prev=button('← 이전',()=>go(page-1)),next=button('다음 →',()=>go(page+1));
+        const dots=make('div');dots.className='mastery-card-dots';const dotButtons=cards.map((_,i)=>{const b=button(String(i+1),()=>go(i));b.setAttribute('aria-label',(i+1)+'번째 카드');return b;});dots.append(...dotButtons);
+        function draw(){const [phase,heading,body,foot]=cards[page];const label=make('small',phase);const content=make('div');content.className='mastery-card-body';content.append(make('h4',heading),make('p',body));if(page===2||page>=3&&page<3+rows.length){const track=make('div');track.className='mastery-card-flow';rows.forEach(([name],i)=>{const item=make('span',name);if(page===i+3)item.className='active';track.append(item);});content.append(track);}screen.replaceChildren(label,content,make('strong',foot));count.textContent=(page+1)+' / '+cards.length+'장';prev.disabled=page===0;next.disabled=page===cards.length-1;dotButtons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===page));if(i===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
+        function go(i){const n=Math.max(0,Math.min(cards.length-1,i));if(n!==page){page=n;draw();}}
+        screen.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.pointerType==='mouse'&&e.button!==0)return;touch={x:e.clientX,y:e.clientY,id:e.pointerId};if(screen.setPointerCapture)screen.setPointerCapture(e.pointerId);});
+        screen.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)go(page+(dx<0?1:-1));});
+        screen.addEventListener('pointercancel',()=>{touch=null;});
+        screen.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1));}});
+        controls.append(prev,count,next);frame.append(screen,controls,dots);panel.append(make('p','카드형 쇼츠 · 왼쪽으로 밀면 다음 장, 오른쪽으로 밀면 이전 장입니다. 자동 재생 없이 원하는 속도로 읽으세요.'),frame);draw();
 
       }
     }
