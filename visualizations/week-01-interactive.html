@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-dark">
+<head>
+  <meta charset="UTF-8"><meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Academy · Interactive visualization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- ADD LANGUAGE FONTS IF NEEDED: e.g. Noto Sans KR for Korean, Noto Sans JP for Japanese -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script>if(typeof Chart !== "undefined") Chart.defaults.animation = false;</script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; } /* Enable smooth height:auto transitions (Chrome 129+) */
+
+    /* ===== THEMES (class-based ONLY — no @media prefers-color-scheme) ===== */
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.04);
+      --text: #EDEDED; --text-secondary: #888;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.06);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em; font-feature-settings: 'cv11', 'ss01';
+      transition: background 0.3s, color 0.3s;
+      scrollbar-gutter: stable;
+    }
+    h1,h2,h3,h4,h5,h6 { 
+      color: var(--text); 
+      letter-spacing: -0.03em; 
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+    h1 { font-weight: 700; }
+    h2 { font-weight: 600; }
+    body, p, li, td, th, span, label { font-weight: 400; }
+    p,li,td,th,span,label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 24px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    /* ===== ANIMATIONS (CSS-first — always reliable) ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    .animate.delay-4 { animation-delay: 0.4s; }
+    .animate.delay-5 { animation-delay: 0.5s; }
+    .animate.delay-6 { animation-delay: 0.6s; }
+
+    /* Scroll-triggered: JS adds .reveal, then .visible on scroll */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ===== PRINT ===== */
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu, .reveal { display: revert; opacity: 1 !important; transform: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; @bottom-center { content: "Page " counter(page); font-size: 9pt; color: #666; } }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(12px); transition: all 0.2s;
+    }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 200px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; backdrop-filter: blur(16px);
+    }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    /* ===== SKIP TO CONTENT (accessibility) ===== */
+    .skip-to-content {
+      position: absolute; top: -40px; left: 6px; background: var(--accent);
+      color: white; padding: 8px 12px; text-decoration: none;
+      border-radius: 4px; opacity: 0; pointer-events: none;
+      transition: all 0.2s; z-index: 10000;
+    }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    /* ===== DETAILS ACCORDION (Chrome 120+ exclusive, 131+ animated) ===== */
+    details { overflow: hidden; }
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    ::details-content {
+      transition: block-size 0.3s ease, opacity 0.3s ease;
+      block-size: 0; opacity: 0; overflow: hidden;
+    }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+
+    /* ===== POPOVER (Chrome 114+, zero-JS tooltips/panels) ===== */
+    [popover] {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; max-width: 320px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2); color: var(--text);
+    }
+    [popover]::backdrop { background: rgba(0,0,0,0.3); }
+
+    body{font-family:Inter,'Noto Sans KR',sans-serif} #main-content{max-width:980px;margin:auto;padding:64px 20px 48px} header{margin-bottom:48px} section{margin-bottom:48px} h1{font-size:3rem;margin:12px 0;overflow-wrap:anywhere} h2{font-size:2rem;margin-bottom:20px} h3{font-size:1.5rem;margin-bottom:12px} p{margin:8px 0} button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--text-secondary);border-radius:8px;padding:12px;max-width:100%} button{cursor:pointer} button:disabled{opacity:.45;cursor:default} button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px} #flow{list-style:none;display:grid;gap:14px;margin:20px 0} #flow li{min-width:0;display:grid;gap:8px} #flow button{text-align:left;width:100%;overflow-wrap:anywhere} #flow button[aria-pressed=true]{border:2px solid var(--accent);background:var(--surface-hover)} #flow strong,#flow small{display:block} #flow small{font-size:.9rem;color:var(--text-secondary)} .connector{text-align:center;color:var(--text-secondary);font-size:.9rem} .controls{display:flex;justify-content:space-between;align-items:center;gap:8px} table{border-collapse:collapse;width:100%;table-layout:fixed} td,th{padding:12px 6px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere;vertical-align:top} a{color:var(--accent)} @media(max-width:375px){body{overflow-x:hidden}#main-content{padding:64px 12px 24px}.card{padding:14px}h1{font-size:2.5rem}h2{font-size:2rem}td,th{padding:8px 4px}} @media print{.viz-menu,.controls,#lessonSelect,label,#back{display:none!important}section{break-inside:avoid}}
+  </style>
+</head>
+<body>
+
+  <!-- MENU -->
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>Download PNG</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>Print / PDF</span></button>
+    </div>
+  </div>
+
+  <!-- SKIP TO CONTENT (accessibility) -->
+  <a href="#main-content" class="skip-to-content">Skip to content</a>
+
+  <main id="main-content" role="main">
+    <header class="animate"><p class="text-secondary">NETWORK ACADEMY / INTERACTIVE LAB</p><h1 id="lessonName">패킷 흐름 시각화</h1><p id="intro">단계를 선택하여 값과 역할을 확인하세요.</p></header>
+<section class="card animate delay-1" aria-labelledby="flowTitle"><h2 id="flowTitle">동작 흐름</h2><label for="lessonSelect">회차 선택</label><select id="lessonSelect"></select><p id="flowHint"></p><ol id="flow"></ol><div class="controls"><button id="prev" type="button">이전</button><span id="counter" aria-live="polite"></span><button id="next" type="button">다음</button></div></section>
+<section class="card animate delay-2" aria-labelledby="detailTitle"><h2 id="detailTitle">선택한 요소</h2><div id="detail" aria-live="polite"></div></section>
+<section class="card animate delay-3" aria-labelledby="tableTitle"><h2 id="tableTitle">전체 비교표</h2><table><thead><tr><th scope="col">항목</th><th scope="col">값</th><th scope="col">의미</th></tr></thead><tbody id="summaryRows"></tbody></table></section>
+<section><p class="text-secondary">공개 가상 예제 · 기존 학습자료 기반 · STE-inspired · into 재작성 검증 대기</p><p id="exportStatus" role="status"></p><a id="back" href="../index.html">학습 화면으로 돌아가기</a></section>
+  </main>
+
+  <!-- EXAMPLE: Exclusive accordion (only one open at a time, no JS needed) -->
+  <!--
+  <details name="faq" open>
+    <summary>Section 1</summary>
+    <div class="section-body"><p>Content</p></div>
+  </details>
+  <details name="faq">
+    <summary>Section 2</summary>
+    <div class="section-body"><p>Content</p></div>
+  </details>
+  -->
+
+  <!-- EXAMPLE: Popover (zero-JS tooltip/info panel) -->
+  <!--
+  <button popovertarget="info-panel">Details</button>
+  <div id="info-panel" popover>
+    <h3>More Information</h3>
+    <p>Content shown on click, no JS needed.</p>
+  </div>
+  -->
+
+  <script>
+    // === Menu ===
+    function toggleMenu() { 
+      var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+      if (dropdown) dropdown.classList.toggle('open'); 
+    }
+    document.addEventListener('click', e => { 
+      if (!e.target.closest('.viz-menu')) {
+        var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+    document.addEventListener('keydown', e => { 
+      if (e.key === 'Escape') {
+        var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+
+    // === Theme (class-based, OS detection on first visit) ===
+    var savedTheme; try { savedTheme = localStorage.getItem('viz-theme'); } catch(e) {}
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      try { localStorage.setItem('viz-theme', t); } catch(e) {}
+      currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    // === Scroll Reveal (adds .reveal then .visible — content visible without JS) ===
+    document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('reveal'));
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // === Number Counter (use data-count="77" data-suffix="%" on elements) ===
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(function(el) {
+        if (el.dataset.counted) return;
+        el.dataset.counted = '1';
+        var target = parseFloat(el.dataset.count), prefix = el.dataset.prefix || '', suffix = el.dataset.suffix || '';
+        var start = performance.now(), duration = 1200;
+        (function tick(now) {
+          var p = Math.min((now - start) / duration, 1), eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = prefix + Math.round(target * eased).toLocaleString() + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        })(start);
+      });
+    }
+    var counterEl = document.querySelector('[data-count]');
+    if (counterEl) {
+      var cObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) { if (e.isIntersecting) { animateCounters(); cObs.disconnect(); } });
+      }, { threshold: 0.3 });
+      cObs.observe(counterEl);
+    }
+
+    // === Download PNG ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      if(typeof htmlToImage === 'undefined'){document.getElementById('exportStatus').textContent='PNG 라이브러리를 불러오지 못했습니다. 인쇄 기능을 사용하세요.';return;}
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, filter: function(n) { return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url;
+        a.download = document.title.replace(/\s+/g, '-').toLowerCase() + '.png'; a.click();
+      } catch(e) { document.getElementById('exportStatus').textContent='PNG 저장 실패. 인쇄 기능을 사용하세요.'; }
+      menu.style.display = '';
+    }
+
+    // === Chart.js Pattern (use when file has Chart.js) ===
+    // var chartsBuilt = false;
+    // function buildCharts() {
+    //   if (chartsBuilt || typeof Chart === 'undefined') return;
+    //   var isDark = document.documentElement.classList.contains('theme-dark');
+    //   var textColor = isDark ? '#EDEDED' : '#0f172a';
+    //   var borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+    //   // Create charts with theme-aware colors
+    //   chartsBuilt = true;
+    // }
+    // function onThemeChange() { chartsBuilt = false; buildCharts(); }
+    // window.addEventListener('load', buildCharts);
+
+    var scenarios={"w01-d01/am":[["응용 · HTTPS","웹 요청","Prepare the web request.","웹 요청을 준비한다."],["전송 · TCP","목적지 포트 443","Put destination port 443 in the TCP header.","TCP 헤더에 목적지 포트 443을 기록한다."],["인터넷 · IPv4","198.51.100.20","Put the server IP address in the IPv4 header.","서버 IP를 IPv4 헤더에 기록한다."],["링크 · Ethernet","다음 홉 MAC","Use the MAC address of the next hop in the frame.","프레임에는 다음 홉 MAC을 사용한다."]],"w01-d01/pm":[["호스트 A","192.0.2.10/24","Compare the destination IP address with the local subnet.","목적지가 로컬 서브넷에 속하는지 판단한다."],["로컬 목적지","192.0.2.20","If the destination is on the local link, use its MAC address.","로컬 링크 목적지이면 그 호스트의 MAC을 사용한다."],["원격 목적지","198.51.100.20","If the destination is remote, select the next hop from the routing table.","원격이면 경로 테이블에서 다음 홉을 선택한다."],["ARP / 첫 프레임","192.0.2.1 → 게이트웨이 MAC","If the next-hop MAC address is unknown, send an ARP request on the local link.","다음 홉 MAC을 모르면 로컬 링크에 ARP 요청을 보낸다. 목적지 IP는 서버 주소로 유지된다."]],"w01-d02/am":[["Ethernet","EtherType 0x0800","Read the EtherType to identify the IPv4 packet.","EtherType으로 내부 IPv4 패킷을 식별한다."],["IPv4","Protocol 6 / 17 / 1","Read the Protocol field to identify the next header.","Protocol 필드로 다음 헤더를 식별한다."],["TCP / UDP","포트 번호","Read the port numbers in the TCP or UDP header.","TCP 또는 UDP 헤더에서 포트 번호를 읽는다."],["ICMP","Type 8 또는 0","Read the ICMP Type field. ICMP Echo has no TCP or UDP ports.","ICMP 타입을 읽는다. Echo 메시지에는 TCP/UDP 포트가 없다."]],"w01-d02/pm":[["라우터 입구","목적지 MAC: 라우터 / TTL 64","Read the IPv4 destination address in the incoming packet.","들어온 패킷의 목적지 IPv4를 읽는다."],["경로 결정","목적지 IP: 198.51.100.20","Select the outgoing interface from the routing table.","라우팅 테이블로 출력 인터페이스를 선택한다."],["IPv4 전달","TTL 64 → 63","Decrease the TTL before you forward the packet.","이 예제의 라우터는 전달 시 TTL을 1 감소시킨다."],["라우터 출구","목적지 MAC: 서버 / TTL 63","Make a new Ethernet frame for the outgoing link.","출구 링크용 프레임을 새로 만든다. NAT가 없으면 목적지 IP는 유지된다."]],"w01-d03/am":[["유니캐스트","개별 MAC","Send the frame to one destination address.","개별 목적지 MAC을 사용한다."],["브로드캐스트","ff:ff:ff:ff:ff:ff","Send the broadcast frame within the local broadcast domain.","로컬 브로드캐스트 도메인에 전송한다."],["멀티캐스트","그룹 주소","Send the packet to a multicast group address.","그룹 주소로 패킷을 전송한다. 실제 복제는 장비 설정에 따른다."],["ARP 요청 / 응답","브로드캐스트 / 보통 유니캐스트","Send the request on the local link. The target usually sends a unicast reply.","일반적 ARP 요청은 브로드캐스트, 대상의 응답은 보통 유니캐스트이다."]],"w01-d03/pm":[["A → 스위치","출발지 MAC A","Learn the source MAC address on the input port.","스위치는 수신 포트와 출발지 MAC을 연결한다."],["목적지 조회","B MAC 미학습","If the destination MAC is unknown, flood the frame on eligible ports in the VLAN.","미학습 유니캐스트는 같은 VLAN의 적절한 전달 포트로 복제될 수 있다."],["B → 스위치","출발지 MAC B","Learn the MAC address of B from its reply.","B의 응답을 통해 B의 MAC을 학습한다."],["A → B 재전송","B 포트","If the table has a valid entry for B, use the corresponding forwarding port.","B의 유효한 MAC 항목이 있으면 해당 포트로 전달한다."]],"w01-d04/am":[["PC","가상 웹 요청","Send a packet to the server.","서버로 향하는 패킷을 전송한다."],["스위치","MAC / VLAN","Use the destination MAC address and VLAN to select the forwarding port.","목적지 MAC과 VLAN으로 전달 포트를 선택한다."],["라우터","목적지 IP / 경로","Select the most specific matching route.","목적지 IP에 가장 구체적으로 일치하는 경로를 선택한다."],["상태 기반 방화벽","정책 / 연결 상태","Check the packet against the policy and connection state.","정책과 연결 상태를 확인한다. 허용 여부와 경로 선택은 별개다."]],"w01-d04/pm":[["관측 1","ICMP Echo 성공","Record the successful ICMP test.","ICMP 왕복 도달성을 기록한다."],["관측 2","TCP 443 실패","Test the TCP connection separately.","TCP 443 연결을 별도로 시험한다."],["경계 관측","입구 / 출구 / 로그","Compare the packet at two observation points.","동일 트래픽의 두 관측 지점을 비교한다."],["결론","가설 / 다음 확인","Use the evidence to select the next test.","증거로 다음 점검을 선택한다. 단일 관측으로 원인을 확정하지 않는다."]],"w01-d05/am":[["캡처 목록","2개 합성 패킷","Open the synthetic capture file.","합성 캡처 파일을 연다."],["Echo Request","Type 8 · 0x1001 · seq 1","Read the request type, identifier and sequence number.","요청 타입, 식별자, 순번을 읽는다."],["Echo Reply","Type 0 · 0x1001 · seq 1","Compare the reply with the request.","주소 방향과 식별자·순번을 비교한다."],["표시 필터","icmp.type == 0","Apply the display filter to show the reply.","표시 필터는 응답만 보여주며 원본은 바꾸지 않는다."]],"w01-d05/pm":[["PC A","요청만 관측","Record the observation point and time.","관측 위치와 시간을 기록한다."],["필터 확인","표시 필터 제거","Remove the display filter and inspect the capture.","표시 필터를 지우고 원본을 확인한다."],["PC B","요청 및 응답 송신 여부","Check for the request and reply at the destination.","목적지에서 요청과 응답을 확인한다."],["다음 점검","순방향 / 반환 경로","Select the next observation point from the results.","관측에 따라 순방향 또는 반환 경로와 필터를 확인한다."]],"w01-d06/":[["격리 가상망","192.0.2.10 / .20","Set the addresses on the isolated lab network.","격리된 개인 가상망의 주소를 설정한다."],["캡처 시작","테스트 인터페이스","Start the capture on the test interface.","테스트 인터페이스에서 캡처를 시작한다."],["ping","ICMP 요청 및 응답","Send a test ping to the other host.","다른 가상 호스트에 테스트 ping을 보낸다."],["검증","타입 / 식별자 / 순번","Compare the expected fields with the captured fields.","기대 필드와 캡처 필드를 비교하고 차이를 기록한다."]],"w01-review/":[["계층 회상","Ethernet → IPv4 → ICMP","Identify the headers from the outside to the inside.","바깥부터 안쪽으로 헤더를 식별한다."],["첫 홉","목적지 MAC / 목적지 IP","Identify the next hop and the final IP destination.","다음 홉과 최종 IP 목적지를 구분한다."],["관측","요청 type 8 / 응답 type 0","Match the request and reply by their fields.","필드를 기준으로 요청과 응답을 대응시킨다."],["다음 학습","ARP / MAC 학습","If the next-hop MAC is unknown, identify the address to resolve.","다음 홉 MAC을 모를 때 어느 IP를 조회하는지 설명한다."]]};var select=document.getElementById('lessonSelect');var keys=Object.keys(scenarios);var key=new URLSearchParams(location.search).get('session');if(!keys.includes(key))key=keys[0];var current=0;var compareKeys=['w01-d01/pm','w01-d02/am','w01-d03/am'];function node(tag,value){var el=document.createElement(tag);if(value!==undefined)el.textContent=value;return el}keys.forEach(function(k){var op=node('option',k);op.value=k;select.append(op)});select.value=key;function draw(){var rows=scenarios[key],comparison=compareKeys.includes(key);document.getElementById('lessonName').textContent=key.replace(/\/$/,'')+' · 동작 시각화';document.getElementById('flowHint').textContent=comparison?'서로 다른 조건의 비교입니다. 시간 순서가 아닙니다.':'위에서 아래로 단계별 관측값을 읽습니다.';var flow=document.getElementById('flow');flow.replaceChildren();rows.forEach(function(r,i){var li=node('li'),b=node('button');b.type='button';b.setAttribute('aria-pressed',String(i===current));b.append(node('strong',r[0]),node('small',r[1]));b.onclick=function(){current=i;draw();document.querySelectorAll('#flow button')[i].focus()};if(i&&!comparison){var link=node('span','↓ 다음 단계');link.className='connector';li.append(link)}li.append(b);flow.append(li)});var r=rows[current],en=node('p',r[2]);en.lang='en';document.getElementById('detail').replaceChildren(node('h3',r[0]),node('strong',r[1]),node('p',r[3]),en);document.getElementById('counter').textContent=(current+1)+' / '+rows.length;document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===rows.length-1;var table=document.getElementById('summaryRows');table.replaceChildren();rows.forEach(function(row){var tr=node('tr');[row[0],row[1],row[3]].forEach(function(v){tr.append(node('td',v))});table.append(tr)});var parts=key.split('/');document.getElementById('back').href='../index.html#lesson='+encodeURIComponent(parts[0])+(parts[1]?'&session='+encodeURIComponent(parts[1]):'')};select.onchange=function(){key=select.value;current=0;draw()};document.getElementById('prev').onclick=function(){if(current>0){current--;draw()}};document.getElementById('next').onclick=function(){if(current<scenarios[key].length-1){current++;draw()}};draw();
+  </script>
+</body>
+</html>
