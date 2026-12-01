@@ -17,3 +17,4 @@ jobs:
       - run: node scripts/check-chat-question.mjs
       - run: node scripts/check-notion-save.mjs
       - run: node scripts/check-learning-quality.mjs
+      - run: node scripts/check-study-ui.mjs
