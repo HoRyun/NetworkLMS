@@ -176,8 +176,8 @@
     const panel = node('aside', undefined, 'resources');
     panel.append(node('h2', track === 'network' ? '학습 바로가기' : '과정별 준비'));
     const network = [
-      ['vocabulary', '영어 단어장', '약어와 용어', 'book', route('vocabulary', track)],
-      ['english', '문제 의도 해석', 'CCNA 영어 연습', 'type', route('english', track)],
+      ['vocabulary', '영어 단어장', '약어와 용어', 'book', route('english', track)+'&part=words'],
+      ['english', '문제 의도 해석', 'CCNA 영어 연습', 'type', route('english', track)+'&part=passages'],
       ['lab', '패킷 분석 실습', 'Wireshark · 토요일', 'pulse', lesson('w01-d06')],
       ['review', '오답·주간 복습', '회상과 재풀이', 'clock', route('review', track)],
     ];
@@ -233,7 +233,7 @@
     return heading;
   }
 
-  function certificationLesson(unit) {
+  function certificationLesson(unit,params) {
     const headings = card(unit.title, node('p', unit.date + ' · ' + unit.minutes + '분 · 자체 연습 자료'));
     headings.append(link('Week 01 회차 목록', route('topics', 'certification')));
     const extra = card('공식 출처');const source=window.academyQuality?.sources('certification',unit.id);if(source)extra.append(source);
@@ -304,14 +304,14 @@
     exercises.append(form, resultPanel);
     const studyReady=Boolean(window.academyStudy&&window.academyStudyContent&&window.academyMastery);
     const widget=window.academyMastery?.mount(mastery,{id:'cert',slot:unit.id,title:unit.title,drills:unit.questions.map(([q,a,e])=>[q,a+' · '+e]),quizItems:studyReady?window.academyStudyContent.questions('certification',unit.id):undefined,onQuizComplete:gradeCert,onRecord:()=>{resultPanel.open=true;resultPanel.scrollIntoView({block:'start'});},onReset:()=>{resultPanel.hidden=true;}});
-    if(studyReady&&widget){form.hidden=true;const open=node('button','카드형 회상 퀴즈 열기','primary');open.type='button';open.addEventListener('click',()=>widget.openQuiz());exercises.prepend(open);}
+    if(studyReady&&widget){if(params?.get('mode')==='quiz')widget.openQuiz(params.get('review')==='1',false);form.hidden=true;const open=node('button','카드형 회상 퀴즈 열기','primary');open.type='button';open.addEventListener('click',()=>widget.openQuiz());exercises.prepend(open);}
     return [headings, mastery, notes, exercises, extra];
   }
 
   function certificationContent(view, params) {
     if (view === 'topics') {
       const unit = certification.sessions.find(item => item.id === params.get('unit'));
-      return unit ? certificationLesson(unit) : [conceptOverview('certification'),certificationTopics()];
+      return unit ? certificationLesson(unit,params) : [conceptOverview('certification'),certificationTopics()];
     }
     if (view === 'review') return certificationLesson(certification.sessions.at(-1));
     if (view === 'vocabulary') {
