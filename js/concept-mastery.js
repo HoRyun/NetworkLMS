@@ -533,7 +533,7 @@
         diagram.append(li);
       }); return diagram;
     }
-    let pendingQuiz=false;
+    let pendingQuiz=false,pendingReview=false;
     function render(mode) {
       stop(); panel.replaceChildren();
       tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === mode)));
@@ -568,8 +568,8 @@
         if(window.academyStudy&&window.academyStudyContent){
           const items=quizItems||window.academyStudyContent.questions(track,id==='cert'?slot:id,id==='cert'?'':slot);
           const holder=make('div');panel.append(holder);
-          window.academyStudy.mount(holder,{scope:window.academyStudyContent.questionScope(track),items,title:'개념',accent:'회상 퀴즈 & 카드',description:'문제를 먼저 떠올리고 카드를 뒤집어 근거를 확인하세요. 회상 퀴즈는 한 문제씩 답하고 즉시 해설을 확인합니다.',kind:'concept',initialTab:pendingQuiz?'quiz':'study',requiredIds:items.filter(x=>x.required).map(x=>x.id),onComplete:onQuizComplete,onRecord,onReset,onAttempt:(item,ok,unsure)=>{if(!ok||unsure){window.academyStudy.mark(course,key,'review');showState();}}});
-          pendingQuiz=false;
+          window.academyStudy.mount(holder,{scope:window.academyStudyContent.questionScope(track),items,title:'개념',accent:'회상 퀴즈 & 카드',description:'문제를 먼저 떠올리고 카드를 뒤집어 근거를 확인하세요. 회상 퀴즈는 한 문제씩 답하고 즉시 해설을 확인합니다.',kind:'concept',initialTab:pendingQuiz?'quiz':'study',initialFilter:pendingReview?'review':'all',requiredIds:items.filter(x=>x.required).map(x=>x.id),onComplete:onQuizComplete,onRecord,onReset,onAttempt:(item,ok,unsure)=>{if(!ok||unsure){window.academyStudy.mark(course,key,'review');showState();}}});
+          pendingQuiz=false;pendingReview=false;
         }else panel.append(make('p','학습 카드 모듈을 불러오지 못했습니다. 새로고침해 주세요.'));
       } else {
         const cards=[
@@ -598,7 +598,7 @@
       }
     }
     render(0);
-    return {openQuiz(){pendingQuiz=true;render(3);root.scrollIntoView({block:'start'});}};
+    return {openQuiz(review=false,scroll=true){pendingQuiz=true;pendingReview=review;render(3);if(scroll)root.scrollIntoView({block:'start'});}};
   }
   globalThis.academyMastery = { mount, scenarios };
 })();
