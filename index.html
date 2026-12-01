@@ -7,7 +7,7 @@
   <title>Network &amp; Security Engineering Academy</title>
   <meta name="academy-notion-worker" content="https://networklms.ghfusdl7201.workers.dev">
   <link rel="stylesheet" href="css/academy.css?v=9">
-  <link rel="stylesheet" href="css/dashboard.css?v=8">
+  <link rel="stylesheet" href="css/dashboard.css?v=9">
   <script src="data/week-01.js?v=2" defer></script>
   <script src="data/week-01-commute.js?v=3" defer></script>
   <script src="data/evidence.js?v=6" defer></script>
@@ -15,16 +15,16 @@
   <script src="js/network-quiz.js" defer></script>
   <script src="js/notion-save.js?v=2" defer></script>
   <script src="js/chat-question.js?v=3" defer></script>
-  <link rel="stylesheet" href="css/concept-mastery.css?v=3">
-  <link rel="stylesheet" href="css/study-ui.css?v=2">
-  <script src="js/study-ui.js?v=2" defer></script>
-  <script src="js/study-content.js?v=2" defer></script>
+  <link rel="stylesheet" href="css/concept-mastery.css?v=4">
+  <link rel="stylesheet" href="css/study-ui.css?v=3">
+  <script src="js/study-ui.js?v=3" defer></script>
+  <script src="js/study-content.js?v=3" defer></script>
   <script src="data/into-week-01.js?v=3" defer></script>
-  <script src="js/concept-mastery.js?v=6" defer></script>
-  <script src="js/academy.js?v=12" defer></script>
+  <script src="js/concept-mastery.js?v=7" defer></script>
+  <script src="js/academy.js?v=13" defer></script>
   <script src="data/week-01-english.js?v=3" defer></script>
   <script src="data/certification.js?v=5" defer></script>
-  <script src="js/dashboard.js?v=10" defer></script>
+  <script src="js/dashboard.js?v=11" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -98,36 +98,6 @@
       <p id="question-count"></p>
       <button id="open-recall" type="button" class="primary" hidden>카드형 회상 퀴즈 열기</button>
       <form id="quiz"><div id="questions"></div><button class="primary" type="submit">채점</button></form>
-      <section id="result" hidden>
-        <p id="score" role="status"></p><ul id="feedback"></ul>
-        <form id="learning-log">
-          <fieldset>
-            <legend>학습 기록 (선택 입력)</legend>
-            <div class="learning-log-fields">
-              <label>실제 학습 시간 (분)<input id="actual-minutes" type="number" inputmode="numeric" min="0" max="1440"></label>
-              <label>이해도
-                <select id="understanding-level">
-                  <option value="">선택</option>
-                  <option value="1">1 · 용어를 식별할 수 있음</option>
-                  <option value="2">2 · 흐름을 설명할 수 있음</option>
-                  <option value="3">3 · 실습하고 검증할 수 있음</option>
-                  <option value="4">4 · 혼자 장애에 대응할 수 있음</option>
-                </select>
-              </label>
-            </div>
-            <label for="study-note">개인 실습 증거 또는 질문</label>
-            <textarea id="study-note" rows="3" maxlength="1800"></textarea>
-          </fieldset>
-          <button id="save-notion" class="primary" type="submit" hidden>Notion에 저장</button>
-          <p id="notion-save-status" role="status"></p>
-        </form>
-        <div class="record-copy">
-          <label for="record">Academy 채팅에 붙여 넣을 결과</label>
-          <textarea id="record" readonly rows="7"></textarea>
-          <button id="copy" type="button">결과 복사</button>
-          <p id="copy-status" role="status"></p>
-        </div>
-      </section>
     </section>
     <section class="card" id="network-extra-practice" hidden aria-label="공식 출처"></section>
 
@@ -135,10 +105,10 @@
     </div>
     <nav class="lesson-bottom" aria-label="학습 도구">
       <button id="glossary-open" type="button">용어집</button>
-      <button id="chat-question-shortcut" type="button" aria-controls="ai-sheet">AI 질문</button>
+      <button id="chat-question-shortcut" type="button" aria-controls="chat-question-panel">AI 질문</button>
       <button id="topic-prev" type="button">← 이전</button><button id="topic-next" type="button">다음 →</button>
     </nav>
-    <dialog id="ai-sheet" class="study-sheet"><div class="sheet-heading"><h2>AI 질문</h2><button type="button" data-close-sheet>닫기</button></div>      <div class="chat-question-panel" id="chat-question-panel"><div class="sheet-tabs" id="ai-tabs"><button type="button" data-ai="question">질문</button><button type="button" data-ai="history">학습로그</button><button type="button" data-ai="settings">설정</button></div><div id="ai-question">
+    <dialog id="ai-sheet" class="study-sheet" aria-label="AI 질문"><div class="sheet-heading"><h2>AI 질문</h2><button type="button" data-close-sheet>닫기</button></div>      <div class="chat-question-panel" id="chat-question-panel"><div class="sheet-tabs" id="ai-tabs"><button type="button" data-ai="question">질문</button><button type="button" data-ai="history">학습로그</button><button type="button" data-ai="settings">설정</button></div><div id="ai-question">
         
         <p class="meta" id="chat-question-hint">현재 수업 문맥과 짧은 답변·Notion 질문 기록 요청이 자동으로 포함됩니다. 복사한 뒤 ChatGPT에 붙여 넣고 전송하세요. 업무 정보, 개인정보와 인증 정보는 입력하지 마세요.</p>
         <form id="chat-question-form">
@@ -179,7 +149,38 @@
           <p class="meta">프로젝트 링크는 이 브라우저에만 저장됩니다. 모바일 앱 또는 웹으로 열릴 수 있으며, 질문은 자동 전송되지 않습니다.</p>
           <p id="chat-project-status" role="status"></p>
         </div><a id="chat-open" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기</a></div></dialog>
-    <dialog id="glossary-sheet" class="study-sheet"><div class="sheet-heading"><h2>용어집</h2><button type="button" data-close-sheet>닫기</button></div><div id="glossary-root"></div></dialog>
+    <dialog id="glossary-sheet" class="study-sheet" aria-label="용어집"><div class="sheet-heading"><h2>용어집</h2><button type="button" data-close-sheet>닫기</button></div><div id="glossary-root"></div></dialog>
+    <dialog id="record-sheet" class="study-sheet" aria-label="학습 기록"><div class="sheet-heading"><h2>학습 기록</h2><button type="button" data-close-sheet>닫기</button></div>      <section id="result" hidden>
+        <p id="score" role="status"></p><ul id="feedback"></ul>
+        <form id="learning-log">
+          <fieldset>
+            <legend>학습 기록 (선택 입력)</legend>
+            <div class="learning-log-fields">
+              <label>실제 학습 시간 (분)<input id="actual-minutes" type="number" inputmode="numeric" min="0" max="1440"></label>
+              <label>이해도
+                <select id="understanding-level">
+                  <option value="">선택</option>
+                  <option value="1">1 · 용어를 식별할 수 있음</option>
+                  <option value="2">2 · 흐름을 설명할 수 있음</option>
+                  <option value="3">3 · 실습하고 검증할 수 있음</option>
+                  <option value="4">4 · 혼자 장애에 대응할 수 있음</option>
+                </select>
+              </label>
+            </div>
+            <label for="study-note">개인 실습 증거 또는 질문</label>
+            <textarea id="study-note" rows="3" maxlength="1800"></textarea>
+          </fieldset>
+          <button id="save-notion" class="primary" type="submit" hidden>Notion에 저장</button>
+          <p id="notion-save-status" role="status"></p>
+        </form>
+        <div class="record-copy">
+          <label for="record">Academy 채팅에 붙여 넣을 결과</label>
+          <textarea id="record" readonly rows="7"></textarea>
+          <button id="copy" type="button">결과 복사</button>
+          <p id="copy-status" role="status"></p>
+        </div>
+      </section>
+</dialog>
     </div>
   </main>
   </div></div>
