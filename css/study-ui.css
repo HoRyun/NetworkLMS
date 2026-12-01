@@ -18,3 +18,5 @@
 .study-ui .su-flip{height:clamp(240px,46vh,330px)}.study-ui .su-face{border-radius:12px;padding:16px}.study-ui .su-app{border-radius:12px;box-shadow:0 2px 8px #232e4210}.study-ui .su-choice.right{border-color:#187647}.study-ui .su-feedback:not(.wrong) strong{color:#187647}
 .study-ui .su-item{padding:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.study-ui .su-item a{flex:1}.study-ui .su-item p{margin:0}.study-ui .su-item button{min-height:44px}
 @media(max-width:730px){.study-ui .su-dash{grid-template-columns:repeat(3,minmax(0,1fr))}.study-ui .su-progress{min-height:0}.study-ui .su-stat{min-height:0;padding:8px}.study-ui .su-pane,.study-ui .su-tools{padding:10px}.study-ui .su-tabs{overflow-x:auto}.study-ui .su-tabs button{white-space:nowrap}.study-ui .su-toolrow input,.study-ui .su-toolrow select{font-size:16px}}
+
+.study-ui.su-compact .su-brand,.study-ui.su-compact .su-hero,.study-ui.su-compact .su-dash{display:none}.study-ui .su-directions{margin:0 0 10px}.study-ui .su-pane>select{width:100%;min-height:44px;font-size:16px;margin-bottom:10px}.study-ui .su-item>a{min-height:44px;display:flex;align-items:center}
