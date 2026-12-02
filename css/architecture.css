@@ -4,3 +4,25 @@
 .architecture-flashcard>button{align-self:flex-start}
 .architecture-flashcard .choices{display:flex;flex-wrap:wrap;gap:8px}
 .architecture-model{font-weight:700;overflow-wrap:anywhere;padding:12px;border:1px solid #d6deea;border-radius:12px}
+
+/* Reuse shared mastery layout; keep the lesson shell compact on phones. */
+.architecture-lesson .dashboard-card{padding:12px;min-width:0}
+.architecture-lesson .dashboard-card>select{width:100%;min-height:44px;margin-bottom:8px;font-size:16px}
+.architecture-lesson .dashboard-card>h2{font-size:clamp(18px,4.8vw,24px);margin:6px 0}
+.architecture-lesson .dashboard-card>.meta{margin:5px 0}
+.architecture-lesson .mastery-panel{margin-top:8px;padding-top:6px}
+.architecture-lesson .mastery-panel> .study-ui{padding:4px}
+.architecture-lesson .mastery-panel> .study-ui p{margin:0}
+.architecture-lesson .mastery-panel> .study-ui .su-actions{margin-top:4px}
+.architecture-lesson .mastery-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.architecture-lesson .mastery-tabs button{min-height:44px;margin:0;padding:5px 2px;font-size:13px}
+.architecture-lesson .mastery-note{padding:8px 0;white-space:pre-line}
+.architecture-lesson .mastery-note h4{margin:4px 0}
+.architecture-lesson .mastery-note p{margin:6px 0;line-height:1.65}
+.architecture-lesson .mastery-subtabs{gap:4px}
+.architecture-lesson .mastery-subtabs button{min-height:44px;margin:0;font-size:13px}
+.architecture-lesson .mastery-panel .study-ui{min-width:0}
+.architecture-lesson .mastery-panel .su-chips{display:none}
+.architecture-lesson .mastery-panel .su-tools{padding:6px}
+.architecture-lesson .mastery-panel .mastery-short-frame{margin:6px auto}
+.architecture-lesson .mastery-panel .mastery-short{min-height:300px}
