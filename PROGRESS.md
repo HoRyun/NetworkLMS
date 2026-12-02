@@ -43,3 +43,5 @@
 - Next: remaining checks, actual CI, calibration. Phase 1 NOT APPROVED.
 
 - Added deterministic Ethernet/IPv4/ICMP PCAP generator, decoder, expectation checks and C13 fixtures; C16 real grading checks now explicitly fail on empty null and test each flipped key. Added C16 synthetic grader fault fixtures; duplicate submission (not merely duplicate question ID) remains missing. Node execution NOT RUN yet; local Chromium installed but repository checkout unavailable.
+
+- Added remaining offline structural primitives C01/C02/C03/C09/C10/C12/C15/C17 and fixtures. Connector V8 tested 8 good and 27 negative fixture assertions. Production adapters and browser C14 still incomplete; not approved. Node tests not yet observed.

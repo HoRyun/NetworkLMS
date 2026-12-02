@@ -1,0 +1,19 @@
+{
+  "expected": "PLATFORM_MIXED",
+  "input": {
+    "platform": "IOS XE",
+    "release": "17.12",
+    "commands": [
+      {
+        "platform": "NX-OS",
+        "release": "17.12"
+      }
+    ],
+    "protocols": [
+      "VRRP"
+    ],
+    "requiredProtocols": [
+      "VRRP"
+    ]
+  }
+}

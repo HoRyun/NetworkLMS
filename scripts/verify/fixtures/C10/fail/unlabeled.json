@@ -1,0 +1,18 @@
+{
+  "expected": "PLATFORM_UNLABELED",
+  "input": {
+    "platform": "IOS XE",
+    "commands": [
+      {
+        "platform": "IOS XE",
+        "release": "17.12"
+      }
+    ],
+    "protocols": [
+      "VRRP"
+    ],
+    "requiredProtocols": [
+      "VRRP"
+    ]
+  }
+}

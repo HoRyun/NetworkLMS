@@ -1,0 +1,9 @@
+{
+  "expected": "HASH_UNRESOLVED",
+  "input": {
+    "hashes": [
+      "#lesson=test&session=am"
+    ],
+    "resolvable": []
+  }
+}

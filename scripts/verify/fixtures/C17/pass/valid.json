@@ -1,0 +1,13 @@
+{
+  "input": {
+    "links": [
+      "index.html",
+      "#good",
+      "https://example.test"
+    ],
+    "resolvable": [
+      "index.html",
+      "#good"
+    ]
+  }
+}
