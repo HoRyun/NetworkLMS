@@ -53,3 +53,8 @@
 - Actually run: connector V8 on unchanged real data and checks; strict CI b0b511f4a65860a8e9f371eb0740ffe1143e63dc job 143280170558: 97/97 Node tests, limited browser 4 fixtures + 18 sessions, strict exit 1; Learning checks succeeded. No new learner content.
 - NOT RUN: semantic independent verification, theme/print/PNG, full mutation/differential/determinism.
 - Next: E mutation testing, then F/G. Phase 1 NOT APPROVED.
+
+## Step E — mutation implementation
+- Added temp-copy defect driver, same-check fixture dispatcher, browser inspector split, and duplicate-submission production-worker mutant (temporary copy, unchanged regression script). CI invokes mutation and uploads JSON.
+- Actually run: none of the new mutation subprocesses yet. Latest prior CI evidence in Step D. Mutation killed/survived pending; do not infer 100% from unit tests.
+- Next: F differential, protection, pinned toolchain, then G evidence.

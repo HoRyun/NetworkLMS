@@ -3,17 +3,8 @@
 import {readFileSync,readdirSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-export async function inspect(page){
- const findings=[];
- const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
- if(layout.width!==375||Math.max(layout.scroll,layout.body)>375)findings.push('VIZ_OVERFLOW');
- const alternative=await page.locator('[data-text-alternative], #summaryRows').allTextContents();
- if(!alternative.some(x=>x.trim().length>=10))findings.push('VIZ_TEXT_ALTERNATIVE');
- const next=page.locator('#next'),counter=page.locator('#counter');
- if(await next.count()!==1||await counter.count()!==1||!await next.isEnabled())findings.push('VIZ_KEYBOARD');
- else{try{const before=await counter.textContent();await next.focus();await page.keyboard.press('Enter');if(await counter.textContent()===before)findings.push('VIZ_KEYBOARD');}catch{findings.push('VIZ_KEYBOARD');}}
- return findings;
-}
+import {inspect} from './browser-inspect.mjs';
+
 let browser,output={status:'NOT RUN',reason:'Headless browser unavailable',fixtures:[],visualizations:[]};
 try{const {chromium}=await import('playwright');browser=await chromium.launch({headless:true});}
 catch{mkdirSync('reports',{recursive:true});writeFileSync('reports/phase1-browser.json',JSON.stringify(output,null,2)+'\n');console.log(JSON.stringify(output));process.exit(2);}
