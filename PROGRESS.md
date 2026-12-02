@@ -58,3 +58,5 @@
 - Added temp-copy defect driver, same-check fixture dispatcher, browser inspector split, and duplicate-submission production-worker mutant (temporary copy, unchanged regression script). CI invokes mutation and uploads JSON.
 - Actually run: none of the new mutation subprocesses yet. Latest prior CI evidence in Step D. Mutation killed/survived pending; do not infer 100% from unit tests.
 - Next: F differential, protection, pinned toolchain, then G evidence.
+
+- E executed: strict CI 46829459686 / job 143282618144: 67/67 mutants killed, zero survivors, 97/97 Node tests pass; run-all red as intended. Learning checks 46829459705 success. Mutation scope: fixture check functions, not complete content adapter.
