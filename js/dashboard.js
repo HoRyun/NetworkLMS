@@ -7,6 +7,7 @@
   const tracks = {
     network: { title: '네트워크 엔지니어 (CCNA)', detail: '데이터센터 네트워크·보안' },
     certification: { title: '정보처리기사', detail: '실기 준비 · 12주' },
+    architecture: { title: '구성도 학습', detail: '데이터센터 기술 · 9회 심화' },
   };
   const categories = [
     ['topics', '개념 공부', '주제별 개념과 적용 실습'],
@@ -81,8 +82,8 @@
 
   function lead(track) {
     const heading = node('header', undefined, 'dashboard-lead');
-    heading.append(node('h1', track === 'network' ? '네트워크 학습 대시보드' : '정보처리기사 학습 대시보드'),
-      node('p', track === 'network' ? 'CCNA · Cisco Certified Network Associate' : '실기 대비 12주 · 2027.01.18–04.11'));
+    heading.append(node('h1', track === 'architecture' ? '구성도 학습 대시보드' : track === 'network' ? '네트워크 학습 대시보드' : '정보처리기사 학습 대시보드'),
+      node('p', track === 'architecture' ? '데이터센터 기술의 원리 · 독립 가상 예제 · 9회' : track === 'network' ? 'CCNA · Cisco Certified Network Associate' : '실기 대비 12주 · 2027.01.18–04.11'));
     return heading;
   }
 
@@ -469,18 +470,19 @@
     const launchLesson = params.has('lesson') || (!params.has('view') && url.searchParams.has('lesson'));
     Lesson.hidden = !launchLesson;
     Dashboard.hidden = launchLesson;
-    const track = !launchLesson && params.get('track') === 'certification' ? 'certification' : 'network';
+    const requestedTrack = params.get('track');
+    const track = !launchLesson && Object.prototype.hasOwnProperty.call(tracks,requestedTrack) ? requestedTrack : 'network';
     const candidate = params.get('view')==='vocabulary'?'english':params.get('view');
     const view = candidate === 'evidence' || categories.some(([id]) => candidate === id) ? candidate : 'home';
     document.getElementById('crumb').textContent = launchLesson ? 'Week 01 수업' : tracks[track].title;
-    const current = track === 'certification' ? ['정보처리기사 Week 01', route('topics', track)] : currentLesson();
+    const current = track === 'architecture' ? ['구성도 학습 9회', route('topics', track)] : track === 'certification' ? ['정보처리기사 Week 01', route('topics', track)] : currentLesson();
     const weekLink = document.getElementById('week-link');
     weekLink.textContent = current[0];
     weekLink.href = current[1];
     trackLinks.replaceChildren(...Object.entries(tracks).map(([key, { title }]) => {
-      const item = link('', route(view, key), key === track);
+      const item = link('', route(key === 'architecture' || track === 'architecture' ? 'home' : view, key), key === track);
       const label = node('span', title);
-      item.append(icon(key === 'network' ? 'network' : 'certificate'), label);
+      item.append(icon(key === 'certification' ? 'certificate' : 'network'), label);
       return item;
     }));
     const menu = document.getElementById('rail-shortcuts');
@@ -491,7 +493,12 @@
     }));
     if (!launchLesson) {
       target.replaceChildren(lead(track), categoryMenu(track, view));
-      if (view === 'home') {
+      if (track === 'architecture') {
+        const inner = node('div', undefined, 'section-page');
+        if (window.academyArchitecture) inner.append(window.academyArchitecture.render(view,params));
+        else inner.append(node('p','구성도 학습 콘텐츠를 불러오지 못했습니다. 페이지를 새로고침해 주세요.'));
+        target.append(inner);
+      } else if (view === 'home') {
         target.append(overview(track));
       } else {
         const inner = node('div', undefined, 'section-page');
