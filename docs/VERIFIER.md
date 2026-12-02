@@ -1,0 +1,7 @@
+# Phase 1 fresh-session verifier (not executed)
+
+Status: PENDING. A different session must receive only the written check specification (task C01–C17 and scripts/verify/SPEC.md), pass/fail fixtures and machine-produced reports. Do not supply the author's reasoning, progress narrative or conclusions. The verifier may inspect the implementation after attempting the black-box tests.
+
+Entry: from a clean checkout of the exact candidate commit, with the pinned tools, run `node scripts/verify/mutate/run.mjs`, `node scripts/verify/independent/compare.mjs`, and `node scripts/verify/determinism.mjs`. Inspect the score reports and test names. The strict runner is expected to exit 1 for the unchanged Week 01 and pending approval. Try novel counterexamples (including incomplete or malicious adapters), threshold boundaries, stale snapshots, renamed IDs, storage/payload behavior, grader persistence, hidden links, and unavailable browsers. Attempt both false passes and false failures. Do not modify the harness or learner content; file reproducible findings in reports/phase1-verifier.md with command, input, expected/observed status and reason codes. Separately verify Cisco source truth and natural-language answers from official documents; structural C10/C11 cannot do that.
+
+An agent in this implementation session is not independent of itself. Python differential comparison is structural separation only. A fresh verifier and explicit human approval are required; no automatic approval or merge.
