@@ -1,0 +1,10 @@
+{
+  "status": "PINNED_CONFIG_EXECUTION_PENDING",
+  "node": "22.16.0",
+  "python": "3.13.5",
+  "playwright": "1.56.1",
+  "browser": "Chromium revision pinned by Playwright 1.56.1; actual version pending CI",
+  "tshark": "Not required by internal PCAP decoder; availability to be recorded",
+  "runner": "ubuntu-24.04 (host image not immutable)",
+  "dependencyPolicy": "Exact direct Playwright version; exact bundled playwright-core/browser; GitHub actions pinned by commit; no apt installs. Legacy Learning checks workflow untouched."
+}

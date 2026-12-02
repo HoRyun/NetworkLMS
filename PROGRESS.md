@@ -60,3 +60,5 @@
 - Next: F differential, protection, pinned toolchain, then G evidence.
 
 - E executed: strict CI 46829459686 / job 143282618144: 67/67 mutants killed, zero survivors, 97/97 Node tests pass; run-all red as intended. Learning checks 46829459705 success. Mutation scope: fixture check functions, not complete content adapter.
+
+- F implementation: Python structural differential comparison for C02/C04/C06/C13/C16 with fixture and Week 01 inputs; docs/VERIFIER.md defines separate session (not run); manifest, mixed-PR scope guard, CODEOWNERS and pinned strict CI toolchain; deterministic two-run verifier added. Actual differential/pinned CI and manifest verification pending. CODEOWNERS is not branch protection; repository owner must enable required review/checks separately.
