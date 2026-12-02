@@ -24,7 +24,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');

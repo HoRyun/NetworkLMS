@@ -44,9 +44,9 @@ export function simulate(topology,scenario){
  const dstIP=scenario.dstIP;numberIP(dstIP);
  const ttl=scenario.ttl??64;
  if(!Number.isInteger(ttl)||ttl<1||ttl>255)throw Error('Invalid TTL');
- const proto=scenario.protocol??'ICMP';
- if(!['ICMP','TCP','UDP'].includes(proto))throw Error('Unsupported transport');
- for(const k of ['srcPort','dstPort'])if(proto==='ICMP'?scenario[k]!=null:!Number.isInteger(scenario[k])||scenario[k]<0||scenario[k]>65535)throw Error('Invalid transport fields');
+ const proto=scenario.arpOnly===true?'ARP':scenario.protocol??'ICMP';
+ if(!['ICMP','TCP','UDP','ARP'].includes(proto))throw Error('Unsupported transport');
+ for(const k of ['srcPort','dstPort'])if(['ICMP','ARP'].includes(proto)?scenario[k]!=null:!Number.isInteger(scenario[k])||scenario[k]<0||scenario[k]>65535)throw Error('Invalid transport fields');
  if(scenario.dstMAC!=null&&!mac(scenario.dstMAC))throw Error('Invalid destination MAC');
  const table=new Map(),ages=new Map(),deliveries=[],drops=[],events=[];
  const elapsed=scenario.macElapsedSeconds??0,aging=scenario.macAgeSeconds??300;
@@ -73,7 +73,7 @@ export function simulate(topology,scenario){
   if(p.speedMbps!=null&&physical.speedMbps!=null&&p.speedMbps!==physical.speedMbps){drop('MODEL_SPEED_MISMATCH',hops);return;}
   if(p.duplex&&physical.duplex&&p.duplex!=='auto'&&physical.duplex!=='auto'&&p.duplex!==physical.duplex){drop('MODEL_DUPLEX_MISMATCH',hops);return;}
   const target=physical;
-  const row={link:l.id,from:port,to:target.key,srcMAC:frame.srcMAC,dstMAC:frame.dstMAC,srcIP:frame.srcIP,dstIP:frame.dstIP,vlanTag:tag,ttl:frame.ttl,protocol:frame.protocol,srcPort:frame.srcPort,dstPort:frame.dstPort};
+  const row={link:l.id,from:port,to:target.key,srcMAC:frame.srcMAC,dstMAC:frame.dstMAC,srcIP:frame.srcIP,dstIP:frame.dstIP,vlanTag:tag,ttl:frame.protocol==='ARP'?null:frame.ttl,protocol:frame.protocol,srcPort:frame.srcPort,dstPort:frame.dstPort};
   const nextFields=[...fields,row];events.push(row);
   if(downDevices.has(d.id)){drop('DEVICE_DOWN',hops);return;}
   const v=ingress(target,tag);

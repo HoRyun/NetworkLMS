@@ -84,3 +84,5 @@
 ## Window 0 — Section 10 supersedes Section 9
 - Prior commit 2bbcb03: actual CI 46844268940 / job 143332412884: 128/128 twice, 85/85 mutants, 71/71 differential, deterministic SHA-256 9d04cc4f9957f99a41fd4c967e0f1e725b3556a06ee971b5271466886944fb3c, legacy regression/mobile pass; strict approval intentionally red.
 - Tier A extension: algorithmic ARP exchange, TCP handshake/UDP annotation, MAC snapshot aging, native VLAN, physical attributes and mismatch, route priority, router-on-a-stick; connector V8 smoke passed. New Node tests not yet observed. v17–20 rejected by CLI and trace gate; report labels out of scope. Remaining: schema, generated PCAP, mapping/approval updates, real CI. No content or Cloudflare operations.
+
+- Window 0: machine-readable 28-version curriculum map, schema + executable predecessor/delta validation, capture writer/reader derived from model events, ARP capture annotation; Node CI pending. Checkpoint conflict handled as cumulative assessment within the specified week, preserving the original topic. Future Tier B/C/D not implemented. No data/topology snapshots created.
