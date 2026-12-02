@@ -47,3 +47,9 @@
 - Added remaining offline structural primitives C01/C02/C03/C09/C10/C12/C15/C17 and fixtures. Connector V8 tested 8 good and 27 negative fixture assertions. Production adapters and browser C14 still incomplete; not approved. Node tests not yet observed.
 
 - C14 browser inspector and 1 pass/3 fail HTML fixtures added; offline link scan and external advisory command added. Remaining checks integrated into read-only runner with explicit partial/NOT RUN statuses. C02 behavior, C10/C11 inventory, C15 asset version, full C17 dynamic links remain incomplete; no claim of browser or Node execution yet.
+
+## Step D — red baseline
+- Done: reports/phase1-red-baseline.md. 12 sessions, 74 required questions; 60/60 commute rows 3 options; 42/60 correct longest/tied; G1/G3/G5/G6 premise refined. G7/G8 semantic gaps remain.
+- Actually run: connector V8 on unchanged real data and checks; strict CI b0b511f4a65860a8e9f371eb0740ffe1143e63dc job 143280170558: 97/97 Node tests, limited browser 4 fixtures + 18 sessions, strict exit 1; Learning checks succeeded. No new learner content.
+- NOT RUN: semantic independent verification, theme/print/PNG, full mutation/differential/determinism.
+- Next: E mutation testing, then F/G. Phase 1 NOT APPROVED.
