@@ -27,7 +27,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/verify/scope.mjs "$BASE_SHA" "$HEAD_SHA"
-      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 html-to-image@1.11.11
       - run: npx --no-install playwright install chromium
       - run: node scripts/verify/env.mjs
       - run: node scripts/verify/mutate/run.mjs
