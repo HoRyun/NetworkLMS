@@ -42,3 +42,14 @@ test('duplicate and catch-all options and missing IDs are detected',()=>{
   assert(!preserveIds(['a','b'],['a','c']));
   assert(!preserveIds(['a'],['a','a']));
 });
+
+test('every check fails aggregate on missing, unknown, error, skipped or not run',()=>{
+  for(const id of [...ids,'SKILLS'])for(const status of ['NOT RUN','SKIPPED','ERROR','UNKNOWN','FAIL','MISSING']){
+    const checks=pass();
+    if(status==='MISSING')delete checks[id];else checks[id]=result(status,'fixture');
+    assert.equal(score(checks).pass,false,id+' '+status);
+    assert(score(checks).incomplete.includes(id));
+    if(hard.includes(id))assert.equal(score(checks).score,0);
+  }
+  assert(hard.includes('C17'));
+});
