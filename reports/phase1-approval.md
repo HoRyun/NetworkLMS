@@ -92,3 +92,6 @@ Stop after G. No Phase 2, no content generation, no merge. The grading system mu
 ## Superseding scope: Section 10 Window 0
 
 See reports/phase1-window0.md and the appended phase1-ledger.md. Previous Phase 1 evidence is historical. The candidate now includes C18–C23 and Tier A; fresh independent review and explicit human approval remain PENDING. Content generation is BLOCKED.
+
+
+Latest continuation evidence: reports/phase1-window0.md, section 'Continuation — verified browser and data contract repairs'. All earlier browser failure records are historical; final approval still pending.

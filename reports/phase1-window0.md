@@ -53,3 +53,30 @@ CI URLs: https://github.com/HoRyun/NetworkLMS/actions/runs/46902889299 and https
 ## Stop state
 
 All 28 topology versions: not started. Weeks 17–20: out of scope. Final wrap-up competency map and portfolio: not started; Window 7 only. No learner content, no approval, no merge. Resume from exact code candidate `2ce6908dde2424cef7ea278582e2e8260680aebf` and this report; read latest CI results and resolve remaining defects within Window 0 before any human approval.
+
+
+## Continuation — verified browser and data contract repairs
+
+Candidate code SHA: `af1fcff577d317f6aa60f6c044d81930be414811`. Earlier reports above are historical where superseded.
+
+| Commit | Actual CI results |
+|---|---|
+| d2d0a8c | 153/153 tests twice; 86/86 mutants; 71/71 differential; 18/18 theme, print, actual PNG export and fallback twice; identical score hash |
+| 6e1f339 | 156/156 twice, same mutation/differential/browser outcomes; seven real data files pass deep structural and key/reference checks |
+| e2479b1 | 158/158 twice; 12/12 actual frontend payloads captured before external send, shared storage/bridge VM tests passed; all visualization tests remained green |
+| eef19c8 | 160/160 twice, 86/86 mutants, 71/71 differential, 165 protected blob hashes, 12/12 URL/reference/payloads, 84/84 selected rendered links, 18/18 theme/print/PNG/fallback twice; identical SHA-256 a3dedd7ae072fbc8482b5774cbd6940ddb8e1137343a2f302a94cc353f68e029 |
+| af1fcff | Latest abbreviation and per-field sensitive-content extraction candidate; actual status below |
+
+Latest candidate CI 46984356448 / 143833876845: in_progress at checkpoint.
+
+Latest existing Learning checks 46984356420: regression and mobile-smoke both completed successfully. All strict final enforcement checks on previously completed commits remained red as required; no learner content or approval changes.
+
+New source integrity check: pinned into 17/17 and visualize 8/8 hashes matched the repository tree. Node tests verified real files and detected tampered blob/record. This verifies file identity, NOT actual use by the author. No source reading or authorship is claimed.
+
+### Remaining requirements, explicitly distinguished
+
+- Machine coverage still incomplete: C02 other storage writers/dynamic IDs; C08 candidate classification/first-use semantics; C10/C11 full claim extraction/official source truth; C12 non-patterned sensitive material and non-lesson shared surfaces; C17 complete rendered routes/external advisory; C18–C23 actual authored CLI/renderer/artifacts/claims; future metadata adapters and question types.
+- Content defects must not be disguised as harness defects: old Week 01 must remain red. Existing grader returns null on incomplete submissions, conflicting with requested empty-zero test; runtime correction belongs to a later authorized content/production PR, not this harness-only branch. C04/C05/C07 semantic and Cisco truth checks require independent review. No fabricated PASS.
+- C21 later-checkpoint regression must be genuinely authored and executed when that checkpoint is reached; current policy requires later evidence, so staged checkpoint acceptance needs explicit review rather than a fake future pass. C01 schema currently covers seven existing files, not future new authoring formats; later extensions must be explicit and tested.
+- Latest main `8d4d04aa898ab01a0e138304ac91372f4e96f2f6` changed AGENTS.md, index.html, concept-mastery.js and mobile regression after frozen baseline `21415fc...`. Preserve those changes. Current main rules take precedence; reconcile before eventual merge without introducing mixed harness/content edits.
+- Fresh verifier is still NOT RUN. Do not label Python structural comparison or author-session testing as an independent fresh-session review. Use the exact candidate and `docs/VERIFIER.md` in a separate session without authoring context. Human approval remains pending. No new pages, no merge or deploy, no direct Cloudflare operation.
