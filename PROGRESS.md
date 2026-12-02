@@ -45,3 +45,5 @@
 - Added deterministic Ethernet/IPv4/ICMP PCAP generator, decoder, expectation checks and C13 fixtures; C16 real grading checks now explicitly fail on empty null and test each flipped key. Added C16 synthetic grader fault fixtures; duplicate submission (not merely duplicate question ID) remains missing. Node execution NOT RUN yet; local Chromium installed but repository checkout unavailable.
 
 - Added remaining offline structural primitives C01/C02/C03/C09/C10/C12/C15/C17 and fixtures. Connector V8 tested 8 good and 27 negative fixture assertions. Production adapters and browser C14 still incomplete; not approved. Node tests not yet observed.
+
+- C14 browser inspector and 1 pass/3 fail HTML fixtures added; offline link scan and external advisory command added. Remaining checks integrated into read-only runner with explicit partial/NOT RUN statuses. C02 behavior, C10/C11 inventory, C15 asset version, full C17 dynamic links remain incomplete; no claim of browser or Node execution yet.

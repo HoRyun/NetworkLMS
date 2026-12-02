@@ -4,6 +4,8 @@ import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {generate,spec,checkPcap} from './pcap.mjs';
 import {checkGrader} from './grader.mjs';
+import * as contracts from './check-contract.mjs';
+import {collect} from './links.mjs';
 import * as structural from './check-structure.mjs';
 import {ids,score,result,optionMetrics,optionProblems,preserveIds} from './policy.mjs';
 
@@ -15,7 +17,7 @@ const pass=e=>result('PASS',e), fail=e=>result('FAIL',e), pending=e=>result('NOT
 const runs={};
 function run(name,args){
   const x=spawnSync(process.execPath,args,{encoding:'utf8',timeout:180000,maxBuffer:4*1024*1024});
-  const status=x.status===0?'PASS':x.error?.code==='ETIMEDOUT'?'NOT RUN':'FAIL';
+  const status=x.status===0?'PASS':x.error?'NOT RUN':x.status===2&&name==='visualization'?'NOT RUN':'FAIL';
   runs[name]={status,exitCode:x.status,evidence:x.error?.code||'Child process exit status; see CI log'};
   if(x.stdout)process.stdout.write(x.stdout);
   if(x.stderr)process.stderr.write(x.stderr);
@@ -89,6 +91,15 @@ const worker=read('worker/index.mjs'), notion=read('worker/notion.mjs');
 for(const k of other.notionRequest)if(!worker.match(new RegExp('\\b'+k+'\\b')))drift.push('missing worker request field '+k);
 for(const k of other.notionProperties)if(!notion.includes(k))drift.push('missing Notion property '+k);
 
+const resolveHash=h=>{const params=new URLSearchParams(h.slice(1)),id=params.get('lesson'),slot=params.get('session')||'';return !!id&&!!Q.lesson(id,slot,W.lessons,D);};
+const frozenHashes=base.tracks.network.lessons.map(x=>x.href);
+const urlFindings=contracts.C03({hashes:frozenHashes,resolveHash});
+const linkReport=collect(root,resolveHash);
+for(const x of Object.values(w.academyEvidence.sources))if(Array.isArray(x)&&typeof x[2]==='string'&&/^https?:/.test(x[2]))linkReport.external.push(x[2]);
+for(const x of Object.values(w.academyIntoWeek01))if(Array.isArray(x.sources))linkReport.external.push(...x.sources.filter(s=>/^https?:/.test(s)));
+run('visualization',['scripts/verify/browser.mjs']);
+const browserReport=existsSync('reports/phase1-browser.json')?json('reports/phase1-browser.json'):null;
+const refsSource=read('js/concept-mastery.js');
 const units=[];
 for(const item of C.overviewItems('network')){
   const [id,slot]=item.id.split('/');
@@ -99,7 +110,7 @@ for(const item of C.overviewItems('network')){
   const integrity=raw.length>0&&raw.every(q=>Array.isArray(q)&&q.length===6&&typeof q[0]==='string'&&typeof q[1]==='string'&&typeof q[2]==='string'&&Array.isArray(q[3])&&q[3].every(s=>typeof s==='string'&&s.trim())&&Number.isInteger(q[4])&&q[4]>=0&&q[4]<q[3].length&&typeof q[5]==='string'&&q[5].trim());
   checks.C01=problems.length||!integrity?fail(JSON.stringify([...problems,...(!integrity?['Invalid question row']:[])])):pending('Top-level data keys and required question rows valid; deep schema for every data file not implemented');
   checks.C02=drift.length?fail(drift.join('; ')):pending('Frozen overview, recall, word, passage, architecture IDs and static storage/payload names retained; exhaustive dynamic ID and behavioral storage/payload contract not yet implemented');
-  checks.C03=pending('Static frozen hash comparison executed; direct browser navigation of every frozen URL not implemented');
+  checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):pending('Frozen network hashes resolve via the production lesson resolver; direct browser URL navigation not independently tested');
   for(const k of ['C04','C05','C06','C07']){
     const findings=structural[k](qs);
     checks[k]=findings.length?fail(JSON.stringify(findings)):k==='C04'?pending('Structured key/reasons passed; independent natural-language answer verification not run'):pass('Structural screen only; semantic review separate');
@@ -112,14 +123,27 @@ for(const item of C.overviewItems('network')){
   const glossary=[...Object.keys(W.terms),...Object.keys(D.terms)].map(term=>({term}));
   const glossaryFindings=structural.C08({prose,used,glossary});
   checks.C08=glossaryFindings.length?fail(JSON.stringify(glossaryFindings)):pending('Declared vocabulary screen passed; undeclared abbreviations and complete first-use inventory not verified');
-  checks.C10=fail('No independently verified per-session Cisco platform/release command evidence in phase 1');
-  checks.C11=existsSync('claims.json')?pending('Ledger exists; complete claim extraction and independent verification not implemented'):fail('claims.json missing');
+  const concept=w.academyIntoWeek01[item.id]||{};
+  const c01=session?contracts.C01({records:[session],schema:{title:'string',objective:'string',vocabulary:'array',notes:'array',example:'array',drills:'array',quiz:'array'}}):[];
+  if(c01.length)checks.C01=fail(JSON.stringify(c01));
+  const c09=contracts.C09({prose:[prose,concept.definition,concept.summary,concept.use].filter(Boolean).join('\n'),referencesCollapsed:!!concept.sources?.length&&refsSource.includes("make('details')")});
+  checks.C09=c09.length?fail(JSON.stringify(c09)):pending('Static prose and reference renderer screen passed; actual collapsed reference behavior not verified');
+  const c10=contracts.C10({platform:concept.platform,release:concept.release,commands:concept.commands||[],protocols:concept.protocols||[],requiredProtocols:[]});
+  checks.C10=c10.length?fail(JSON.stringify(c10)+'; STRUCTURE ONLY, technical truth separate'):pending('Structure screen only; complete command inventory and Cisco truth review pending');
+  checks.C11=existsSync('claims.json')?pending('STRUCTURE ONLY; complete claim extraction and independent technical truth verification not implemented'):fail('CLAIM_SOURCE_MISSING: claims.json missing; STRUCTURE ONLY');
+  const c12=contracts.C12({prose:[prose,concept.definition,concept.example,...raw.flat(2)].filter(x=>typeof x==='string').join('\n')});
+  checks.C12=c12.length?fail(JSON.stringify(c12)):pending('Heuristic IPv4/institution/credential screen passed; exhaustive sensitive content review pending');
   const a=generate(),b=generate(),lab=readFileSync('labs/week-01-ping.pcap');
   const pcapFindings=[...checkPcap(a,b,spec),...checkPcap(lab,lab,spec)];
   if(!a.equals(lab))pcapFindings.push('PCAP_GENERATOR_MISMATCH');
   checks.C13=pcapFindings.length?fail(JSON.stringify(pcapFindings)):pass('Fixed generator twice byte-identical; existing capture byte-identical and expected count, type, identifier, sequence, TTL matched');
-  checks.C14=pending('Standalone visualization browser, theme, keyboard, print, PNG and text alternative tests not executed');
-  checks.C15=pending('Existing mobile regression '+runs.mobile.status+'; full UI/asset version contract not independently verified');
+  checks.C14=runs.visualization.status==='NOT RUN'?pending('No headless browser or process unavailable'):!browserReport||browserReport.status!=='PASS'?fail('C14 browser fixture or real visualization failure: '+JSON.stringify(browserReport)):pending('375px, text alternative and keyboard activation passed; theme, print, PNG and semantic checks not run');
+  const start=refsSource.indexOf("frame.className='mastery-short-frame'");
+  const end=refsSource.indexOf("screen.addEventListener('keydown'",start);
+  const shortSource=start>=0&&end>=0?refsSource.slice(start,end+400):'';
+  const c15=contracts.C15({shortSource,assets:[]});
+  checks.C15=c15.length?fail(JSON.stringify(c15)):pending('Static shorts screen and existing mobile regression '+runs.mobile.status+'; asset version and all runtime behavior not independently verified');
+  checks.C17=linkReport.failures.length?fail(JSON.stringify(linkReport.failures)):pending('Static offline HTML links resolve; dynamic links and full rendered coverage pending. External links advisory only');
   const graderFindings=integrity?checkGrader(Q.grade.bind(Q),raw):['INVALID_ROWS'];
   checks.C16=graderFindings.length?fail(JSON.stringify(graderFindings)):pending('Grader mutation passed; duplicate submission behavior requires separate dedicated fixture against production worker');
   checks.SKILLS=fail('Existing content pending reauthoring; no per-authoring provenance or independent review');
@@ -129,7 +153,7 @@ const weekChecks=Object.fromEntries([...ids,'SKILLS'].map(k=>{
   const children=units.map(u=>u.checks[k]);
   return [k,result(children.some(x=>x.status==='FAIL')?'FAIL':children.every(x=>x.status==='PASS')?'PASS':'NOT RUN','See session checks; all sessions must pass')];
 }));
-const report={phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:'not started'}))};
+const report={externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:'not started'}))};
 writeFileSync('reports/score.json',JSON.stringify(report,null,2)+'\n');
 const md=['# Strict grading report','','Phase 1 development only. Harness not approved. Existing content is pending reauthoring.','','| Unit | Score | Hard gates not passed |','|---|---:|---|',...units.map(u=>'| '+u.id+' | '+u.score+' | '+u.hardFailures.join(', ')+' |'),'| Week 01 | '+report.week.score+' | '+report.week.hardFailures.join(', ')+' |','','## Actual subprocess results',...Object.entries(runs).map(([k,v])=>'- '+k+': '+v.status+' (exit '+v.exitCode+')'),'','## Session check evidence',...units.flatMap(u=>['','### '+u.id,...Object.entries(u.checks).map(([k,v])=>'- '+k+' '+v.status+': '+v.evidence),'Category scores: '+JSON.stringify(u.categories)]),'','Weeks 02–32: not started.',''];
 writeFileSync('reports/score.md',md.join('\n'));
