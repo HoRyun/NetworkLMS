@@ -24,7 +24,7 @@ try{
   const grade=(questions,sel)=>{
    if(!sel.length)return f.mode==='empty'?null:{score:0};
    const flip=typeof f.mode==='string'&&f.mode.startsWith('flipEach:')?Number(f.mode.split(':')[1]):-1;
-   const count=questions.filter((q,i)=>(i===flip?(q[4]+1)%q[3].length:q[4])===sel[i]).length;
+   const count=questions.filter((q,i)=>(i===flip?(q[4]+1)%q[3].length:q[4])===sel[i]||(f.mode==='alternateWrong'&&sel[i]===(q[4]+2)%q[3].length)).length;
    let score=Math.round(count*100/questions.length);
    if(f.mode==='allWrong'&&score===0)score=1;if(f.mode==='allRight'&&score===100)score=99;
    if(f.mode==='flip'&&score===50&&sel[0]===1&&questions[0][4]===0)score=100;

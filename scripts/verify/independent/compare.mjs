@@ -18,10 +18,15 @@ function pcap(name,a,b){compare('C13',name,{first:a.toString('hex'),second:b.toS
 function grader(name,rows,grade){
  const right=rows.map(q=>q[4]),wrong=rows.map(q=>(q[4]+1)%q[3].length);
  const observed=(q,s)=>grade(q,s)?.score??null;
- const d={ids:rows.map(q=>q[0]),right:observed(rows,right),wrong:observed(rows,wrong),empty:observed(rows,[]),selections:[],keys:[]};
+ const d={ids:rows.map(q=>q[0]),right:observed(rows,right),wrong:observed(rows,wrong),empty:observed(rows,[]),selections:[],keys:[],singleSelections:[],singleKeys:[]};
  for(let i=0;i<rows.length;i++){
-  const s=right.slice();s[i]=wrong[i];d.selections.push(observed(rows,s));
-  const q=rows.map(x=>x.slice());q[i][4]=wrong[i];d.keys.push(observed(q,right));
+  const selections=[],keys=[],singleSelections=[],singleKeys=[];
+  for(let alternative=0;alternative<rows[i][3].length;alternative++){
+   if(alternative===right[i])continue;
+   const s=right.slice();s[i]=alternative;selections.push(observed(rows,s));singleSelections.push(observed([rows[i]],[alternative]));
+   const q=rows.map(x=>x.slice());q[i][4]=alternative;keys.push(observed(q,right));singleKeys.push(observed([q[i]],[right[i]]));
+  }
+  d.selections.push(selections);d.keys.push(keys);d.singleSelections.push(singleSelections);d.singleKeys.push(singleKeys);
  }
  compare('C16',name,d,checkGrader(grade,rows));
 }
@@ -37,7 +42,7 @@ for(const id of ['C02','C04','C06','C13','C16'])for(const type of ['pass','fail'
    const rows=f.rows;if(f.mode==='duplicate')rows[1][0]=rows[0][0];
    grader(name,rows,(questions,sel)=>{
     if(!sel.length)return f.mode==='empty'?null:{score:0};
-    const n=questions.reduce((a,q,i)=>a+Number(q[4]===sel[i]),0);
+    const n=questions.reduce((a,q,i)=>a+Number(q[4]===sel[i]||(f.mode==='alternateWrong'&&sel[i]===(q[4]+2)%q[3].length)),0);
     let score=Math.round(100*n/questions.length);
     if(f.mode==='allWrong'&&score===0)score=1;
     if(f.mode==='allRight'&&score===100)score=99;

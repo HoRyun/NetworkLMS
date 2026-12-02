@@ -5,12 +5,15 @@ export function checkGrader(grade,rows){
  if(grade(rows,wrong)?.score!==0)out.push('GRADER_ALL_WRONG');
  if(grade(rows,[])?.score!==0)out.push('GRADER_EMPTY_NOT_ZERO');
  for(let i=0;i<right.length;i++){
-  const selection=right.slice();selection[i]=wrong[i];
   const expected=Math.round((right.length-1)*100/right.length);
-  if(grade(rows,selection)?.score!==expected)out.push('GRADER_FLIP:'+rows[i][0]);
-  const mutated=rows.map(q=>q.slice());mutated[i][4]=wrong[i];
-  if(grade(mutated,right)?.score!==expected)out.push('GRADER_FLIPPED_KEY:'+rows[i][0]);
+  for(let alternate=0;alternate<rows[i][3].length;alternate++){
+   if(alternate===right[i])continue;
+   const selection=right.slice();selection[i]=alternate;
+   if(grade(rows,selection)?.score!==expected||grade([rows[i]],[alternate])?.score!==0)out.push('GRADER_FLIP:'+rows[i][0]);
+   const mutated=rows.map(q=>q.slice());mutated[i][4]=alternate;
+   if(grade(mutated,right)?.score!==expected||grade([mutated[i]],[right[i]])?.score!==0)out.push('GRADER_FLIPPED_KEY:'+rows[i][0]);
+  }
  }
  if(new Set(rows.map(q=>q[0])).size!==rows.length)out.push('GRADER_DUPLICATE_ID');
- return out;
+ return [...new Set(out)];
 }

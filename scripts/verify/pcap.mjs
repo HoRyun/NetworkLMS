@@ -19,8 +19,8 @@ export function decode(b){
  while(i<b.length){
   if(i+16>b.length)throw Error('truncated record');const n=b.readUInt32LE(i+8),start=i+16;
   if(n<42||start+n>b.length||b.readUInt32LE(i+12)!==n)throw Error('truncated frame');
-  const f=b.subarray(start,start+n),ihl=(f[14]&15)*4,offset=14+ihl;
-  if(f.readUInt16BE(12)!==0x0800||f[14]>>>4!==4||ihl<20||offset+8>n||f[23]!==1||f.readUInt16BE(16)!==n-14||checksum(f.subarray(14,offset))!==0||checksum(f.subarray(offset))!==0)throw Error('invalid frame');
+  const f=b.subarray(start,start+n),ihl=(f[14]&15)*4,offset=14+ihl,total=f.readUInt16BE(16),end=14+total;
+  if(f.readUInt16BE(12)!==0x0800||f[14]>>>4!==4||ihl<20||offset+8>n||f[23]!==1||total<ihl+8||end>n||n>Math.max(60,end)||(f.readUInt16BE(20)&0x3fff)!==0||checksum(f.subarray(14,offset))!==0||checksum(f.subarray(offset,end))!==0)throw Error('invalid frame');
   packets.push({type:f[offset],identifier:f.readUInt16BE(offset+4),sequence:f.readUInt16BE(offset+6),ttl:f[22]});i=start+n;
  }return {count:packets.length,packets};
 }

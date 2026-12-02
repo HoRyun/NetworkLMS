@@ -19,3 +19,13 @@ test('ARP captures request and reply without IP TTL',()=>{
  const a=arpResolve(t,s),seq={steps:[{result:a.request},{result:a.reply}]};const x=readCapture(capture(seq,'t'));
  assert.deepEqual(x.map(r=>r.opcode),[1,2]);assert(x.every(r=>r.protocol==='ARP'&&!('ttl' in r)));
 });
+
+test('valid checksum cannot legitimize an invalid UDP length or reserved VLAN ID',()=>{
+ const a=capture(flowSequence(t,{...s,protocol:'UDP',dstPort:53}),'t');
+ const ip=24+16+18,udp=ip+20;
+ const checksum=b=>{let n=0;for(let i=0;i<b.length;i+=2){n+=b[i]*256+(b[i+1]??0);n=(n&65535)+(n>>>16);}return 65535-n;};
+ for(const len of [7,9]){const b=Buffer.from(a);b.writeUInt16BE(len,udp+4);b.writeUInt16BE(0,udp+6);b.writeUInt16BE(checksum(Buffer.concat([b.subarray(ip+12,ip+20),Buffer.from([0,17,0,8]),b.subarray(udp,udp+8)]))||65535,udp+6);assert.throws(()=>readCapture(b),/Invalid UDP length/);}
+ const b=Buffer.from(a);b.writeUInt16BE(4095,24+16+14);assert.throws(()=>readCapture(b),/Reserved VLAN ID/);
+ const priority=Buffer.from(a);priority.writeUInt16BE(0,24+16+14);assert.equal(readCapture(priority)[0].vlanTag,0);
+ const rows=flowSequence(t,{...s,protocol:'UDP',dstPort:53});rows.steps[0].result.events.find(e=>e.link==='t').vlanTag=4095;assert.throws(()=>capture(rows,'t'),/Invalid model VLAN ID/);
+});

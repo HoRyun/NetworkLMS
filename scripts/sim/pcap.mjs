@@ -4,6 +4,7 @@ const mac=x=>Buffer.from(x.replaceAll(':',''),'hex');
 const ip=x=>Buffer.from(x.split('.').map(Number));
 const flags={'SYN':2,'SYN-ACK':18,'ACK':16};
 function frame(row,step,index){
+ if(row.vlanTag!==null&&(!Number.isInteger(row.vlanTag)||row.vlanTag<1||row.vlanTag>4094))throw Error('Invalid model VLAN ID');
  const eth=Buffer.concat([mac(row.dstMAC),mac(row.srcMAC),row.vlanTag===null?Buffer.from([8,0]):Buffer.from([0x81,0,row.vlanTag>>8,row.vlanTag&255,8,0])]);
  if(row.protocol==='ARP'){
   const e=Buffer.from(eth);e.writeUInt16BE(0x0806,e.length-2);
@@ -35,8 +36,11 @@ export function readCapture(b){
  while(pos<b.length){
   if(pos+16>b.length)throw Error('Invalid record');const n=b.readUInt32LE(pos+8);if(n!==b.readUInt32LE(pos+12)||n<60||pos+16+n>b.length)throw Error('Invalid record size');
   const f=b.subarray(pos+16,pos+16+n);pos+=16+n;const tagged=f.readUInt16BE(12)===0x8100,off=tagged?18:14,type=f.readUInt16BE(off-2),row={srcMAC:macText(f.subarray(6,12)),dstMAC:macText(f.subarray(0,6)),vlanTag:tagged?f.readUInt16BE(14)&4095:null};
+  if(row.vlanTag===4095)throw Error('Reserved VLAN ID');
   if(type===0x0806){const a=f.subarray(off,off+28);if(a.readUInt16BE(0)!==1||a.readUInt16BE(2)!==0x0800||a[4]!==6||a[5]!==4)throw Error('Invalid ARP');out.push({...row,protocol:'ARP',srcIP:[...a.subarray(14,18)].join('.'),dstIP:[...a.subarray(24,28)].join('.'),opcode:a.readUInt16BE(6)});continue;}
   const h=f.subarray(off,off+20);if(type!==0x0800||h[0]!==0x45||sum(h)!==0||h.readUInt16BE(2)<28||off+h.readUInt16BE(2)>f.length)throw Error('Invalid IPv4');const tr=f.subarray(off+20,off+h.readUInt16BE(2)),proto=h[9];
+  if(proto===17&&(tr.length<8||tr.readUInt16BE(4)!==tr.length))throw Error('Invalid UDP length');
+  if(proto===6&&(tr.length<20||(tr[12]>>>4)*4<20||(tr[12]>>>4)*4>tr.length))throw Error('Invalid TCP header length');
   if(proto===1){if(sum(tr)!==0)throw Error('Invalid ICMP checksum');}else if(proto===6||proto===17){if(sum(Buffer.concat([h.subarray(12,20),Buffer.from([0,proto,tr.length>>8,tr.length&255]),tr]))!==0)throw Error('Invalid transport checksum');}else throw Error('Invalid protocol');
   out.push({...row,protocol:({1:'ICMP',6:'TCP',17:'UDP'})[proto],srcIP:[...h.subarray(12,16)].join('.'),dstIP:[...h.subarray(16,20)].join('.'),ttl:h[8],...(proto===1?{icmpType:tr[0]}:{srcPort:tr.readUInt16BE(0),dstPort:tr.readUInt16BE(2)}),...(proto===6?{flags:tr[13],seq:tr.readUInt32BE(4),ack:tr.readUInt32BE(8)}:{})});
  }return out;

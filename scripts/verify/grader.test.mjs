@@ -6,7 +6,7 @@ for(const kind of ['pass','fail']){
   if(f.mode==='duplicate')rows[1][0]=rows[0][0];
   const grade=(questions,sel)=>{
    if(!sel.length)return f.mode==='empty'?null:{score:0};
-   const count=questions.filter((q,i)=>q[4]===sel[i]).length;
+   const count=questions.filter((q,i)=>q[4]===sel[i]||(f.mode==='alternateWrong'&&sel[i]===(q[4]+2)%q[3].length)).length;
    let score=Math.round(count*100/questions.length);
    if(f.mode==='allWrong'&&score===0)score=1;
    if(f.mode==='allRight'&&score===100)score=99;
@@ -17,3 +17,11 @@ for(const kind of ['pass','fail']){
   const out=checkGrader(grade,rows);if(kind==='pass')assert.deepEqual(out,[]);else assert(out.includes(f.expected),JSON.stringify(out));
  });
 }
+
+test('C16 score rounding cannot hide a non-adjacent wrong answer in a large bank',()=>{
+ const rows=Array.from({length:250},(_,i)=>['q'+i,'skill','prompt',['a','b','c','d'],0,'explanation']);
+ const good=(questions,sel)=>({score:Math.round(100*questions.filter((q,i)=>q[4]===sel[i]).length/questions.length)});
+ const bad=(questions,sel)=>({score:Math.round(100*questions.filter((q,i)=>q[4]===sel[i]||sel[i]===(q[4]+2)%4).length/questions.length)});
+ assert.deepEqual(checkGrader(good,rows),[]);
+ assert(checkGrader(bad,rows).includes('GRADER_FLIP:q0'));
+});

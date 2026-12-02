@@ -76,9 +76,10 @@ def capture(blob):
             raise ValueError("frame")
         ip=frame[14:]
         size=(ip[0]&15)*4
-        if ip[0]>>4!=4 or size<20 or len(ip)<size+8 or ip[9]!=1 or int.from_bytes(ip[2:4],"big")!=len(ip):
+        total=int.from_bytes(ip[2:4],"big")
+        if ip[0]>>4!=4 or size<20 or total<size+8 or total>len(ip) or incl>max(60,14+total) or ip[9]!=1 or int.from_bytes(ip[6:8],"big")&0x3fff:
             raise ValueError("IPv4")
-        icmp=ip[size:]
+        icmp=ip[size:total]
         if not checksum(ip[:size]) or not checksum(icmp): raise ValueError("checksum")
         packets.append(dict(type=icmp[0],identifier=int.from_bytes(icmp[4:6],"big"),sequence=int.from_bytes(icmp[6:8],"big"),ttl=ip[8]))
         pos+=incl
@@ -105,8 +106,8 @@ def c16(d):
     n=len(ids)
     target=(200*(n-1)+n)//(2*n)
     for i,qid in enumerate(ids):
-        if d["selections"][i]!=target: out.add("GRADER_FLIP:"+qid)
-        if d["keys"][i]!=target: out.add("GRADER_FLIPPED_KEY:"+qid)
+        if any(x!=target for x in d["selections"][i]) or any(x!=0 for x in d["singleSelections"][i]): out.add("GRADER_FLIP:"+qid)
+        if any(x!=target for x in d["keys"][i]) or any(x!=0 for x in d["singleKeys"][i]): out.add("GRADER_FLIPPED_KEY:"+qid)
     if len(set(ids))!=n: out.add("GRADER_DUPLICATE_ID")
     return out
 
