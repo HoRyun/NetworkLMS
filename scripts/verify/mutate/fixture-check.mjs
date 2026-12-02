@@ -6,9 +6,11 @@ import {generate,spec,checkPcap} from '../pcap.mjs';
 import {checkGrader} from '../grader.mjs';
 import {inspect} from '../browser-inspect.mjs';
 const [id,path]=process.argv.slice(2),f=JSON.parse(readFileSync(path,'utf8'));
+import * as topology from '../check-topology.mjs';
 let codes;
 try{
- if(id in structural.codes)codes=structural[id](f.input).map(x=>x.code);
+ if(id in topology.codes)codes=topology[id](f.input);
+ else if(id in structural.codes)codes=structural[id](f.input).map(x=>x.code);
  else if(id in contracts.codes)codes=contracts[id](contracts.hydrate(id,f.input)).map(x=>x.code);
  else if(id==='C13'){
   let a=generate(f.spec);if(f.truncate)a=a.subarray(0,30);

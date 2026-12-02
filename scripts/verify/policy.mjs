@@ -1,13 +1,14 @@
 // Strict scoring policy. Unknown or unexecuted checks never earn credit.
-export const ids = Array.from({length:17},(_,i)=>'C'+String(i+1).padStart(2,'0'));
-export const hard = ['C01','C02','C03','C04','C08','C10','C11','C12','C13','C15','C16','C17','SKILLS'];
+export const ids = Array.from({length:23},(_,i)=>'C'+String(i+1).padStart(2,'0'));
+export const hard = ['C01','C02','C03','C04','C08','C10','C11','C12','C13','C15','C16','C17','C18','C20','SKILLS'];
 export const categories = {
   technical: [30,['C04','C10','C11','C12']],
-  questions: [20,['C05','C06','C07']],
-  visualization: [15,['C14']],
+  questions: [15,['C05','C06','C07']],
+  visualization: [10,['C14']],
   lab: [15,['C13']],
-  structure: [10,['C08','C09']],
+  structure: [5,['C08','C09']],
   mobile: [10,['C03','C15']],
+  topology: [15,['C18','C19','C20','C21','C22','C23']],
 };
 export function result(status,evidence) {
   if(!['PASS','FAIL','NOT RUN','SKIPPED','ERROR','UNKNOWN'].includes(status)||typeof evidence!=='string'||!evidence.trim()) throw new Error('Invalid check result');

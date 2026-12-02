@@ -53,3 +53,5 @@ test('every check fails aggregate on missing, unknown, error, skipped or not run
   }
   assert(hard.includes('C17'));
 });
+
+test('topology weights and hard gates',()=>{const x=score(pass());assert.equal(x.categories.topology.weight,15);assert.equal(x.categories.questions.weight,15);assert.equal(x.categories.visualization.weight,10);assert.equal(x.categories.structure.weight,5);assert(hard.includes('C18'));assert(hard.includes('C20'));});

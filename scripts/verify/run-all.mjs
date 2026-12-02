@@ -24,7 +24,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -146,6 +146,7 @@ for(const item of C.overviewItems('network')){
   checks.C17=linkReport.failures.length?fail(JSON.stringify(linkReport.failures)):pending('Static offline HTML links resolve; dynamic links and full rendered coverage pending. External links advisory only');
   const graderFindings=integrity?checkGrader(Q.grade.bind(Q),raw):['INVALID_ROWS'];
   checks.C16=graderFindings.length?fail(JSON.stringify(graderFindings)):pending('Grader mutation passed; duplicate submission behavior requires separate dedicated fixture against production worker');
+  for(const id of ['C18','C19','C20','C21','C22','C23'])checks[id]=pending('No approved topology versions or production artifact adapters; synthetic fixture tests do not establish learner content compliance');
   checks.SKILLS=fail('Existing content pending reauthoring; no per-authoring provenance or independent review');
   units.push({id:item.id,checks,...score(checks)});
 }

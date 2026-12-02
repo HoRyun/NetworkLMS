@@ -78,3 +78,5 @@
 - Simulator skeleton uses synthetic fixture only; no learner-facing data/topology or content edits. Connector V8 smoke 10 assertions passed; Node/CI execution pending.
 - Cloudflare restriction: intentionally perform Cloudflare operations only on feat/notion-learning-log-save; other branches only offline/mocked checks. External GitHub App check may independently run; no Cloudflare API/deploy performed here.
 - Phase 1 NOT APPROVED; C18–C23 integration and test evidence still pending; no v01–v32 authoring, merge or deployment.
+
+- C18–C23 added to score policy, C18/C20 hard gates; weights updated 15 topology / 15 questions / 10 visualization / 5 structure. Added 24 synthetic fixtures, test and mutation dispatch. Connector V8 executed 24/24 fixture assertions; Node CI pending. All six production checks explicitly NOT RUN; no false approval from fixtures. Existing frozen C01–C17 unchanged. No Cloudflare actions or learner content.

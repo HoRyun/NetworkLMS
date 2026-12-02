@@ -12,3 +12,5 @@ This document defines the high-risk differential checks. A passing result is not
 
 ## Progressive topology (addendum 9)
 C18–C23 and simulator skeleton are Phase 1 scope only. No learner-facing topology version or lessons until human approval; synthetic test fixture is not v01. Machine checks cover structure/model outputs only. Phase 1 remains NOT APPROVED.
+
+- C18 compares simulator output, delivery keys, visualization and canonical configuration records; C19 verifies unique record IDs, version and layer; C20 executes link/VLAN mutations with expected status and hop lists; C21 counts distinct failure IDs and later checkpoint regression; C22 compares modeled delivery records and skill provenance shape; C23 matches command/default/timing inventory to claims, excludes UNVERIFIED from grading. These are fixture-level primitives only. No canonical config generator, production artifact adapters, real skill execution or source truth review exists yet. All six checks remain NOT RUN on learner content until that evidence exists. Synthetic claim URLs and skill hashes are test placeholders only.
