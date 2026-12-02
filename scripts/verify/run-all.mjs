@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync,rmSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -30,9 +30,12 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
+for(const p of ['reports/phase1-browser.json','reports/phase1-runtime-browser.json','reports/score.json','reports/score.md'])rmSync(p,{force:true});
+const gitHead=spawnSync('git',['rev-parse','HEAD'],{encoding:'utf8'});
+const execution={candidate:gitHead.status===0?gitHead.stdout.trim():null,runId:process.env.GITHUB_RUN_ID??null,runAttempt:process.env.GITHUB_RUN_ATTEMPT??null};
 const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs','scripts/verify/assets.test.mjs','scripts/verify/data-schema.test.mjs','scripts/verify/runtime-contract.test.mjs','scripts/verify/skill-integrity.test.mjs','scripts/verify/content-inventory.test.mjs']);
 if(!self){
-  const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
+  const r={execution,harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
   writeFileSync('reports/score.md','# Verification blocked\nHarness unit tests failed; no content graded.\n');
   process.exit(1);
@@ -108,6 +111,7 @@ run('visualization',['scripts/verify/browser.mjs']);
 const browserReport=existsSync('reports/phase1-browser.json')?json('reports/phase1-browser.json'):null;
 run('runtime-browser',['scripts/verify/runtime-browser.mjs']);
 const runtime=existsSync('reports/phase1-runtime-browser.json')?json('reports/phase1-runtime-browser.json'):null;
+const runtimeOK=runs['runtime-browser'].status==='PASS'&&runtime?.status==='EXECUTED';
 const refsSource=read('js/concept-mastery.js');
 let assets=null;try{assets=repositoryAssets(root,base.base);}catch{}
 const runtimeInventory=C.overviewItems('network').flatMap(item=>item.questions.map(q=>({id:q.id,lessonId:item.id,answer:q.quiz?.answer,selfCheck:q.quiz?.self===true})));
@@ -124,11 +128,11 @@ for(const item of C.overviewItems('network')){
   contentInventory.push({id:item.id,fields:surfaces.length,abbreviations,sensitive});
   const integrity=raw.length>0&&raw.every(q=>Array.isArray(q)&&q.length===6&&typeof q[0]==='string'&&typeof q[1]==='string'&&typeof q[2]==='string'&&Array.isArray(q[3])&&q[3].every(s=>typeof s==='string'&&s.trim())&&Number.isInteger(q[4])&&q[4]>=0&&q[4]<q[3].length&&typeof q[5]==='string'&&q[5].trim());
   checks.C01=problems.length||!integrity?fail(JSON.stringify([...problems,...(!integrity?['Invalid question row']:[])])):pass('All seven registered data modules passed deep schema and semantic cross-reference checks; required question rows valid');
-  checks.C02=drift.length?fail(drift.join('; ')):runtime?.payloads?.length===12?runtime.payloads.every(x=>x.pass)&&runs.study.status==='PASS'&&runs.notion.status==='PASS'&&runs.mobile.status==='PASS'?pending('Frozen IDs and URL/static names retained; all 12 frontend payloads, shared storage reload, legacy study/mobile and mocked worker regressions passed; other storage writers and exhaustive dynamic IDs still require independent review'):fail('Runtime storage/payload regression or frontend contract failed'):pending('Frontend payload coverage unavailable');
-  checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):runtime?.urls?.length>=12?runtime.urls.filter(x=>x.id===item.id).length===1&&runtime.urls.find(x=>x.id===item.id).pass?pass('Frozen URL resolved in real browser and selected expected topic'):fail('Frozen URL browser navigation or interaction failed'):pending('Direct browser URL test unavailable');
+  checks.C02=drift.length?fail(drift.join('; ')):runtimeOK&&runtime?.payloads?.length===12?runtime.payloads.every(x=>x.pass)&&runs.study.status==='PASS'&&runs.notion.status==='PASS'&&runs.mobile.status==='PASS'?pending('Frozen IDs and URL/static names retained; all 12 frontend payloads, shared storage reload, legacy study/mobile and mocked worker regressions passed; other storage writers and exhaustive dynamic IDs still require independent review'):fail('Runtime storage/payload regression or frontend contract failed'):pending('Frontend payload coverage unavailable');
+  checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):runtimeOK&&runtime?.urls?.length>=12?runtime.urls.filter(x=>x.id===item.id).length===1&&runtime.urls.find(x=>x.id===item.id).pass?pass('Frozen URL resolved in real browser and selected expected topic'):fail('Frozen URL browser navigation or interaction failed'):pending('Direct browser URL test unavailable');
   for(const k of ['C04','C05','C06','C07']){
     const findings=structural[k](qs);
-    checks[k]=findings.length?fail(JSON.stringify(findings)):k==='C04'?pending('Structured key/reasons passed; independent natural-language answer verification not run'):pass('Structural screen only; semantic review separate');
+    checks[k]=findings.length?fail(JSON.stringify(findings)):['C04','C05','C07'].includes(k)?pending('Structural screen passed; independent semantic answer, distractor and cognitive-level review not run'):pass('Structural threshold screen passed');
   }
   if(!integrity)checks.C04=fail('ANSWER_INDEX or invalid legacy row');
   const undefinedTerms=(D.sessions[id]?.[slot]?.vocabulary||[]).filter(t=>!Object.hasOwn(W.terms,t)&&!Object.hasOwn(D.terms,t));
@@ -142,7 +146,7 @@ for(const item of C.overviewItems('network')){
   const c01=session?contracts.C01({records:[session],schema:{title:'string',objective:'string',vocabulary:'array',notes:'array',example:'array',drills:'array',quiz:'array'}}):[];
   if(c01.length)checks.C01=fail(JSON.stringify(c01));
   const c09=contracts.C09({prose:[prose,concept.definition,concept.summary,concept.use].filter(Boolean).join('\n'),referencesCollapsed:!!concept.sources?.length&&refsSource.includes("make('details')")});
-  checks.C09=c09.length?fail(JSON.stringify(c09)):runtime?.references?.length>=12?runtime.references.find(x=>x.id===item.id)?.pass?pass('Static reference screen and collapsed/open/close keyboard interaction observed'):fail('Collapsed reference browser behavior failed'):pending('Reference browser behavior unavailable');
+  checks.C09=c09.length?fail(JSON.stringify(c09)):runtimeOK&&runtime?.references?.length>=12?runtime.references.find(x=>x.id===item.id)?.pass?pass('Static reference screen and collapsed/open/close keyboard interaction observed'):fail('Collapsed reference browser behavior failed'):pending('Reference browser behavior unavailable');
   const c10=contracts.C10({platform:concept.platform,release:concept.release,commands:concept.commands||[],protocols:concept.protocols||[],requiredProtocols:[]});
   checks.C10=c10.length?fail(JSON.stringify(c10)+'; STRUCTURE ONLY, technical truth separate'):pending('Structure screen only; complete command inventory and Cisco truth review pending');
   checks.C11=existsSync('claims.json')?pending('STRUCTURE ONLY; complete claim extraction and independent technical truth verification not implemented'):fail('CLAIM_SOURCE_MISSING: claims.json missing; STRUCTURE ONLY');
@@ -152,7 +156,7 @@ for(const item of C.overviewItems('network')){
   const pcapFindings=[...checkPcap(a,b,spec),...checkPcap(lab,lab,spec)];
   if(!a.equals(lab))pcapFindings.push('PCAP_GENERATOR_MISMATCH');
   checks.C13=pcapFindings.length?fail(JSON.stringify(pcapFindings)):pass('Fixed generator twice byte-identical; existing capture byte-identical and expected count, type, identifier, sequence, TTL matched');
-  checks.C14=runs.visualization.status==='NOT RUN'?pending('No headless browser or process unavailable'):!browserReport||browserReport.status!=='PASS'?fail('C14 browser fixture or real visualization failure: '+JSON.stringify(browserReport)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'&&runtime.visualizations.length?runtime.visualizations.every(x=>x.themePass&&x.printPass&&x.pngFallbackPass&&x.pngExport==='PASS')?pending('375px, keyboard, two settled themes, PDF bytes/print colors, offline PNG fallback and actual pinned PNG export passed; independent semantic review NOT RUN'):runtime.visualizations.some(x=>!x.themePass||!x.printPass||!x.pngFallbackPass||x.pngExport==='FAIL')?fail('Theme, print or PNG browser test failed'):pending('Pinned PNG dependency unavailable; actual export NOT RUN'):pending('375px, keyboard and text alternative passed; additional browser checks unavailable');
+  checks.C14=runs.visualization.status==='NOT RUN'?pending('No headless browser or process unavailable'):runs.visualization.status!=='PASS'||!browserReport||browserReport.status!=='PASS'?fail('C14 browser fixture or real visualization failure: '+JSON.stringify(browserReport)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'&&runtime.visualizations.length?runtime.visualizations.every(x=>x.themePass&&x.printPass&&x.pngFallbackPass&&x.pngExport==='PASS')?pending('375px, keyboard, two settled themes, PDF bytes/print colors, offline PNG fallback and actual pinned PNG export passed; independent semantic review NOT RUN'):runtime.visualizations.some(x=>!x.themePass||!x.printPass||!x.pngFallbackPass||x.pngExport==='FAIL')?fail('Theme, print or PNG browser test failed'):pending('Pinned PNG dependency unavailable; actual export NOT RUN'):pending('375px, keyboard and text alternative passed; additional browser checks unavailable');
   const start=refsSource.indexOf("frame.className='mastery-short-frame'");
   const end=refsSource.indexOf("screen.addEventListener('keydown'",start);
   const shortSource=start>=0&&end>=0?refsSource.slice(start,end+400):'';
@@ -167,10 +171,10 @@ for(const item of C.overviewItems('network')){
 }
 const weekChecks=Object.fromEntries([...ids,'SKILLS'].map(k=>{
   const children=units.map(u=>u.checks[k]);
-  return [k,result(children.some(x=>x.status==='FAIL')?'FAIL':children.every(x=>x.status==='PASS')?'PASS':'NOT RUN','See session checks; all sessions must pass')];
+  return [k,result(!children.length||children.some(x=>x.status==='FAIL')?'FAIL':children.every(x=>x.status==='PASS')?'PASS':'NOT RUN','See session checks; all sessions must pass')];
 }));
-const browserEvidence=runtime?{status:runtime.status,urls:runtime.urls.map(x=>({id:x.id,pass:x.pass})),references:runtime.references.map(x=>({id:x.id,pass:x.pass})),payloads:runtime.payloads??[],links:runtime.links.map(x=>({label:x.label,path:x.path,valid:x.valid})),visualizations:runtime.visualizations.map(x=>({session:x.session,themePass:x.themePass,printPass:x.printPass,pngFallbackPass:x.pngFallbackPass,pngExport:x.pngExport}))}:null;
-const report={skillIntegrity,contentInventory,browserEvidence,externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:i+2>=17&&i+2<=20?'out of scope':'not started'}))};
+const browserEvidence=runtime?{status:runtime.status,hiddenLinkProbe:runtime.hiddenLinkProbe??null,pngProbe:runtime.pngProbe??null,urls:runtime.urls.map(x=>({id:x.id,pass:x.pass})),references:runtime.references.map(x=>({id:x.id,pass:x.pass})),payloads:runtime.payloads??[],links:runtime.links.map(x=>({label:x.label,path:x.path,valid:x.valid})),visualizations:runtime.visualizations.map(x=>({session:x.session,themePass:x.themePass,printPass:x.printPass,pngFallbackPass:x.pngFallbackPass,pngExport:x.pngExport}))}:null;
+const report={execution,skillIntegrity,contentInventory,browserEvidence,externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:i+2>=17&&i+2<=20?'out of scope':'not started'}))};
 writeFileSync('reports/score.json',JSON.stringify(report,null,2)+'\n');
 const md=['# Strict grading report','','Phase 1 development only. Harness not approved. Existing content is pending reauthoring.','','| Unit | Score | Hard gates not passed |','|---|---:|---|',...units.map(u=>'| '+u.id+' | '+u.score+' | '+u.hardFailures.join(', ')+' |'),'| Week 01 | '+report.week.score+' | '+report.week.hardFailures.join(', ')+' |','','## Actual subprocess results',...Object.entries(runs).map(([k,v])=>'- '+k+': '+v.status+' (exit '+v.exitCode+')'),'','## Session check evidence',...units.flatMap(u=>['','### '+u.id,...Object.entries(u.checks).map(([k,v])=>'- '+k+' '+v.status+': '+v.evidence),'Category scores: '+JSON.stringify(u.categories)]),'','Weeks 02–16 and 21–32: not started. Weeks 17–20: out of scope.',''];
 writeFileSync('reports/score.md',md.join('\n'));

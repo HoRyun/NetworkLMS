@@ -17,9 +17,15 @@ function invoke(id,path){
  try{return {...JSON.parse(x.stdout.trim().split('\n').at(-1)),exit:x.status};}catch{return {status:'ERROR',codes:[],exit:x.status};}
 }
 const results=[];
-for(const id of readdirSync(fixtures).filter(s=>/^C\d\d$/.test(s)).sort()){
- const positive=join(fixtures,id,'pass',readdirSync(join(fixtures,id,'pass')).sort()[0]),good=parse(positive);
- const defects=readdirSync(join(fixtures,id,'fail')).sort().map(name=>({name,bad:parse(join(fixtures,id,'fail',name))}));
+const required=Array.from({length:23},(_,i)=>'C'+String(i+1).padStart(2,'0'));
+const actualIds=readdirSync(fixtures).filter(s=>/^C\d\d$/.test(s)).sort();
+if(JSON.stringify(actualIds)!==JSON.stringify(required))throw Error('MUTATION_FIXTURE_COVERAGE: missing or unexpected C01–C23 directory');
+for(const id of required){
+ const positives=readdirSync(join(fixtures,id,'pass')).filter(n=>n.endsWith('.json')).sort();
+ const negatives=readdirSync(join(fixtures,id,'fail')).filter(n=>n.endsWith('.json')).sort();
+ if(!positives.length||!negatives.length)throw Error('MUTATION_FIXTURE_COVERAGE: '+id);
+ const positive=join(fixtures,id,'pass',positives[0]),good=parse(positive);
+ const defects=negatives.map(name=>({name,bad:parse(join(fixtures,id,'fail',name))}));
  if(id==='C16')for(const i of good.rows.keys())defects.push({name:'flip-each-'+i,bad:{...good,mode:'flipEach:'+i,expected:'GRADER_ALL_RIGHT'}});
  for(const {name,bad} of defects){
   const dir=mkdtempSync(join(tmpdir(),'networklms-mutant-')),target=join(dir,'lesson.json');

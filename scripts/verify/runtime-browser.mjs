@@ -25,7 +25,7 @@ try{
  const allowedLesson=new Set(lessons.map(l=>l.id.replace(/\/$/,'')));
  const page=await ctx.newPage();page.setDefaultTimeout(5000);
  const scan=async label=>{
-  const links=await page.locator('a[href]').evaluateAll(xs=>[...new Set(xs.filter(x=>x.getClientRects().length).map(x=>x.href))]);
+  const links=await page.locator('a[href]').evaluateAll(xs=>[...new Set(xs.map(x=>x.href))]);
   for(const l of links){
    if(!l.startsWith(origin+'/'))continue;
    const url=new URL(l);let valid=true;
@@ -35,12 +35,29 @@ try{
      if(lesson)valid=allowedLesson.has([lesson,p.get('session')||''].join('/').replace(/\/$/,''));
      else if(view)valid=['home','topics','words','passages','review','architecture','english','concepts','mistakes'].includes(view);
      else if(url.hash)valid=await page.locator('[id]').evaluateAll((xs,id)=>xs.some(x=>x.id===id),decodeURIComponent(url.hash.slice(1)));
-    }else{const r=await ctx.request.get(url.origin+url.pathname+url.search,{timeout:3000,maxRedirects:0});valid=r.ok();}
+    }else{
+     const r=await ctx.request.get(url.origin+url.pathname+url.search,{timeout:3000,maxRedirects:0});valid=r.ok();
+     if(valid&&url.hash){const fragment=decodeURIComponent(url.hash.slice(1));valid=(r.headers()['content-type']??'').includes('text/html')&&await page.evaluate(({html,fragment})=>{const doc=new DOMParser().parseFromString(html,'text/html');return !!doc.getElementById(fragment)||[...doc.querySelectorAll('[name]')].some(e=>e.getAttribute('name')===fragment);},{html:await r.text(),fragment});}
+    }
    }catch{valid=false;}
    // Strip ephemeral origin from deterministic output.
    report.links.push({label,path:url.pathname+url.search+url.hash,valid});
   }
  };
+ // Prove the hidden-anchor detector on a synthetic, non-learner page.
+ stage='hidden link probe';await page.setContent('<a hidden href="'+origin+'/__missing-verifier-probe__.html">hidden</a>');
+ await scan('probe');report.hiddenLinkProbe=report.links.length===1&&report.links[0].valid===false;report.links=[];
+ if(!report.hiddenLinkProbe)throw Error('Hidden link detector did not reject probe');
+ const decodePNG=async bytes=>{
+  if(bytes.length<=33||!bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))||bytes.readUInt32BE(16)===0||bytes.readUInt32BE(20)===0)return false;
+  const decoded=await page.evaluate(async data=>{try{const bitmap=await createImageBitmap(new Blob([Uint8Array.from(data)],{type:'image/png'}));const out={width:bitmap.width,height:bitmap.height};bitmap.close();return out;}catch{return null;}},Array.from(bytes));
+  return !!decoded&&decoded.width===bytes.readUInt32BE(16)&&decoded.height===bytes.readUInt32BE(20);
+ };
+ stage='PNG decoder probe';
+ const fake=Buffer.alloc(40);Buffer.from('89504e470d0a1a0a','hex').copy(fake);fake.writeUInt32BE(1,16);fake.writeUInt32BE(1,20);
+ const image=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;canvas.getContext('2d').fillRect(0,0,2,2);return canvas.toDataURL('image/png').split(',')[1];});
+ report.pngProbe=!(await decodePNG(fake))&&await decodePNG(Buffer.from(image,'base64'));
+ if(!report.pngProbe)throw Error('PNG decoder probe failed');
  for(const l of lessons){
   stage='lesson navigation';await page.goto('about:blank');const errors=[];const onerror=e=>errors.push(e.message);page.on('pageerror',onerror);
   try{
@@ -93,7 +110,7 @@ try{
    const pending=page.waitForEvent('download',{timeout:15000});
    const [download]=await Promise.all([pending,page.getByRole('button',{name:/Download PNG/}).click()]);
    const stream=await download.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);const bytes=Buffer.concat(chunks);
-   pngExport=bytes.length>33&&bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&bytes.readUInt32BE(16)>0&&bytes.readUInt32BE(20)>0?'PASS':'FAIL';
+   pngExport=await decodePNG(bytes)?'PASS':'FAIL';
   }catch{pngExport='FAIL';}}
   const fallback=fallbackBySession.get(session)===true;
   report.visualizations.push({session,modes,themePass:modes.every(x=>x.pass)&&modes[0].color!==modes[1].color,printPass:printStable&&pdf.subarray(0,5).toString()==='%PDF-'&&pdf.length>1000&&printStyle.color==='rgb(0, 0, 0)'&&printStyle.background==='rgb(255, 255, 255)',pngFallbackPass:fallback,pngExport});

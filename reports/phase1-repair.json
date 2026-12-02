@@ -1,0 +1,34 @@
+{
+  "base": "de942246ac231394eff157f6c804ed29af3cae6a",
+  "repairCommits": [
+    "9e711e6bded286d6f1733724422bcbcd799078f8",
+    "c10d5792bf486193f8c28b0ee17eda3f27a15c41"
+  ],
+  "localNode": {
+    "version": "22.16.0",
+    "before": 9,
+    "after": 12,
+    "total": 12,
+    "repeat": true,
+    "sha256": "e5aafc06aa8e727282308a5b68fa40e6de57740caac22af277ca308646bd60ad",
+    "blobs": {
+      "scripts/verify/grader.mjs": "96a5b6ebd98d72cf5fe0458b320226c842d83406",
+      "scripts/verify/pcap.mjs": "7c66787334c2de879606740045911e37088a5d97",
+      "scripts/sim/pcap.mjs": "8ec31e0e8ada9408683574db5391593e975af4df"
+    }
+  },
+  "isolatedModel": {
+    "before": 10,
+    "after": 15,
+    "total": 15,
+    "repeat": true,
+    "details": "reports/phase1-repair-model.json"
+  },
+  "unverified": [
+    "exact checkout and complete Node/Python/Ajv regression",
+    "Playwright browser tests",
+    "technical/semantic review for content, skills application",
+    "independent reviewer and human approval"
+  ],
+  "window1": "BLOCKED"
+}
