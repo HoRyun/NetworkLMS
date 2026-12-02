@@ -62,3 +62,13 @@
 - E executed: strict CI 46829459686 / job 143282618144: 67/67 mutants killed, zero survivors, 97/97 Node tests pass; run-all red as intended. Learning checks 46829459705 success. Mutation scope: fixture check functions, not complete content adapter.
 
 - F implementation: Python structural differential comparison for C02/C04/C06/C13/C16 with fixture and Week 01 inputs; docs/VERIFIER.md defines separate session (not run); manifest, mixed-PR scope guard, CODEOWNERS and pinned strict CI toolchain; deterministic two-run verifier added. Actual differential/pinned CI and manifest verification pending. CODEOWNERS is not branch protection; repository owner must enable required review/checks separately.
+
+## F — executed evidence
+- Done: pinned CI d11c77e3b6629a4b6171a6ee2e00e12667b5e181, run 46830373593 / job 143285662110: manifest 111 hashes verified; scope guard 112 harness, 0 content; environment observed; 67/67 mutants killed; 71/71 differential agreements; zero survivors/disagreements. Run-all twice: 97/97 tests each, red result and identical score SHA-256 c0666a2a6de47c31809d66ea462f75aa0ceaa2b563c08dd2fd10287e4032ed97. Existing Learning checks 46830373660 success; strict enforcement failed as intended; artifact 15578669782 uploaded.
+- NOT RUN: fresh verifier (required separate session), Cisco truth, full adapter/semantic coverage, external network advisory, tshark unavailable, adversarial scope test, branch protection configuration.
+- Next: G document approval package; do not self-approve.
+
+## G — stop
+- Done: final ledger and reports/phase1-approval.md; pinned actual environment recorded. Documentation-only after tested commit.
+- Failing/blocked: production adapter and semantic gaps listed in approval package; existing empty submissions return null, not zero; current Week 01 red, human approval PENDING.
+- Actually run: evidence from pinned CI above; no additional execution claimed for documentation commit. No content changes, no Phase 2, no merge/deployment. Phase 1: NOT APPROVED. Stop.

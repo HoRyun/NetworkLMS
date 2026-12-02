@@ -1,10 +1,13 @@
 {
-  "status": "PINNED_CONFIG_EXECUTION_PENDING",
-  "node": "22.16.0",
-  "python": "3.13.5",
+  "status": "OBSERVED_IN_CI",
+  "testedCommit": "d11c77e3b6629a4b6171a6ee2e00e12667b5e181",
+  "workflowRun": 46830373593,
+  "job": 143285662110,
+  "node": "v22.16.0",
+  "python": "Python 3.13.5",
   "playwright": "1.56.1",
-  "browser": "Chromium revision pinned by Playwright 1.56.1; actual version pending CI",
-  "tshark": "Not required by internal PCAP decoder; availability to be recorded",
+  "browser": "Chromium 141.0.7390.37",
+  "tshark": "NOT RUN (unavailable)",
   "runner": "ubuntu-24.04 (host image not immutable)",
-  "dependencyPolicy": "Exact direct Playwright version; exact bundled playwright-core/browser; GitHub actions pinned by commit; no apt installs. Legacy Learning checks workflow untouched."
+  "dependencyPolicy": "Exact direct Playwright version and bundled browser revision; actions pinned to commit; no apt installs in strict workflow. Legacy Learning checks untouched. No full transitive lockfile or immutable runner image."
 }
