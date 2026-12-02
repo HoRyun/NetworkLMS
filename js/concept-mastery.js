@@ -500,18 +500,18 @@
     const list=make('ul');for(const url of concept.sources){const a=make('a',sourceLabels[url.split('/').at(-1)]||'공식 기술 문서');a.href=url;a.target='_blank';a.rel='noopener noreferrer';const li=make('li');li.append(a);list.append(li);}box.append(list);return box;
   }
   let stopPrevious = () => {};
-  function mount(root, {id, slot, title, drills = [], quizItems, onQuizComplete, onRecord, onReset}) {
+  function mount(root, {id, slot, title, drills = [], quizItems, onQuizComplete, onRecord, onReset, custom = null}) {
     stopPrevious();
     if (!root) return;
     const key = id === 'cert' ? 'cert/' + slot : id + '/' + slot;
-    const rows = scenarios[key];
-    const concept = globalThis.academyIntoWeek01?.[key];
+    const rows = custom?.rows || scenarios[key];
+    const concept = custom?.concept || globalThis.academyIntoWeek01?.[key];
     const comparison = ['w01-d01/pm','w01-d02/am','w01-d03/am'].includes(id + '/' + slot);
     root.replaceChildren();
     root.hidden = !rows;
     if (!rows) return;
     
-    const track=id==='cert'?'certification':'network';
+    const track=custom?.track||(id==='cert'?'certification':'network');
     const course=window.academyStudyContent?.courseScope(track);
     const conceptState=make('p');conceptState.setAttribute('role','status');
     const showState=()=>{const s=window.academyStudy?.state(course,key);conceptState.textContent='개념 이해 상태 · '+(s==='known'?'이해했어요':s==='review'?'복습 필요':'미학습');};
@@ -520,8 +520,8 @@
     const panel = make('div'); root.append(tabs, panel);
     const stop = () => {};
     stopPrevious = stop;
-    const modes = ['개념','시각화','퀴즈','쇼츠','실습'];
-    const tabButtons = modes.map((label, i) => button(label, () => render([0,1,3,4,5][i])));
+    const modes = custom ? [['개념',0],['시각화',1],['카드학습',7],['퀴즈',3],['쇼츠',4],['용어집',6],['실습',5]] : [['개념',0],['시각화',1],['퀴즈',3],['쇼츠',4],['실습',5]];
+    const tabButtons = modes.map(([label,mode]) => button(label, () => render(mode)));
     tabs.append(...tabButtons);
     function flow(selected, onSelect) {
       const diagram = make('ol'); diagram.className = comparison ? 'mastery-flow mastery-comparison' : 'mastery-flow'; diagram.setAttribute('aria-label',comparison ? '개념 비교 항목' : '개념 단계 흐름');
@@ -533,12 +533,19 @@
         diagram.append(li);
       }); return diagram;
     }
-    let pendingQuiz=false,pendingReview=false; let quizHolder=null; const network=id!=='cert'; const attach=(target,name)=>{if(!network)return;const n=document.getElementById(name);if(n){target.append(n);n.hidden=false;}};
+    let pendingQuiz=false,pendingReview=false; let quizHolder=null; const network=!custom&&id!=='cert'; const attach=(target,name)=>{if(!network)return;const n=document.getElementById(name);if(n){target.append(n);n.hidden=false;}};
     function render(mode) {
       stop(); if(network)window.academyParkLessonUI?.(); panel.replaceChildren();
-      tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String([0,1,3,4,5][i] === mode)));
+      tabButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(modes[i][1] === mode)));
       if(mode === 0) {
-        if(concept){
+        if(custom){
+          const pages=custom.pages;const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
+          const controls=make('div');controls.className='mastery-card-controls';let current=0;
+          const prev=button('← 이전',()=>draw(current-1)),next=button('다음 →',()=>draw(current+1)),count=make('p');count.className='mastery-card-count';
+          const buttons=pages.map(([label],i)=>button(label,()=>draw(i)));
+          function draw(i){current=Math.max(0,Math.min(pages.length-1,i));body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(current===j)));const [label,text]=pages[current];const note=make('div');note.className='mastery-note';note.append(make('h4',label),make('p',text));body.append(note);count.textContent=(current+1)+' / '+pages.length;prev.disabled=current===0;next.disabled=current===pages.length-1;}
+          controls.append(prev,count,next);nav.append(...buttons);panel.append(nav,body,controls);draw(0);
+        }else if(concept){
           const section=(parent,label,value)=>{const item=make('div');item.className='mastery-note';item.append(make('h4',label),make('p',value));parent.append(item);};
           const pages=[
             ['핵심 원리',[['한 줄 요약',concept.summary],['왜 있나',concept.why],['전체 구조',concept.structure]]],
@@ -554,7 +561,7 @@
         } else {for(const [name,value,en,ko] of rows){const item=make('div');item.className='mastery-note';const p=make('p',en);p.lang='en';item.append(make('h4',name),make('p',value),p,make('p',ko));panel.append(item);}}
       } else if(mode === 1 || mode === 2) {
         const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
-        const views=['데이터 흐름','인터랙티브 HTML',...(network?['ping 프레임']:[])];
+        const views=custom?['데이터 흐름']:['데이터 흐름','인터랙티브 HTML',...(network?['ping 프레임']:[])];
         const buttons=views.map((label,i)=>button(label,()=>drawView(i)));
         function drawView(i){
           if(network)window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
@@ -567,15 +574,18 @@
           else attach(body,'packet-example');
         }
         nav.append(...buttons);panel.append(nav,body);drawView(mode===2?1:0);
-      } else if(mode === 3) {
+      } else if(mode === 3 || mode === 7) {
         if(window.academyStudy&&window.academyStudyContent){
           const items=quizItems||window.academyStudyContent.questions(track,id==='cert'?slot:id,id==='cert'?'':slot);
-          if(quizHolder&&!pendingQuiz){panel.append(quizHolder);return;} const holder=make('div');quizHolder=holder;panel.append(holder);
-          window.academyStudy.mount(holder,{scope:window.academyStudyContent.questionScope(track),items,title:'개념',accent:'회상 퀴즈 & 카드',description:'문제를 먼저 떠올리고 카드를 뒤집어 근거를 확인하세요. 회상 퀴즈는 한 문제씩 답하고 즉시 해설을 확인합니다.',kind:'concept',initialTab:'quiz',initialFilter:pendingReview?'review':'all',requiredIds:items.filter(x=>x.required).map(x=>x.id),onComplete:onQuizComplete,onRecord,onReset,onAttempt:(item,ok,unsure)=>{if(!ok||unsure){window.academyStudy.mark(course,key,'review');showState();}}});
+          if(!custom&&quizHolder&&!pendingQuiz){panel.append(quizHolder);return;} const holder=make('div');quizHolder=holder;panel.append(holder);
+          window.academyStudy.mount(holder,{scope:window.academyStudyContent.questionScope(track),items,title:'개념',accent:'회상 퀴즈 & 카드',description:'문제를 먼저 떠올리고 카드를 뒤집어 근거를 확인하세요. 회상 퀴즈는 한 문제씩 답하고 즉시 해설을 확인합니다.',kind:'concept',initialTab:mode===7?'study':'quiz',compact:!!custom,initialFilter:pendingReview?'review':'all',requiredIds:items.filter(x=>x.required).map(x=>x.id),onComplete:onQuizComplete,onRecord,onReset,onAttempt:(item,ok,unsure)=>{if(custom&&ok&&!unsure)window.academyStudy.mark(window.academyStudyContent.questionScope(track),item.id,'known');if(!ok||unsure){window.academyStudy.mark(course,key,'review');showState();}}});
           pendingQuiz=false;pendingReview=false;
         }else panel.append(make('p','학습 카드 모듈을 불러오지 못했습니다. 새로고침해 주세요.'));
+      } else if(mode===6&&custom){
+        const holder=make('div');panel.append(holder);window.academyStudy.mount(holder,{scope:custom.termScope,items:custom.terms,title:'회차 용어집',accent:'약어·풀네임',description:'영어와 뜻을 연결하세요.',kind:'words',compact:true});
       } else if(mode===5){
-        if(network){
+        if(custom){const area=make('div'),controls=make('div');controls.className='mastery-card-controls';let current=0;const count=make('p');count.className='mastery-card-count';const prev=button('← 이전',()=>draw(current-1)),next=button('다음 →',()=>draw(current+1));function draw(i){current=Math.max(0,Math.min(custom.labs.length-1,i));area.replaceChildren(make('h4','가상 실습 '+(current+1)),make('p',custom.labs[current]));count.textContent=(current+1)+' / '+custom.labs.length;prev.disabled=current===0;next.disabled=current===custom.labs.length-1;}controls.append(prev,count,next);panel.append(area,controls);draw(0);}
+        else if(network){
           const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
           const pages=['실습 자료',...(slot?['예제']:[]),...(drills.length?['직접 설명']:[])];
           const buttons=pages.map((label,i)=>button(label,()=>drawLab(i)));
