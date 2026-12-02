@@ -12,6 +12,6 @@ test('find undeclared acronym; exact first occurrence and Korean suffix boundary
  assert.equal(x.find(x=>x.term==='TCP/IP').inGlossary,true);
 });
 test('sensitive scan includes nested extracted fields and reports path without raw private material',()=>{
- const result=sensitiveInventory([{path:'quiz/answer',text:'10.0.0.1'},{path:'references',text:'https://example.test/release/10.0.0.1'},{path:'quiz/choice',text:'192.0.2.10'}],C12);
- assert.deepEqual(result,[{path:'quiz/answer',code:'IP_NON_DOCUMENTATION'}]);
+ const result=sensitiveInventory([{path:'quiz/answer',text:'10.0.0.1'},{path:'references',text:'https://10.0.0.1/private'},{path:'quiz/choice',text:'192.0.2.10'}],C12);
+ assert.deepEqual(result,[{path:'quiz/answer',code:'IP_NON_DOCUMENTATION'},{path:'references',code:'IP_NON_DOCUMENTATION'}]);
 });

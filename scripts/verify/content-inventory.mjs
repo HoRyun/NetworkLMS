@@ -20,7 +20,6 @@ export function abbreviationInventory(surfaces,glossary){
  }
  return [...found.values()].sort((a,b)=>a.term.localeCompare(b.term));
 }
-export function redactSourceUrls(text){return text.replace(/https?:\/\/[^\s"'<>]+/g,'[source URL]');}
 export function sensitiveInventory(surfaces,screen){
- return surfaces.flatMap(s=>screen({prose:redactSourceUrls(s.text)}).map(x=>({path:s.path,code:x.code})));
+ return surfaces.flatMap(s=>screen({prose:s.text}).map(x=>({path:s.path,code:x.code})));
 }
