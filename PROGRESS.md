@@ -24,3 +24,9 @@
 - Week 01 score under hard-gate policy: 0 for all sessions, not approved; existing mastery pending reauthoring. Weeks 02–32 not started. No content change, no merge, no deployment.
 - Blocking checks: C01 deep schema; C02 exhaustive dynamic IDs/behavioral storage and payload; C03 direct frozen hashes; C04 independent semantic/distractor review; C08 full abbreviation/glossary checks; C10 official Cisco evidence; C11 independent claims ledger; C12 sensitive/synthetic content review; C13 deterministic lab; C15 complete UI contract; C16 empty/duplicate/self-check contract; SKILLS per-authoring provenance. C05–C07 partial screens, C09/C14/C17 not complete. Notion test is mocked; standalone visualization theme, print and PNG checks, official-source link checks, and independent fact checking NOT RUN. No content may pass this development runner yet.
 - Scope stop: Phase 1 not approved. User requested no Phase 2 onward. Next required work is completing the missing checks and validating them with independent fixtures, not authoring Week 01. This checkpoint changes documentation only after the tested commit; the referenced CI runs apply to that commit.
+
+## Step A — new Phase 1 task
+- Done: initial reports/phase1-ledger.md committed (05e2dbc7aa337ec5b1af0084cfa1392f4a111167). No code written before ledger.
+- Failing: incomplete gates, local git DNS resolution.
+- Actually run: git ls-remote (failed); connector source reads. No new harness/regression tests run yet.
+- Next: B aggregation; no content changes, no merge.
