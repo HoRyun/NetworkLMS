@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
 const root=resolve('.'),mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json'};
-const report={urls:[],references:[],links:[],visualizations:[],external:'NOT RUN; blocked by offline policy'};
+const report={urls:[],references:[],links:[],payloads:[],visualizations:[],external:'NOT RUN; blocked by offline policy'};
 const pngURL='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
 let pngLibrary;try{pngLibrary=await readFile(resolve(root,'node_modules/html-to-image/dist/html-to-image.js'));}catch{}
 let allowPinnedPNG=false;
@@ -55,6 +55,10 @@ try{
     report.references.push({id:l.id,pass:initial&&opened&&closed&&count>0,initial,opened,closed,count});
    }
    await scan(l.id+'/references');
+   // Exercise original form handler on all frozen sessions; capture the real frontend payload before any external call.
+   const payload=await page.evaluate(async()=>{const [id,slot]=document.querySelector('#topic-select').value.split('/');const expected=window.academyNetworkQuiz.lesson(id,slot,window.academyWeek.lessons,window.academyCommute).questions.map(q=>q[4]);let sent=null;window.academyNotion.save=async(_,value)=>{sent=JSON.parse(JSON.stringify(value));return 'https://www.notion.so/synthetic';};const fieldsets=[...document.querySelectorAll('#questions fieldset')];fieldsets.forEach((f,i)=>{const input=f.querySelector('input[value="'+expected[i]+'"]');if(input)input.checked=true;});document.querySelector('#quiz').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));document.querySelector('#actual-minutes').value='23';document.querySelector('#understanding-level').value='3';document.querySelector('#study-note').value='synthetic';await document.querySelector('#learning-log').onsubmit({preventDefault(){}});const score=document.querySelector('#score').textContent;document.querySelector('#record-sheet').close();return {sent,expected,score};});
+   const expectedKeys=['id','slot','date','selections','actualMinutes','understandingLevel','note'].sort();const [lessonId,slot]=l.id.split('/');const sent=payload.sent;
+   report.payloads.push({id:l.id,pass:!!sent&&JSON.stringify(Object.keys(sent).sort())===JSON.stringify(expectedKeys)&&sent.id===lessonId&&sent.slot===slot&&/^\d{4}-\d{2}-\d{2}$/.test(sent.date)&&JSON.stringify(sent.selections)===JSON.stringify(payload.expected)&&sent.actualMinutes===23&&sent.understandingLevel===3&&sent.note==='synthetic'&&payload.score.includes('100%')});
    const viz=page.locator('#concept-mastery').getByRole('button',{name:'시각화',exact:true});
    if(await viz.count()===1){await viz.click();const b=page.locator('#concept-mastery').getByRole('button',{name:'인터랙티브 HTML',exact:true});if(await b.count()===1){await b.click();await scan(l.id+'/visualization');}}
   }catch(e){report.urls.push({id:l.id,pass:false,reason:'BROWSER_NAVIGATION_OR_INTERACTION_ERROR'});}
@@ -99,5 +103,5 @@ try{
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 report.status=report.error?'ERROR':'EXECUTED';
 await writeFile('reports/phase1-runtime-browser.json',JSON.stringify(report,null,2)+'\n');
-console.log(JSON.stringify({status:report.status,urls:report.urls.filter(x=>x.pass).length,references:report.references.filter(x=>x.pass).length,links:report.links.length,broken:report.links.filter(x=>!x.valid),visualizations:report.visualizations.length,themePass:report.visualizations.filter(x=>x.themePass).length,printPass:report.visualizations.filter(x=>x.printPass).length,pngFallbackPass:report.visualizations.filter(x=>x.pngFallbackPass).length,pngExportPass:report.visualizations.filter(x=>x.pngExport==='PASS').length,pngExportFail:report.visualizations.filter(x=>x.pngExport==='FAIL').length}));
+console.log(JSON.stringify({status:report.status,urls:report.urls.filter(x=>x.pass).length,references:report.references.filter(x=>x.pass).length,payloads:report.payloads.filter(x=>x.pass).length,links:report.links.length,broken:report.links.filter(x=>!x.valid),visualizations:report.visualizations.length,themePass:report.visualizations.filter(x=>x.themePass).length,printPass:report.visualizations.filter(x=>x.printPass).length,pngFallbackPass:report.visualizations.filter(x=>x.pngFallbackPass).length,pngExportPass:report.visualizations.filter(x=>x.pngExport==='PASS').length,pngExportFail:report.visualizations.filter(x=>x.pngExport==='FAIL').length}));
 if(report.error)process.exitCode=1;
