@@ -2,6 +2,8 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {runInNewContext} from 'node:vm';
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
+import {generate,spec,checkPcap} from './pcap.mjs';
+import {checkGrader} from './grader.mjs';
 import * as structural from './check-structure.mjs';
 import {ids,score,result,optionMetrics,optionProblems,preserveIds} from './policy.mjs';
 
@@ -20,7 +22,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -112,20 +114,14 @@ for(const item of C.overviewItems('network')){
   checks.C08=glossaryFindings.length?fail(JSON.stringify(glossaryFindings)):pending('Declared vocabulary screen passed; undeclared abbreviations and complete first-use inventory not verified');
   checks.C10=fail('No independently verified per-session Cisco platform/release command evidence in phase 1');
   checks.C11=existsSync('claims.json')?pending('Ledger exists; complete claim extraction and independent verification not implemented'):fail('claims.json missing');
-  checks.C13=fail('Deterministic PCAP generator and expectation comparison not implemented');
+  const a=generate(),b=generate(),lab=readFileSync('labs/week-01-ping.pcap');
+  const pcapFindings=[...checkPcap(a,b,spec),...checkPcap(lab,lab,spec)];
+  if(!a.equals(lab))pcapFindings.push('PCAP_GENERATOR_MISMATCH');
+  checks.C13=pcapFindings.length?fail(JSON.stringify(pcapFindings)):pass('Fixed generator twice byte-identical; existing capture byte-identical and expected count, type, identifier, sequence, TTL matched');
   checks.C14=pending('Standalone visualization browser, theme, keyboard, print, PNG and text alternative tests not executed');
   checks.C15=pending('Existing mobile regression '+runs.mobile.status+'; full UI/asset version contract not independently verified');
-  let mutation=integrity;
-  if(integrity){
-    const correct=raw.map(q=>q[4]), wrong=raw.map(q=>(q[4]+1)%q[3].length);
-    mutation=Q.grade(raw,correct)?.score===100&&Q.grade(raw,wrong)?.score===0;
-    for(let i=0;i<correct.length;i++){
-      const flipped=correct.slice();flipped[i]=wrong[i];
-      mutation=mutation&&Q.grade(raw,flipped)?.score<100;
-    }
-  }
-  const empty=Q.grade(raw,[]);
-  checks.C16=!mutation?fail('Real grader mutation test failed'):pending('All-correct/all-wrong and every single wrong selection tested; empty submission is rejected ('+String(empty)+'), not numeric 0; duplicate/self-check/legacy exact grading covered only by existing tests '+runs.notion.status+'/'+runs.study.status+'; full mutation contract pending');
+  const graderFindings=integrity?checkGrader(Q.grade.bind(Q),raw):['INVALID_ROWS'];
+  checks.C16=graderFindings.length?fail(JSON.stringify(graderFindings)):pending('Grader mutation passed; duplicate submission behavior requires separate dedicated fixture against production worker');
   checks.SKILLS=fail('Existing content pending reauthoring; no per-authoring provenance or independent review');
   units.push({id:item.id,checks,...score(checks)});
 }

@@ -41,3 +41,5 @@
 - Added C04/C05/C06/C07/C08/C11 functions, 27 fixture files, reason-code coverage tests, integrated C04–C08 in runner. C11 adapter incomplete; C04 semantic and C08 exhaustive first-use still not verified. No content edits.
 - Actually run: 27 fixture assertions in connector V8 (not Node). Node fixture suite and other checks NOT RUN at this checkpoint.
 - Next: remaining checks, actual CI, calibration. Phase 1 NOT APPROVED.
+
+- Added deterministic Ethernet/IPv4/ICMP PCAP generator, decoder, expectation checks and C13 fixtures; C16 real grading checks now explicitly fail on empty null and test each flipped key. Added C16 synthetic grader fault fixtures; duplicate submission (not merely duplicate question ID) remains missing. Node execution NOT RUN yet; local Chromium installed but repository checkout unavailable.
