@@ -1,4 +1,6 @@
 import {simulate,supportedVersion} from '../sim/model.mjs';
+import {validateSnapshot} from '../sim/schema.mjs';
+import {deriveConfigLines,same,checkpoints,checkpointCheck} from '../sim/artifacts.mjs';
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const list=x=>Array.isArray(x)?x:[];
 const validVersion=supportedVersion;
@@ -6,12 +8,12 @@ export const codes={C18:1,C19:1,C20:1,C21:1,C22:1,C23:1};
 export function C18(x){
  const errors=[];
  if(!x.topology||!x.scenario||!x.output||!x.questionKey||!x.visualization||!Array.isArray(x.configLines)||!x.configLines.length||!Array.isArray(x.topology.configLines)||!x.topology.configLines.length)return ['TOPOLOGY_ARTIFACT_MISSING'];
- let computed;try{computed=simulate(x.topology,x.scenario);}catch{return ['TOPOLOGY_INVALID'];}
+ let computed;try{if(validateSnapshot(x.topology,x.previous??null).length)return ['TOPOLOGY_INVALID'];computed=simulate(x.topology,x.scenario);}catch{return ['TOPOLOGY_INVALID'];}
  if(!eq(computed,x.output))errors.push('TOPOLOGY_OUTPUT_MISMATCH');
  if(!eq(computed.deliveries,x.questionKey))errors.push('TOPOLOGY_KEY_MISMATCH');
  if(!eq(computed.deliveries,x.visualization))errors.push('TOPOLOGY_VISUAL_MISMATCH');
- if(!eq(x.configLines,x.topology.configLines))errors.push('TOPOLOGY_CONFIG_MISMATCH');
- if(computed.status!=='DELIVERED'&&x.scenario.expectedStatus!==computed.status)errors.push('TOPOLOGY_UNINTENTIONAL_FAILURE');
+ if(!same(x.configLines,x.topology.configLines)||!same(x.configLines,deriveConfigLines(x.topology)))errors.push('TOPOLOGY_CONFIG_MISMATCH');
+ if(computed.status!==(x.scenario.expectedStatus??'DELIVERED'))errors.push('TOPOLOGY_UNINTENTIONAL_FAILURE');
  return errors;
 }
 export function C19(x){
@@ -43,8 +45,9 @@ export function C21(x){
  for(const f of x.features){
   const own=x.items.filter(i=>i.feature===f.id&&i.week===f.week&&i.type==='failure'&&i.failureId&&i.id);
   if(new Set(own.map(i=>i.failureId)).size<2||new Set(own.map(i=>i.id)).size<2)errors.push('FAILURE_COVERAGE_LOW');
-  if(!x.items.some(i=>i.feature===f.id&&i.type==='regression'&&i.week>f.week&&i.checkpoint===true&&own.some(o=>o.failureId===i.failureId)))errors.push('FAILURE_REGRESSION_MISSING');
+  if(!x.items.some(i=>i.feature===f.id&&i.type==='regression'&&i.week>f.week&&checkpoints.includes(i.week)&&i.checkpoint===true&&own.some(o=>o.failureId===i.failureId)))errors.push('FAILURE_REGRESSION_MISSING');
  }
+ if(x.checkpointWeek!=null){if(!x.topology||!Array.isArray(x.checkpointItems))errors.push('CHECKPOINT_SCOPE');else errors.push(...checkpointCheck(x.topology,x.checkpointWeek,x.checkpointItems).errors);}
  return [...new Set(errors)];
 }
 export function C22(x){

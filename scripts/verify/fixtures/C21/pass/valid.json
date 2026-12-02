@@ -24,7 +24,7 @@
       {
         "id": "r1",
         "feature": "synthetic-feature",
-        "week": 12,
+        "week": 13,
         "type": "regression",
         "failureId": "a",
         "checkpoint": true
