@@ -110,3 +110,5 @@
 - Added explicit nested shape contracts for seven existing data modules and cross-reference/key checks, actual C01 adapter and novel defect tests. Connector smoke shape/semantic verified against existing data; Node CI pending. No changes to existing learner data or exam weeks. Future new data modules must have explicit contracts; no arbitrary unknown fields.
 
 - C02 runtime extension: real storage save/reload in isolated VM; actual popup bridge verifies exact payload, trusted origin/source, duplicate-ready handling. Browser verifies original frontend form payload for all 12 frozen sessions before external call (mock save only). Existing worker regression already exercises concurrent writes and duplicate rows; C16 empty-null legacy conflict deliberately not altered. New CI pending; no live Notion or Cloudflare operations.
+
+- Verified GitHub tree hashes against pinned UPSTREAM.json: into 17/17, visualize 8/8. Added executable Git blob hash audit, record hash verification and tampered-file/record tests; SKILLS remains FAIL for unreauthored lessons even if source files match. No claim of authoring skill execution. CI pending. Window 0 still not approved.

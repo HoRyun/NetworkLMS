@@ -10,6 +10,7 @@ import * as structural from './check-structure.mjs';
 import {loadBundle} from './topology-bundle.mjs';
 import {repositoryAssets} from './assets.mjs';
 import {validateData} from './data-schema-runtime.mjs';
+import {auditSkills} from './skill-integrity.mjs';
 import {ids,score,result,optionMetrics,optionProblems,preserveIds} from './policy.mjs';
 
 const root=resolve(new URL('../..',import.meta.url).pathname);
@@ -18,6 +19,7 @@ const read=p=>readFileSync(p,'utf8');
 const json=p=>JSON.parse(read(p));
 const pass=e=>result('PASS',e), fail=e=>result('FAIL',e), pending=e=>result('NOT RUN',e);
 const runs={};
+const skillIntegrity=auditSkills(root);
 function run(name,args){
   const x=spawnSync(process.execPath,args,{encoding:'utf8',timeout:180000,maxBuffer:4*1024*1024});
   const status=x.status===0?'PASS':x.error?'NOT RUN':x.status===2&&name==='visualization'?'NOT RUN':'FAIL';
@@ -27,7 +29,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs','scripts/verify/assets.test.mjs','scripts/verify/data-schema.test.mjs','scripts/verify/runtime-contract.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs','scripts/verify/assets.test.mjs','scripts/verify/data-schema.test.mjs','scripts/verify/runtime-contract.test.mjs','scripts/verify/skill-integrity.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -156,7 +158,7 @@ for(const item of C.overviewItems('network')){
   const graderFindings=integrity?checkGrader(Q.grade.bind(Q),raw):['INVALID_ROWS'];
   checks.C16=graderFindings.length?fail(JSON.stringify(graderFindings)):runs.notion.status==='PASS'?pending('Grade selection/key checks passed; existing mocked production worker concurrent duplicate submission regression passed; independent review of persistence scope remains'):fail('Mocked production worker persistence regression failed');
   for(const id of ['C18','C19','C20','C21','C22','C23'])checks[id]=topologyChecks[id];
-  checks.SKILLS=fail('Existing content pending reauthoring; no per-authoring provenance or independent review');
+  checks.SKILLS=fail(Object.values(skillIntegrity).some(x=>x.errors.length)?'Pinned skill integrity check failed':'Pinned skill files verified; existing content pending reauthoring; no per-authoring provenance or independent review');
   units.push({id:item.id,checks,...score(checks)});
 }
 const weekChecks=Object.fromEntries([...ids,'SKILLS'].map(k=>{
@@ -164,7 +166,7 @@ const weekChecks=Object.fromEntries([...ids,'SKILLS'].map(k=>{
   return [k,result(children.some(x=>x.status==='FAIL')?'FAIL':children.every(x=>x.status==='PASS')?'PASS':'NOT RUN','See session checks; all sessions must pass')];
 }));
 const browserEvidence=runtime?{status:runtime.status,urls:runtime.urls.map(x=>({id:x.id,pass:x.pass})),references:runtime.references.map(x=>({id:x.id,pass:x.pass})),payloads:runtime.payloads??[],links:runtime.links.map(x=>({label:x.label,path:x.path,valid:x.valid})),visualizations:runtime.visualizations.map(x=>({session:x.session,themePass:x.themePass,printPass:x.printPass,pngFallbackPass:x.pngFallbackPass,pngExport:x.pngExport}))}:null;
-const report={browserEvidence,externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:i+2>=17&&i+2<=20?'out of scope':'not started'}))};
+const report={skillIntegrity,browserEvidence,externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:i+2>=17&&i+2<=20?'out of scope':'not started'}))};
 writeFileSync('reports/score.json',JSON.stringify(report,null,2)+'\n');
 const md=['# Strict grading report','','Phase 1 development only. Harness not approved. Existing content is pending reauthoring.','','| Unit | Score | Hard gates not passed |','|---|---:|---|',...units.map(u=>'| '+u.id+' | '+u.score+' | '+u.hardFailures.join(', ')+' |'),'| Week 01 | '+report.week.score+' | '+report.week.hardFailures.join(', ')+' |','','## Actual subprocess results',...Object.entries(runs).map(([k,v])=>'- '+k+': '+v.status+' (exit '+v.exitCode+')'),'','## Session check evidence',...units.flatMap(u=>['','### '+u.id,...Object.entries(u.checks).map(([k,v])=>'- '+k+' '+v.status+': '+v.evidence),'Category scores: '+JSON.stringify(u.categories)]),'','Weeks 02–16 and 21–32: not started. Weeks 17–20: out of scope.',''];
 writeFileSync('reports/score.md',md.join('\n'));
