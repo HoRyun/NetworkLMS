@@ -8,3 +8,7 @@ This document defines the high-risk differential checks. A passing result is not
 - C13: two independently generated capture byte sequences must match. Parse classic little-endian PCAP Ethernet IPv4 ICMP echo with complete frames and valid IPv4/ICMP checksums. Compare count, ICMP type, identifier, sequence, TTL to expected spec. Codes PCAP_NONDETERMINISTIC, PCAP_INVALID, PCAP_COUNT, PCAP_TYPE, PCAP_IDENTIFIER, PCAP_SEQUENCE, PCAP_TTL. No network or device required.
 - C16: observe grade results for all-right, all-wrong, empty, every individually changed selection and every individually changed key. Expected 100, 0, 0, and rounded (n-1)/n*100, respectively. Null is not zero. Duplicate question IDs fail. Codes GRADER_ALL_RIGHT, GRADER_ALL_WRONG, GRADER_EMPTY_NOT_ZERO, GRADER_FLIP:<id>, GRADER_FLIPPED_KEY:<id>, GRADER_DUPLICATE_ID. Duplicate submission against persistence is a separate real-worker regression/mutant, not equivalent to duplicate question ID.
 - Compare unique reason-code sets, including failures, for all fixtures and available Week 01 normalized data. An adapter failure or disagreement fails comparison. Shared input extraction is not independent verification of completeness.
+
+
+## Progressive topology (addendum 9)
+C18–C23 and simulator skeleton are Phase 1 scope only. No learner-facing topology version or lessons until human approval; synthetic test fixture is not v01. Machine checks cover structure/model outputs only. Phase 1 remains NOT APPROVED.

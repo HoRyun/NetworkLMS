@@ -72,3 +72,9 @@
 - Done: final ledger and reports/phase1-approval.md; pinned actual environment recorded. Documentation-only after tested commit.
 - Failing/blocked: production adapter and semantic gaps listed in approval package; existing empty submissions return null, not zero; current Week 01 red, human approval PENDING.
 - Actually run: evidence from pinned CI above; no additional execution claimed for documentation commit. No content changes, no Phase 2, no merge/deployment. Phase 1: NOT APPROVED. Stop.
+
+## Addendum 9 — progressive topology (Phase 1 only)
+- Read all 32 Master Curriculum rows plus final review in Notion. Existing topics and exam weeks 17–20 preserved; checkpoint review proposed within existing weeks, no replacement of scheduled material. Design in scripts/verify/TOPOLOGY-DESIGN.md.
+- Simulator skeleton uses synthetic fixture only; no learner-facing data/topology or content edits. Connector V8 smoke 10 assertions passed; Node/CI execution pending.
+- Cloudflare restriction: intentionally perform Cloudflare operations only on feat/notion-learning-log-save; other branches only offline/mocked checks. External GitHub App check may independently run; no Cloudflare API/deploy performed here.
+- Phase 1 NOT APPROVED; C18–C23 integration and test evidence still pending; no v01–v32 authoring, merge or deployment.

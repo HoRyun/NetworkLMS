@@ -4,3 +4,4 @@
 /.github/workflows/strict-grading.yml @HoRyun
 /.github/CODEOWNERS @HoRyun
 /docs/VERIFIER.md @HoRyun
+/scripts/sim/ @HoRyun

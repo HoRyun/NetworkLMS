@@ -1,13 +1,16 @@
 {
   "algorithm": "git-blob-sha1",
   "files": {
-    ".github/CODEOWNERS": "0ad6b7bcd0bde32a78971a70c74310f559f8a421",
+    ".github/CODEOWNERS": "572b01cffe3c5b729e00f824fa56bd129480c0fb",
     ".github/workflows/strict-grading.yml": "59dbdb14a5e22af839f00ba57c64e80eb397b851",
     "docs/VERIFIER.md": "e7c36b021488b52464f8e80369ca1dc995ee6c77",
     "reports/baseline/other-contract.json": "6c778f05e2ac837bc97337e2555a24ff47ad89a4",
     "reports/baseline/recall-with-quality.json": "b4148f68c994d6afdaff341e16ecf8f59fac236b",
     "reports/baseline/study-contract.json": "9a490c9a694d8a622df451f0a80031592ffc29a1",
-    "scripts/verify/SPEC.md": "4ec477efaa8f5171f0df718c3d8449c0984cf953",
+    "scripts/sim/fixture.json": "2c0b3e8b88b7f575fe9f4c206f9b276fd46c0332",
+    "scripts/sim/model.mjs": "5a1422cdf3a59f277a5f4c958a460af08fc4fb26",
+    "scripts/sim/model.test.mjs": "2cfddf9d5a13af76d5a161234e6b34a6b1d1281d",
+    "scripts/sim/run.mjs": "5a5264d3dd1dd56895ce794d7e21129c1dc54724",
     "scripts/verify/browser-inspect.mjs": "08c3bbc285ec2ff6c117c916d76c6fc6fb8db4fe",
     "scripts/verify/browser.mjs": "e287eaed4dc806548b8279a92660cd2c6020a3ab",
     "scripts/verify/check-contract.mjs": "57c2851009061b0ee8d917a6a8865eadb14bf91d",
@@ -102,7 +105,7 @@
     "scripts/verify/independent/compare.mjs": "9826da5ccea80da4661b64209ff7ef43cb991994",
     "scripts/verify/independent/verify.py": "678bb6923342b80a857418a591e17530f833f564",
     "scripts/verify/links.mjs": "11adf0208a260845ffc46fe1a4d398ec422c14c0",
-    "scripts/verify/manifest.mjs": "c6739406ba3a39977925eaa57b4df956ee895eae",
+    "scripts/verify/manifest.mjs": "f6b3788c27b0bbe71c3178f4a0f15d26985ac9c9",
     "scripts/verify/mutate/fixture-check.mjs": "1bbe79e8ec4dff80794c8d6c4ee0d6e33c9b72f4",
     "scripts/verify/mutate/run.mjs": "65fa3f1593db5367415f83406408fa527ce515d4",
     "scripts/verify/pcap.mjs": "219dcf1b2dc9f1d69c21a21b48c4d46313fff40c",
@@ -110,7 +113,9 @@
     "scripts/verify/policy.mjs": "0ed2a73df7a3bcfc2e59c5ba708f72495cd60ecc",
     "scripts/verify/policy.test.mjs": "0d87b14157fe471cd496bba098e7f3c20f3fca4d",
     "scripts/verify/run-all.mjs": "789243a44408732d61549aa62e060b772b6b3bfc",
-    "scripts/verify/scope.mjs": "230c16c00d626017c850ec1960ed8a4358b09f7f",
-    "scripts/verify/structure.test.mjs": "b19fdb1ff65395bae86af30152e796d70c4285b2"
+    "scripts/verify/scope.mjs": "2aa7f515c96a31681e7fa5de89fc9980a29acfb6",
+    "scripts/verify/SPEC.md": "c423ee7116680c8b3055d4cb001e791261855aa1",
+    "scripts/verify/structure.test.mjs": "b19fdb1ff65395bae86af30152e796d70c4285b2",
+    "scripts/verify/TOPOLOGY-DESIGN.md": "6b608a79a96e7791d98e4775383804d94fd39c0a"
   }
 }
