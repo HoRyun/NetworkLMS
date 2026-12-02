@@ -80,3 +80,7 @@
 - Phase 1 NOT APPROVED; C18–C23 integration and test evidence still pending; no v01–v32 authoring, merge or deployment.
 
 - C18–C23 added to score policy, C18/C20 hard gates; weights updated 15 topology / 15 questions / 10 visualization / 5 structure. Added 24 synthetic fixtures, test and mutation dispatch. Connector V8 executed 24/24 fixture assertions; Node CI pending. All six production checks explicitly NOT RUN; no false approval from fixtures. Existing frozen C01–C17 unchanged. No Cloudflare actions or learner content.
+
+## Window 0 — Section 10 supersedes Section 9
+- Prior commit 2bbcb03: actual CI 46844268940 / job 143332412884: 128/128 twice, 85/85 mutants, 71/71 differential, deterministic SHA-256 9d04cc4f9957f99a41fd4c967e0f1e725b3556a06ee971b5271466886944fb3c, legacy regression/mobile pass; strict approval intentionally red.
+- Tier A extension: algorithmic ARP exchange, TCP handshake/UDP annotation, MAC snapshot aging, native VLAN, physical attributes and mismatch, route priority, router-on-a-stick; connector V8 smoke passed. New Node tests not yet observed. v17–20 rejected by CLI and trace gate; report labels out of scope. Remaining: schema, generated PCAP, mapping/approval updates, real CI. No content or Cloudflare operations.

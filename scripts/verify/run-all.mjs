@@ -24,7 +24,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -154,9 +154,9 @@ const weekChecks=Object.fromEntries([...ids,'SKILLS'].map(k=>{
   const children=units.map(u=>u.checks[k]);
   return [k,result(children.some(x=>x.status==='FAIL')?'FAIL':children.every(x=>x.status==='PASS')?'PASS':'NOT RUN','See session checks; all sessions must pass')];
 }));
-const report={externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:'not started'}))};
+const report={externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:i+2>=17&&i+2<=20?'out of scope':'not started'}))};
 writeFileSync('reports/score.json',JSON.stringify(report,null,2)+'\n');
-const md=['# Strict grading report','','Phase 1 development only. Harness not approved. Existing content is pending reauthoring.','','| Unit | Score | Hard gates not passed |','|---|---:|---|',...units.map(u=>'| '+u.id+' | '+u.score+' | '+u.hardFailures.join(', ')+' |'),'| Week 01 | '+report.week.score+' | '+report.week.hardFailures.join(', ')+' |','','## Actual subprocess results',...Object.entries(runs).map(([k,v])=>'- '+k+': '+v.status+' (exit '+v.exitCode+')'),'','## Session check evidence',...units.flatMap(u=>['','### '+u.id,...Object.entries(u.checks).map(([k,v])=>'- '+k+' '+v.status+': '+v.evidence),'Category scores: '+JSON.stringify(u.categories)]),'','Weeks 02–32: not started.',''];
+const md=['# Strict grading report','','Phase 1 development only. Harness not approved. Existing content is pending reauthoring.','','| Unit | Score | Hard gates not passed |','|---|---:|---|',...units.map(u=>'| '+u.id+' | '+u.score+' | '+u.hardFailures.join(', ')+' |'),'| Week 01 | '+report.week.score+' | '+report.week.hardFailures.join(', ')+' |','','## Actual subprocess results',...Object.entries(runs).map(([k,v])=>'- '+k+': '+v.status+' (exit '+v.exitCode+')'),'','## Session check evidence',...units.flatMap(u=>['','### '+u.id,...Object.entries(u.checks).map(([k,v])=>'- '+k+' '+v.status+': '+v.evidence),'Category scores: '+JSON.stringify(u.categories)]),'','Weeks 02–16 and 21–32: not started. Weeks 17–20: out of scope.',''];
 writeFileSync('reports/score.md',md.join('\n'));
 console.log('Strict grading report written. Phase 1 is not approved.');
 process.exitCode=1;

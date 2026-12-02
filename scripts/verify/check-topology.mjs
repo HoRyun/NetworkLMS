@@ -1,7 +1,7 @@
-import {simulate} from '../sim/model.mjs';
+import {simulate,supportedVersion} from '../sim/model.mjs';
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const list=x=>Array.isArray(x)?x:[];
-const validVersion=x=>/^v(?:0[1-9]|[12]\d|3[0-2])$/.test(x||'');
+const validVersion=supportedVersion;
 export const codes={C18:1,C19:1,C20:1,C21:1,C22:1,C23:1};
 export function C18(x){
  const errors=[];
