@@ -101,6 +101,38 @@ try{
  assert(await page.locator('#score').textContent(),'legacy grading result missing');
  await page.reload();await visible('#topic-select');
  assert((await page.locator('#concept-mastery').innerText()).includes('이해했어요'));
+ // Architecture course: navigation, all lesson routes, recall, local persistence and mobile layout.
+ await page.goto('http://127.0.0.1:'+server.address().port+'/#view=home&track=architecture');
+ await visible('#academy-dashboard');
+ assert.equal(await page.locator('#track-links a').count(),3);
+ assert.equal(await page.locator('#crumb').textContent(),'구성도 학습');
+ const courseLinks=page.locator('#dashboard-content .review-links a[href*="unit="]');
+ assert.equal(await courseLinks.count(),9);
+ const courseHrefs=await courseLinks.evaluateAll(links=>links.map(a=>a.hash));
+ for(const hash of courseHrefs){
+   await page.evaluate(h=>location.hash=h,hash);
+   await page.waitForFunction(h=>location.hash===h&&document.querySelector('#dashboard-content .dashboard-card h2')?.textContent.startsWith(h.split('unit=')[1]+' · '),hash);
+   assert(await page.getByRole('link',{name:'회상 퀴즈 3문항 →'}).isVisible());
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'architecture lesson horizontal overflow');
+ }
+ await page.evaluate(()=>location.hash='#view=topics&track=architecture&unit=01');
+ await button('개념 학습 완료').click();
+ await page.getByRole('link',{name:'회상 퀴즈 3문항 →'}).click();
+ await button('정답 확인').click();await button('스스로 맞힘').click();
+ await button('다음 →').click();
+ assert((await page.locator('.architecture-flashcard .meta').first().textContent()).startsWith('2 / 3'));
+ await button('← 이전').click();
+ assert((await page.locator('.architecture-flashcard .meta').first().textContent()).startsWith('1 / 3'));
+ await page.evaluate(()=>location.hash='#view=english&track=architecture');
+ await button('풀네임과 뜻 확인').click();await button('암기 완료').click();
+ await page.reload();
+ await button('풀네임과 뜻 확인').click();await button('암기 취소').waitFor();
+ const arch=await page.evaluate(()=>JSON.parse(localStorage.getItem('academy-architecture-v1')));
+ assert(arch.done.includes('01'));assert.equal(arch.ratings['01-0'],'yes');assert(arch.words.includes('NAS'));
+ await page.evaluate(()=>location.hash='#view=home&track=certification');
+ await page.waitForFunction(()=>document.querySelector('#crumb').textContent==='정보처리기사');
+ await page.evaluate(()=>location.hash='#view=home&track=network');
+ await page.waitForFunction(()=>document.querySelector('#crumb').textContent==='네트워크 엔지니어 (CCNA)');
  assert.deepEqual(errors,[]);
  console.log('Mobile UI: 375x812, 12 topics, five tabs, sheet interactions, grading, storage and no page errors passed');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
