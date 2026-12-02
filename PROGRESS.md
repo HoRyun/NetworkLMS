@@ -30,3 +30,9 @@
 - Failing: incomplete gates, local git DNS resolution.
 - Actually run: git ls-remote (failed); connector source reads. No new harness/regression tests run yet.
 - Next: B aggregation; no content changes, no merge.
+
+## Step B — aggregation (partial)
+- Done: C17 added as hard gate; all 17 checks and SKILLS must pass to approve; missing, NOT RUN, SKIPPED, ERROR, UNKNOWN and FAIL block aggregate. Existing thresholds retained. New policy test added, existing tests unchanged.
+- Actually run: connector V8 evaluated committed policy functions, 108 status/check combinations passed. This is not Node CI.
+- NOT RUN: full two-run score hash; external advisory links and browser isolation not yet implemented.
+- Next: C fixtures and check logic.
