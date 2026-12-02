@@ -325,9 +325,19 @@
               "metric": {
                 "type": "number",
                 "minimum": 0
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }
+        },
+        "rack": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
         }
       }
     },

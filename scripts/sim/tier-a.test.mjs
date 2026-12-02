@@ -38,3 +38,5 @@ test('router-on-a-stick tags and MAC/TTL rewrite; VLAN mutation',()=>{
  const y=cp(ros);y.devices[2].interfaces[2].allowed=[10];assert.equal(simulate(y,s).status,'BLACKHOLE');
 });
 test('exactly 28 eligible topology version names',()=>{assert.equal(Array.from({length:32},(_,i)=>'v'+String(i+1).padStart(2,'0')).filter(supportedVersion).length,28);for(const v of ['v17','v18','v19','v20','v00','v33'])assert(!supportedVersion(v));});
+
+test('equal AD with incomparable route sources does not compare metrics',()=>{const x=cp(t);x.devices.find(d=>d.id==='R').routes=[{prefix:'198.51.100.20/32',interface:'out',ad:5,metric:1,source:'static'},{prefix:'198.51.100.20/32',interface:'in',nextHop:'192.0.2.30',ad:5,metric:10,source:'other-model-source'}];assert(simulate(x,s).drops.some(d=>d.reason==='AMBIGUOUS_ROUTE_SOURCE'));});

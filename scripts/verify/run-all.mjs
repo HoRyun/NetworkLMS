@@ -7,6 +7,7 @@ import {checkGrader} from './grader.mjs';
 import * as contracts from './check-contract.mjs';
 import {collect} from './links.mjs';
 import * as structural from './check-structure.mjs';
+import {loadBundle} from './topology-bundle.mjs';
 import {ids,score,result,optionMetrics,optionProblems,preserveIds} from './policy.mjs';
 
 const root=resolve(new URL('../..',import.meta.url).pathname);
@@ -24,7 +25,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -102,6 +103,8 @@ const browserReport=existsSync('reports/phase1-browser.json')?json('reports/phas
 run('runtime-browser',['scripts/verify/runtime-browser.mjs']);
 const runtime=existsSync('reports/phase1-runtime-browser.json')?json('reports/phase1-runtime-browser.json'):null;
 const refsSource=read('js/concept-mastery.js');
+const runtimeInventory=C.overviewItems('network').flatMap(item=>item.questions.map(q=>({id:q.id,lessonId:item.id,answer:q.quiz?.answer,selfCheck:q.quiz?.self===true})));
+const topologyChecks=loadBundle(root,'v01',runtimeInventory);
 const units=[];
 for(const item of C.overviewItems('network')){
   const [id,slot]=item.id.split('/');
@@ -148,7 +151,7 @@ for(const item of C.overviewItems('network')){
   checks.C17=linkReport.failures.length?fail(JSON.stringify(linkReport.failures)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'&&runtime.links.some(x=>!x.valid)?fail('Rendered links failed: '+JSON.stringify(runtime.links.filter(x=>!x.valid))):pending('Static HTML and selected rendered reference/visualization links checked; full dynamic coverage pending. External links advisory only');
   const graderFindings=integrity?checkGrader(Q.grade.bind(Q),raw):['INVALID_ROWS'];
   checks.C16=graderFindings.length?fail(JSON.stringify(graderFindings)):pending('Grader mutation passed; duplicate submission behavior requires separate dedicated fixture against production worker');
-  for(const id of ['C18','C19','C20','C21','C22','C23'])checks[id]=pending('No approved topology versions or production artifact adapters; synthetic fixture tests do not establish learner content compliance');
+  for(const id of ['C18','C19','C20','C21','C22','C23'])checks[id]=topologyChecks[id];
   checks.SKILLS=fail('Existing content pending reauthoring; no per-authoring provenance or independent review');
   units.push({id:item.id,checks,...score(checks)});
 }

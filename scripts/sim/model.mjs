@@ -105,12 +105,14 @@ export function simulate(topology,scenario){
   if(frame.dstIP===routerPort.ip){deliveries.push({hops,fields:nextFields});return;}
   if(seenRouters.includes(d.id)){drop('L3_LOOP',hops);return;}
   if(frame.ttl<=1){drop('TTL_EXPIRED',hops);return;}
-  const connected=[...ports.values()].filter(q=>q.device===d.id&&q.ip).map(x=>({prefix:x.ip+'/'+x.prefix,interface:x.id,nextHop:null,ad:0,metric:0}));
-  const routes=[...connected,...(d.routes||[]).map(x=>({...x,ad:x.ad??1,metric:x.metric??0}))];
+  const connected=[...ports.values()].filter(q=>q.device===d.id&&q.ip).map(x=>({prefix:x.ip+'/'+x.prefix,interface:x.id,nextHop:null,ad:0,metric:0,source:'connected'}));
+  const routes=[...connected,...(d.routes||[]).map(x=>({...x,ad:x.ad??1,metric:x.metric??0,source:x.source??'static'}))];
   for(const r of routes)if(!Number.isInteger(r.ad)||r.ad<0||r.ad>255||!Number.isFinite(r.metric)||r.metric<0)throw Error('Invalid route rank');
   const rank=(a,b)=>Number(b.prefix.split('/')[1])-Number(a.prefix.split('/')[1])||a.ad-b.ad||a.metric-b.metric;
   const matching=routes.filter(x=>x.ad<255&&prefixMatch(frame.dstIP,x.prefix)).sort(rank);
   if(!matching.length){drop('NO_ROUTE',hops);return;}
+  const samePreference=matching.filter(r=>r.prefix.split('/')[1]===matching[0].prefix.split('/')[1]&&r.ad===matching[0].ad);
+  if(new Set(samePreference.map(r=>r.source)).size>1){drop('AMBIGUOUS_ROUTE_SOURCE',hops);return;}
   if(matching.length>1&&rank(matching[0],matching[1])===0){drop('AMBIGUOUS_ROUTE',hops);return;}
   const route=matching[0],out=ports.get(d.id+'/'+route.interface);
   if(!out||out.device!==d.id){drop('INVALID_ROUTE_INTERFACE',hops);return;}
