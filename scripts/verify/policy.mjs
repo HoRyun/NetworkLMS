@@ -1,6 +1,6 @@
 // Strict scoring policy. Unknown or unexecuted checks never earn credit.
 export const ids = Array.from({length:17},(_,i)=>'C'+String(i+1).padStart(2,'0'));
-export const hard = ['C01','C02','C03','C04','C08','C10','C11','C12','C13','C15','C16','SKILLS'];
+export const hard = ['C01','C02','C03','C04','C08','C10','C11','C12','C13','C15','C16','C17','SKILLS'];
 export const categories = {
   technical: [30,['C04','C10','C11','C12']],
   questions: [20,['C05','C06','C07']],
@@ -10,7 +10,7 @@ export const categories = {
   mobile: [10,['C03','C15']],
 };
 export function result(status,evidence) {
-  if(!['PASS','FAIL','NOT RUN'].includes(status)||typeof evidence!=='string'||!evidence.trim()) throw new Error('Invalid check result');
+  if(!['PASS','FAIL','NOT RUN','SKIPPED','ERROR','UNKNOWN'].includes(status)||typeof evidence!=='string'||!evidence.trim()) throw new Error('Invalid check result');
   return {status,evidence};
 }
 export function score(checks) {
@@ -22,8 +22,8 @@ export function score(checks) {
   }));
   const raw=Object.values(breakdown).reduce((sum,v)=>sum+v.points,0);
   const total=failed.length?0:raw;
-  // C17 and all other unimplemented checks must also be reported; links cannot silently pass.
-  return {score:total,raw,hardFailures:failed,categories:breakdown,pass:failed.length===0&&total>=90&&Object.values(breakdown).every(v=>v.percent>=80)};
+  const incomplete=[...ids,'SKILLS'].filter(id=>!passed(id));
+  return {score:total,raw,hardFailures:failed,incomplete,categories:breakdown,pass:incomplete.length===0&&failed.length===0&&total>=90&&Object.values(breakdown).every(v=>v.percent>=80)};
 }
 export function optionMetrics(items) {
   if(!items.length) throw new Error('No graded items');
