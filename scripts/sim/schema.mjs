@@ -1,4 +1,8 @@
 import {supportedVersion,prefixMatch,simulate} from './model.mjs';
+import {readFileSync} from 'node:fs';
+import Ajv2020 from 'ajv/dist/2020.js';
+const jsonSchema=JSON.parse(readFileSync(new URL('./topology.schema.json',import.meta.url),'utf8'));
+const shape=new Ajv2020({allErrors:true,strict:true,allowUnionTypes:true}).compile(jsonSchema);
 const unique=a=>new Set(a).size===a.length;
 const doc=ip=>{try{return ['192.0.2.0/24','198.51.100.0/24','203.0.113.0/24'].some(p=>prefixMatch(ip,p));}catch{return false;}};
 const validMac=m=>typeof m==='string'&&/^[0-9a-f][26ae](?::[0-9a-f]{2}){5}$/i.test(m);
@@ -11,6 +15,7 @@ export function snapshotDelta(previous,current){
 }
 export function validateSnapshot(t,previous=null){
  const errors=[];if(!t||!supportedVersion(t.version))return ['SCHEMA_VERSION'];
+ if(!shape(t))return ['SCHEMA_JSON_SHAPE'];
  const allowed=['version','previous','delta','devices','links','vlans','configLines','redundancyGroups','decisionIds','services'];
  if(Object.keys(t).some(k=>!allowed.includes(k))||allowed.some(k=>!Object.hasOwn(t,k)))errors.push('SCHEMA_FIELDS');
  const w=Number(t.version.slice(1)),prev=w===1?null:w===21?'v16':'v'+String(w-1).padStart(2,'0');
@@ -23,6 +28,8 @@ export function validateSnapshot(t,previous=null){
  for(const d of t.devices){
   if(!d.release||!['host','switch','router'].includes(d.kind)||!(d.kind==='host'?d.platform==='synthetic-host':['IOS','IOS XE',...(w===28?['NX-OS']:[])].includes(d.platform)))errors.push('SCHEMA_PLATFORM');
   if(!Array.isArray(d.interfaces)||!d.interfaces.length){errors.push('SCHEMA_INTERFACE');continue;}
+  const ports=new Set(d.interfaces.flatMap(p=>[p.id,...(p.subinterfaces??[]).map(q=>q.id)]));
+  for(const r of d.routes??[]){const [ip,bits,...rest]=r.prefix.split('/');if(rest.length||!/^\d+$/.test(bits??'')||!(r.prefix==='0.0.0.0/0'||doc(ip)&&Number(bits)>=24&&Number(bits)<=32)||r.nextHop!=null&&!doc(r.nextHop)||!ports.has(r.interface))errors.push('SCHEMA_ROUTE');}
   for(const p of d.interfaces){
    for(const v of [p.vlan,p.nativeVlan,...(p.allowed??[])].filter(x=>x!=null))if(!vlans.has(v))errors.push('SCHEMA_VLAN');
    for(const q of [p,...(p.subinterfaces??[])]){if(q.ip!=null&&(!doc(q.ip)||!validMac(q.mac)))errors.push('SCHEMA_SYNTHETIC_ADDRESS');if(q.gateway!=null&&!doc(q.gateway))errors.push('SCHEMA_SYNTHETIC_ADDRESS');if(q.vlan!=null&&!vlans.has(q.vlan))errors.push('SCHEMA_VLAN');}

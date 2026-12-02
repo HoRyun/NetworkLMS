@@ -36,7 +36,11 @@ export function C20(x){
    if(eq(base.deliveries.map(d=>d.hops),a.deliveries.map(d=>d.hops))||a.status!==m.expectedStatus||!eq(a.deliveries.map(d=>d.hops),m.expectedHops))errors.push('SIM_MUTATION_SURVIVED');
   }catch{errors.push('SIM_MUTATION_INVALID');}
  }
- if(!['link','vlan'].every(k=>x.mutations.some(m=>m.kind===k)))errors.push('SIM_MUTATION_KIND_MISSING');
+ // Section 10 Tier A: a topology without trunks must still test its real links, not invent a VLAN feature.
+ const deliveredPorts=new Set(base.deliveries.flatMap(d=>d.fields.flatMap(f=>[f.from,f.to])));
+ const trunkOnPath=x.topology.devices.some(d=>d.interfaces.some(p=>p.mode==='trunk'&&deliveredPorts.has(d.id+'/'+p.id)));
+ const required=trunkOnPath?['link','vlan']:['link'];
+ if(!required.every(k=>x.mutations.some(m=>m.kind===k)))errors.push('SIM_MUTATION_KIND_MISSING');
  return [...new Set(errors)];
 }
 export function C21(x){

@@ -154,7 +154,8 @@
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "configLines": {
@@ -186,7 +187,8 @@
           "setting": {
             "type": "object"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "redundancyGroups": {
@@ -213,7 +215,8 @@
             },
             "uniqueItems": true
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "decisionIds": {
@@ -252,7 +255,8 @@
             "minimum": 1,
             "maximum": 65535
           }
-        }
+        },
+        "additionalProperties": false
       }
     }
   },
@@ -330,7 +334,8 @@
                 "type": "string",
                 "minLength": 1
               }
-            }
+            },
+            "additionalProperties": false
           }
         },
         "rack": {
@@ -339,7 +344,8 @@
         "role": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "interface": {
       "type": "object",
@@ -436,10 +442,20 @@
               "mac": {
                 "type": "string"
               }
-            }
+            },
+            "additionalProperties": false
           }
+        },
+        "multicastMACs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"
+          },
+          "uniqueItems": true
         }
-      }
+      },
+      "additionalProperties": false
     },
     "link": {
       "type": "object",
@@ -467,7 +483,8 @@
         "patchPanel": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     }
   }
 }

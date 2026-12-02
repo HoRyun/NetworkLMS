@@ -16,3 +16,9 @@ test('synthetic snapshot and exact delta; exclude exam, reject duplicate or bad 
  const z=cp(a);z.devices[1].platform='NX-OS';assert(validateSnapshot(z).includes('SCHEMA_PLATFORM'));
  const q=cp(a);q.devices[0].interfaces[0].ip='10.0.0.1';assert(validateSnapshot(q).includes('SCHEMA_SYNTHETIC_ADDRESS'));
 });
+
+test('real JSON Schema rejects nested unknown fields and wrong types',()=>{
+ const a=fixture();a.devices[0].interfaces[0].typo=true;assert(validateSnapshot(a).includes('SCHEMA_JSON_SHAPE'));
+ const b=fixture();b.links[0].up='yes';assert(validateSnapshot(b).includes('SCHEMA_JSON_SHAPE'));
+ const c=fixture();c.devices.find(d=>d.kind==='router').routes=[{prefix:'10.0.0.0/8',interface:'in',nextHop:'10.0.0.1'}];assert(validateSnapshot(c).includes('SCHEMA_ROUTE'));
+});
