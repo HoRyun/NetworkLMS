@@ -1,0 +1,103 @@
+{
+  "devices": [
+    {
+      "id": "A",
+      "kind": "host",
+      "interfaces": [
+        {
+          "id": "e",
+          "mode": "routed",
+          "ip": "192.0.2.10",
+          "prefix": 24,
+          "mac": "02:00:00:00:00:0a",
+          "gateway": "192.0.2.1"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "kind": "host",
+      "interfaces": [
+        {
+          "id": "e",
+          "mode": "routed",
+          "ip": "198.51.100.20",
+          "prefix": 24,
+          "mac": "02:00:00:00:00:0b",
+          "gateway": "198.51.100.1"
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "kind": "switch",
+      "interfaces": [
+        {
+          "id": "a",
+          "mode": "access",
+          "vlan": 10
+        },
+        {
+          "id": "b",
+          "mode": "access",
+          "vlan": 20
+        },
+        {
+          "id": "t",
+          "mode": "trunk",
+          "allowed": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R",
+      "kind": "router",
+      "interfaces": [
+        {
+          "id": "t",
+          "mode": "trunk",
+          "allowed": [
+            10,
+            20
+          ],
+          "subinterfaces": [
+            {
+              "id": "t.10",
+              "vlan": 10,
+              "ip": "192.0.2.1",
+              "prefix": 24,
+              "mac": "02:00:00:00:01:01"
+            },
+            {
+              "id": "t.20",
+              "vlan": 20,
+              "ip": "198.51.100.1",
+              "prefix": 24,
+              "mac": "02:00:00:00:01:02"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "a",
+      "a": "A/e",
+      "b": "S/a"
+    },
+    {
+      "id": "b",
+      "a": "B/e",
+      "b": "S/b"
+    },
+    {
+      "id": "t",
+      "a": "S/t",
+      "b": "R/t"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "expected": "VIZ_OVERFLOW",
+  "html": "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body><p data-text-alternative>Text-only summary of the test flow.</p><span id=\"counter\">1</span><button id=\"next\" onclick=\"document.getElementById('counter').textContent='2'\">Next</button><div style=\"width:900px\">wide</div></body></html>"
+}

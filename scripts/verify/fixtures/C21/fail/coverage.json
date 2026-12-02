@@ -1,0 +1,28 @@
+{
+  "input": {
+    "features": [
+      {
+        "id": "synthetic-feature",
+        "week": 8
+      }
+    ],
+    "items": [
+      {
+        "id": "f1",
+        "feature": "synthetic-feature",
+        "week": 8,
+        "type": "failure",
+        "failureId": "a"
+      },
+      {
+        "id": "r1",
+        "feature": "synthetic-feature",
+        "week": 13,
+        "type": "regression",
+        "failureId": "a",
+        "checkpoint": true
+      }
+    ]
+  },
+  "expected": "FAILURE_COVERAGE_LOW"
+}
