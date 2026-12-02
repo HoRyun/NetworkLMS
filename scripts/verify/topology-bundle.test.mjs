@@ -25,3 +25,8 @@ test('missing topology not run, incomplete pair fails and exam version rejected'
 test('SPOF and claims are fail closed',()=>{
  const b=good();b.spof=[];b.claims[0]={...claim,status:'UNVERIFIED'};const out=checkBundle(t,null,b,inv);assert.equal(out.C21.status,'FAIL');assert.equal(out.C23.status,'FAIL');
 });
+
+test('every normal delivered scenario requires its own mutation set',()=>{
+ const b=good();b.scenarios.push({...b.scenarios[0],id:'untested'});
+ const out=checkBundle(t,null,b,inv);assert.equal(out.C20.status,'FAIL');assert(out.C20.evidence.includes('SIM_MUTATION_SCENARIO_COVERAGE'));
+});

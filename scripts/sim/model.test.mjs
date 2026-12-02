@@ -39,3 +39,12 @@ test('L2 cycle detected without STP',()=>{
  const x=clone(t);for(const d of x.devices.filter(d=>['S1','S2'].includes(d.id)))d.interfaces.push({id:'t2',mode:'trunk',allowed:[10]});x.links.push({id:'loop',a:'S1/t2',b:'S2/t2'});
  assert.equal(simulate(x,{source:'A/e',dstIP:'255.255.255.255',dstMAC:'ff:ff:ff:ff:ff:ff'}).status,'LOOP');
 });
+
+test('L2 broadcast receipt is not delivery of an unrelated IPv4 unicast (RFC 1122 §3.2.1.3)',()=>{
+ const frame={source:'A/e',dstIP:'192.0.2.99',dstMAC:'ff:ff:ff:ff:ff:ff'};
+ const x=simulate(t,frame);assert(x.events.some(e=>e.to==='C/e'));assert.equal(x.status,'BLACKHOLE');assert.equal(x.deliveries.length,0);
+ const y=simulate(t,{...frame,dstIP:'192.0.2.255'});assert(y.deliveries.some(d=>d.hops.at(-1)==='C'));
+ const z=clone(t);z.devices.find(d=>d.id==='C').interfaces[0].multicastMACs=['01:00:5e:00:00:01'];
+ assert.equal(simulate(z,{...frame,dstMAC:'01:00:5e:00:00:01'}).status,'BLACKHOLE');
+ assert.equal(simulate(z,{...frame,dstIP:'224.0.0.2',dstMAC:'01:00:5e:00:00:01'}).status,'BLACKHOLE');
+});

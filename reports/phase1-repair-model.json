@@ -1,0 +1,234 @@
+{
+  "base": "9e711e6bded286d6f1733724422bcbcd799078f8",
+  "method": "Git blob verified, isolated V8 ESM linkage only; not full checkout or Ajv/browser execution",
+  "before": [
+    {
+      "name": "normal delivery",
+      "actual": "DELIVERED",
+      "expected": "DELIVERED",
+      "pass": true
+    },
+    {
+      "name": "normal path",
+      "actual": [
+        "A",
+        "S1",
+        "S2",
+        "R",
+        "B"
+      ],
+      "expected": [
+        "A",
+        "S1",
+        "S2",
+        "R",
+        "B"
+      ],
+      "pass": true
+    },
+    {
+      "name": "TTL",
+      "actual": [
+        64,
+        64,
+        64,
+        63
+      ],
+      "expected": [
+        64,
+        64,
+        64,
+        63
+      ],
+      "pass": true
+    },
+    {
+      "name": "broadcast/unicast rejected",
+      "actual": "DELIVERED",
+      "expected": "BLACKHOLE",
+      "pass": false
+    },
+    {
+      "name": "wire receipt preserved",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "broadcast 255.255.255.255",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "broadcast 192.0.2.255",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "multicast mapping 224.0.0.1",
+      "actual": "DELIVERED",
+      "expected": "DELIVERED",
+      "pass": true
+    },
+    {
+      "name": "multicast mapping 224.0.0.2",
+      "actual": "DELIVERED",
+      "expected": "BLACKHOLE",
+      "pass": false
+    },
+    {
+      "name": "multicast mapping 192.0.2.99",
+      "actual": "DELIVERED",
+      "expected": "BLACKHOLE",
+      "pass": false
+    },
+    {
+      "name": "ARP control",
+      "actual": "RESOLVED",
+      "expected": "RESOLVED",
+      "pass": true
+    },
+    {
+      "name": "TCP control",
+      "actual": "ESTABLISHED",
+      "expected": "ESTABLISHED",
+      "pass": true
+    },
+    {
+      "name": "link fault",
+      "actual": "BLACKHOLE",
+      "expected": "BLACKHOLE",
+      "pass": true
+    },
+    {
+      "name": "checkpoint no-effect detected",
+      "actual": false,
+      "expected": true,
+      "pass": false
+    },
+    {
+      "name": "checkpoint duplicate detected",
+      "actual": false,
+      "expected": true,
+      "pass": false
+    }
+  ],
+  "after": [
+    {
+      "name": "normal delivery",
+      "actual": "DELIVERED",
+      "expected": "DELIVERED",
+      "pass": true
+    },
+    {
+      "name": "normal path",
+      "actual": [
+        "A",
+        "S1",
+        "S2",
+        "R",
+        "B"
+      ],
+      "expected": [
+        "A",
+        "S1",
+        "S2",
+        "R",
+        "B"
+      ],
+      "pass": true
+    },
+    {
+      "name": "TTL",
+      "actual": [
+        64,
+        64,
+        64,
+        63
+      ],
+      "expected": [
+        64,
+        64,
+        64,
+        63
+      ],
+      "pass": true
+    },
+    {
+      "name": "broadcast/unicast rejected",
+      "actual": "BLACKHOLE",
+      "expected": "BLACKHOLE",
+      "pass": true
+    },
+    {
+      "name": "wire receipt preserved",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "broadcast 255.255.255.255",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "broadcast 192.0.2.255",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "multicast mapping 224.0.0.1",
+      "actual": "DELIVERED",
+      "expected": "DELIVERED",
+      "pass": true
+    },
+    {
+      "name": "multicast mapping 224.0.0.2",
+      "actual": "BLACKHOLE",
+      "expected": "BLACKHOLE",
+      "pass": true
+    },
+    {
+      "name": "multicast mapping 192.0.2.99",
+      "actual": "BLACKHOLE",
+      "expected": "BLACKHOLE",
+      "pass": true
+    },
+    {
+      "name": "ARP control",
+      "actual": "RESOLVED",
+      "expected": "RESOLVED",
+      "pass": true
+    },
+    {
+      "name": "TCP control",
+      "actual": "ESTABLISHED",
+      "expected": "ESTABLISHED",
+      "pass": true
+    },
+    {
+      "name": "link fault",
+      "actual": "BLACKHOLE",
+      "expected": "BLACKHOLE",
+      "pass": true
+    },
+    {
+      "name": "checkpoint no-effect detected",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "checkpoint duplicate detected",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    }
+  ],
+  "repeatedIdentical": true,
+  "window1": "BLOCKED"
+}

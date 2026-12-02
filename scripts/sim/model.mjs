@@ -11,6 +11,18 @@ const doc=x=>['192.0.2.0/24','198.51.100.0/24','203.0.113.0/24'].some(p=>prefixM
 const vlan=x=>Number.isInteger(x)&&x>=1&&x<=4094;
 export const supportedVersion=x=>/^v(?:0[1-9]|1[0-6]|2[1-9]|3[0-2])$/.test(x||'');
 const multicast=m=>(parseInt(m.slice(0,2),16)&1)!==0;
+// Wire receipt is represented by events; IP delivery requires a matching destination.
+// Tier A multicast uses configured L2 membership, not IGMP or full IP group state.
+const ipBroadcast=(dst,p)=>{
+ if(dst==='255.255.255.255')return true;
+ if(p.prefix>30||!prefixMatch(dst,p.ip+'/'+p.prefix))return false;
+ const hosts=2**(32-p.prefix)-1;
+ return (numberIP(dst)&hosts)===hosts;
+};
+const ipv4MulticastMac=dst=>{
+ const n=numberIP(dst);if(n<0xe0000000||n>0xefffffff)return null;
+ return '01:00:5e:'+[(n>>>16)&127,(n>>>8)&255,n&255].map(v=>v.toString(16).padStart(2,'0')).join(':');
+};
 export function simulate(topology,scenario){
  if(!Array.isArray(topology.devices)||!topology.devices.length||!Array.isArray(topology.links))throw Error('Missing inventory');
  const devices=new Map(),ports=new Map(),addresses=new Map(),links=new Map(),attached=new Map();
@@ -83,7 +95,11 @@ export function simulate(topology,scenario){
    if(endpoint&&endpoint.ip===frame.dstIP&&(frame.dstMAC==='ff:ff:ff:ff:ff:ff'||frame.dstMAC===endpoint.mac.toLowerCase()))deliveries.push({hops,fields:nextFields});else drop('ARP_NOT_TARGET',hops);return;
   }
   if(d.kind==='host'){
-   if(frame.dstMAC===target.mac.toLowerCase()&&frame.dstIP===target.ip||frame.dstMAC==='ff:ff:ff:ff:ff:ff'||(target.multicastMACs||[]).map(x=>x.toLowerCase()).includes(frame.dstMAC))deliveries.push({hops,fields:nextFields});
+   const isOwn=frame.dstMAC===target.mac.toLowerCase()&&frame.dstIP===target.ip;
+   const isBroadcast=frame.dstMAC==='ff:ff:ff:ff:ff:ff'&&ipBroadcast(frame.dstIP,target);
+   const groupMAC=ipv4MulticastMac(frame.dstIP);
+   const isMulticast=groupMAC===frame.dstMAC&&(target.multicastMACs||[]).map(x=>x.toLowerCase()).includes(frame.dstMAC);
+   if(isOwn||isBroadcast||isMulticast)deliveries.push({hops,fields:nextFields});
    else drop('HOST_NOT_DESTINATION',hops);
    return;
   }
