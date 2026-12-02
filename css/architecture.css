@@ -1,0 +1,6 @@
+/* Architecture course styles; scoped to its unique classes. */
+.architecture-flashcard{display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:210px;padding:clamp(16px,4vw,28px);margin:14px 0;border:1px solid #d6deea;border-radius:16px;background:rgba(100,140,200,.07);touch-action:pan-y;overflow-wrap:anywhere}
+.architecture-flashcard h3,.architecture-flashcard p{margin:0}
+.architecture-flashcard>button{align-self:flex-start}
+.architecture-flashcard .choices{display:flex;flex-wrap:wrap;gap:8px}
+.architecture-model{font-weight:700;overflow-wrap:anywhere;padding:12px;border:1px solid #d6deea;border-radius:12px}
