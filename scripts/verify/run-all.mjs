@@ -11,6 +11,7 @@ import {loadBundle} from './topology-bundle.mjs';
 import {repositoryAssets} from './assets.mjs';
 import {validateData} from './data-schema-runtime.mjs';
 import {auditSkills} from './skill-integrity.mjs';
+import {lessonSurfaces,abbreviationInventory,sensitiveInventory} from './content-inventory.mjs';
 import {ids,score,result,optionMetrics,optionProblems,preserveIds} from './policy.mjs';
 
 const root=resolve(new URL('../..',import.meta.url).pathname);
@@ -29,7 +30,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs','scripts/verify/assets.test.mjs','scripts/verify/data-schema.test.mjs','scripts/verify/runtime-contract.test.mjs','scripts/verify/skill-integrity.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs','scripts/verify/assets.test.mjs','scripts/verify/data-schema.test.mjs','scripts/verify/runtime-contract.test.mjs','scripts/verify/skill-integrity.test.mjs','scripts/verify/content-inventory.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -111,13 +112,16 @@ const refsSource=read('js/concept-mastery.js');
 let assets=null;try{assets=repositoryAssets(root,base.base);}catch{}
 const runtimeInventory=C.overviewItems('network').flatMap(item=>item.questions.map(q=>({id:q.id,lessonId:item.id,answer:q.quiz?.answer,selfCheck:q.quiz?.self===true})));
 const topologyChecks=loadBundle(root,'v01',runtimeInventory);
-const units=[];
+const units=[],contentInventory=[];
+const actualGlossary=C.words('network');
 for(const item of C.overviewItems('network')){
   const [id,slot]=item.id.split('/');
   const checks=Object.fromEntries([...ids,'SKILLS'].map(k=>[k,pending('No complete independent verification implemented for this check')]));
   const lesson=Q.lesson(id,slot,W.lessons,D);
   const qs=item.questions.filter(q=>Array.isArray(q.quiz?.choices)).map(q=>({id:q.id,...q.quiz}));
   const raw=lesson?.questions||[];
+  const surfaces=lessonSurfaces(w,item,lesson),abbreviations=abbreviationInventory(surfaces,actualGlossary),sensitive=sensitiveInventory(surfaces,contracts.C12);
+  contentInventory.push({id:item.id,fields:surfaces.length,abbreviations,sensitive});
   const integrity=raw.length>0&&raw.every(q=>Array.isArray(q)&&q.length===6&&typeof q[0]==='string'&&typeof q[1]==='string'&&typeof q[2]==='string'&&Array.isArray(q[3])&&q[3].every(s=>typeof s==='string'&&s.trim())&&Number.isInteger(q[4])&&q[4]>=0&&q[4]<q[3].length&&typeof q[5]==='string'&&q[5].trim());
   checks.C01=problems.length||!integrity?fail(JSON.stringify([...problems,...(!integrity?['Invalid question row']:[])])):pass('All seven registered data modules passed deep schema and semantic cross-reference checks; required question rows valid');
   checks.C02=drift.length?fail(drift.join('; ')):runtime?.payloads?.length===12?runtime.payloads.every(x=>x.pass)&&runs.study.status==='PASS'&&runs.notion.status==='PASS'&&runs.mobile.status==='PASS'?pending('Frozen IDs and URL/static names retained; all 12 frontend payloads, shared storage reload, legacy study/mobile and mocked worker regressions passed; other storage writers and exhaustive dynamic IDs still require independent review'):fail('Runtime storage/payload regression or frontend contract failed'):pending('Frontend payload coverage unavailable');
@@ -133,7 +137,7 @@ for(const item of C.overviewItems('network')){
   const prose=session?[session.title,session.objective,...session.notes.flat(),...session.example,...session.drills.flat()].join('\n'):W.lessons.find(x=>x[0]===id)?.slice(3,7).flat().join('\n')||'';
   const glossary=[...Object.keys(W.terms),...Object.keys(D.terms)].map(term=>({term}));
   const glossaryFindings=structural.C08({prose,used,glossary});
-  checks.C08=glossaryFindings.length?fail(JSON.stringify(glossaryFindings)):pending('Declared vocabulary screen passed; undeclared abbreviations and complete first-use inventory not verified');
+  checks.C08=glossaryFindings.length?fail(JSON.stringify(glossaryFindings)):pending('Declared vocabulary checked; extracted '+abbreviations.length+' abbreviation candidates across '+surfaces.length+' fields; review candidate meanings and first-use order, including undeclared terms');
   const concept=w.academyIntoWeek01[item.id]||{};
   const c01=session?contracts.C01({records:[session],schema:{title:'string',objective:'string',vocabulary:'array',notes:'array',example:'array',drills:'array',quiz:'array'}}):[];
   if(c01.length)checks.C01=fail(JSON.stringify(c01));
@@ -143,7 +147,7 @@ for(const item of C.overviewItems('network')){
   checks.C10=c10.length?fail(JSON.stringify(c10)+'; STRUCTURE ONLY, technical truth separate'):pending('Structure screen only; complete command inventory and Cisco truth review pending');
   checks.C11=existsSync('claims.json')?pending('STRUCTURE ONLY; complete claim extraction and independent technical truth verification not implemented'):fail('CLAIM_SOURCE_MISSING: claims.json missing; STRUCTURE ONLY');
   const c12=contracts.C12({prose:[prose,concept.definition,concept.example,...raw.flat(2)].filter(x=>typeof x==='string').join('\n')});
-  checks.C12=c12.length?fail(JSON.stringify(c12)):pending('Heuristic IPv4/institution/credential screen passed; exhaustive sensitive content review pending');
+  checks.C12=c12.length||sensitive.length?fail(JSON.stringify([...c12,...sensitive])):pending('Heuristic sensitive screen across '+surfaces.length+' lesson fields passed; independent review of non-patterned sensitive material, shared visuals and other surfaces pending');
   const a=generate(),b=generate(),lab=readFileSync('labs/week-01-ping.pcap');
   const pcapFindings=[...checkPcap(a,b,spec),...checkPcap(lab,lab,spec)];
   if(!a.equals(lab))pcapFindings.push('PCAP_GENERATOR_MISMATCH');
@@ -166,7 +170,7 @@ const weekChecks=Object.fromEntries([...ids,'SKILLS'].map(k=>{
   return [k,result(children.some(x=>x.status==='FAIL')?'FAIL':children.every(x=>x.status==='PASS')?'PASS':'NOT RUN','See session checks; all sessions must pass')];
 }));
 const browserEvidence=runtime?{status:runtime.status,urls:runtime.urls.map(x=>({id:x.id,pass:x.pass})),references:runtime.references.map(x=>({id:x.id,pass:x.pass})),payloads:runtime.payloads??[],links:runtime.links.map(x=>({label:x.label,path:x.path,valid:x.valid})),visualizations:runtime.visualizations.map(x=>({session:x.session,themePass:x.themePass,printPass:x.printPass,pngFallbackPass:x.pngFallbackPass,pngExport:x.pngExport}))}:null;
-const report={skillIntegrity,browserEvidence,externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:i+2>=17&&i+2<=20?'out of scope':'not started'}))};
+const report={skillIntegrity,contentInventory,browserEvidence,externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:i+2>=17&&i+2<=20?'out of scope':'not started'}))};
 writeFileSync('reports/score.json',JSON.stringify(report,null,2)+'\n');
 const md=['# Strict grading report','','Phase 1 development only. Harness not approved. Existing content is pending reauthoring.','','| Unit | Score | Hard gates not passed |','|---|---:|---|',...units.map(u=>'| '+u.id+' | '+u.score+' | '+u.hardFailures.join(', ')+' |'),'| Week 01 | '+report.week.score+' | '+report.week.hardFailures.join(', ')+' |','','## Actual subprocess results',...Object.entries(runs).map(([k,v])=>'- '+k+': '+v.status+' (exit '+v.exitCode+')'),'','## Session check evidence',...units.flatMap(u=>['','### '+u.id,...Object.entries(u.checks).map(([k,v])=>'- '+k+' '+v.status+': '+v.evidence),'Category scores: '+JSON.stringify(u.categories)]),'','Weeks 02–16 and 21–32: not started. Weeks 17–20: out of scope.',''];
 writeFileSync('reports/score.md',md.join('\n'));
