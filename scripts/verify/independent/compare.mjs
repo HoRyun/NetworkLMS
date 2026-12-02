@@ -5,6 +5,7 @@ import * as S from '../check-structure.mjs';
 import {C02} from '../check-contract.mjs';
 import {generate,spec,checkPcap} from '../pcap.mjs';
 import {checkGrader} from '../grader.mjs';
+import {fixtureComparisons} from './topology-reference.mjs';
 const read=p=>readFileSync(p,'utf8'), json=p=>JSON.parse(read(p)), results=[];
 const norm=x=>[...new Set(x.map(y=>typeof y==='string'?y:y.code))].sort();
 function compare(id,name,input,primary){
@@ -82,6 +83,7 @@ for(const item of C.overviewItems('network')){
 }
 pcap('Week01/generated',generate(),generate());
 pcap('Week01/lab',readFileSync('labs/week-01-ping.pcap'),generate());
+results.push(...fixtureComparisons());
 const report={total:results.length,agreements:results.filter(x=>x.agree).length,disagreements:results.filter(x=>!x.agree),results,limit:'Independent implementation of structural specification; normalized input extraction and observed grade service shared. Not a fresh verifier session.'};
 writeFileSync('reports/phase1-differential.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({total:report.total,agreements:report.agreements,disagreements:report.disagreements}));

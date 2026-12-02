@@ -22,7 +22,7 @@
     "scripts/sim/tier-a.mjs": "b099c3d107a21b07f920e8a57a9dde77b1a92e01",
     "scripts/sim/tier-a.test.mjs": "1a59a771612e8ad303831b6f5b031c67f067b46b",
     "scripts/sim/topology.schema.json": "3cbc35cb00cb9f4df50a99daa5c23386a6ff4a9b",
-    "scripts/verify/SPEC.md": "c5871693a91620b3af061e2fca21c04d46462698",
+    "scripts/verify/SPEC.md": "5251953e1b9135c68fd88e0f1eb4da16c2267056",
     "scripts/verify/TOPOLOGY-DESIGN.md": "735a140a337e6361479a03f07269d9081757e0f9",
     "scripts/verify/assets.mjs": "9f49f873396ac73f25e2664e422d258eeb9cce5a",
     "scripts/verify/assets.test.mjs": "c9d55c2da79ec2e81a06cc327527376983cd63ef",
@@ -150,7 +150,9 @@
     "scripts/verify/fixtures/C23/pass/valid.json": "5dcba11dbb8cc4c9feef011515ebffb0d8ab2cc5",
     "scripts/verify/grader.mjs": "96a5b6ebd98d72cf5fe0458b320226c842d83406",
     "scripts/verify/grader.test.mjs": "eb3c8af172982655f83a59859b88893e1812b9b3",
-    "scripts/verify/independent/compare.mjs": "d0db9ee17f4fd5d9f46923f0b4475aebd9b24ffe",
+    "scripts/verify/independent/compare.mjs": "daa51bfc50785bbc314aea2e46e31c4372e3bba0",
+    "scripts/verify/independent/topology-reference.mjs": "a1c1a89dfac44edd7493b3caf2d4d4acfb073478",
+    "scripts/verify/independent/topology-reference.py": "ef10cc31870ea770617389c5f059493c42931bb1",
     "scripts/verify/independent/verify.py": "00f9d232fc7731c2c370b59bb6c8123703f6496b",
     "scripts/verify/links.mjs": "a455862b5b1986f06b86532fd9a535ebb508e808",
     "scripts/verify/manifest.mjs": "f6b3788c27b0bbe71c3178f4a0f15d26985ac9c9",
@@ -168,8 +170,8 @@
     "scripts/verify/skill-integrity.mjs": "b7ad228a387847b2920d7bedb86b994cad2806af",
     "scripts/verify/skill-integrity.test.mjs": "566daf4d0272cc7f6910ce466ef90ece1e05dde5",
     "scripts/verify/structure.test.mjs": "b19fdb1ff65395bae86af30152e796d70c4285b2",
-    "scripts/verify/topology-bundle.mjs": "114578d0d590935590d22be1973580ab2b6e12fa",
-    "scripts/verify/topology-bundle.test.mjs": "1daa21214ab935eab83c067adaac354a8b922554",
+    "scripts/verify/topology-bundle.mjs": "9d6d82bc353c3f497aa354ed58cf2dffd8f75368",
+    "scripts/verify/topology-bundle.test.mjs": "7fddd571255a021d5b51f3d82c71597b1f1c556f",
     "scripts/verify/topology.test.mjs": "90028d910e730c71c472257201682656829f4327"
   }
 }

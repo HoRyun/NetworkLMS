@@ -30,3 +30,11 @@ test('every normal delivered scenario requires its own mutation set',()=>{
  const b=good();b.scenarios.push({...b.scenarios[0],id:'untested'});
  const out=checkBundle(t,null,b,inv);assert.equal(out.C20.status,'FAIL');assert(out.C20.evidence.includes('SIM_MUTATION_SCENARIO_COVERAGE'));
 });
+
+import {compareReference} from './independent/topology-reference.mjs';
+test('separate reference detects a copied wrong path or TTL even if the primary says delivered',()=>{
+ const a=JSON.parse(JSON.stringify(x.output));a.deliveries[0].fields.at(-1).ttl++;
+ const good=compareReference([{id:'good',topology:t,scenario}]);assert.equal(good[0].status,'PASS',JSON.stringify(good));
+ const bad=compareReference([{id:'wrong',topology:t,scenario,actual:a}]);assert.equal(bad[0].status,'FAIL');assert.equal(bad[0].reason,'TOPOLOGY_REFERENCE_MISMATCH');
+ const pending=compareReference([{id:'aging',topology:t,scenario:{...scenario,macElapsedSeconds:1}}]);assert.equal(pending[0].status,'NOT RUN');
+});
