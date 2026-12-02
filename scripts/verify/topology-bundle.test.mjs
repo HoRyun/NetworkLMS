@@ -18,7 +18,8 @@ test('missing topology not run, incomplete pair fails and exam version rejected'
  const root=mkdtempSync(join(tmpdir(),'topology-adapter-'));try{
  assert.equal(loadBundle(root,'v01',inv).C18.status,'NOT RUN');assert.equal(loadBundle(root,'v17',inv).C18.status,'FAIL');
  mkdirSync(join(root,'data/topology'),{recursive:true});writeFileSync(join(root,'data/topology/v01.json'),JSON.stringify(t));assert.equal(loadBundle(root,'v01',inv).C18.status,'FAIL');
- writeFileSync(join(root,'data/topology/v01.artifacts.json'),JSON.stringify(good()));assert.equal(loadBundle(root,'v01',inv).C18.status,'NOT RUN');
+ const b=good();writeFileSync(join(root,'data/topology/v01.artifacts.json'),JSON.stringify(b));assert.equal(loadBundle(root,'v01',inv).C18.status,'FAIL');
+ writeFileSync(join(root,'claims.json'),JSON.stringify({claims:b.claims}));writeFileSync(join(root,'data/topology/decisions.json'),JSON.stringify({decisions:[{id:'fixture',context:'fixture',decision:'fixture',alternatives:['fixture'],tradeOffs:'fixture'}]}));writeFileSync(join(root,'data/topology/spof.json'),JSON.stringify({versions:{v01:b.spof}}));assert.equal(loadBundle(root,'v01',inv).C18.status,'NOT RUN');
  }finally{rmSync(root,{recursive:true,force:true});}
 });
 test('SPOF and claims are fail closed',()=>{

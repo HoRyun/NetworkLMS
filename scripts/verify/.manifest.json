@@ -22,6 +22,8 @@
     "scripts/sim/tier-a.mjs": "b099c3d107a21b07f920e8a57a9dde77b1a92e01",
     "scripts/sim/tier-a.test.mjs": "1a59a771612e8ad303831b6f5b031c67f067b46b",
     "scripts/sim/topology.schema.json": "43ed16f09f0e38e71a1d2387a8534ed1d89e3af9",
+    "scripts/verify/assets.mjs": "9f49f873396ac73f25e2664e422d258eeb9cce5a",
+    "scripts/verify/assets.test.mjs": "c9d55c2da79ec2e81a06cc327527376983cd63ef",
     "scripts/verify/browser-inspect.mjs": "08c3bbc285ec2ff6c117c916d76c6fc6fb8db4fe",
     "scripts/verify/browser.mjs": "e287eaed4dc806548b8279a92660cd2c6020a3ab",
     "scripts/verify/check-contract.mjs": "57c2851009061b0ee8d917a6a8865eadb14bf91d",
@@ -149,14 +151,14 @@
     "scripts/verify/pcap.test.mjs": "f94d3439be45d707a10e4cda6dfd097ad4f730e3",
     "scripts/verify/policy.mjs": "2bc101c5ef65ba5a8d7af7f9cba76f5a4f33dc63",
     "scripts/verify/policy.test.mjs": "d1c210fefeae17df86b52c542bec0690f0e72ee3",
-    "scripts/verify/run-all.mjs": "cd22e827642fc7fdfd9301f736ce1a82357a95be",
-    "scripts/verify/runtime-browser.mjs": "7c31dda13589ee6833ad31798523ef167ada0e32",
+    "scripts/verify/run-all.mjs": "777eda647f886cc82c9e2341b513e59c7d790564",
+    "scripts/verify/runtime-browser.mjs": "aa211958cd24c94e378ff1c2575d5a148587fbac",
     "scripts/verify/scope.mjs": "2aa7f515c96a31681e7fa5de89fc9980a29acfb6",
     "scripts/verify/SPEC.md": "2983747e23992c4f3cd9210c8f87ccdc2bbfdbfa",
     "scripts/verify/structure.test.mjs": "b19fdb1ff65395bae86af30152e796d70c4285b2",
-    "scripts/verify/topology-bundle.mjs": "e0f3855b33714c478f09d205c978069c87a36f19",
-    "scripts/verify/topology-bundle.test.mjs": "f20f00a3d5c62306c83e9bea8676d34482156e31",
-    "scripts/verify/TOPOLOGY-DESIGN.md": "36ba851c2763011d3a2a738eff8c5541b6c6ca48",
+    "scripts/verify/topology-bundle.mjs": "50f50f923a1c77e8db4af5393b770bb12b43d11d",
+    "scripts/verify/topology-bundle.test.mjs": "7533e3db8d8d1cfcf8e1376d9dba1d6f3c9764d6",
+    "scripts/verify/TOPOLOGY-DESIGN.md": "0fdad63f51a8c2908eb8361dfeb87a3322974d59",
     "scripts/verify/topology.test.mjs": "1f949a0715c209212ff926aabde270ffbeadb6d3"
   }
 }

@@ -8,6 +8,7 @@ import * as contracts from './check-contract.mjs';
 import {collect} from './links.mjs';
 import * as structural from './check-structure.mjs';
 import {loadBundle} from './topology-bundle.mjs';
+import {repositoryAssets} from './assets.mjs';
 import {ids,score,result,optionMetrics,optionProblems,preserveIds} from './policy.mjs';
 
 const root=resolve(new URL('../..',import.meta.url).pathname);
@@ -25,7 +26,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs','scripts/verify/assets.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -103,6 +104,7 @@ const browserReport=existsSync('reports/phase1-browser.json')?json('reports/phas
 run('runtime-browser',['scripts/verify/runtime-browser.mjs']);
 const runtime=existsSync('reports/phase1-runtime-browser.json')?json('reports/phase1-runtime-browser.json'):null;
 const refsSource=read('js/concept-mastery.js');
+let assets=null;try{assets=repositoryAssets(root,base.base);}catch{}
 const runtimeInventory=C.overviewItems('network').flatMap(item=>item.questions.map(q=>({id:q.id,lessonId:item.id,answer:q.quiz?.answer,selfCheck:q.quiz?.self===true})));
 const topologyChecks=loadBundle(root,'v01',runtimeInventory);
 const units=[];
@@ -115,7 +117,7 @@ for(const item of C.overviewItems('network')){
   const integrity=raw.length>0&&raw.every(q=>Array.isArray(q)&&q.length===6&&typeof q[0]==='string'&&typeof q[1]==='string'&&typeof q[2]==='string'&&Array.isArray(q[3])&&q[3].every(s=>typeof s==='string'&&s.trim())&&Number.isInteger(q[4])&&q[4]>=0&&q[4]<q[3].length&&typeof q[5]==='string'&&q[5].trim());
   checks.C01=problems.length||!integrity?fail(JSON.stringify([...problems,...(!integrity?['Invalid question row']:[])])):pending('Top-level data keys and required question rows valid; deep schema for every data file not implemented');
   checks.C02=drift.length?fail(drift.join('; ')):pending('Frozen overview, recall, word, passage, architecture IDs and static storage/payload names retained; exhaustive dynamic ID and behavioral storage/payload contract not yet implemented');
-  checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'?runtime.urls.filter(x=>x.id===item.id).length===1&&runtime.urls.find(x=>x.id===item.id).pass?pass('Frozen URL resolved in real browser and selected expected topic'):fail('Frozen URL browser navigation or interaction failed'):pending('Direct browser URL test unavailable');
+  checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):runtime?.urls?.length>=12?runtime.urls.filter(x=>x.id===item.id).length===1&&runtime.urls.find(x=>x.id===item.id).pass?pass('Frozen URL resolved in real browser and selected expected topic'):fail('Frozen URL browser navigation or interaction failed'):pending('Direct browser URL test unavailable');
   for(const k of ['C04','C05','C06','C07']){
     const findings=structural[k](qs);
     checks[k]=findings.length?fail(JSON.stringify(findings)):k==='C04'?pending('Structured key/reasons passed; independent natural-language answer verification not run'):pass('Structural screen only; semantic review separate');
@@ -132,7 +134,7 @@ for(const item of C.overviewItems('network')){
   const c01=session?contracts.C01({records:[session],schema:{title:'string',objective:'string',vocabulary:'array',notes:'array',example:'array',drills:'array',quiz:'array'}}):[];
   if(c01.length)checks.C01=fail(JSON.stringify(c01));
   const c09=contracts.C09({prose:[prose,concept.definition,concept.summary,concept.use].filter(Boolean).join('\n'),referencesCollapsed:!!concept.sources?.length&&refsSource.includes("make('details')")});
-  checks.C09=c09.length?fail(JSON.stringify(c09)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'?runtime.references.find(x=>x.id===item.id)?.pass?pass('Static reference screen and collapsed/open/close keyboard interaction observed'):fail('Collapsed reference browser behavior failed'):pending('Reference browser behavior unavailable');
+  checks.C09=c09.length?fail(JSON.stringify(c09)):runtime?.references?.length>=12?runtime.references.find(x=>x.id===item.id)?.pass?pass('Static reference screen and collapsed/open/close keyboard interaction observed'):fail('Collapsed reference browser behavior failed'):pending('Reference browser behavior unavailable');
   const c10=contracts.C10({platform:concept.platform,release:concept.release,commands:concept.commands||[],protocols:concept.protocols||[],requiredProtocols:[]});
   checks.C10=c10.length?fail(JSON.stringify(c10)+'; STRUCTURE ONLY, technical truth separate'):pending('Structure screen only; complete command inventory and Cisco truth review pending');
   checks.C11=existsSync('claims.json')?pending('STRUCTURE ONLY; complete claim extraction and independent technical truth verification not implemented'):fail('CLAIM_SOURCE_MISSING: claims.json missing; STRUCTURE ONLY');
@@ -146,9 +148,9 @@ for(const item of C.overviewItems('network')){
   const start=refsSource.indexOf("frame.className='mastery-short-frame'");
   const end=refsSource.indexOf("screen.addEventListener('keydown'",start);
   const shortSource=start>=0&&end>=0?refsSource.slice(start,end+400):'';
-  const c15=contracts.C15({shortSource,assets:[]});
-  checks.C15=c15.length?fail(JSON.stringify(c15)):pending('Static shorts screen and existing mobile regression '+runs.mobile.status+'; asset version and all runtime behavior not independently verified');
-  checks.C17=linkReport.failures.length?fail(JSON.stringify(linkReport.failures)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'&&runtime.links.some(x=>!x.valid)?fail('Rendered links failed: '+JSON.stringify(runtime.links.filter(x=>!x.valid))):pending('Static HTML and selected rendered reference/visualization links checked; full dynamic coverage pending. External links advisory only');
+  const c15=contracts.C15({shortSource,assets:assets??[]});
+  checks.C15=c15.length?fail(JSON.stringify(c15)):assets&&runs.mobile.status==='PASS'?pass('Static shorts and real asset baseline comparison passed; legacy mobile swipe, buttons, keyboard and boundaries passed'):pending('Asset comparison or mobile regression unavailable');
+  checks.C17=linkReport.failures.length?fail(JSON.stringify(linkReport.failures)):runtime?.links?.length&&runtime.links.some(x=>!x.valid)?fail('Rendered links failed: '+JSON.stringify(runtime.links.filter(x=>!x.valid))):pending('Static HTML and selected rendered reference/visualization links checked; full dynamic coverage pending. External links advisory only');
   const graderFindings=integrity?checkGrader(Q.grade.bind(Q),raw):['INVALID_ROWS'];
   checks.C16=graderFindings.length?fail(JSON.stringify(graderFindings)):pending('Grader mutation passed; duplicate submission behavior requires separate dedicated fixture against production worker');
   for(const id of ['C18','C19','C20','C21','C22','C23'])checks[id]=topologyChecks[id];

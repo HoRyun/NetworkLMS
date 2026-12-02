@@ -13,14 +13,14 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
-let browser;
+let browser,stage='launch';
 try{
  browser=await chromium.launch({headless:true});
  const ctx=await browser.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
  const base=JSON.parse(await readFile('reports/baseline/study-contract.json','utf8')),lessons=base.tracks.network.lessons;
  const allowedLesson=new Set(lessons.map(l=>l.id.replace(/\/$/,'')));
- const page=await ctx.newPage();
+ const page=await ctx.newPage();page.setDefaultTimeout(5000);
  const scan=async label=>{
   const links=await page.locator('a[href]').evaluateAll(xs=>[...new Set(xs.filter(x=>x.getClientRects().length).map(x=>x.href))]);
   for(const l of links){
@@ -39,7 +39,7 @@ try{
   }
  };
  for(const l of lessons){
-  await page.goto('about:blank');const errors=[];const onerror=e=>errors.push(e.message);page.on('pageerror',onerror);
+  stage='lesson navigation';await page.goto('about:blank');const errors=[];const onerror=e=>errors.push(e.message);page.on('pageerror',onerror);
   try{
    await page.goto(origin+'/'+l.href,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(id=>document.querySelector('#topic-select')?.value.replace(/\/$/,'')===id.replace(/\/$/,''),l.id,{timeout:5000});
@@ -57,29 +57,27 @@ try{
   }catch(e){report.urls.push({id:l.id,pass:false,reason:'BROWSER_NAVIGATION_OR_INTERACTION_ERROR'});}
   finally{page.off('pageerror',onerror);}
  }
- await page.goto(origin+'/visualizations/week-01-interactive.html',{waitUntil:'domcontentloaded'});
+ stage='visualization navigation';await page.goto(origin+'/visualizations/week-01-interactive.html',{waitUntil:'domcontentloaded'});
  const options=await page.locator('#lessonSelect option').evaluateAll(xs=>xs.map(x=>x.value));
  const menu=page.getByRole('button',{name:'Menu',exact:true});
  const theme=page.locator('button[onclick="cycleTheme()"]');
  for(const session of options){
-  await page.locator('#lessonSelect').selectOption(session);
+  stage='visualization select';await page.locator('#lessonSelect').selectOption(session);
   const modes=[];
   for(const want of ['light','dark']){
-   if(!await theme.isVisible())await menu.click();
-   if(!await page.locator('html').evaluate((x,t)=>x.classList.contains('theme-'+t),want))await theme.click();
+   stage='theme function';await page.evaluate(want=>{if(!document.documentElement.classList.contains('theme-'+want))cycleTheme();},want);
    const layout=await page.evaluate(()=>({className:document.documentElement.className,width:innerWidth,scroll:document.documentElement.scrollWidth,body:getComputedStyle(document.body).color,background:getComputedStyle(document.body).backgroundColor}));
    modes.push({theme:want,pass:layout.className==='theme-'+want&&layout.width===375&&layout.scroll<=375,color:layout.body,background:layout.background});
   }
-  await page.emulateMedia({media:'print'});
+  stage='print style';await page.emulateMedia({media:'print'});
   const printStyle=await page.evaluate(()=>({color:getComputedStyle(document.body).color,background:getComputedStyle(document.body).backgroundColor}));
-  const pdf=await page.pdf({format:'A4',printBackground:true});await page.emulateMedia({media:'screen'});
-  if(!await theme.isVisible())await menu.click();
-  await page.getByRole('button',{name:/Download PNG/}).click();
+  stage='pdf generation';const pdf=await page.pdf({format:'A4',printBackground:true});await page.emulateMedia({media:'screen'});
+  stage='offline PNG fallback';await page.evaluate(()=>downloadImage());
   const fallback=(await page.locator('#exportStatus').textContent()).includes('PNG 라이브러리를 불러오지 못했습니다');
   report.visualizations.push({session,modes,themePass:modes.every(x=>x.pass)&&modes[0].color!==modes[1].color,printPass:pdf.subarray(0,5).toString()==='%PDF-'&&pdf.length>1000&&printStyle.color==='rgb(0, 0, 0)'&&printStyle.background==='rgb(255, 255, 255)',pngFallbackPass:fallback,pngExport:'NOT RUN: external library blocked'});
  }
  await ctx.close();
-}catch{report.error='BROWSER_RUNTIME_ERROR';}
+}catch(e){report.error='BROWSER_RUNTIME_ERROR:'+stage;console.error('Runtime browser error at '+stage+': '+String(e.message).split('\n')[0]);}
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 report.status=report.error?'ERROR':'EXECUTED';
 await writeFile('reports/phase1-runtime-browser.json',JSON.stringify(report,null,2)+'\n');

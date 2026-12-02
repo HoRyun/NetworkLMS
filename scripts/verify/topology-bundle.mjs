@@ -68,7 +68,10 @@ export function loadBundle(root,version,inventory){
  try{
   const topology=JSON.parse(readFileSync(path,'utf8')),bundle=JSON.parse(readFileSync(artifact,'utf8'));
   if(topology.version!==version)return invalid('Topology file version mismatch');
+  if(topology.previous!==null&&!supportedVersion(topology.previous))return invalid('Invalid predecessor version');
   const previous=topology.previous?JSON.parse(readFileSync(resolve(dir,topology.previous+'.json'),'utf8')):null;
+  const claims=JSON.parse(readFileSync(resolve(root,'claims.json'),'utf8')),decisions=JSON.parse(readFileSync(resolve(dir,'decisions.json'),'utf8')),spof=JSON.parse(readFileSync(resolve(dir,'spof.json'),'utf8'));
+  if(!Array.isArray(claims.claims)||!Array.isArray(decisions.decisions)||!same(claims.claims,bundle.claims)||!same(spof.versions?.[version],bundle.spof)||topology.decisionIds.some(id=>!decisions.decisions.some(d=>d.id===id&&d.context&&d.decision&&Array.isArray(d.alternatives)&&d.alternatives.length&&d.tradeOffs)))return invalid('Canonical claims, decisions or SPOF inventory mismatch');
   return checkBundle(topology,previous,bundle,inventory);
  }catch{return invalid('Topology bundle loading or validation failed');}
 }
