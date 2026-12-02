@@ -1,0 +1,160 @@
+{
+  "base": "21415fc27ccc0cc585acddaf6e920bc90d34f87b",
+  "storage": [
+    "networklms-study-v1",
+    "academy-review-links",
+    "academy-chatgpt-project-url",
+    "academy-practice-v1-",
+    "academy-architecture-v1",
+    "academy-architecture-migrated-v2",
+    "viz-theme"
+  ],
+  "storageComposite": "scope+'::'+id",
+  "notionRequest": [
+    "id",
+    "slot",
+    "date",
+    "selections",
+    "actualMinutes",
+    "understandingLevel",
+    "note"
+  ],
+  "notionProperties": [
+    "Session ID",
+    "Date",
+    "Week",
+    "Topic",
+    "Session",
+    "Planned Minutes",
+    "Quiz Score",
+    "Weak Points",
+    "Lesson URL",
+    "Actual Minutes",
+    "Understanding Level",
+    "Questions",
+    "Status"
+  ],
+  "architecture": [
+    {
+      "id": "01",
+      "questions": [
+        "01-0",
+        "01-1",
+        "01-2"
+      ]
+    },
+    {
+      "id": "02",
+      "questions": [
+        "02-0",
+        "02-1",
+        "02-2"
+      ]
+    },
+    {
+      "id": "03",
+      "questions": [
+        "03-0",
+        "03-1",
+        "03-2"
+      ]
+    },
+    {
+      "id": "04",
+      "questions": [
+        "04-0",
+        "04-1",
+        "04-2"
+      ]
+    },
+    {
+      "id": "05",
+      "questions": [
+        "05-0",
+        "05-1",
+        "05-2"
+      ]
+    },
+    {
+      "id": "06",
+      "questions": [
+        "06-0",
+        "06-1",
+        "06-2"
+      ]
+    },
+    {
+      "id": "07",
+      "questions": [
+        "07-0",
+        "07-1",
+        "07-2"
+      ]
+    },
+    {
+      "id": "08",
+      "questions": [
+        "08-0",
+        "08-1",
+        "08-2"
+      ]
+    },
+    {
+      "id": "09",
+      "questions": [
+        "09-0",
+        "09-1",
+        "09-2"
+      ]
+    }
+  ],
+  "architectureWords": [
+    "word:nas",
+    "word:dc",
+    "word:l3",
+    "word:fw",
+    "word:lacp",
+    "word:lag",
+    "word:po",
+    "word:mlag",
+    "word:vpc",
+    "word:vlan",
+    "word:mtu",
+    "word:mac",
+    "word:crc",
+    "word:vrrp",
+    "word:vrid",
+    "word:vip",
+    "word:mvrrp",
+    "word:ecmp",
+    "word:rib",
+    "word:fib",
+    "word:ospf",
+    "word:igp",
+    "word:lsa",
+    "word:lsdb",
+    "word:spf",
+    "word:abr",
+    "word:asbr",
+    "word:dr",
+    "word:bdr",
+    "word:ha",
+    "word:arp",
+    "word:nat",
+    "word:tcp",
+    "word:ttl",
+    "word:smb",
+    "word:nfs",
+    "word:icmp",
+    "word:sla",
+    "word:rto",
+    "word:rpo",
+    "word:failover",
+    "word:failback",
+    "word:preemption",
+    "word:heartbeat",
+    "word:convergence",
+    "word:hash",
+    "word:patch panel"
+  ]
+}
