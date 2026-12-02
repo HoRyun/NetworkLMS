@@ -9,6 +9,7 @@ import {collect} from './links.mjs';
 import * as structural from './check-structure.mjs';
 import {loadBundle} from './topology-bundle.mjs';
 import {repositoryAssets} from './assets.mjs';
+import {validateData} from './data-schema-runtime.mjs';
 import {ids,score,result,optionMetrics,optionProblems,preserveIds} from './policy.mjs';
 
 const root=resolve(new URL('../..',import.meta.url).pathname);
@@ -26,7 +27,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs','scripts/verify/assets.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs','scripts/verify/contract.test.mjs','scripts/verify/pcap.test.mjs','scripts/verify/grader.test.mjs','scripts/verify/topology.test.mjs','scripts/sim/model.test.mjs','scripts/sim/tier-a.test.mjs','scripts/sim/pcap.test.mjs','scripts/sim/schema.test.mjs','scripts/sim/artifacts.test.mjs','scripts/verify/topology-bundle.test.mjs','scripts/verify/assets.test.mjs','scripts/verify/data-schema.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -60,6 +61,7 @@ for(const [p,[name,keys]] of Object.entries(expected)){
     else if(keys&&(Object.keys(w[name]).some(k=>!keys.includes(k))||keys.some(k=>!Object.hasOwn(w[name],k))))problems.push(p+': unknown or missing top-level key');
   }catch(e){problems.push(p+': '+e.message);}
 }
+problems.push(...validateData(w));
 for(const p of ['js/network-quiz.js','js/quality.js','js/study-content.js'])runInNewContext(read(p),ctx,{filename:p,timeout:2000});
 const C=w.academyStudyContent, Q=w.academyNetworkQuiz, W=w.academyWeek, D=w.academyCommute;
 const base=json('reports/baseline/study-contract.json'), recall=json('reports/baseline/recall-with-quality.json'), other=json('reports/baseline/other-contract.json');
@@ -115,7 +117,7 @@ for(const item of C.overviewItems('network')){
   const qs=item.questions.filter(q=>Array.isArray(q.quiz?.choices)).map(q=>({id:q.id,...q.quiz}));
   const raw=lesson?.questions||[];
   const integrity=raw.length>0&&raw.every(q=>Array.isArray(q)&&q.length===6&&typeof q[0]==='string'&&typeof q[1]==='string'&&typeof q[2]==='string'&&Array.isArray(q[3])&&q[3].every(s=>typeof s==='string'&&s.trim())&&Number.isInteger(q[4])&&q[4]>=0&&q[4]<q[3].length&&typeof q[5]==='string'&&q[5].trim());
-  checks.C01=problems.length||!integrity?fail(JSON.stringify([...problems,...(!integrity?['Invalid question row']:[])])):pending('Top-level data keys and required question rows valid; deep schema for every data file not implemented');
+  checks.C01=problems.length||!integrity?fail(JSON.stringify([...problems,...(!integrity?['Invalid question row']:[])])):pass('All seven registered data modules passed deep schema and semantic cross-reference checks; required question rows valid');
   checks.C02=drift.length?fail(drift.join('; ')):pending('Frozen overview, recall, word, passage, architecture IDs and static storage/payload names retained; exhaustive dynamic ID and behavioral storage/payload contract not yet implemented');
   checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):runtime?.urls?.length>=12?runtime.urls.filter(x=>x.id===item.id).length===1&&runtime.urls.find(x=>x.id===item.id).pass?pass('Frozen URL resolved in real browser and selected expected topic'):fail('Frozen URL browser navigation or interaction failed'):pending('Direct browser URL test unavailable');
   for(const k of ['C04','C05','C06','C07']){
