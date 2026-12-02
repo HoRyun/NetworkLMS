@@ -4,16 +4,45 @@
   const data = window.academyArchitectureData;
   if (!data) return;
   const {modules,terms,scenarios,refs} = data;
-  const key = 'academy-architecture-v1';
-  const initial = () => ({done:[], ratings:{}, words:[]});
-  let state = initial(), storageOK = true;
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) || 'null');
-    if (saved && Array.isArray(saved.done) && Array.isArray(saved.words) && saved.ratings && typeof saved.ratings === 'object') {
-      state = {done:saved.done.filter(x=>modules.some(m=>m[0]===x)),ratings:saved.ratings,words:saved.words.filter(x=>terms.some(t=>t[0]===x))};
+  const course='architecture:concepts', questionScope=course+':questions', termScope='architecture:words';
+  const study=window.academyStudy;
+  const questionItems=(selected=modules)=>selected.flatMap(m=>m[6].map(([front,back],i)=>({id:m[0]+'-'+i,front,back,category:m[1],quiz:{prompt:front,answer:back,self:true}})));
+  const termItems=terms.map(([front,full,back])=>({id:'word:'+front.toLowerCase(),front,full,back,category:'실무 용어'}));
+  const status=(scope,id)=>study.state(scope,id);
+  // Import legacy progress once; never overwrite newer shared-template ratings.
+  try{
+    if(localStorage.getItem('academy-architecture-migrated-v2')!=='1'){
+      const old=JSON.parse(localStorage.getItem('academy-architecture-v1')||'{}');
+      for(const id of old.done||[])if(modules.some(m=>m[0]===id)&&!status(course,'architecture/'+id))study.mark(course,'architecture/'+id,'known');
+      for(const [id,value] of Object.entries(old.ratings||{}))if(questionItems().some(q=>q.id===id)&&!status(questionScope,id)&&['yes','help','no'].includes(value))study.mark(questionScope,id,value==='yes'?'known':'review');
+      for(const word of old.words||[]){const item=termItems.find(t=>t.front===word);if(item&&!status(termScope,item.id))study.mark(termScope,item.id,'known');}
+      localStorage.setItem('academy-architecture-migrated-v2','1');
     }
-  } catch {storageOK=false;}
-  function save(){try{localStorage.setItem(key, JSON.stringify(state));}catch{storageOK=false;}}
+  }catch{}
+  const known=id=>status(course,'architecture/'+id)==='known';
+  const termGroups=[
+    ['DC','L3','FW','LAG','VLAN','HA','VIP','Patch panel','Convergence'],
+    ['LACP','LAG','Po','MLAG','vPC','VLAN','MTU','MAC','CRC','Hash'],
+    ['VRRP','VRID','VIP','ARP','MAC','Preemption','Failover'],
+    ['ECMP','RIB','FIB','L3','LAG','Po','Hash','Convergence'],
+    ['OSPF','IGP','LSA','LSDB','SPF','ABR','ASBR','DR','BDR','MTU','ECMP','Patch panel'],
+    ['mVRRP','VRRP','VRID','VIP','VLAN','Preemption','Failover'],
+    ['FW','HA','NAT','TCP','Heartbeat','Failover','Failback'],
+    ['NAS','SMB','NFS','ARP','MAC','TTL','FIB','TCP','ICMP','NAT'],
+    ['SLA','RTO','RPO','Convergence','Failover','Failback','HA','CRC']
+  ];
+  // Each model is an independent, synthetic example; no operational topology.
+  const models=[
+    [['물리','A ═ B','Identify physical links.','케이블과 장비를 식별한다.'],['L2','VLAN / LAG','Identify logical links.','논리 링크와 브로드캐스트 범위를 식별한다.'],['L3','Subnet / next hop','Identify the next hop.','서브넷과 다음 홉을 식별한다.'],['서비스','Policy / session','Check the service state.','서비스 상태는 별도로 확인한다.']],
+    [['협상','Actor ↔ Partner','Exchange LACP messages.','양단의 집성 가능 여부와 상태를 교환한다.'],['집성','2 × 10Gbps → Po','Group eligible links.','적격 물리 링크를 논리 인터페이스에 묶는다.'],['전달','Flow → hash → member','Select a member for a flow.','흐름의 해시 결과에 따라 멤버를 선택한다.'],['용량','2 → 1 member','Compare remaining capacity.','최소 멤버 조건을 충족하면 집성을 유지할 수 있지만 용량은 줄어든다.']],
+    [['주소','192.0.2.1 = VIP','Use the virtual gateway.','호스트는 가상 게이트웨이 주소를 사용한다.'],['정상 역할','A: Active / B: Backup','Elect the active router.','그룹마다 활성 라우터를 선출한다.'],['역할 변화','A → B','Keep the virtual IP address.','적격 대기가 역할을 승계해도 호스트의 VIP 설정은 유지된다.'],['확인','VIP ≠ service state','Verify service separately.','게이트웨이 역할과 종단 서비스는 별도로 평가한다.']],
+    [['경로 후보','Cost X=20 / Y=20','Compare route costs.','동등 비용 후보를 비교한다.'],['경로 설치','RIB → FIB','Install eligible next hops.','동등 비용 조건과 장비 정책이 맞는 다음 홉을 설치한다.'],['전달','Flow → X or Y','Select a next hop.','흐름 기반 해시로 다음 홉을 고를 수 있다.'],['링크 선택','Po → member','Select a link member.','선택한 출력이 집성이면 별도의 링크 해시가 동작한다.']],
+    [['이웃 탐색','Hello → Neighbor','Discover OSPF neighbors.','Hello로 이웃을 발견한다.'],['상태 교환','LSA → LSDB','Exchange link-state information.','인접성 조건을 충족한 이웃과 링크 상태 정보를 교환한다.'],['계산','LSDB → SPF','Calculate shortest paths.','링크 비용을 바탕으로 최단 경로를 계산한다.'],['설치','SPF → route → FIB','Install usable routes.','경로 선택 및 전달 정보 설치를 구분한다.']],
+    [['그룹 X','A Active / B Backup','Assign roles to group X.','독립 그룹 X에서 A가 활성 역할을 수행한다.'],['그룹 Y','A Backup / B Active','Assign roles to group Y.','독립 그룹 Y에서 B가 활성 역할을 수행할 수 있다.'],['제품별 연동','Management group → service groups','Check the vendor feature.','대표 그룹 연동 기능은 제품별 의미와 조건이 다르다.']],
+    [['연결','Packet → policy / state','Check policy and state.','상태 기반 방화벽은 정책과 연결 상태를 고려한다.'],['동기화','Active ↔ Standby','Synchronize supported state.','지원되는 설정·세션 상태의 동기화 범위를 확인한다.'],['전환','Role changes','Change the active role.','장비 역할 전환과 네트워크 수렴은 별개다.'],['서비스','New / existing sessions','Verify new and existing sessions.','신규 연결과 기존 연결의 결과를 구분한다.']],
+    [['송신','192.0.2.10 → 198.51.100.20','Select the next hop.','원격 목적지로 보내기 위해 다음 홉 MAC을 확인한다.'],['L2 전달','Destination MAC / VLAN','Forward the frame.','순수 L2 전달에서는 IP TTL을 변경하지 않는다.'],['라우팅','FIB → new L2 frame','Forward the IP packet.','NAT가 없으면 종단 IP를 유지하며 TTL을 감소시킨다.'],['목적 서비스','198.51.100.20','Check the application response.','역방향 경로와 실제 서비스 응답을 별도로 평가한다.']],
+    [['관측','Fact ≠ hypothesis','Record the observed fact.','관측 사실과 추정 원인을 분리한다.'],['분류','Link / route / service','Identify the affected layer.','격리된 가상 사례의 영향을 계층별로 분류한다.'],['판단','Evidence → conclusion','Compare evidence.','서로 독립적인 근거를 비교해 결론을 제한한다.'],['복구 기준','Service / capacity','Verify service and redundancy.','서비스 정상과 이중화 여유를 구분한다.']]
+  ];
   const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
   function link(txt,href){const n=el('a',txt);n.href=href;return n;}
   function button(txt,fn,cls){const n=el('button',txt,cls);n.type='button';n.addEventListener('click',fn);return n;}
@@ -22,16 +51,13 @@
   function list(items){const n=el('ul');n.append(...items.map(t=>el('li',t)));return n;}
   function route(view,unit,mode){return '#view='+view+'&track=architecture'+(unit?'&unit='+unit:'')+(mode?'&mode='+mode:'');}
   const notice=()=>el('p','공개 학습용 독립 가상 예제입니다. 실제 운영망 구성, 장비 위치, 주소, 정책 또는 장애 절차를 재현하지 않습니다. 업무 자료를 이 사이트에 입력하지 마세요.','meta');
-  const ratingLabel={yes:'스스로 맞힘',help:'해설 도움',no:'아직 어려움'};
   function progress(){
-    const rated=modules.flatMap(m=>m[6].map((_,i)=>state.ratings[m[0]+'-'+i]));
-    return card('학습 현황',el('p','개념 '+new Set(state.done).size+' / 9 · 스스로 맞힘 '+rated.filter(x=>x==='yes').length+' / 27 · 암기 '+new Set(state.words).size+' / '+terms.length),
-      el('p',storageOK?'진도는 이 브라우저에만 저장됩니다.':'브라우저 저장소 접근 불가: 이번 접속 중에만 유지됩니다.','meta'));
+    return card('학습 현황',el('p','개념 '+modules.filter(m=>known(m[0])).length+' / 9 · 이해한 문제 '+study.summarize(questionScope,questionItems()).known+' / 27 · 암기 '+study.summarize(termScope,termItems).known+' / '+terms.length),el('p','기존 학습 템플릿과 같은 브라우저 로컬 기록을 사용합니다.','meta'));
   }
   function outline(){
     const panel=card('학습 과정 · 9회 / 9시간 10분',notice());
     const rows=el('div',undefined,'review-links');
-    modules.forEach(m=>rows.append(link(m[0]+' · '+m[1]+' · '+m[2]+'분'+(state.done.includes(m[0])?' ✓':''),route('topics',m[0]))));
+    modules.forEach(m=>rows.append(link(m[0]+' · '+m[1]+' · '+m[2]+'분'+(known(m[0])?' ✓':''),route('topics',m[0]))));
     panel.append(rows);
     return panel;
   }
@@ -54,95 +80,31 @@
     if(idx<modules.length-1)row.append(link('다음 회차 →',route('topics',modules[idx+1][0])));
     return row;
   }
-  function lesson(m){
-    const root=el('div');root.append(pager(m));
-    const content=card(m[0]+' · '+m[1],el('p',m[2]+'분 · '+m[3],'meta'),notice());
-    m[4].forEach(([title,body])=>content.append(el('h3',title),el('p',body)));
-    content.append(el('h3','격리된 가상 환경에서 확인'),list(m[5]));
-    const toggle=button(state.done.includes(m[0])?'완료 취소':'개념 학습 완료',()=>{
-      state.done=state.done.includes(m[0])?state.done.filter(x=>x!==m[0]):[...state.done,m[0]];
-      save();toggle.textContent=state.done.includes(m[0])?'완료 취소':'개념 학습 완료';
-    },'primary');content.append(toggle);
-    const actions=el('div',undefined,'review-links');
-    actions.append(link('회상 퀴즈 3문항 →',route('topics',m[0],'quiz')));
-    if(m[0]==='08')actions.append(link('단계별 패킷 흐름 →',route('topics',m[0],'flow')));
-    if(m[0]==='09')actions.append(link('가상 장애 판단 5개 →',route('review',null,'scenarios')));
-    root.append(content,card('적용과 회상',actions),pager(m));return root;
-  }
-  function swipe(n,move){
-    let start=null;
-    n.addEventListener('touchstart',e=>{if(e.touches.length===1)start=[e.touches[0].clientX,e.touches[0].clientY];else start=null;},{passive:true});
-    n.addEventListener('touchcancel',()=>{start=null;},{passive:true});
-    n.addEventListener('touchend',e=>{if(!start||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];start=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)move(dx<0?1:-1);},{passive:true});
-  }
-  function quiz(m,wrongOnly=false){
-    const items=(m?[m]:modules).flatMap(x=>x[6].map(([q,a],i)=>({id:x[0]+'-'+i,title:x[1],q,a}))).filter(q=>!wrongOnly||['help','no'].includes(state.ratings[q.id]));
-    const root=el('div');
-    if(m)root.append(link('← 개념으로 돌아가기',route('topics',m[0])));
-    if(!items.length){root.append(card('복습할 문항이 없습니다',el('p','먼저 회상 퀴즈에서 자기평가를 기록하세요.')));return root;}
-    const panel=card(wrongOnly?'오답·복습 카드':'회상 퀴즈');root.append(panel);
-    let idx=0,reveal=false;
-    function move(d){const next=idx+d;if(next<0||next>=items.length)return;idx=next;reveal=false;draw();}
-    function draw(){
-      const x=items[idx], body=el('div',undefined,'architecture-flashcard');
-      body.append(el('p',(idx+1)+' / '+items.length+' · '+x.title,'meta'),el('h3',x.q));
-      if(reveal){
-        body.append(el('p',x.a),el('p','내 평가: '+(ratingLabel[state.ratings[x.id]]||'미평가'),'meta'));
-        const ratings=el('div',undefined,'choices');
-        for(const [k,v] of Object.entries(ratingLabel))ratings.append(button(v,()=>{state.ratings[x.id]=k;save();draw();},state.ratings[x.id]===k?'primary':''));
-        body.append(ratings);
-      }else body.append(button('정답 확인',()=>{reveal=true;draw();},'primary'));
-      const controls=el('div',undefined,'choices'),prev=button('← 이전',()=>move(-1)),next=button('다음 →',()=>move(1));
-      prev.disabled=idx===0;next.disabled=idx===items.length-1;controls.append(prev,next);
-      panel.replaceChildren(el('h2',wrongOnly?'오답·복습':'회상 퀴즈'),body,controls,el('p','왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전 · 자기평가','meta'));
-      swipe(body,move);
-    }
-    draw();return root;
+  function lesson(m,mode,reviewOnly){
+    const root=el('div',undefined,'architecture-lesson');const i=modules.indexOf(m);
+    const content=card(m[0]+' · '+m[1],el('p',m[2]+'분 · '+m[3],'meta'));
+    const select=el('select');select.setAttribute('aria-label','구성도 학습 토픽');
+    for(const row of modules){const o=el('option',row[0]+' · '+row[1]);o.value=row[0];select.append(o);}select.value=m[0];
+    select.addEventListener('change',()=>{location.hash=route('topics',select.value);});
+    const holder=el('section',undefined,'mastery-panel');content.prepend(select);content.append(holder);
+    const relevant=termItems.filter(t=>termGroups[i].includes(t.front));
+    const rows=models[i],pages=m[4].concat([['가상 적용 목표',m[5].join('\n')]]);
+    const widget=window.academyMastery.mount(holder,{id:'architecture',slot:m[0],title:m[1],quizItems:questionItems([m]),custom:{track:'architecture',rows,pages,labs:m[5],terms:relevant,termScope,concept:{title:m[1],question:m[6][0][0],summary:m[4][0][1],structure:rows.map(x=>x[0]).join(' → '),answer:m[6][0][1],limit:'실제 제품과 구성에 따라 조건이 달라집니다.',use:m[3]}}});
+    if(mode==='quiz')widget.openQuiz(reviewOnly,false);else if(mode==='flow')widget.openTab(1);else if(mode==='cards')widget.openTab(7);else if(mode==='shorts')widget.openTab(4);else if(mode==='glossary')widget.openTab(6);else if(mode==='lab')widget.openTab(5);
+    root.append(content,pager(m));return root;
   }
   function words(){
-    const root=el('div'),panel=card('실무 영어 단어장 · '+terms.length+'개');root.append(panel);
-    const input=el('input',undefined,'vocab-search');input.type='search';input.placeholder='약어, 풀네임 또는 뜻 검색';input.setAttribute('aria-label','단어 검색');
-    const display=el('div');panel.append(input,display);let filtered=terms,idx=0,reveal=false;
-    function move(d){if(idx+d<0||idx+d>=filtered.length)return;idx+=d;reveal=false;draw();}
-    function draw(){
-      display.replaceChildren();
-      if(!filtered.length){display.append(el('p','검색 결과 없음'));return;}
-      const t=filtered[idx],body=el('div',undefined,'architecture-flashcard');
-      body.append(el('p',(idx+1)+' / '+filtered.length+' · 암기 '+new Set(state.words).size+' / '+terms.length,'meta'),el('h3',t[0]));
-      if(reveal){
-        body.append(el('p',t[1]),el('p',t[2]),button(state.words.includes(t[0])?'암기 취소':'암기 완료',()=>{
-          state.words=state.words.includes(t[0])?state.words.filter(x=>x!==t[0]):[...state.words,t[0]];save();draw();
-        },'primary'));
-      }else body.append(button('풀네임과 뜻 확인',()=>{reveal=true;draw();},'primary'));
-      const controls=el('div',undefined,'choices'),prev=button('← 이전',()=>move(-1)),next=button('다음 →',()=>move(1));
-      prev.disabled=idx===0;next.disabled=idx===filtered.length-1;controls.append(prev,next);
-      display.append(body,controls);swipe(body,move);
-    }
-    input.addEventListener('input',()=>{filtered=terms.filter(t=>t.join(' ').toLowerCase().includes(input.value.trim().toLowerCase()));idx=0;reveal=false;draw();});
-    draw();return root;
+    const root=el('div');study.mount(root,{scope:termScope,items:termItems,title:'구성도 학습',accent:'실무 영어 단어장',description:'약어와 풀네임, 한국어 뜻을 익히세요.',kind:'words'});return root;
   }
-  function flow(){
-    const root=el('div');root.append(link('← 개념으로 돌아가기',route('topics','08')));
-    const panel=card('문서용 주소로 패킷 흐름 읽기');root.append(panel);
-    const steps=[
-      ['송신 호스트','192.0.2.10 → 198.51.100.20','원격 목적지를 판단하고 다음 홉 MAC을 ARP로 확인한다.'],
-      ['L2 링크','종단 IP 유지','링크 전달에 맞는 L2 프레임을 사용한다. 순수 L2 전달에서는 TTL이 유지된다.'],
-      ['가상 라우터','FIB 목적지 조회','IPv4 TTL을 감소시키고 다음 링크에 맞는 L2 프레임을 만든다.'],
-      ['목적 서비스','198.51.100.20 도착','서비스가 응답하며 역방향 경로는 별도로 결정된다.']
-    ];let i=0;
-    function draw(){
-      const [title,address,body]=steps[i],model=el('div',undefined,'architecture-flashcard');model.append(el('p','STEP '+(i+1)+' / '+steps.length,'meta'),el('h3',title),el('p',address,'architecture-model'),el('p',body));
-      const controls=el('div',undefined,'choices'),prev=button('← 이전',()=>{i--;draw();}),next=button('다음 →',()=>{i++;draw();},'primary');prev.disabled=i===0;next.disabled=i===steps.length-1;controls.append(prev,next);
-      panel.replaceChildren(el('h2','패킷 흐름 · 독립 가상 예제'),notice(),model,controls);
-      swipe(model,d=>{if(i+d>=0&&i+d<steps.length){i+=d;draw();}});
-    }draw();return root;
+  function quiz(m,wrongOnly=false){
+    const root=el('div');study.mount(root,{scope:questionScope,items:questionItems(m?[m]:modules),title:'구성도 학습',accent:'회상 퀴즈 & 카드',description:'한 문제씩 풀고 근거를 확인합니다.',kind:'concept',initialTab:'quiz',initialFilter:wrongOnly?'review':'all',onAttempt:(item,ok,unsure)=>{study.mark(questionScope,item.id,ok&&!unsure?'known':'review');if(!ok||unsure)study.mark(course,'architecture/'+item.id.split('-')[0],'review');}});return root;
   }
   function review(){
     const root=el('div');root.append(progress(),card('회상 및 재풀이',link('전체 27문항',route('review',null,'quiz')),el('span',' · '),link('오답·해설 도움 문항만',route('review',null,'wrong')),el('span',' · '),link('가상 장애 판단 5개',route('review',null,'scenarios'))));
     const panel=card('역량 점검',el('p','각 회차에서 설명할 수 있는지 직접 확인합니다. 완료 여부는 자기평가입니다.'));
-    for(const m of modules)panel.append(detail(m[0]+' · '+m[1]+(state.done.includes(m[0])?' · 완료':''),m[3]+' '+m[5].join(' ')));
+    for(const m of modules)panel.append(detail(m[0]+' · '+m[1]+(known(m[0])?' · 완료':''),m[3]+' '+m[5].join(' ')));
     const exportButton=button('학습 기록 JSON 내보내기',()=>{
-      const blob=new Blob([JSON.stringify({course:'architecture',...state},null,2)],{type:'application/json'});
+      const blob=new Blob([JSON.stringify({course:'architecture',done:modules.filter(m=>known(m[0])).map(m=>m[0]),ratings:Object.fromEntries(questionItems().map(q=>[q.id,status(questionScope,q.id)])),words:termItems.filter(t=>status(termScope,t.id)==='known').map(t=>t.front)},null,2)],{type:'application/json'});
       const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='architecture-study.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     });panel.append(exportButton);root.append(panel);return root;
   }
@@ -157,7 +119,7 @@
   window.academyArchitecture={
     render(view,params){
       const m=modules.find(x=>x[0]===params.get('unit')),mode=params.get('mode');
-      if(view==='topics')return m?(mode==='quiz'?quiz(m):mode==='flow'&&m[0]==='08'?flow():lesson(m)):outline();
+      if(view==='topics')return m?lesson(m,mode,params.get('review')==='1'):outline();
       if(view==='english')return words();
       if(view==='review')return mode==='quiz'?quiz():mode==='wrong'?quiz(null,true):mode==='scenarios'?scenarioList():review();
       if(view==='evidence')return evidence();

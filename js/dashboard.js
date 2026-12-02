@@ -492,7 +492,8 @@
       return item;
     }));
     if (!launchLesson) {
-      target.replaceChildren(lead(track), categoryMenu(track, view));
+      if(track==='architecture'&&view==='topics'&&/^0[1-9]$/.test(params.get('unit')||''))target.replaceChildren();
+      else target.replaceChildren(lead(track), categoryMenu(track, view));
       if (track === 'architecture') {
         const inner = node('div', undefined, 'section-page');
         if (window.academyArchitecture) inner.append(window.academyArchitecture.render(view,params));
