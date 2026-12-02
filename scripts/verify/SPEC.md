@@ -25,3 +25,5 @@ C20 applicability: all normal delivered scenarios require a link mutation; VLAN 
 
 - C05 and C07 structural success remains NOT RUN on actual content until independent semantic review, like C04/C11. A structural check or fabricated evidence string is not authenticated approval.
 - Mutation coverage requires exactly C01–C23 fixture directories with positive and negative inputs. Runtime browser reports are deleted before execution and cannot credit failed subprocesses. Keyboard checks require Tab reachability; runtime links include hidden DOM anchors; PNG export must decode as an image. CI checks out the exact candidate and binds reports to the commit/run/attempt; determinism compares two freshly executed mutation/differential reports. Human approval remains mandatory.
+
+- Route compatibility: actual academy.js defaults an omitted weekday session to AM; dashboard.js recognizes evidence and the vocabulary→english alias. Hidden anchors still inspected, but unknown lesson/view/track/unit/session IDs cannot receive credit from fallback-to-home. Browser probes exercise the two formerly false-rejected aliases.

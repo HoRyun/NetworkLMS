@@ -6,6 +6,7 @@ import {generate,spec,checkPcap} from './pcap.mjs';
 import {checkGrader} from './grader.mjs';
 import * as contracts from './check-contract.mjs';
 import {collect} from './links.mjs';
+import {routeInventory,resolveRoute} from './routes.mjs';
 import * as structural from './check-structure.mjs';
 import {loadBundle} from './topology-bundle.mjs';
 import {repositoryAssets} from './assets.mjs';
@@ -101,7 +102,8 @@ const worker=read('worker/index.mjs'), notion=read('worker/notion.mjs');
 for(const k of other.notionRequest)if(!worker.match(new RegExp('\\b'+k+'\\b')))drift.push('missing worker request field '+k);
 for(const k of other.notionProperties)if(!notion.includes(k))drift.push('missing Notion property '+k);
 
-const resolveHash=h=>{const params=new URLSearchParams(h.slice(1)),id=params.get('lesson'),slot=params.get('session')||'';return !!id&&!!Q.lesson(id,slot,W.lessons,D);};
+const routeData=routeInventory(base,other);
+const resolveHash=h=>{const r=resolveRoute(h,routeData);if(!r)return false;if(r.kind==='view')return true;const [id,slot]=r.id.split('/');return !!Q.lesson(id,slot??'',W.lessons,D);};
 const frozenHashes=base.tracks.network.lessons.map(x=>x.href);
 const urlFindings=contracts.C03({hashes:frozenHashes,resolveHash});
 const linkReport=collect(root,resolveHash);
@@ -173,7 +175,7 @@ const weekChecks=Object.fromEntries([...ids,'SKILLS'].map(k=>{
   const children=units.map(u=>u.checks[k]);
   return [k,result(!children.length||children.some(x=>x.status==='FAIL')?'FAIL':children.every(x=>x.status==='PASS')?'PASS':'NOT RUN','See session checks; all sessions must pass')];
 }));
-const browserEvidence=runtime?{status:runtime.status,hiddenLinkProbe:runtime.hiddenLinkProbe??null,pngProbe:runtime.pngProbe??null,urls:runtime.urls.map(x=>({id:x.id,pass:x.pass})),references:runtime.references.map(x=>({id:x.id,pass:x.pass})),payloads:runtime.payloads??[],links:runtime.links.map(x=>({label:x.label,path:x.path,valid:x.valid})),visualizations:runtime.visualizations.map(x=>({session:x.session,themePass:x.themePass,printPass:x.printPass,pngFallbackPass:x.pngFallbackPass,pngExport:x.pngExport}))}:null;
+const browserEvidence=runtime?{status:runtime.status,hiddenLinkProbe:runtime.hiddenLinkProbe??null,pngProbe:runtime.pngProbe??null,routeProbe:runtime.routeProbe??null,urls:runtime.urls.map(x=>({id:x.id,pass:x.pass})),references:runtime.references.map(x=>({id:x.id,pass:x.pass})),payloads:runtime.payloads??[],links:runtime.links.map(x=>({label:x.label,path:x.path,valid:x.valid})),visualizations:runtime.visualizations.map(x=>({session:x.session,themePass:x.themePass,printPass:x.printPass,pngFallbackPass:x.pngFallbackPass,pngExport:x.pngExport}))}:null;
 const report={execution,skillIntegrity,contentInventory,browserEvidence,externalAdvisory:[...new Set(linkReport.external)].sort().map(url=>({url,status:'NOT RUN (separate advisory)'})),phase:1,harnessApproved:false,base:base.base,runs,units,week:{id:'Week 01',checks:weekChecks,...score(weekChecks)},laterWeeks:Array.from({length:31},(_,i)=>({week:i+2,state:i+2>=17&&i+2<=20?'out of scope':'not started'}))};
 writeFileSync('reports/score.json',JSON.stringify(report,null,2)+'\n');
 const md=['# Strict grading report','','Phase 1 development only. Harness not approved. Existing content is pending reauthoring.','','| Unit | Score | Hard gates not passed |','|---|---:|---|',...units.map(u=>'| '+u.id+' | '+u.score+' | '+u.hardFailures.join(', ')+' |'),'| Week 01 | '+report.week.score+' | '+report.week.hardFailures.join(', ')+' |','','## Actual subprocess results',...Object.entries(runs).map(([k,v])=>'- '+k+': '+v.status+' (exit '+v.exitCode+')'),'','## Session check evidence',...units.flatMap(u=>['','### '+u.id,...Object.entries(u.checks).map(([k,v])=>'- '+k+' '+v.status+': '+v.evidence),'Category scores: '+JSON.stringify(u.categories)]),'','Weeks 02–16 and 21–32: not started. Weeks 17–20: out of scope.',''];

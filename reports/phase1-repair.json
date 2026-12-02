@@ -30,5 +30,52 @@
     "technical/semantic review for content, skills application",
     "independent reviewer and human approval"
   ],
-  "window1": "BLOCKED"
+  "window1": "BLOCKED",
+  "firstExactCI": {
+    "commit": "db7499c0b5114491a9e97fb7231b204150b5ab88",
+    "run": 46994424297,
+    "job": 143869830281,
+    "manifest": 169,
+    "mutations": {
+      "passed": 88,
+      "total": 88
+    },
+    "differential": {
+      "passed": 72,
+      "total": 72
+    },
+    "unitTests": {
+      "passed": 168,
+      "total": 168,
+      "repeat": 2
+    },
+    "visualizations": 18,
+    "links": 480,
+    "falseRejectedRouteTypes": 6,
+    "scoreSHA256": "c0404384c3802645e199db7391100cc08acedf8a1f8f83e75893697094b94095",
+    "mutationSHA256": "b779b0bb154d1b1eb4571e3ee20587b3f1ee5bff792c19d6b62876cef59bfc69",
+    "differentialSHA256": "c7f552cc601b14310ad7c8bf7a6b92af2bd22ca4ba7cb7a168f4587e40a0e17f",
+    "humanApproval": false
+  },
+  "upstreamSkills": {
+    "into": {
+      "matched": 17,
+      "total": 17,
+      "pin": "1ca1b0dc8405d5e0b458c72ad91582b143cd67fc",
+      "sourcePrefix": "into/"
+    },
+    "visualize": {
+      "matched": 8,
+      "total": 8,
+      "pin": "301077038e988088f720e8f6452c8c8e8cbea6f1",
+      "sourcePrefix": "skills/visualize/"
+    },
+    "licensesAtRoot": true,
+    "actualAuthorUse": "UNVERIFIED"
+  },
+  "routeLocal": {
+    "passed": 15,
+    "total": 15,
+    "blob": "75c003c0029208ac5dab591b50460f5beb82f892"
+  }
 }

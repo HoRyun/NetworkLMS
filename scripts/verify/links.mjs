@@ -20,7 +20,7 @@ export function collect(root,resolveHash){
     let target=file;if(existsSync(target)&&statSync(target).isDirectory())target=resolve(target,'index.html');
     if(!existsSync(target))return false;
     if(!url.hash)return true;
-    if(target===resolve(root,'index.html')&&/^(#lesson=|#view=)/.test(url.hash))return url.hash.startsWith('#view=')?['home','topics','words','passages','review','architecture','english','concepts','mistakes'].includes(new URLSearchParams(url.hash.slice(1)).get('view')):resolveHash(url.hash);
+    if(target===resolve(root,'index.html')&&/^(#lesson=|#view=)/.test(url.hash))return resolveHash(url.hash);
     if(!target.endsWith('.html'))return false;
     const fragment=decodeURIComponent(url.hash.slice(1));
     return [...readFileSync(target,'utf8').matchAll(/\b(?:id|name)\s*=\s*["']([^"']+)["']/gi)].some(m=>m[1]===fragment);

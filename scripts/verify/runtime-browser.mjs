@@ -3,6 +3,7 @@ import {createServer} from 'node:http';
 import {readFile,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
+import {routeInventory,resolveRoute} from './routes.mjs';
 const root=resolve('.'),mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json'};
 const report={urls:[],references:[],links:[],payloads:[],visualizations:[],external:'NOT RUN; blocked by offline policy'};
 const pngURL='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
@@ -22,7 +23,7 @@ try{
  const ctx=await browser.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():allowPinnedPNG&&pngLibrary&&route.request().url()===pngURL?route.fulfill({body:pngLibrary,contentType:'application/javascript'}):route.abort());
  const base=JSON.parse(await readFile('reports/baseline/study-contract.json','utf8')),lessons=base.tracks.network.lessons;
- const allowedLesson=new Set(lessons.map(l=>l.id.replace(/\/$/,'')));
+ const inventory=routeInventory(base,JSON.parse(await readFile('reports/baseline/other-contract.json','utf8')));
  const page=await ctx.newPage();page.setDefaultTimeout(5000);
  const scan=async label=>{
   const links=await page.locator('a[href]').evaluateAll(xs=>[...new Set(xs.map(x=>x.href))]);
@@ -31,9 +32,8 @@ try{
    const url=new URL(l);let valid=true;
    try{
     if(url.pathname==='/'||url.pathname==='/index.html'){
-     const p=new URLSearchParams(url.hash.slice(1)),lesson=p.get('lesson'),view=p.get('view');
-     if(lesson)valid=allowedLesson.has([lesson,p.get('session')||''].join('/').replace(/\/$/,''));
-     else if(view)valid=['home','topics','words','passages','review','architecture','english','concepts','mistakes'].includes(view);
+     const p=new URLSearchParams(url.hash.slice(1));
+     if(p.has('lesson')||p.has('view'))valid=!!resolveRoute(url.hash,inventory);
      else if(url.hash)valid=await page.locator('[id]').evaluateAll((xs,id)=>xs.some(x=>x.id===id),decodeURIComponent(url.hash.slice(1)));
     }else{
      const r=await ctx.request.get(url.origin+url.pathname+url.search,{timeout:3000,maxRedirects:0});valid=r.ok();
@@ -58,6 +58,16 @@ try{
  const image=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;canvas.getContext('2d').fillRect(0,0,2,2);return canvas.toDataURL('image/png').split(',')[1];});
  report.pngProbe=!(await decodePNG(fake))&&await decodePNG(Buffer.from(image,'base64'));
  if(!report.pngProbe)throw Error('PNG decoder probe failed');
+ // Verify aliases against actual browser navigation, not merely string whitelisting.
+ stage='legacy route probes';await page.goto(origin+'/#lesson=w01-d01',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.querySelector('#topic-select')?.value==='w01-d01/am',{},{timeout:5000});
+ const defaultLesson=!!resolveRoute('#lesson=w01-d01',inventory);
+ await page.goto(origin+'/#view=evidence&track=network',{waitUntil:'domcontentloaded'});
+ const evidence=page.locator('#rail-shortcuts a[aria-current="page"]');
+ await evidence.waitFor({state:'attached'});
+ const evidenceView=(await evidence.getAttribute('href'))==='#view=evidence&track=network'&&!!resolveRoute('#view=evidence&track=network',inventory);
+ report.routeProbe=defaultLesson&&evidenceView;
+ if(!report.routeProbe)throw Error('Legacy route probe failed');
  for(const l of lessons){
   stage='lesson navigation';await page.goto('about:blank');const errors=[];const onerror=e=>errors.push(e.message);page.on('pageerror',onerror);
   try{
