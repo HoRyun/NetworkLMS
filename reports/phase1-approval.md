@@ -87,3 +87,8 @@ NOT RUN / incomplete: C01 exhaustive schema; C02 behavioral/dynamic storage and 
 - [ ] **Human approval: PENDING.**
 
 Stop after G. No Phase 2, no content generation, no merge. The grading system must not be described as fully complete or trustworthy for unattended authoring.
+
+
+## Superseding scope: Section 10 Window 0
+
+See reports/phase1-window0.md and the appended phase1-ledger.md. Previous Phase 1 evidence is historical. The candidate now includes C18–C23 and Tier A; fresh independent review and explicit human approval remain PENDING. Content generation is BLOCKED.

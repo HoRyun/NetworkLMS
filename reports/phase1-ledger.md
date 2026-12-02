@@ -46,3 +46,19 @@ All aggregate checks fail closed on non-PASS. 17 pass + 64 negative fixtures; 97
 | C15 | partial | check-contract.C15; static shorts; existing mobile suite; contract.test | actual asset diff/version adapter; exhaustive runtime contract | Yes | 1 | 4 | Aggregate yes; not isolated | Browser for UI |
 | C16 | partial | grader.checkGrader; Python; worker mutant; grader.test; independent/compare; mutation | production empty null vs zero; dedicated duplicate-submission gate not wired into run-all; live Notion not tested | Yes | 1 | 6 | Aggregate yes; not isolated | No (mocked worker) |
 | C17 | partial | check-contract.C17; links.collect; contract.test | dynamic/rendered internal link coverage; separate external advisory not executed | Yes | 1 | 1 | Aggregate yes; not isolated | External advisory only |
+
+
+## Section 10 / Window 0 addendum
+
+See reports/phase1-window0.md for latest actual CI and blockers. C03 direct URL and C09 collapsed refs observed 12/12; C15 actual asset adapter added, latest execution separately reported. C14 extended browser checks still limited; C17 observed 84 selected rendered links, not exhaustive. C01–C17 semantic/adapter limits above still apply unless explicitly superseded.
+
+| Gate | State | Implementation | Limit |
+|---|---|---|---|
+| C18 | partial, hard gate | check-topology.C18, schema, deriveConfigLines, bundle and runtime-key checks | actual CLI/renderer/PCAP adapters and source truth |
+| C19 | partial | version/layer/id/lesson/seed binding | actual per-line CLI and SPOF elimination trace |
+| C20 | partial, hard gate | deterministic simulator + link/VLAN mutations, Tier A unit tests | complete feature/adversarial coverage and later-week extension |
+| C21 | partial | failure inventory, actual checkpoint weeks, checkpoint and scoped SPOF checks | authored redundancy and regression items |
+| C22 | partial | model delivery match and skill metadata structure | actual visualize skill use and renderer integration |
+| C23 | partial | canonical claims and UNVERIFIED exclusion | exhaustive extraction, Cisco truth, future authored claims |
+
+All six gates remain fail-closed; no production PASS inferred from synthetic positive fixtures. Human approval pending.
