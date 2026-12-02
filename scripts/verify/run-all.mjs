@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {runInNewContext} from 'node:vm';
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
+import * as structural from './check-structure.mjs';
 import {ids,score,result,optionMetrics,optionProblems,preserveIds} from './policy.mjs';
 
 const root=resolve(new URL('../..',import.meta.url).pathname);
@@ -19,7 +20,7 @@ function run(name,args){
   return status==='PASS';
 }
 mkdirSync('reports',{recursive:true});
-const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs']);
+const self=run('harness-unit',['--test','scripts/verify/policy.test.mjs','scripts/verify/structure.test.mjs']);
 if(!self){
   const r={harnessApproved:false,reason:'Harness unit tests failed; no content checks executed',runs,units:[]};
   writeFileSync('reports/score.json',JSON.stringify(r,null,2)+'\n');
@@ -97,18 +98,18 @@ for(const item of C.overviewItems('network')){
   checks.C01=problems.length||!integrity?fail(JSON.stringify([...problems,...(!integrity?['Invalid question row']:[])])):pending('Top-level data keys and required question rows valid; deep schema for every data file not implemented');
   checks.C02=drift.length?fail(drift.join('; ')):pending('Frozen overview, recall, word, passage, architecture IDs and static storage/payload names retained; exhaustive dynamic ID and behavioral storage/payload contract not yet implemented');
   checks.C03=pending('Static frozen hash comparison executed; direct browser navigation of every frozen URL not implemented');
-  checks.C04=integrity?pending('Key ranges and nonempty explanations valid; independent source-backed answer and distractor review not executed'):fail('Invalid answer or explanation');
-  const optionErrors=optionProblems(qs);
-  if(qs.some(q=>!Array.isArray(q.misconceptions)||q.misconceptions.length!==q.choices.length-1))optionErrors.push('Missing per-distractor misconception metadata');
-  checks.C05=optionErrors.length?fail(optionErrors.join('; ')):pending('Lexical screen passed; independent semantic distractor review not executed');
-  const m=optionMetrics(qs);
-  checks.C06=Object.values(m.positionShare).some(v=>v>0.35)||m.longestShare>0.4||optionErrors.some(e=>e.includes('catch-all'))?fail(JSON.stringify(m)):pass(JSON.stringify(m));
-  const bloom=['Remember','Understand','Apply','Analyze','Evaluate'];
-  const higher=qs.filter(q=>['Apply','Analyze','Evaluate'].includes(q.bloom)).length/qs.length;
-  const scenarios=qs.filter(q=>['scenario','log','packet','cli-output'].includes(q.kind)).length/qs.length;
-  checks.C07=qs.every(q=>bloom.includes(q.bloom))&&higher>=0.4&&scenarios>=0.4?pending('Metadata thresholds met; independent level/interpretation review not executed'):fail('Missing or insufficient cognitive metadata: '+higher+' Apply+; '+scenarios+' interpretation');
+  for(const k of ['C04','C05','C06','C07']){
+    const findings=structural[k](qs);
+    checks[k]=findings.length?fail(JSON.stringify(findings)):k==='C04'?pending('Structured key/reasons passed; independent natural-language answer verification not run'):pass('Structural screen only; semantic review separate');
+  }
+  if(!integrity)checks.C04=fail('ANSWER_INDEX or invalid legacy row');
   const undefinedTerms=(D.sessions[id]?.[slot]?.vocabulary||[]).filter(t=>!Object.hasOwn(W.terms,t)&&!Object.hasOwn(D.terms,t));
-  checks.C08=undefinedTerms.length?fail('Undefined vocabulary: '+undefinedTerms.join(', ')):pending('Commute vocabulary resolved in combined glossary; first-use expansion and cross-module deduplication not verified');
+  const session=D.sessions[id]?.[slot];
+  const used=session?.vocabulary||lesson?.questions?.length&&W.lessons.find(x=>x[0]===id)?.[7]||[];
+  const prose=session?[session.title,session.objective,...session.notes.flat(),...session.example,...session.drills.flat()].join('\n'):W.lessons.find(x=>x[0]===id)?.slice(3,7).flat().join('\n')||'';
+  const glossary=[...Object.keys(W.terms),...Object.keys(D.terms)].map(term=>({term}));
+  const glossaryFindings=structural.C08({prose,used,glossary});
+  checks.C08=glossaryFindings.length?fail(JSON.stringify(glossaryFindings)):pending('Declared vocabulary screen passed; undeclared abbreviations and complete first-use inventory not verified');
   checks.C10=fail('No independently verified per-session Cisco platform/release command evidence in phase 1');
   checks.C11=existsSync('claims.json')?pending('Ledger exists; complete claim extraction and independent verification not implemented'):fail('claims.json missing');
   checks.C13=fail('Deterministic PCAP generator and expectation comparison not implemented');

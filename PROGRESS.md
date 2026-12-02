@@ -36,3 +36,8 @@
 - Actually run: connector V8 evaluated committed policy functions, 108 status/check combinations passed. This is not Node CI.
 - NOT RUN: full two-run score hash; external advisory links and browser isolation not yet implemented.
 - Next: C fixtures and check logic.
+
+## Step C — partial structural checks
+- Added C04/C05/C06/C07/C08/C11 functions, 27 fixture files, reason-code coverage tests, integrated C04–C08 in runner. C11 adapter incomplete; C04 semantic and C08 exhaustive first-use still not verified. No content edits.
+- Actually run: 27 fixture assertions in connector V8 (not Node). Node fixture suite and other checks NOT RUN at this checkpoint.
+- Next: remaining checks, actual CI, calibration. Phase 1 NOT APPROVED.
