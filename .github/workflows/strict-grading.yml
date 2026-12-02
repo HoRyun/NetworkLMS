@@ -45,6 +45,7 @@ jobs:
             reports/score.json
             reports/score.md
             reports/phase1-browser.json
+            reports/phase1-runtime-browser.json
             reports/phase1-mutation.json
             reports/phase1-differential.json
             reports/phase1-determinism.json

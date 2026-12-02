@@ -99,6 +99,8 @@ for(const x of Object.values(w.academyEvidence.sources))if(Array.isArray(x)&&typ
 for(const x of Object.values(w.academyIntoWeek01))if(Array.isArray(x.sources))linkReport.external.push(...x.sources.filter(s=>/^https?:/.test(s)));
 run('visualization',['scripts/verify/browser.mjs']);
 const browserReport=existsSync('reports/phase1-browser.json')?json('reports/phase1-browser.json'):null;
+run('runtime-browser',['scripts/verify/runtime-browser.mjs']);
+const runtime=existsSync('reports/phase1-runtime-browser.json')?json('reports/phase1-runtime-browser.json'):null;
 const refsSource=read('js/concept-mastery.js');
 const units=[];
 for(const item of C.overviewItems('network')){
@@ -110,7 +112,7 @@ for(const item of C.overviewItems('network')){
   const integrity=raw.length>0&&raw.every(q=>Array.isArray(q)&&q.length===6&&typeof q[0]==='string'&&typeof q[1]==='string'&&typeof q[2]==='string'&&Array.isArray(q[3])&&q[3].every(s=>typeof s==='string'&&s.trim())&&Number.isInteger(q[4])&&q[4]>=0&&q[4]<q[3].length&&typeof q[5]==='string'&&q[5].trim());
   checks.C01=problems.length||!integrity?fail(JSON.stringify([...problems,...(!integrity?['Invalid question row']:[])])):pending('Top-level data keys and required question rows valid; deep schema for every data file not implemented');
   checks.C02=drift.length?fail(drift.join('; ')):pending('Frozen overview, recall, word, passage, architecture IDs and static storage/payload names retained; exhaustive dynamic ID and behavioral storage/payload contract not yet implemented');
-  checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):pending('Frozen network hashes resolve via the production lesson resolver; direct browser URL navigation not independently tested');
+  checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'?runtime.urls.filter(x=>x.id===item.id).length===1&&runtime.urls.find(x=>x.id===item.id).pass?pass('Frozen URL resolved in real browser and selected expected topic'):fail('Frozen URL browser navigation or interaction failed'):pending('Direct browser URL test unavailable');
   for(const k of ['C04','C05','C06','C07']){
     const findings=structural[k](qs);
     checks[k]=findings.length?fail(JSON.stringify(findings)):k==='C04'?pending('Structured key/reasons passed; independent natural-language answer verification not run'):pass('Structural screen only; semantic review separate');
@@ -127,7 +129,7 @@ for(const item of C.overviewItems('network')){
   const c01=session?contracts.C01({records:[session],schema:{title:'string',objective:'string',vocabulary:'array',notes:'array',example:'array',drills:'array',quiz:'array'}}):[];
   if(c01.length)checks.C01=fail(JSON.stringify(c01));
   const c09=contracts.C09({prose:[prose,concept.definition,concept.summary,concept.use].filter(Boolean).join('\n'),referencesCollapsed:!!concept.sources?.length&&refsSource.includes("make('details')")});
-  checks.C09=c09.length?fail(JSON.stringify(c09)):pending('Static prose and reference renderer screen passed; actual collapsed reference behavior not verified');
+  checks.C09=c09.length?fail(JSON.stringify(c09)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'?runtime.references.find(x=>x.id===item.id)?.pass?pass('Static reference screen and collapsed/open/close keyboard interaction observed'):fail('Collapsed reference browser behavior failed'):pending('Reference browser behavior unavailable');
   const c10=contracts.C10({platform:concept.platform,release:concept.release,commands:concept.commands||[],protocols:concept.protocols||[],requiredProtocols:[]});
   checks.C10=c10.length?fail(JSON.stringify(c10)+'; STRUCTURE ONLY, technical truth separate'):pending('Structure screen only; complete command inventory and Cisco truth review pending');
   checks.C11=existsSync('claims.json')?pending('STRUCTURE ONLY; complete claim extraction and independent technical truth verification not implemented'):fail('CLAIM_SOURCE_MISSING: claims.json missing; STRUCTURE ONLY');
@@ -137,13 +139,13 @@ for(const item of C.overviewItems('network')){
   const pcapFindings=[...checkPcap(a,b,spec),...checkPcap(lab,lab,spec)];
   if(!a.equals(lab))pcapFindings.push('PCAP_GENERATOR_MISMATCH');
   checks.C13=pcapFindings.length?fail(JSON.stringify(pcapFindings)):pass('Fixed generator twice byte-identical; existing capture byte-identical and expected count, type, identifier, sequence, TTL matched');
-  checks.C14=runs.visualization.status==='NOT RUN'?pending('No headless browser or process unavailable'):!browserReport||browserReport.status!=='PASS'?fail('C14 browser fixture or real visualization failure: '+JSON.stringify(browserReport)):pending('375px, text alternative and keyboard activation passed; theme, print, PNG and semantic checks not run');
+  checks.C14=runs.visualization.status==='NOT RUN'?pending('No headless browser or process unavailable'):!browserReport||browserReport.status!=='PASS'?fail('C14 browser fixture or real visualization failure: '+JSON.stringify(browserReport)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'&&runtime.visualizations.length?runtime.visualizations.every(x=>x.themePass&&x.printPass&&x.pngFallbackPass)?pending('375px, keyboard, two themes, PDF bytes/print colors and offline PNG fallback passed; actual PNG export and semantic review NOT RUN'):fail('Theme, print or PNG fallback browser test failed'):pending('375px, keyboard and text alternative passed; additional browser checks unavailable');
   const start=refsSource.indexOf("frame.className='mastery-short-frame'");
   const end=refsSource.indexOf("screen.addEventListener('keydown'",start);
   const shortSource=start>=0&&end>=0?refsSource.slice(start,end+400):'';
   const c15=contracts.C15({shortSource,assets:[]});
   checks.C15=c15.length?fail(JSON.stringify(c15)):pending('Static shorts screen and existing mobile regression '+runs.mobile.status+'; asset version and all runtime behavior not independently verified');
-  checks.C17=linkReport.failures.length?fail(JSON.stringify(linkReport.failures)):pending('Static offline HTML links resolve; dynamic links and full rendered coverage pending. External links advisory only');
+  checks.C17=linkReport.failures.length?fail(JSON.stringify(linkReport.failures)):runtime?.status==='EXECUTED'&&runs['runtime-browser'].status==='PASS'&&runtime.links.some(x=>!x.valid)?fail('Rendered links failed: '+JSON.stringify(runtime.links.filter(x=>!x.valid))):pending('Static HTML and selected rendered reference/visualization links checked; full dynamic coverage pending. External links advisory only');
   const graderFindings=integrity?checkGrader(Q.grade.bind(Q),raw):['INVALID_ROWS'];
   checks.C16=graderFindings.length?fail(JSON.stringify(graderFindings)):pending('Grader mutation passed; duplicate submission behavior requires separate dedicated fixture against production worker');
   for(const id of ['C18','C19','C20','C21','C22','C23'])checks[id]=pending('No approved topology versions or production artifact adapters; synthetic fixture tests do not establish learner content compliance');
