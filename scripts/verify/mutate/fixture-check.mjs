@@ -2,7 +2,8 @@
 import {readFileSync} from 'node:fs';
 import * as structural from '../check-structure.mjs';
 import * as contracts from '../check-contract.mjs';
-import {generate,spec,checkPcap} from '../pcap.mjs';
+import {spec,checkPcap} from '../pcap.mjs';
+import {fixtureCaptures} from '../pcap-fixture.mjs';
 import {checkGrader} from '../grader.mjs';
 import {inspect} from '../browser-inspect.mjs';
 const [id,path]=process.argv.slice(2),f=JSON.parse(readFileSync(path,'utf8'));
@@ -13,8 +14,7 @@ try{
  else if(id in structural.codes)codes=structural[id](f.input).map(x=>x.code);
  else if(id in contracts.codes)codes=contracts[id](contracts.hydrate(id,f.input)).map(x=>x.code);
  else if(id==='C13'){
-  let a=generate(f.spec);if(f.truncate)a=a.subarray(0,30);
-  const b=f.truncate?a:generate(f.spec,f.epoch2);codes=checkPcap(a,b,spec);
+  const [a,b]=fixtureCaptures(f);codes=checkPcap(a,b,spec);
  }else if(id==='C14'){
   let browser;try{const {chromium}=await import('playwright');browser=await chromium.launch({headless:true});}catch{console.log(JSON.stringify({status:'NOT RUN',codes:[],reason:'Headless browser unavailable'}));process.exit(2);}
   try{const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true});await page.route(/^https?:\/\//,r=>r.abort());await page.setContent(f.html);codes=await inspect(page);}finally{await browser.close();}

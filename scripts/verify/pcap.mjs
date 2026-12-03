@@ -14,13 +14,15 @@ export function generate(s=spec,epoch=1795968000){
  }return Buffer.concat([header,...frames]);
 }
 export function decode(b){
- if(b.length<24||b.readUInt32LE(0)!==0xa1b2c3d4||b.readUInt32LE(20)!==1)throw Error('unsupported PCAP');
+ if(b.length<24||b.readUInt32LE(0)!==0xa1b2c3d4||b.readUInt16LE(4)!==2||b.readUInt16LE(6)!==4||b.readUInt32LE(16)===0||b.readUInt32LE(20)!==1)throw Error('unsupported PCAP');
+ const snaplen=b.readUInt32LE(16);
  const packets=[];let i=24;
  while(i<b.length){
   if(i+16>b.length)throw Error('truncated record');const n=b.readUInt32LE(i+8),start=i+16;
-  if(n<42||start+n>b.length||b.readUInt32LE(i+12)!==n)throw Error('truncated frame');
+  if(n<42||n>snaplen||b.readUInt32LE(i+4)>=1000000||start+n>b.length||b.readUInt32LE(i+12)!==n)throw Error('truncated frame');
   const f=b.subarray(start,start+n),ihl=(f[14]&15)*4,offset=14+ihl,total=f.readUInt16BE(16),end=14+total;
   if(f.readUInt16BE(12)!==0x0800||f[14]>>>4!==4||ihl<20||offset+8>n||f[23]!==1||total<ihl+8||end>n||n>Math.max(60,end)||(f.readUInt16BE(20)&0x3fff)!==0||checksum(f.subarray(14,offset))!==0||checksum(f.subarray(offset,end))!==0)throw Error('invalid frame');
+  if(![0,8].includes(f[offset])||f[offset+1]!==0)throw Error('invalid ICMP echo type/code');
   packets.push({type:f[offset],identifier:f.readUInt16BE(offset+4),sequence:f.readUInt16BE(offset+6),ttl:f[22]});i=start+n;
  }return {count:packets.length,packets};
 }

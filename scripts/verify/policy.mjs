@@ -55,7 +55,10 @@ export function preserveIds(oldIds,newIds){
 }
 export function isCatchAll(s){
  const n=s.normalize('NFKC').trim();
- return /all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음/iu.test(n)||/^(?:all|none)\s+of\s+these(?:\s+(?:answers|options|choices))?[.!?。]?$/iu.test(n);
+ return /all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음/iu.test(n)
+  ||/^(?:all|none)\s+of\s+these(?:\s+(?:answers|options|choices))?[.!?。]?$/iu.test(n)
+  ||/^(?:all|none)(?:\s+of)?\s+(?:(?:the|these|those)\s+)?(?:(?:above|following|listed|given|previous|preceding)\s+)?(?:answers|options|choices|statements|alternatives)[.!?。]?$/iu.test(n)
+  ||/^(?:위|앞)(?:의)?\s*(?:보기|선택지|항목|답안)\s*(?:모두|전부)(?:\s*(?:정답|오답|해당|아님))?[.!?。]?$/u.test(n);
 }
 export function optionProblems(items){
   const problems=[];

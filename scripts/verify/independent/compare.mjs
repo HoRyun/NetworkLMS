@@ -4,6 +4,7 @@ import {runInNewContext} from 'node:vm';
 import * as S from '../check-structure.mjs';
 import {C02} from '../check-contract.mjs';
 import {generate,spec,checkPcap} from '../pcap.mjs';
+import {fixtureCaptures} from '../pcap-fixture.mjs';
 import {checkGrader,multiWrongCases} from '../grader.mjs';
 import {fixtureComparisons} from './topology-reference.mjs';
 const read=p=>readFileSync(p,'utf8'), json=p=>JSON.parse(read(p)), results=[];
@@ -38,7 +39,7 @@ for(const id of ['C02','C04','C06','C13','C16'])for(const type of ['pass','fail'
   const f=json(dir+'/'+file), name=type+'/'+file;
   if(id==='C02')compare(id,name,f.input,C02(f.input));
   else if(id==='C04'||id==='C06')compare(id,name,f.input,S[id](f.input));
-  else if(id==='C13'){let a=generate(f.spec);if(f.truncate)a=a.subarray(0,30);pcap(name,a,f.truncate?a:generate(f.spec,f.epoch2));}
+  else if(id==='C13'){const [a,b]=fixtureCaptures(f);pcap(name,a,b);}
   else {
    // Test-only grade service; observations are checked by separate arithmetic in Python.
    const rows=f.rows;if(f.mode==='duplicate')rows[1][0]=rows[0][0];

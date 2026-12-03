@@ -44,7 +44,20 @@ def catch_all(value):
     s=unicodedata.normalize("NFKC",value).strip()
     if re.search(r"all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음",s,re.I):
         return True
-    return re.fullmatch(r"(?:all|none)\s+of\s+these(?:\s+(?:answers|options|choices))?[.!?。]?",s,re.I) is not None
+    if re.fullmatch(r"(?:all|none)\s+of\s+these(?:\s+(?:answers|options|choices))?[.!?。]?",s,re.I):
+        return True
+    # Separate implementation of standalone quantifier + reference to answer options.
+    words = re.sub(r"[.!?。]$", "", s).casefold().split()
+    if words and words.pop(0) in ("all", "none"):
+        if words and words[0] == "of":
+            words.pop(0)
+        if words and words[0] in ("the", "these", "those"):
+            words.pop(0)
+        if words and words[0] in ("above", "following", "listed", "given", "previous", "preceding"):
+            words.pop(0)
+        if len(words) == 1 and words[0] in ("answers","options","choices","statements","alternatives"):
+            return True
+    return re.fullmatch(r"(?:위|앞)(?:의)?\s*(?:보기|선택지|항목|답안)\s*(?:모두|전부)(?:\s*(?:정답|오답|해당|아님))?[.!?。]?",s) is not None
 
 def c06(items):
     if not items or not all(map(valid,items)): return {"INVALID_ITEMS"}
@@ -72,13 +85,17 @@ def checksum(data):
 def capture(blob):
     if len(blob)<24 or blob[:4]!=b"\xd4\xc3\xb2\xa1" or struct.unpack_from("<I",blob,20)[0]!=1:
         raise ValueError("header")
+    major,minor=struct.unpack_from("<HH",blob,4)
+    snaplen=struct.unpack_from("<I",blob,16)[0]
+    if (major,minor)!=(2,4) or snaplen==0:
+        raise ValueError("version or snaplen")
     packets=[]
     pos=24
     while pos<len(blob):
-        _,_,incl,orig=struct.unpack_from("<IIII",blob,pos)
+        _,usec,incl,orig=struct.unpack_from("<IIII",blob,pos)
         pos+=16
         frame=blob[pos:pos+incl]
-        if len(frame)!=incl or incl!=orig or incl<42 or frame[12:14]!=b"\x08\x00":
+        if len(frame)!=incl or incl!=orig or incl<42 or incl>snaplen or usec>=1000000 or frame[12:14]!=b"\x08\x00":
             raise ValueError("frame")
         ip=frame[14:]
         size=(ip[0]&15)*4
@@ -87,6 +104,8 @@ def capture(blob):
             raise ValueError("IPv4")
         icmp=ip[size:total]
         if not checksum(ip[:size]) or not checksum(icmp): raise ValueError("checksum")
+        if icmp[0] not in (0,8) or icmp[1]!=0:
+            raise ValueError("ICMP echo type/code")
         packets.append(dict(type=icmp[0],identifier=int.from_bytes(icmp[4:6],"big"),sequence=int.from_bytes(icmp[6:8],"big"),ttl=ip[8]))
         pos+=incl
     return packets

@@ -29,3 +29,15 @@ test('valid checksum cannot legitimize an invalid UDP length or reserved VLAN ID
  const priority=Buffer.from(a);priority.writeUInt16BE(0,24+16+14);assert.equal(readCapture(priority)[0].vlanTag,0);
  const rows=flowSequence(t,{...s,protocol:'UDP',dstPort:53});rows.steps[0].result.events.find(e=>e.link==='t').vlanTag=4095;assert.throws(()=>capture(rows,'t'),/Invalid model VLAN ID/);
 });
+
+test('W0-R02 synthetic topology PCAP rejects bad echo code with valid checksum and invalid file header',()=>{
+ const seq={steps:[{result:simulate(t,{source:s.source,dstIP:s.dstIP})}]};
+ const a=capture(seq,'b');assert.equal(readCapture(a)[0].icmpType,8);
+ const b=Buffer.from(a),off=24+16+14+20;b[off+1]=1;b.writeUInt16BE(0,off+2);
+ let sum=0;for(let i=off;i<off+8;i+=2)sum+=b.readUInt16BE(i);while(sum>>>16)sum=(sum&65535)+(sum>>>16);b.writeUInt16BE((~sum)&65535,off+2);
+ assert.throws(()=>readCapture(b),/Invalid ICMP echo type\/code/);
+ for(const [offset,value,size] of [[4,99,2],[6,99,2],[16,1,4],[16,0,4],[28,1000000,4]]){
+  const x=Buffer.from(a);if(size===2)x.writeUInt16LE(value,offset);else x.writeUInt32LE(value,offset);
+  assert.throws(()=>readCapture(x));
+ }
+});

@@ -34,3 +34,17 @@ test('W0-F03 catch-all aliases versus legitimate sentences; exact thresholds ret
  }
  const x=structuredClone(rows);x[19].choices[0]='All of these interfaces are trunk ports';assert.deepEqual(checks.C06(x),[]);
 });
+
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+test('W0-R01 fixed phrase class and legitimate sentence controls, JS and Python',()=>{
+ const base=JSON.parse(readFileSync(new URL('./fixtures/C06/pass/valid.json',import.meta.url),'utf8')).input;
+ for(const [option,expected] of [
+ ['All of the listed options',true],['None of the listed answers',true],['All listed choices',true],['위 보기 모두',true],
+ ['All of these packets use IPv4.',false],['None of these interfaces is a trunk.',false],['위 보기 모두가 동일한 VLAN에 속한다',false]]){
+  const q=structuredClone(base);q[0].choices[1]=option;
+  assert.equal(checks.C06(q).some(x=>x.code==='CATCH_ALL'),expected,option);
+  const p=spawnSync('python3',[fileURLToPath(new URL('./independent/verify.py',import.meta.url))],{input:JSON.stringify({id:'C06',input:q}),encoding:'utf8',timeout:10000});
+  assert.equal(p.status,0,p.stderr);assert.equal(JSON.parse(p.stdout).includes('CATCH_ALL'),expected,option);
+ }
+});

@@ -134,7 +134,7 @@ for(const item of C.overviewItems('network')){
   checks.C03=urlFindings.length?fail(JSON.stringify(urlFindings)):runtimeOK&&runtime?.urls?.length>=12?runtime.urls.filter(x=>x.id===item.id).length===1&&runtime.urls.find(x=>x.id===item.id).pass?pass('Frozen URL resolved in real browser and selected expected topic'):fail('Frozen URL browser navigation or interaction failed'):pending('Direct browser URL test unavailable');
   for(const k of ['C04','C05','C06','C07']){
     const findings=structural[k](qs);
-    checks[k]=findings.length?fail(JSON.stringify(findings)):['C04','C05','C07'].includes(k)?pending('Structural screen passed; independent semantic answer, distractor and cognitive-level review not run'):pass('Structural threshold screen passed');
+    checks[k]=findings.length?fail(JSON.stringify(findings)):['C04','C05','C06','C07'].includes(k)?pending('Structural screen passed; independent semantic answer, distractor, catch-all meaning and cognitive-level review not run'):pass('Structural threshold screen passed');
   }
   if(!integrity)checks.C04=fail('ANSWER_INDEX or invalid legacy row');
   const undefinedTerms=(D.sessions[id]?.[slot]?.vocabulary||[]).filter(t=>!Object.hasOwn(W.terms,t)&&!Object.hasOwn(D.terms,t));
