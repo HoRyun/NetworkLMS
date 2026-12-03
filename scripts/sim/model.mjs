@@ -8,6 +8,12 @@ const mac=x=>typeof x==='string'&&/^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(x);
 function numberIP(s){const a=String(s).split('.');if(a.length!==4||a.some(x=>!/^\d{1,3}$/.test(x)||+x>255))throw Error('Invalid IPv4');return a.reduce((n,x)=>(n*256+Number(x))>>>0,0);}
 export function prefixMatch(address,prefix){const [p,n,...rest]=String(prefix).split('/');if(rest.length||!/^\d+$/.test(n||'')||+n>32)throw Error('Invalid prefix');const m=+n===0?0:(0xffffffff<<(32-Number(n)))>>>0;return ((numberIP(address)&m)>>>0)===((numberIP(p)&m)>>>0);}
 const doc=x=>['192.0.2.0/24','198.51.100.0/24','203.0.113.0/24'].some(p=>prefixMatch(x,p));
+// Endpoint addresses are distinct from route prefixes or packet destinations.
+// /31 endpoints are permitted for point-to-point use (RFC 3021); /32 is a single address.
+export function validEndpointAddress(ip,prefix){
+ if(!Number.isInteger(prefix)||prefix<24||prefix>32||typeof ip!=='string'||!ip.split('.').every(o=>/^(?:0|[1-9]\d{0,2})$/.test(o)))return false;
+ try{if(!doc(ip))return false;const n=numberIP(ip);if(prefix>=31)return true;const size=2**(32-prefix),host=n%size;return host!==0&&host!==size-1;}catch{return false;}
+}
 const vlan=x=>Number.isInteger(x)&&x>=1&&x<=4094;
 export const supportedVersion=x=>/^v(?:0[1-9]|1[0-6]|2[1-9]|3[0-2])$/.test(x||'');
 const multicast=m=>(parseInt(m.slice(0,2),16)&1)!==0;
@@ -34,13 +40,13 @@ export function simulate(topology,scenario){
    if(!p.id||ports.has(k)||!['access','trunk','routed'].includes(p.mode)||p.mode==='access'&&!vlan(p.vlan)||p.mode==='trunk'&&(!Array.isArray(p.allowed)||!p.allowed.length||!p.allowed.every(vlan))||d.kind==='switch'&&p.mode==='routed'||d.kind==='host'&&p.mode==='trunk'||p.nativeVlan!=null&&(p.mode!=='trunk'||!vlan(p.nativeVlan)||!p.allowed.includes(p.nativeVlan)))throw Error('Invalid interface '+k);
    if(p.speedMbps!=null&&(!Number.isFinite(p.speedMbps)||p.speedMbps<=0)||p.duplex!=null&&!['half','full','auto'].includes(p.duplex))throw Error('Invalid physical attributes '+k);
    if(d.kind!=='switch'&&p.mode!=='trunk'){
-    if(!mac(p.mac)||multicast(p.mac)||!doc(p.ip)||!Number.isInteger(p.prefix)||p.prefix<24||p.prefix>32||addresses.has(p.ip))throw Error('Invalid or duplicate endpoint address '+k);
+    if(!mac(p.mac)||multicast(p.mac)||!validEndpointAddress(p.ip,p.prefix)||addresses.has(p.ip))throw Error('Invalid or duplicate endpoint address '+k);
     addresses.set(p.ip,k);
    }
    ports.set(k,{...p,device:d.id,key:k});
    if(d.kind==='router'&&p.mode==='trunk'){
     if(!Array.isArray(p.subinterfaces)||!p.subinterfaces.length)throw Error('Missing router subinterfaces');
-    const tags=new Set();for(const q of p.subinterfaces){const qk=d.id+'/'+q.id;if(!q.id||ports.has(qk)||!p.allowed.includes(q.vlan)||tags.has(q.vlan)||!mac(q.mac)||multicast(q.mac)||!doc(q.ip)||!Number.isInteger(q.prefix)||q.prefix<24||q.prefix>32||addresses.has(q.ip))throw Error('Invalid subinterface '+qk);tags.add(q.vlan);addresses.set(q.ip,qk);ports.set(qk,{...q,mode:'routed',device:d.id,key:qk,parent:k});}
+    const tags=new Set();for(const q of p.subinterfaces){const qk=d.id+'/'+q.id;if(!q.id||ports.has(qk)||!p.allowed.includes(q.vlan)||tags.has(q.vlan)||!mac(q.mac)||multicast(q.mac)||!validEndpointAddress(q.ip,q.prefix)||addresses.has(q.ip))throw Error('Invalid subinterface '+qk);tags.add(q.vlan);addresses.set(q.ip,qk);ports.set(qk,{...q,mode:'routed',device:d.id,key:qk,parent:k});}
    }
   }
  }
@@ -118,7 +124,10 @@ export function simulate(topology,scenario){
   const routerPort=target.mode==='trunk'?[...ports.values()].find(q=>q.parent===target.key&&q.vlan===v):target;
   if(!routerPort){drop('ROUTER_SUBINTERFACE_MISSING',hops);return;}
   if(frame.dstMAC!==routerPort.mac.toLowerCase()){drop('ROUTER_NOT_DESTINATION_MAC',hops);return;}
-  if(frame.dstIP===routerPort.ip){deliveries.push({hops,fields:nextFields});return;}
+  // RFC 1812 §5.2.3: a router's own IP, not only the ingress address, is local.
+  // Do this after L2 acceptance and before transit TTL decrement/route lookup.
+  const localKey=addresses.get(frame.dstIP);
+  if(localKey&&ports.get(localKey).device===d.id){deliveries.push({hops,fields:nextFields});return;}
   if(seenRouters.includes(d.id)){drop('L3_LOOP',hops);return;}
   if(frame.ttl<=1){drop('TTL_EXPIRED',hops);return;}
   const connected=[...ports.values()].filter(q=>q.device===d.id&&q.ip).map(x=>({prefix:x.ip+'/'+x.prefix,interface:x.id,nextHop:null,ad:0,metric:0,source:'connected'}));

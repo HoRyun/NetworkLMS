@@ -46,5 +46,32 @@ export function fixtureComparisons(){
  add('reverse',t,{...s,source:'B/e',dstIP:'192.0.2.10',srcPort:s.dstPort,dstPort:s.srcPort});
  add('reverse-missing-gateway',change(x=>delete port(x,'B','e').gateway),{...s,source:'B/e',dstIP:'192.0.2.10',srcPort:s.dstPort,dstPort:s.srcPort});
  add('router-stick',ros,s);
- return compareReference(cases).map(x=>({id:'C20',name:'topology/'+x.id,primary:x.actual??null,independent:x.expected??null,agree:x.status==='PASS',status:x.status,reason:x.reason}));
+ for(const ttl of [1,64]){
+  for(const ip of ['192.0.2.1','198.51.100.1']){
+   add('local-router-'+ip+'-ttl'+ttl,t,{...s,dstIP:ip,ttl});
+   add('local-router-stick-'+ip+'-ttl'+ttl,ros,{...s,dstIP:ip,ttl});
+  }
+ }
+ // Explicit standard-derived expectations, so agreement on the same wrong result is not enough.
+ const compared=compareReference(cases);
+ const local=compared.filter(x=>x.id.startsWith('local-router-'));
+ for(const r of local){
+  const path=r.id.startsWith('local-router-stick-')?['A','S','R']:['A','S1','S2','R'];
+  const ttl=Number(r.id.split('ttl').at(-1));
+  const correct=v=>v?.status==='DELIVERED'&&v.deliveries.length===1&&str(v.deliveries[0].hops)===str(path)&&v.deliveries[0].fields.every(f=>f.ttl===ttl);
+  if(!correct(r.actual)||!correct(r.expected)){r.status='FAIL';r.reason='RFC1812_LOCAL_EXPECTATION';}
+ }
+ const invalidCases=[];
+ for(const [device,portId,ip] of [['A','e','192.0.2.255'],['A','e','192.0.2.0'],['R','in','192.0.2.255'],['R','out','198.51.100.0']]){
+  invalidCases.push({id:'invalid-endpoint-'+device+'/'+portId+'/'+ip,topology:change(x=>port(x,device,portId).ip=ip),scenario:s});
+ }
+ const p=spawnSync('python3',[fileURLToPath(new URL('./topology-reference.py',import.meta.url))],{input:JSON.stringify(invalidCases),encoding:'utf8',timeout:30000});
+ let invalidAnswers=[];try{if(p.status===0)invalidAnswers=JSON.parse(p.stdout);}catch{}
+ for(const [i,c] of invalidCases.entries()){
+  let actual='ACCEPTED';try{simulate(c.topology,c.scenario);}catch(e){actual=/Invalid or duplicate endpoint address|Invalid subinterface/.test(String(e))?'REJECTED':'ERROR';}
+  const expected=invalidAnswers[i]?.status==='ERROR'&&/invalid endpoint host address/.test(invalidAnswers[i]?.reason??'')?'REJECTED':'ERROR';
+  const ok=actual==='REJECTED'&&expected==='REJECTED';
+  compared.push({id:c.id,status:ok?'PASS':'FAIL',reason:ok?'INVALID_ADDRESS_REJECTED':'RFC1122_INVALID_SOURCE',actual,expected});
+ }
+ return compared.map(x=>({id:'C20',name:'topology/'+x.id,primary:x.actual??null,independent:x.expected??null,agree:x.status==='PASS',status:x.status,reason:x.reason}));
 }

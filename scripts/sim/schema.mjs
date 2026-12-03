@@ -1,4 +1,4 @@
-import {supportedVersion,prefixMatch,simulate} from './model.mjs';
+import {supportedVersion,prefixMatch,simulate,validEndpointAddress} from './model.mjs';
 import {readFileSync} from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020.js';
 const jsonSchema=JSON.parse(readFileSync(new URL('./topology.schema.json',import.meta.url),'utf8'));
@@ -32,7 +32,7 @@ export function validateSnapshot(t,previous=null){
   for(const r of d.routes??[]){const [ip,bits,...rest]=r.prefix.split('/');if(rest.length||!/^\d+$/.test(bits??'')||!(r.prefix==='0.0.0.0/0'||doc(ip)&&Number(bits)>=24&&Number(bits)<=32)||r.nextHop!=null&&!doc(r.nextHop)||!ports.has(r.interface))errors.push('SCHEMA_ROUTE');}
   for(const p of d.interfaces){
    for(const v of [p.vlan,p.nativeVlan,...(p.allowed??[])].filter(x=>x!=null))if(!vlans.has(v))errors.push('SCHEMA_VLAN');
-   for(const q of [p,...(p.subinterfaces??[])]){if(q.ip!=null&&(!doc(q.ip)||!validMac(q.mac)))errors.push('SCHEMA_SYNTHETIC_ADDRESS');if(q.gateway!=null&&!doc(q.gateway))errors.push('SCHEMA_SYNTHETIC_ADDRESS');if(q.vlan!=null&&!vlans.has(q.vlan))errors.push('SCHEMA_VLAN');}
+   for(const q of [p,...(p.subinterfaces??[])]){if(q.ip!=null&&(!validEndpointAddress(q.ip,q.prefix)||!validMac(q.mac)))errors.push('SCHEMA_SYNTHETIC_ADDRESS');if(q.gateway!=null&&!doc(q.gateway))errors.push('SCHEMA_SYNTHETIC_ADDRESS');if(q.vlan!=null&&!vlans.has(q.vlan))errors.push('SCHEMA_VLAN');}
   }
  }
  if(t.configLines.some(c=>!devices.has(c.device)||c.version!==t.version||!Number.isInteger(c.layer)||c.layer<1||c.layer>6||!c.setting||typeof c.setting!=='object'||Array.isArray(c.setting)))errors.push('SCHEMA_CONFIG');

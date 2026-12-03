@@ -22,3 +22,14 @@ test('real JSON Schema rejects nested unknown fields and wrong types',()=>{
  const b=fixture();b.links[0].up='yes';assert(validateSnapshot(b).includes('SCHEMA_JSON_SHAPE'));
  const c=fixture();c.devices.find(d=>d.kind==='router').routes=[{prefix:'10.0.0.0/8',interface:'in',nextHop:'10.0.0.1'}];assert(validateSnapshot(c).includes('SCHEMA_ROUTE'));
 });
+
+test('W0-F02 schema rejects subnet endpoint addresses, not valid /31 or /32 values',()=>{
+ for(const ip of ['192.0.2.0','192.0.2.255']){
+  const a=fixture();a.devices[0].interfaces[0].ip=ip;a.delta={...snapshotDelta(null,a),why:'검증'};
+  assert(validateSnapshot(a).includes('SCHEMA_SYNTHETIC_ADDRESS'));
+ }
+ for(const prefix of [31,32]){
+  const a=fixture();Object.assign(a.devices[0].interfaces[0],{ip:'192.0.2.0',prefix});a.delta={...snapshotDelta(null,a),why:'검증'};
+  assert.deepEqual(validateSnapshot(a),[]);
+ }
+});

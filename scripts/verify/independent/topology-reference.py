@@ -31,6 +31,14 @@ def reference(t, s):
     for k, p in ports.items():
         if "ip" in p:
             address = IP(p["ip"])
+            prefix = p["prefix"]
+            if type(prefix) is not int or not 24 <= prefix <= 32:
+                raise ValueError("invalid endpoint prefix")
+            subnet = NET(f'{address}/{prefix}', strict=False)
+            if prefix <= 30 and address in (subnet.network_address, subnet.broadcast_address):
+                raise ValueError("invalid endpoint host address")
+            if not any(address in NET(block) for block in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")):
+                raise ValueError("invalid synthetic endpoint address")
             if address in by_ip:
                 raise ValueError("duplicate address")
             by_ip[address] = k
@@ -169,7 +177,9 @@ def reference(t, s):
                 is_group = dest.is_multicast and dm == group_mac and dm in [x.lower() for x in p.get("multicastMACs", [])]
                 completed = own and ip_match or is_broadcast or is_group
             elif own:
-                completed = ip_match
+                # Router local delivery is a device-wide lookup, before forwarding TTL.
+                local_addresses = {addr for addr, key in by_ip.items() if ports[key]["device"] == d}
+                completed = dest in local_addresses
                 if not completed and ttl > 1:
                     if d in routers:
                         raise Unsupported("L3 loop")
