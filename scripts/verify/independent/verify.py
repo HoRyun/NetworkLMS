@@ -40,6 +40,12 @@ def c04(items):
             out.add("DISTRACTOR_REASON_MISSING")
     return out
 
+def catch_all(value):
+    s=unicodedata.normalize("NFKC",value).strip()
+    if re.search(r"all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음",s,re.I):
+        return True
+    return re.fullmatch(r"(?:all|none)\s+of\s+these(?:\s+(?:answers|options|choices))?[.!?。]?",s,re.I) is not None
+
 def c06(items):
     if not items or not all(map(valid,items)): return {"INVALID_ITEMS"}
     out=set()
@@ -52,7 +58,7 @@ def c06(items):
     for q in items:
         sizes=list(map(length,q["choices"]))
         longest+=sizes[int(q["correctIndex"])]==max(sizes)
-        if any(re.search(r"all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음",x,re.I) for x in q["choices"]):
+        if any(map(catch_all,q["choices"])):
             out.add("CATCH_ALL")
     if longest*100>40*n: out.add("LONGEST_SHARE")
     return out

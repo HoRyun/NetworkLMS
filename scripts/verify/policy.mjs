@@ -53,12 +53,16 @@ export function similar(a,b){
 export function preserveIds(oldIds,newIds){
   return new Set(newIds).size===newIds.length&&new Set(oldIds).size===oldIds.length&&oldIds.every(id=>newIds.includes(id));
 }
+export function isCatchAll(s){
+ const n=s.normalize('NFKC').trim();
+ return /all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음/iu.test(n)||/^(?:all|none)\s+of\s+these(?:\s+(?:answers|options|choices))?[.!?。]?$/iu.test(n);
+}
 export function optionProblems(items){
   const problems=[];
   for(const q of items){
     if(q.choices.length<4)problems.push(q.id+': fewer than four options');
     for(let i=0;i<q.choices.length;i++){
-      if(/all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음/iu.test(q.choices[i]))problems.push(q.id+': catch-all option');
+      if(isCatchAll(q.choices[i]))problems.push(q.id+': catch-all option');
       for(let j=0;j<i;j++)if(similar(q.choices[i],q.choices[j]))problems.push(q.id+': similar options '+j+'/'+i);
     }
   }
