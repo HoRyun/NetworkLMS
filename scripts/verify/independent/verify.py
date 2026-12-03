@@ -114,6 +114,10 @@ def c16(d):
     for i,qid in enumerate(ids):
         if any(x!=target for x in d["selections"][i]) or any(x!=0 for x in d["singleSelections"][i]): out.add("GRADER_FLIP:"+qid)
         if any(x!=target for x in d["keys"][i]) or any(x!=0 for x in d["singleKeys"][i]): out.add("GRADER_FLIPPED_KEY:"+qid)
+    for sample in d["multi"]:
+        correct=sum(a==b for a,b in zip(sample["selections"],d["correctIndices"]))
+        expected=(200*correct+n)//(2*n)
+        if sample["score"]!=expected: out.add("GRADER_MULTI_WRONG:"+str(n-correct))
     if len(set(ids))!=n: out.add("GRADER_DUPLICATE_ID")
     return out
 

@@ -1,0 +1,58 @@
+{
+  "rows": [
+    [
+      "q0",
+      "skill",
+      "synthetic prompt",
+      [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      0,
+      "reason"
+    ],
+    [
+      "q1",
+      "skill",
+      "synthetic prompt",
+      [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      1,
+      "reason"
+    ],
+    [
+      "q2",
+      "skill",
+      "synthetic prompt",
+      [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      2,
+      "reason"
+    ],
+    [
+      "q3",
+      "skill",
+      "synthetic prompt",
+      [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      3,
+      "reason"
+    ]
+  ],
+  "mode": "multiWrong",
+  "expected": "GRADER_MULTI_WRONG:2"
+}

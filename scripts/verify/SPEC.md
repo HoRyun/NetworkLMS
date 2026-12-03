@@ -32,3 +32,6 @@ C20 applicability: all normal delivered scenarios require a link mutation; VLAN 
 
 ## W0-F03 review repair
 C06 retains 35% / 40% limits and prior reason codes. Standalone “All of these” / “None of these” and optional answers/options/choices suffixes are catch-all options (NFKC normalized, case-insensitive). Legitimate sentences are not blanket-banned by the new alias rule. JS/Python both check these inputs.
+
+## W0-F04 review repair
+C16 supplements single-choice and key flips with deterministic intermediate wrong-count checks using prefix, suffix and interleaved selections. Failure reason GRADER_MULTI_WRONG:<wrong count>. Bounded samples are not exhaustive proof of every answer combination. A real learner grader regression verifies incomplete selections return null. Prior empty-zero checker contract and tests remain unchanged.

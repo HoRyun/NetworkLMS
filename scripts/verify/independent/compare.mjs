@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm';
 import * as S from '../check-structure.mjs';
 import {C02} from '../check-contract.mjs';
 import {generate,spec,checkPcap} from '../pcap.mjs';
-import {checkGrader} from '../grader.mjs';
+import {checkGrader,multiWrongCases} from '../grader.mjs';
 import {fixtureComparisons} from './topology-reference.mjs';
 const read=p=>readFileSync(p,'utf8'), json=p=>JSON.parse(read(p)), results=[];
 const norm=x=>[...new Set(x.map(y=>typeof y==='string'?y:y.code))].sort();
@@ -29,6 +29,7 @@ function grader(name,rows,grade){
   }
   d.selections.push(selections);d.keys.push(keys);d.singleSelections.push(singleSelections);d.singleKeys.push(singleKeys);
  }
+ d.multi=multiWrongCases(rows).map(c=>({selections:c.selections,score:observed(rows,c.selections)}));d.correctIndices=right;
  compare('C16',name,d,checkGrader(grade,rows));
 }
 for(const id of ['C02','C04','C06','C13','C16'])for(const type of ['pass','fail']){
@@ -45,7 +46,8 @@ for(const id of ['C02','C04','C06','C13','C16'])for(const type of ['pass','fail'
     if(!sel.length)return f.mode==='empty'?null:{score:0};
     const n=questions.reduce((a,q,i)=>a+Number(q[4]===sel[i]||(f.mode==='alternateWrong'&&sel[i]===(q[4]+2)%q[3].length)),0);
     let score=Math.round(100*n/questions.length);
-    if(f.mode==='allWrong'&&score===0)score=1;
+    if(f.mode==='multiWrong'&&questions.length===4&&score===50)score=100;
+   if(f.mode==='allWrong'&&score===0)score=1;
     if(f.mode==='allRight'&&score===100)score=99;
     if(f.mode==='flip'&&score===50&&sel[0]===1&&questions[0][4]===0)score=100;
     if(f.mode==='flipKey'&&questions[0][4]===1&&sel[0]===0)score=100;
