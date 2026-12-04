@@ -11,3 +11,5 @@ Active registry schema v2: network Week 01 existing 7 lessons/12 sessions; Week 
 2026-12-05 KST: 12 network concept records rewritten on a separate content branch using verified pinned into originals and consulted official source pages. Existing lesson IDs, non-concept fields, certification records, architecture course and reserved Week 02–04 unchanged. Author-side structural checks 10/10; independent semantic and full C01–C23/browser execution NOT RUN (DNS blocked clean clone). Draft claim inventory and detailed evidence: reports/phase3a-week01-authoring.json and reports/phase3a-week01.md. Phase 3a draft not approved; next gate is review; 3b–3f not executed. No merge, deploy or scheduled-task resume.
 
 Author self-review: first-use abbreviation explanations and platform naming refined; eight additional structural checks passed. Independent review and full execution remain NOT RUN.
+
+Phase 3a follow-up: concept draft reviewed and 22 field edits made; 13/13 structural checks PASS. 47 draft claims; independent review/full CI/browser not run. Next gate fresh-session review; no Phase 3b authoring, main merge, deployment or automation resume.

@@ -475,6 +475,9 @@
   const button = (label, fn) => { const el = make('button', label); el.type = 'button'; el.onclick = fn; return el; };
   const sourceLabels = {
   "rfc9114": "RFC 9114 · HTTP/3",
+  "rfc9000": "RFC 9000 · QUIC 보안 전송",
+  "rfc4541": "RFC 4541 · IGMP 스누핑 전달 권고",
+  "rfc4861": "RFC 4861 · IPv6 이웃 발견",
   "tr1907.html": "Cisco · TCP/IP 계층 및 장애 분석",
   "system_management_commands.html": "Cisco Catalyst 9300 IOS XE 17.12.x · 시스템 관리 명령",
   "configuring_ip_unicast_routing.html": "Cisco Catalyst 9300 IOS XE 17.12.x · IPv4 유니캐스트 라우팅",

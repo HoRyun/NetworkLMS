@@ -511,6 +511,61 @@
       "authorSourceCheck": "CONSULTED",
       "independentReview": "NOT RUN",
       "gradingEligible": false
+    },
+    {
+      "id": "W01-3A-043",
+      "lessonId": "w01-d01/am",
+      "statement": "QUIC은 UDP 기반 보안 전송이며 TLS 협상을 통합; HTTP/3의 전송 방식",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9000",
+      "section": "1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false
+    },
+    {
+      "id": "W01-3A-044",
+      "lessonId": "w01-d01/am",
+      "statement": "HTTP/3 연결은 QUIC v1 및 TLS 협상 사용",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9114",
+      "section": "3.2",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false
+    },
+    {
+      "id": "W01-3A-045",
+      "lessonId": "w01-d01/pm",
+      "statement": "IPv6 이웃 발견의 링크 주소 해석",
+      "source": "https://datatracker.ietf.org/doc/html/rfc4861",
+      "section": "7.2",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false
+    },
+    {
+      "id": "W01-3A-046",
+      "lessonId": "w01-d02/am",
+      "statement": "IPv4 후속 단편의 오프셋과 재조립; 원래 전송 헤더 시작으로 해석하지 않음",
+      "source": "https://datatracker.ietf.org/doc/html/rfc791",
+      "section": "2.3; 3.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false
+    },
+    {
+      "id": "W01-3A-047",
+      "lessonId": "w01-d03/am",
+      "statement": "그룹 가입 기반 전달과 링크 로컬 224.0.0.0/24 예외 권고",
+      "source": "https://datatracker.ietf.org/doc/html/rfc4541",
+      "section": "2.1.2",
+      "kind": "informational",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false
     }
   ],
   "limitations": [
@@ -534,5 +589,141 @@
       "noCliExpansion": true
     },
     "independentReview": "NOT RUN"
+  },
+  "followupReview": {
+    "reviewedCandidate": "6eca611f5db0ff2f81b10e3bfd16514d4bebd222",
+    "readFiles": {
+      "SKILL.md": "d1844ae410477fffa2ae251e8a0e8e5f6f08d17d",
+      "formats/concept.md": "748b3b9f60d525b4e16d6be8e4bf124246f91c64",
+      "outputs/quiz.md": "afbd448cfb81889b8e89bb1ed2227486c64302f5",
+      "outputs/shorts.md": "c6f704046053172546ab06f00607cb872386d01f"
+    },
+    "upstreamCommit": "1ca1b0dc8405d5e0b458c72ad91582b143cd67fc",
+    "upstreamManifestBlob": "22112b7463dcec21aafaac3d5d975eb1eef09635",
+    "scope": "Phase 3a concept-only technical cross-check and refinements; not independent verification",
+    "edits": [
+      {
+        "id": "w01-d01/am",
+        "field": "summary"
+      },
+      {
+        "id": "w01-d01/am",
+        "field": "example"
+      },
+      {
+        "id": "w01-d01/am",
+        "field": "limit"
+      },
+      {
+        "id": "w01-d01/pm",
+        "field": "summary"
+      },
+      {
+        "id": "w01-d01/pm",
+        "field": "example"
+      },
+      {
+        "id": "w01-d01/pm",
+        "field": "definition"
+      },
+      {
+        "id": "w01-d01/pm",
+        "field": "limit"
+      },
+      {
+        "id": "w01-d02/am",
+        "field": "boundary"
+      },
+      {
+        "id": "w01-d02/am",
+        "field": "limit"
+      },
+      {
+        "id": "w01-d02/pm",
+        "field": "structure"
+      },
+      {
+        "id": "w01-d02/pm",
+        "field": "example"
+      },
+      {
+        "id": "w01-d02/pm",
+        "field": "example"
+      },
+      {
+        "id": "w01-d03/am",
+        "field": "use"
+      },
+      {
+        "id": "w01-d03/am",
+        "field": "second"
+      },
+      {
+        "id": "w01-d03/pm",
+        "field": "example"
+      },
+      {
+        "id": "w01-d04/am",
+        "field": "example"
+      },
+      {
+        "id": "w01-d04/pm",
+        "field": "example"
+      },
+      {
+        "id": "w01-d04/pm",
+        "field": "example"
+      },
+      {
+        "id": "w01-d05/am",
+        "field": "boundary"
+      },
+      {
+        "id": "w01-d05/pm",
+        "field": "example"
+      },
+      {
+        "id": "w01-d06/",
+        "field": "example"
+      },
+      {
+        "id": "w01-review/",
+        "field": "example"
+      }
+    ],
+    "checks": {
+      "all12Sessions": true,
+      "sameIds": true,
+      "certUnchanged": true,
+      "protectedFields": true,
+      "schema": true,
+      "sourceRetention": true,
+      "newClaimLinks": true,
+      "claimIdsUnique": true,
+      "claimsPending": true,
+      "skillPins": true,
+      "labelOnly": true,
+      "cacheOnly": true,
+      "allSessionsReviewed": true
+    },
+    "officialSourcesReopened": [
+      "RFC 1812",
+      "RFC 9293",
+      "RFC 9000",
+      "RFC 9114",
+      "RFC 1122",
+      "RFC 826",
+      "RFC 791",
+      "RFC 792",
+      "RFC 4541",
+      "RFC 4861",
+      "Cisco Catalyst 9300 IOS XE 17.12.x Configuring IGMP",
+      "Cisco Catalyst 9300 IOS XE 17.12.x Administering the Device",
+      "Cisco Catalyst 9300 IOS XE 17.12.x Configuring IP Unicast Routing",
+      "Cisco IOS XE 17.x Zone-Based Policy Firewalls",
+      "Wireshark User Guide 4.10/6.4"
+    ],
+    "independentReview": "NOT RUN",
+    "browser": "NOT RUN"
   }
 }
