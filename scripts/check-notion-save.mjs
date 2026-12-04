@@ -221,6 +221,7 @@ const callCount = calls.length;
 assert.equal((await send(revisedBody)).status, 409);
 assert.equal((await send(body, cookie, workerOrigin, '/api/learning-log-v2')).status, 409);
 assert.equal((await send({...revisedBody, quizRevision:'wrong'}, cookie, workerOrigin, '/api/learning-log-v2')).status, 409);
+assert.equal((await send({...revisedBody, quizRevision:'week01-phase3b-20261205-r2'}, cookie, workerOrigin, '/api/learning-log-v2')).status, 409);
 assert.equal(calls.length, callCount);
 assert.equal((await send(revisedBody, cookie, workerOrigin, '/api/learning-log-v2')).status, 200);
 const revisedPage = [...pages.values()].find(x=>x.properties['Session ID'].title[0].text.content==='2026-11-30|출근|w01-d01');
