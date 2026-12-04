@@ -519,5 +519,20 @@
     "Clean local Git checkout unavailable: git ls-remote failed DNS resolution. Full C01–C23, browser and independent source/semantic review NOT RUN.",
     "Current main swipe rule preserved; no renderer behavior change, only reference labels. Content gates unchanged; frozen harness remains on separate branch and hardcodes harnessApproved:false.",
     "Architecture, certification and reserved Week 02–04 unchanged. Scheduled tasks stay paused. No merge or deploy."
-  ]
+  ],
+  "authorSelfReview": {
+    "scope": "Abbreviation explanations and platform naming only",
+    "firstUseExpansions": 65,
+    "checks": {
+      "sameIds": true,
+      "certUnchanged": true,
+      "protectedFields": true,
+      "sourceRetention": true,
+      "schema": true,
+      "noHistoricalQuicExpansion": true,
+      "noSourceChanges": true,
+      "noCliExpansion": true
+    },
+    "independentReview": "NOT RUN"
+  }
 }
