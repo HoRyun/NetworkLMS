@@ -5,3 +5,7 @@
 ## User-directed scoped map — 2026-12-05 KST
 
 Active registry schema v2: network Week 01 existing 7 lessons/12 sessions; Week 02–04 reserve 21 lessons/36 sessions; architecture 9 existing modules; certification 6 existing sessions. Week 05+ deferred, not a blocker for scoped mapping. All 10 metadata structural checks passed in connector JS, CI/independent review not run. No content, UI, runtime ID, storage, roadmap or exam-date changes. All five active ChatGPT scheduled tasks paused, no auto-resume. Window 0 owner exception remains in force; Phase 3a not authored this turn; review remaining content prerequisites before generation. No main merge or deployment. See reports/phase2-competency-map.md.
+
+## Phase 3a — Week 01 concept authoring
+
+2026-12-05 KST: 12 network concept records rewritten on a separate content branch using verified pinned into originals and consulted official source pages. Existing lesson IDs, non-concept fields, certification records, architecture course and reserved Week 02–04 unchanged. Author-side structural checks 10/10; independent semantic and full C01–C23/browser execution NOT RUN (DNS blocked clean clone). Draft claim inventory and detailed evidence: reports/phase3a-week01-authoring.json and reports/phase3a-week01.md. Phase 3a draft not approved; next gate is review; 3b–3f not executed. No merge, deploy or scheduled-task resume.
