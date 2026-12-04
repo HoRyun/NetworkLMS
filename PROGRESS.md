@@ -1,3 +1,7 @@
 # Phase 2 planning checkpoint
 
 2026-12-05 KST: Window 0 CLOSED by explicit owner exception (ea18f34252dac2d4e194ad18e598585e9c30149f), independent full run INCONCLUSIVE. Phase 2 map draft: 111 v1.1 and 59 v2.0 numbered exam items assigned to existing weeks. 28 network weeks' expert outcome metadata added. Actual lesson ID binding for later weeks not present; Phase 2 strict acceptance pending and Phase 3a not started. See reports/phase2-competency-map.md. No main merge, deployment, learner content or harness changes. Current main baseline 8d4d04aa898ab01a0e138304ac91372f4e96f2f6.
+
+## User-directed scoped map — 2026-12-05 KST
+
+Active registry schema v2: network Week 01 existing 7 lessons/12 sessions; Week 02–04 reserve 21 lessons/36 sessions; architecture 9 existing modules; certification 6 existing sessions. Week 05+ deferred, not a blocker for scoped mapping. All 10 metadata structural checks passed in connector JS, CI/independent review not run. No content, UI, runtime ID, storage, roadmap or exam-date changes. All five active ChatGPT scheduled tasks paused, no auto-resume. Window 0 owner exception remains in force; Phase 3a not authored this turn; review remaining content prerequisites before generation. No main merge or deployment. See reports/phase2-competency-map.md.

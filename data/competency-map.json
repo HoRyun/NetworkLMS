@@ -1,2821 +1,1481 @@
 {
-  "schemaVersion": 1,
-  "status": "DRAFT — exact existing lesson ID binding incomplete",
+  "schemaVersion": 2,
+  "status": "SCOPED_MAPPING_COMPLETE — content not reviewed; reserved IDs not implemented",
   "asOf": "2026-12-05",
   "mainBaseline": "8d4d04aa898ab01a0e138304ac91372f4e96f2f6",
   "frozenHarness": "2a75e0c9a4bc082bfbe614b6a73d64046aba38b4",
   "ownerApprovalCommit": "ea18f34252dac2d4e194ad18e598585e9c30149f",
-  "examVersionPolicy": {
-    "current": "1.1",
-    "v1LastExamDate": "2027-02-02",
-    "v2FirstExamDate": "2027-02-03",
-    "planning": "Both versions; no exam or roadmap date change"
-  },
-  "sources": {
-    "announcement": "https://learningnetwork.cisco.com/s/ccna-exam-topics",
-    "v11": "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301-CCNA-v1.1.pdf",
-    "v20": "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf"
-  },
+  "supersedes": "b3015ecbadaf5d8a6cdb67009c6401df3696f23f",
   "scope": {
-    "totalWeeks": 32,
-    "networkWeeks": 28,
-    "excludedWeeks": [
-      17,
-      18,
-      19,
-      20
+    "networkExistingWeeks": [
+      1
     ],
-    "checkpoints": [
-      5,
-      9,
-      13,
-      16,
-      24,
-      28,
-      32
+    "networkReservedWeeks": [
+      2,
+      3,
+      4
     ],
-    "scheduleChanged": false
+    "networkDeferredFromWeek": 5,
+    "architecture": "existing modules only",
+    "certification": "existing Week 01 sessions only",
+    "totalCurriculumWeeks": 32,
+    "scheduleChanged": false,
+    "certificationExamScheduleChanged": false
   },
-  "coverageDefinition": "100% week assignment is planning only. Existing related IDs are not verified content coverage. Future -competency-plan identifiers are metadata placeholders, not runtime lesson IDs. Topics not in original objectives (e.g. IPv6, wireless, virtual platforms, OSPFv3, new security and AI objectives) require explicit within-week supplement planning, not replacement of roadmap or unsupported simulator claims.",
-  "coverage": {
-    "v11": {
-      "numberedItems": 111,
-      "weekAssigned": 111,
-      "relatedExisting": 5,
-      "verifiedContent": 0
-    },
-    "v20": {
-      "numberedItems": 59,
-      "weekAssigned": 59,
-      "relatedExisting": 1,
-      "verifiedContent": 0
-    }
-  },
-  "weeks": [
-    {
-      "week": 1,
-      "version": "v01",
-      "window": 1,
-      "topic": "Network layers and data delivery",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "헤더 필드와 홉별 변화",
-        "ciscoOutput": "장비 역할·인터페이스 상태",
-        "security": "격리 실습·관리/서비스 경계",
-        "automation": "캡처 필드 대조"
-      },
-      "existingLessonIds": [
-        "w01-d01/am",
-        "w01-d01/pm",
-        "w01-d02/am",
-        "w01-d02/pm",
-        "w01-d03/am",
-        "w01-d03/pm",
-        "w01-d04/am",
-        "w01-d04/pm",
-        "w01-d05/am",
-        "w01-d05/pm",
-        "w01-d06/",
-        "w01-review/"
-      ],
-      "plannedTargetId": null,
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 2,
-      "version": "v02",
-      "window": 1,
-      "topic": "Ethernet, MAC, ARP",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "ARP 요청/응답과 MAC 학습",
-        "ciscoOutput": "MAC/ARP 테이블 대조",
-        "security": "주소 위조 징후",
-        "automation": "정상·이상 캡처 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w02-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 3,
-      "version": "v03",
-      "window": 1,
-      "topic": "IPv4 and subnetting",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "주소·프리픽스·게이트웨이 오류",
-        "ciscoOutput": "IP 및 경로 상태",
-        "security": "주소 분리 한계",
-        "automation": "서브넷 중복 검사"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w03-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 4,
-      "version": "v04",
-      "window": 1,
-      "topic": "TCP, UDP, communication analysis",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "TCP/UDP·DNS 장애 분리",
-        "ciscoOutput": "도달성과 포트 상태",
-        "security": "허용 정책과 연결 구분",
-        "automation": "흐름 분류"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w04-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 5,
-      "version": "v05",
-      "window": 1,
-      "topic": "Data center physical network",
-      "checkpoint": true,
-      "expertTargets": {
-        "packetEvidence": "물리 오류와 링크 증거",
-        "ciscoOutput": "인터페이스 카운터",
-        "security": "물리 접근 통제",
-        "automation": "케이블 인벤토리 대조"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w05-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 6,
-      "version": "v06",
-      "window": 2,
-      "topic": "Switch internals",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "플러딩·에이징·학습",
-        "ciscoOutput": "MAC 테이블과 포트",
-        "security": "미학습 전달 범위",
-        "automation": "MAC 변화 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w06-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 7,
-      "version": "v07",
-      "window": 2,
-      "topic": "VLAN and trunk",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "태그·native 불일치",
-        "ciscoOutput": "VLAN·트렁크 표",
-        "security": "논리 분리와 접근 제어",
-        "automation": "VLAN 인벤토리 대조"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w07-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 8,
-      "version": "v08",
-      "window": 2,
-      "topic": "STP and network loops",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "루프·정상 차단 비교",
-        "ciscoOutput": "루트·포트 역할",
-        "security": "보호 기능 선택",
-        "automation": "트리 상태 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w08-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 9,
-      "version": "v09",
-      "window": 2,
-      "topic": "Link aggregation and L2 wrap-up",
-      "checkpoint": true,
-      "expertTargets": {
-        "packetEvidence": "멤버 장애 후 경로",
-        "ciscoOutput": "집성 협상·상태",
-        "security": "묶음 일관성",
-        "automation": "멤버 상태 검증"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w09-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 10,
-      "version": "v10",
-      "window": 3,
-      "topic": "Routing table and path selection",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "목적지별 포워딩",
-        "ciscoOutput": "경로 선택 근거",
-        "security": "라우팅 정보 신뢰",
-        "automation": "프리픽스 대조"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w10-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 11,
-      "version": "v11",
-      "window": 3,
-      "topic": "Static routing and inter-VLAN routing",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "왕복 경로·SVI 오류",
-        "ciscoOutput": "정적 경로 판독",
-        "security": "라우팅과 접근 제어",
-        "automation": "경로 정책 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w11-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 12,
-      "version": "v12",
-      "window": 3,
-      "topic": "OSPF and dynamic routing",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "이웃·경로·링크 장애",
-        "ciscoOutput": "OSPF 상태",
-        "security": "이웃 관계 보호",
-        "automation": "경로 변화 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w12-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 13,
-      "version": "v13",
-      "window": 3,
-      "topic": "VRF, BGP basics, asymmetric routing",
-      "checkpoint": true,
-      "expertTargets": {
-        "packetEvidence": "비대칭·주소 공간 분리",
-        "ciscoOutput": "VRF별 경로",
-        "security": "격리 실패 위험",
-        "automation": "라우팅 인벤토리"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w13-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 14,
-      "version": "v14",
-      "window": 4,
-      "topic": "Firewall basic operation",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "허용/차단·로그",
-        "ciscoOutput": "정책 카운터",
-        "security": "최소 권한",
-        "automation": "정책 표 검증"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w14-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 15,
-      "version": "v15",
-      "window": 4,
-      "topic": "NAT and sessions",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "변환 전후 주소·포트",
-        "ciscoOutput": "변환·반환 경로",
-        "security": "NAT와 보안 구분",
-        "automation": "변환 흐름 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w15-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 16,
-      "version": "v16",
-      "window": 4,
-      "topic": "Network security and firewall fault analysis",
-      "checkpoint": true,
-      "expertTargets": {
-        "packetEvidence": "정책·NAT·세션 장애 분리",
-        "ciscoOutput": "보안 설정·로그",
-        "security": "ACL과 L2 보안",
-        "automation": "정책 회귀 검증"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w16-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 21,
-      "version": "v21",
-      "window": 5,
-      "topic": "Network high availability",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "장애·복구 증거",
-        "ciscoOutput": "링크·헬스 상태",
-        "security": "장애 범위",
-        "automation": "경로 기록 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w21-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 22,
-      "version": "v22",
-      "window": 5,
-      "topic": "Switch and gateway redundancy",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "게이트웨이 전환",
-        "ciscoOutput": "VRRP/HSRP 상태",
-        "security": "이중 활성 위험",
-        "automation": "역할 상태 수집"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w22-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 23,
-      "version": "v23",
-      "window": 5,
-      "topic": "Firewall HA",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "세션 동기화·전환",
-        "ciscoOutput": "플랫폼별 HA 상태",
-        "security": "정책 일관성",
-        "automation": "전환 전후 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w23-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 24,
-      "version": "v24",
-      "window": 5,
-      "topic": "Fault analysis and packet capture",
-      "checkpoint": true,
-      "expertTargets": {
-        "packetEvidence": "다지점 캡처",
-        "ciscoOutput": "show·로그·ping·경로 추적",
-        "security": "캡처 최소화",
-        "automation": "정상/장애 증거 비교"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w24-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 25,
-      "version": "v25",
-      "window": 6,
-      "topic": "DC diagram and traditional architecture",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "구성도와 경로 대조",
-        "ciscoOutput": "연결·장비 역할",
-        "security": "관리/서비스 경계",
-        "automation": "인벤토리 대조"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w25-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 26,
-      "version": "v26",
-      "window": 6,
-      "topic": "Spine-leaf",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "다중 경로와 링크 장애",
-        "ciscoOutput": "업링크·경로 상태",
-        "security": "격리·경로 다양성",
-        "automation": "대역폭 계산"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w26-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 27,
-      "version": "v27",
-      "window": 6,
-      "topic": "DC network separation and security design",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "정책 전후 흐름",
-        "ciscoOutput": "VLAN/VRF·정책 표",
-        "security": "영역별 최소 권한",
-        "automation": "정책·주소 검증"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w27-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 28,
-      "version": "v28",
-      "window": 6,
-      "topic": "Next-gen DC network",
-      "checkpoint": true,
-      "expertTargets": {
-        "packetEvidence": "언더레이/오버레이 구분",
-        "ciscoOutput": "NX-OS 경로·터널 상태",
-        "security": "테넌트 분리",
-        "automation": "터널 인벤토리"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w28-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 29,
-      "version": "v29",
-      "window": 7,
-      "topic": "Operations and monitoring",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "로그·상태 상관 분석",
-        "ciscoOutput": "SNMP·Syslog·NTP·SSH·AAA",
-        "security": "관리 접속·로그 보호",
-        "automation": "상태 수집·경보 검증"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w29-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 30,
-      "version": "v30",
-      "window": 7,
-      "topic": "Network automation",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "변경 전후 증거",
-        "ciscoOutput": "명령 결과·오류",
-        "security": "비밀정보 분리",
-        "automation": "멱등성·복구"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w30-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 31,
-      "version": "v31",
-      "window": 7,
-      "topic": "Virtual DC integrated build",
-      "checkpoint": false,
-      "expertTargets": {
-        "packetEvidence": "통합 정상/장애 흐름",
-        "ciscoOutput": "스위치·라우터·방화벽 상태",
-        "security": "분리·정책·HA 검증",
-        "automation": "재현 가능한 구성"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w31-competency-plan",
-      "state": "NOT VERIFIED"
-    },
-    {
-      "week": 32,
-      "version": "v32",
-      "window": 7,
-      "topic": "Integrated fault analysis and technical interview",
-      "checkpoint": true,
-      "expertTargets": {
-        "packetEvidence": "다계층 장애 원인 증명",
-        "ciscoOutput": "상태·로그·경로 종합",
-        "security": "변경 안전성",
-        "automation": "반복 검증"
-      },
-      "existingLessonIds": [],
-      "plannedTargetId": "w32-competency-plan",
-      "state": "NOT VERIFIED"
-    }
+  "sourceFiles": [
+    "data/into-week-01.js",
+    "data/architecture.js",
+    "data/certification.js",
+    "js/architecture.js",
+    "reports/baseline/study-contract.json (frozen harness branch)"
   ],
-  "objectives": {
-    "1.1": [
-      {
-        "id": "1.1",
-        "topicGroupKo": "장비 역할",
-        "weeks": [
-          1,
-          5,
-          14,
-          25
-        ],
-        "existingRelatedLessonIds": [
-          "w01-d04/am"
-        ],
-        "plannedTargetIds": [
-          "w05-competency-plan",
-          "w14-competency-plan",
-          "w25-competency-plan"
-        ],
-        "bindingState": "RELATED_EXISTING_NOT_VERIFIED",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.1.a",
-        "topicGroupKo": "라우터와 L2/L3 스위치",
-        "weeks": [
-          1
-        ],
-        "existingRelatedLessonIds": [
-          "w01-d04/am"
-        ],
-        "plannedTargetIds": [],
-        "bindingState": "RELATED_EXISTING_NOT_VERIFIED",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.1.b",
-        "topicGroupKo": "라우터와 L2/L3 스위치",
-        "weeks": [
-          1
-        ],
-        "existingRelatedLessonIds": [
-          "w01-d04/am"
-        ],
-        "plannedTargetIds": [],
-        "bindingState": "RELATED_EXISTING_NOT_VERIFIED",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.1.c",
-        "topicGroupKo": "차세대 방화벽·침입 방지",
-        "weeks": [
-          14,
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w14-competency-plan",
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.1.d",
-        "topicGroupKo": "무선 액세스 포인트·이더넷 전원",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.1.h",
-        "topicGroupKo": "무선 액세스 포인트·이더넷 전원",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.1.e",
-        "topicGroupKo": "네트워크 컨트롤러",
-        "weeks": [
-          25,
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan",
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.1.f",
-        "topicGroupKo": "종단 장치·서버",
-        "weeks": [
-          1
-        ],
-        "existingRelatedLessonIds": [
-          "w01-d01/am"
-        ],
-        "plannedTargetIds": [],
-        "bindingState": "RELATED_EXISTING_NOT_VERIFIED",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.1.g",
-        "topicGroupKo": "종단 장치·서버",
-        "weeks": [
-          1
-        ],
-        "existingRelatedLessonIds": [
-          "w01-d01/am"
-        ],
-        "plannedTargetIds": [],
-        "bindingState": "RELATED_EXISTING_NOT_VERIFIED",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.2",
-        "topicGroupKo": "2/3계층·광역망·소규모 망·온프레미스/클라우드 구조",
-        "weeks": [
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.2.a",
-        "topicGroupKo": "2/3계층·광역망·소규모 망·온프레미스/클라우드 구조",
-        "weeks": [
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.2.b",
-        "topicGroupKo": "2/3계층·광역망·소규모 망·온프레미스/클라우드 구조",
-        "weeks": [
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.2.d",
-        "topicGroupKo": "2/3계층·광역망·소규모 망·온프레미스/클라우드 구조",
-        "weeks": [
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.2.e",
-        "topicGroupKo": "2/3계층·광역망·소규모 망·온프레미스/클라우드 구조",
-        "weeks": [
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.2.f",
-        "topicGroupKo": "2/3계층·광역망·소규모 망·온프레미스/클라우드 구조",
-        "weeks": [
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.2.c",
-        "topicGroupKo": "스파인-리프",
-        "weeks": [
-          26
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w26-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.3",
-        "topicGroupKo": "광/구리·공유/점대점 매체·인터페이스 오류",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.3.a",
-        "topicGroupKo": "광/구리·공유/점대점 매체·인터페이스 오류",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.3.b",
-        "topicGroupKo": "광/구리·공유/점대점 매체·인터페이스 오류",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.4",
-        "topicGroupKo": "광/구리·공유/점대점 매체·인터페이스 오류",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.5",
-        "topicGroupKo": "TCP/UDP 비교",
-        "weeks": [
-          4
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w04-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.6",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.7",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.8",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.9",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.9.a",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.9.b",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.9.c",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.9.d",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.10",
-        "topicGroupKo": "클라이언트 IP 설정",
-        "weeks": [
-          3,
-          24
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan",
-          "w24-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.11",
-        "topicGroupKo": "무선 원리·채널·SSID·주파수",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.11.a",
-        "topicGroupKo": "무선 원리·채널·SSID·주파수",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.11.b",
-        "topicGroupKo": "무선 원리·채널·SSID·주파수",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.11.c",
-        "topicGroupKo": "무선 원리·채널·SSID·주파수",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.11.d",
-        "topicGroupKo": "무선 암호화",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.12",
-        "topicGroupKo": "서버·컨테이너 가상화·VRF",
-        "weeks": [
-          13,
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w13-competency-plan",
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.13",
-        "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
-        "weeks": [
-          2,
-          6
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w02-competency-plan",
-          "w06-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.13.a",
-        "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
-        "weeks": [
-          2,
-          6
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w02-competency-plan",
-          "w06-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.13.b",
-        "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
-        "weeks": [
-          2,
-          6
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w02-competency-plan",
-          "w06-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.13.c",
-        "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
-        "weeks": [
-          2,
-          6
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w02-competency-plan",
-          "w06-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.13.d",
-        "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
-        "weeks": [
-          2,
-          6
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w02-competency-plan",
-          "w06-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1",
-        "topicGroupKo": "VLAN·데이터/음성 포트·기본 VLAN",
-        "weeks": [
-          7
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1.a",
-        "topicGroupKo": "VLAN·데이터/음성 포트·기본 VLAN",
-        "weeks": [
-          7
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1.b",
-        "topicGroupKo": "VLAN·데이터/음성 포트·기본 VLAN",
-        "weeks": [
-          7
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1.c",
-        "topicGroupKo": "VLAN 간 연결",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2",
-        "topicGroupKo": "트렁크·802.1Q·native VLAN",
-        "weeks": [
-          7
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2.a",
-        "topicGroupKo": "트렁크·802.1Q·native VLAN",
-        "weeks": [
-          7
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2.b",
-        "topicGroupKo": "트렁크·802.1Q·native VLAN",
-        "weeks": [
-          7
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2.c",
-        "topicGroupKo": "트렁크·802.1Q·native VLAN",
-        "weeks": [
-          7
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.3",
-        "topicGroupKo": "CDP/LLDP",
-        "weeks": [
-          5,
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan",
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.4",
-        "topicGroupKo": "L2/L3 LACP EtherChannel",
-        "weeks": [
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5",
-        "topicGroupKo": "Rapid PVST+ 루트·역할·상태·PortFast·보호 기능",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5.a",
-        "topicGroupKo": "Rapid PVST+ 루트·역할·상태·PortFast·보호 기능",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5.b",
-        "topicGroupKo": "Rapid PVST+ 루트·역할·상태·PortFast·보호 기능",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5.c",
-        "topicGroupKo": "Rapid PVST+ 루트·역할·상태·PortFast·보호 기능",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5.d",
-        "topicGroupKo": "Rapid PVST+ 루트·역할·상태·PortFast·보호 기능",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.6",
-        "topicGroupKo": "Cisco 무선 구조·AP 모드",
-        "weeks": [
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.7",
-        "topicGroupKo": "무선 인프라 연결",
-        "weeks": [
-          5,
-          7,
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan",
-          "w07-competency-plan",
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.8",
-        "topicGroupKo": "장비 관리 접속",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.9",
-        "topicGroupKo": "무선 GUI·보안·QoS",
-        "weeks": [
-          16,
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan",
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1.a",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1.b",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1.c",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1.d",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1.e",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1.f",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1.g",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2.a",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2.b",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2.c",
-        "topicGroupKo": "라우팅 표·코드·프리픽스·마스크·다음 홉·관리 거리·메트릭·기본 경로·최장 일치",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3",
-        "topicGroupKo": "IPv4/IPv6 기본·네트워크·호스트·플로팅 정적 경로",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3.a",
-        "topicGroupKo": "IPv4/IPv6 기본·네트워크·호스트·플로팅 정적 경로",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3.b",
-        "topicGroupKo": "IPv4/IPv6 기본·네트워크·호스트·플로팅 정적 경로",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3.c",
-        "topicGroupKo": "IPv4/IPv6 기본·네트워크·호스트·플로팅 정적 경로",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3.d",
-        "topicGroupKo": "IPv4/IPv6 기본·네트워크·호스트·플로팅 정적 경로",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.4",
-        "topicGroupKo": "OSPFv2 인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.4.a",
-        "topicGroupKo": "OSPFv2 인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.4.b",
-        "topicGroupKo": "OSPFv2 인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.4.c",
-        "topicGroupKo": "OSPFv2 인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.4.d",
-        "topicGroupKo": "OSPFv2 인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.5",
-        "topicGroupKo": "첫 홉 이중화",
-        "weeks": [
-          22
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w22-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.1",
-        "topicGroupKo": "내부 출발지 NAT",
-        "weeks": [
-          15
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w15-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.2",
-        "topicGroupKo": "NTP·SNMP·Syslog·QoS·SSH·TFTP/FTP",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.4",
-        "topicGroupKo": "NTP·SNMP·Syslog·QoS·SSH·TFTP/FTP",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.5",
-        "topicGroupKo": "NTP·SNMP·Syslog·QoS·SSH·TFTP/FTP",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.7",
-        "topicGroupKo": "NTP·SNMP·Syslog·QoS·SSH·TFTP/FTP",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.8",
-        "topicGroupKo": "NTP·SNMP·Syslog·QoS·SSH·TFTP/FTP",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.9",
-        "topicGroupKo": "NTP·SNMP·Syslog·QoS·SSH·TFTP/FTP",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.3",
-        "topicGroupKo": "DHCP/DNS",
-        "weeks": [
-          3,
-          4
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan",
-          "w04-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.6",
-        "topicGroupKo": "DHCP 클라이언트·릴레이",
-        "weeks": [
-          3,
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan",
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.1",
-        "topicGroupKo": "위협·교육·물리 통제·암호 정책·IPsec·ACL·L2/무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.2",
-        "topicGroupKo": "위협·교육·물리 통제·암호 정책·IPsec·ACL·L2/무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.4",
-        "topicGroupKo": "위협·교육·물리 통제·암호 정책·IPsec·ACL·L2/무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.5",
-        "topicGroupKo": "위협·교육·물리 통제·암호 정책·IPsec·ACL·L2/무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.6",
-        "topicGroupKo": "위협·교육·물리 통제·암호 정책·IPsec·ACL·L2/무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.7",
-        "topicGroupKo": "위협·교육·물리 통제·암호 정책·IPsec·ACL·L2/무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.9",
-        "topicGroupKo": "위협·교육·물리 통제·암호 정책·IPsec·ACL·L2/무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.10",
-        "topicGroupKo": "위협·교육·물리 통제·암호 정책·IPsec·ACL·L2/무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.3",
-        "topicGroupKo": "장비 접근 암호·AAA",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.8",
-        "topicGroupKo": "장비 접근 암호·AAA",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.1",
-        "topicGroupKo": "자동화·REST API·Ansible/Terraform·JSON",
-        "weeks": [
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.5",
-        "topicGroupKo": "자동화·REST API·Ansible/Terraform·JSON",
-        "weeks": [
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.6",
-        "topicGroupKo": "자동화·REST API·Ansible/Terraform·JSON",
-        "weeks": [
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.7",
-        "topicGroupKo": "자동화·REST API·Ansible/Terraform·JSON",
-        "weeks": [
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.2",
-        "topicGroupKo": "전통/컨트롤러·언더레이/오버레이·제어/데이터 평면·API 방향",
-        "weeks": [
-          28,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w28-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.3",
-        "topicGroupKo": "전통/컨트롤러·언더레이/오버레이·제어/데이터 평면·API 방향",
-        "weeks": [
-          28,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w28-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.3.a",
-        "topicGroupKo": "전통/컨트롤러·언더레이/오버레이·제어/데이터 평면·API 방향",
-        "weeks": [
-          28,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w28-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.3.b",
-        "topicGroupKo": "전통/컨트롤러·언더레이/오버레이·제어/데이터 평면·API 방향",
-        "weeks": [
-          28,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w28-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "6.4",
-        "topicGroupKo": "AI·기계학습 운영",
-        "weeks": [
-          29,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
+  "ccnaMappingBasis": {
+    "previousMapCommit": "b3015ecbadaf5d8a6cdb67009c6401df3696f23f",
+    "sources": {
+      "announcement": "https://learningnetwork.cisco.com/s/ccna-exam-topics",
+      "v11": "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301-CCNA-v1.1.pdf",
+      "v20": "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf"
+    },
+    "examVersionPolicy": {
+      "current": "1.1",
+      "v1LastExamDate": "2027-02-02",
+      "v2FirstExamDate": "2027-02-03",
+      "planning": "Both versions; no exam or roadmap date change"
+    },
+    "note": "Objective codes reused from prior planning metadata; this session did not independently re-fetch official exam PDFs. Related references are not claims of full official objective coverage."
+  },
+  "coverageDefinition": "Existing IDs mapped to observed titles/objectives; future session IDs reserved with planning titles only. No runtime route, authored lesson, question ID or grade created for reserved IDs. Full CCNA coverage is out of scope; future weeks remain in original roadmap.",
+  "counts": {
+    "networkExistingLessons": 7,
+    "networkExistingSessions": 12,
+    "networkReservedLessons": 21,
+    "networkReservedSessions": 36,
+    "architectureModules": 9,
+    "architectureQuestionIds": 27,
+    "certificationSessions": 6,
+    "networkFrozenQuestionIds": 98,
+    "certificationFrozenQuestionIds": 43,
+    "ccnaRelatedObjectiveCounts": {
+      "1.1": {
+        "mapped": 15,
+        "existingRelated": 11,
+        "reservedRelated": 10,
+        "verified": 0
+      },
+      "2.0": {
+        "mapped": 4,
+        "existingRelated": 1,
+        "reservedRelated": 4,
+        "verified": 0
       }
-    ],
-    "2.0": [
-      {
-        "id": "1.1",
-        "topicGroupKo": "인터페이스·광/구리 케이블 장애",
-        "weeks": [
-          5,
-          24
+    }
+  },
+  "tracks": {
+    "network": {
+      "weeks": [
+        {
+          "week": 1,
+          "version": "v01",
+          "window": 1,
+          "topic": "Network layers and data delivery",
+          "expertTargets": {
+            "packetEvidence": "헤더 필드와 홉별 변화",
+            "ciscoOutput": "장비 역할·인터페이스 상태",
+            "security": "격리 실습·관리/서비스 경계",
+            "automation": "캡처 필드 대조"
+          },
+          "lessons": [
+            {
+              "id": "w01-d01/am",
+              "title": "계층과 주소",
+              "objective": "계층은 통신에 필요한 기능을 나누고 각 계층은 자신의 헤더를 사용한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d01&session=am",
+              "frozenQuestionIds": [
+                "W01-D01-Q01",
+                "W01-D01-AM-Q2",
+                "W01-D01-AM-Q3",
+                "W01-D01-AM-Q4",
+                "W01-D01-AM-Q5",
+                "W01-D01-AM-Q6",
+                "W01-D01-AM-Q7",
+                "APPLY-W01-w01-d01/am",
+                "EXPLAIN-W01-w01-d01/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.1.f",
+                  "1.1.g"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d01/pm",
+              "title": "첫 홉과 ARP",
+              "objective": "ARP(Address Resolution Protocol, 주소 결정 프로토콜)는 현재 IPv4 링크에서 다음 홉의 링크 주소를 알아낸다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d01&session=pm",
+              "frozenQuestionIds": [
+                "W01-D01-Q02",
+                "W01-D01-PM-Q2",
+                "W01-D01-PM-Q3",
+                "W01-D01-PM-Q4",
+                "W01-D01-PM-Q5",
+                "W01-D01-PM-Q6",
+                "W01-D01-PM-Q7",
+                "APPLY-W01-w01-d01/pm",
+                "EXPLAIN-W01-w01-d01/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d02/am",
+              "title": "캡슐화와 프로토콜 번호",
+              "objective": "캡슐화는 상위 데이터를 하위 프로토콜의 전송 단위에 담는 과정이다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d02&session=am",
+              "frozenQuestionIds": [
+                "W01-D02-Q01",
+                "W01-D02-AM-Q2",
+                "W01-D02-AM-Q3",
+                "W01-D02-AM-Q4",
+                "W01-D02-AM-Q5",
+                "W01-D02-AM-Q6",
+                "W01-D02-AM-Q7",
+                "APPLY-W01-w01-d02/am",
+                "EXPLAIN-W01-w01-d02/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d02/pm",
+              "title": "라우터의 헤더 재작성",
+              "objective": "라우터는 목적지 IP 경로를 선택하고 출력 링크에 맞는 링크 헤더로 패킷을 전달한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d02&session=pm",
+              "frozenQuestionIds": [
+                "W01-D02-Q02",
+                "W01-D02-PM-Q2",
+                "W01-D02-PM-Q3",
+                "W01-D02-PM-Q4",
+                "W01-D02-PM-Q5",
+                "W01-D02-PM-Q6",
+                "W01-D02-PM-Q7",
+                "APPLY-W01-w01-d02/pm",
+                "EXPLAIN-W01-w01-d02/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d03/am",
+              "title": "전달 주소와 수신 범위",
+              "objective": "유니캐스트·브로드캐스트·멀티캐스트는 목적지 주소와 의도된 수신 범위로 구분한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d03&session=am",
+              "frozenQuestionIds": [
+                "W01-D03-Q01",
+                "W01-D03-AM-Q2",
+                "W01-D03-AM-Q3",
+                "W01-D03-AM-Q4",
+                "W01-D03-AM-Q5",
+                "W01-D03-AM-Q6",
+                "W01-D03-AM-Q7",
+                "APPLY-W01-w01-d03/am",
+                "EXPLAIN-W01-w01-d03/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.c"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d03/pm",
+              "title": "MAC 학습과 플러딩",
+              "objective": "스위치는 수신 프레임의 출발지 MAC을 포트 및 VLAN과 연결하고 목적지 MAC으로 전달 포트를 조회한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d03&session=pm",
+              "frozenQuestionIds": [
+                "W01-D03-Q02",
+                "W01-D03-PM-Q2",
+                "W01-D03-PM-Q3",
+                "W01-D03-PM-Q4",
+                "W01-D03-PM-Q5",
+                "W01-D03-PM-Q6",
+                "W01-D03-PM-Q7",
+                "APPLY-W01-w01-d03/pm",
+                "EXPLAIN-W01-w01-d03/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13",
+                  "1.13.a",
+                  "1.13.b",
+                  "1.13.c",
+                  "1.13.d"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d04/am",
+              "title": "장비별 판단 범위",
+              "objective": "스위치·라우터·상태 기반 방화벽은 각각 링크 전달, IP 경로, 보안 정책과 연결 상태를 판단한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d04&session=am",
+              "frozenQuestionIds": [
+                "W01-D04-Q01",
+                "W01-D04-AM-Q2",
+                "W01-D04-AM-Q3",
+                "W01-D04-AM-Q4",
+                "W01-D04-AM-Q5",
+                "W01-D04-AM-Q6",
+                "W01-D04-AM-Q7",
+                "APPLY-W01-w01-d04/am",
+                "EXPLAIN-W01-w01-d04/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.1",
+                  "1.1.a",
+                  "1.1.b"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d04/pm",
+              "title": "관측과 가설 분리",
+              "objective": "장애 분석은 관측된 사실을 바탕으로 다음 검증 지점을 선택하는 과정이다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d04&session=pm",
+              "frozenQuestionIds": [
+                "W01-D04-Q02",
+                "W01-D04-PM-Q2",
+                "W01-D04-PM-Q3",
+                "W01-D04-PM-Q4",
+                "W01-D04-PM-Q5",
+                "W01-D04-PM-Q6",
+                "W01-D04-PM-Q7",
+                "APPLY-W01-w01-d04/pm",
+                "EXPLAIN-W01-w01-d04/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w01-d05/am",
+              "title": "ICMP Echo 캡처 판독",
+              "objective": "ICMP Echo 요청과 응답은 주소 방향, 타입, 식별자, 순번으로 대응시킨다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d05&session=am",
+              "frozenQuestionIds": [
+                "W01-D05-Q01",
+                "W01-D05-AM-Q2",
+                "W01-D05-AM-Q3",
+                "W01-D05-AM-Q4",
+                "W01-D05-AM-Q5",
+                "W01-D05-AM-Q6",
+                "W01-D05-AM-Q7",
+                "APPLY-W01-w01-d05/am",
+                "EXPLAIN-W01-w01-d05/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w01-d05/pm",
+              "title": "캡처 필터와 관측 위치",
+              "objective": "응답이 안 보일 때는 화면 표시 조건과 실제 수집 위치를 분리하여 점검한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d05&session=pm",
+              "frozenQuestionIds": [
+                "W01-D05-Q02",
+                "W01-D05-PM-Q2",
+                "W01-D05-PM-Q3",
+                "W01-D05-PM-Q4",
+                "W01-D05-PM-Q5",
+                "W01-D05-PM-Q6",
+                "W01-D05-PM-Q7",
+                "APPLY-W01-w01-d05/pm",
+                "EXPLAIN-W01-w01-d05/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w01-d06/",
+              "title": "격리 가상망 검증 실습",
+              "objective": "가상 ping 실습은 기대 헤더 값과 실제 캡처를 비교해 통신 증거를 남기는 활동이다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d06",
+              "frozenQuestionIds": [
+                "W01-D06-Q01",
+                "W01-D06-Q02",
+                "APPLY-W01-w01-d06/",
+                "EXPLAIN-W01-w01-d06/"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w01-review/",
+              "title": "계층·첫 홉·증거 종합",
+              "objective": "네트워크의 한 통신을 헤더와 다음 홉, 양방향 관측으로 설명한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-review",
+              "frozenQuestionIds": [
+                "W01-R-Q01",
+                "W01-R-Q02",
+                "APPLY-W01-w01-review/",
+                "EXPLAIN-W01-w01-review/"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            }
+          ],
+          "state": "MAPPED_EXISTING_NOT_REVIEWED"
+        },
+        {
+          "week": 2,
+          "version": "v02",
+          "window": 1,
+          "topic": "Ethernet, MAC, ARP",
+          "expertTargets": {
+            "packetEvidence": "ARP 요청/응답과 MAC 학습",
+            "ciscoOutput": "MAC/ARP 테이블 대조",
+            "security": "주소 위조 징후",
+            "automation": "정상·이상 캡처 비교"
+          },
+          "lessons": [
+            {
+              "id": "w02-d01/am",
+              "week": 2,
+              "title": "Ethernet 프레임과 MAC 주소",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.b"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d01/pm",
+              "week": 2,
+              "title": "출발지 MAC 학습과 전달 판단",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.a",
+                  "1.13.b"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d02/am",
+              "week": 2,
+              "title": "ARP 요청과 응답",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d02/pm",
+              "week": 2,
+              "title": "ARP 캐시와 MAC 주소 테이블 구분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.d"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d03/am",
+              "week": 2,
+              "title": "미학습 유니캐스트와 플러딩",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.c"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d03/pm",
+              "week": 2,
+              "title": "MAC 에이징과 재학습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.a"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d04/am",
+              "week": 2,
+              "title": "같은 링크·다른 서브넷의 ARP",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d04/pm",
+              "week": 2,
+              "title": "정상·비정상 ARP 및 관측 증거",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d05/am",
+              "week": 2,
+              "title": "Wireshark Ethernet·ARP 캡처",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w02-d05/pm",
+              "week": 2,
+              "title": "스위치 MAC·호스트 ARP 상태 비교",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.d"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w02-d06/",
+              "week": 2,
+              "title": "격리 가상망의 MAC·ARP 검증",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w02-review/",
+              "week": 2,
+              "title": "Ethernet·MAC·ARP 종합 복습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            }
+          ],
+          "state": "IDS_RESERVED_NOT_IMPLEMENTED"
+        },
+        {
+          "week": 3,
+          "version": "v03",
+          "window": 1,
+          "topic": "IPv4 and subnetting",
+          "expertTargets": {
+            "packetEvidence": "주소·프리픽스·게이트웨이 오류",
+            "ciscoOutput": "IP 및 경로 상태",
+            "security": "주소 분리 한계",
+            "automation": "서브넷 중복 검사"
+          },
+          "lessons": [
+            {
+              "id": "w03-d01/am",
+              "week": 3,
+              "title": "IPv4 주소와 네트워크/호스트 부분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d01/pm",
+              "week": 3,
+              "title": "프리픽스와 서브넷 마스크",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d02/am",
+              "week": 3,
+              "title": "/24~ /30 서브넷 계산",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d02/pm",
+              "week": 3,
+              "title": "네트워크·브로드캐스트·호스트 주소",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d03/am",
+              "week": 3,
+              "title": "사설·공인·문서용 주소 구분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.7"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d03/pm",
+              "week": 3,
+              "title": "동일 서브넷 판단과 게이트웨이",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6",
+                  "1.10"
+                ],
+                "2.0": [
+                  "1.6"
+                ]
+              }
+            },
+            {
+              "id": "w03-d04/am",
+              "week": 3,
+              "title": "서브넷 설계와 중복 검증",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d04/pm",
+              "week": 3,
+              "title": "잘못된 마스크·게이트웨이 장애 분석",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.10"
+                ],
+                "2.0": [
+                  "1.3",
+                  "1.6"
+                ]
+              }
+            },
+            {
+              "id": "w03-d05/am",
+              "week": 3,
+              "title": "인터페이스 IPv4 설정 및 상태 확인",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6",
+                  "1.10"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d05/pm",
+              "week": 3,
+              "title": "IPv4 통신 경로와 패킷 캡처",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3",
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w03-d06/",
+              "week": 3,
+              "title": "3개 가상 서브넷 구성과 통신 검증",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-review/",
+              "week": 3,
+              "title": "IPv4·서브네팅 종합 복습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6",
+                  "1.7",
+                  "1.10"
+                ],
+                "2.0": [
+                  "1.3",
+                  "1.6"
+                ]
+              }
+            }
+          ],
+          "state": "IDS_RESERVED_NOT_IMPLEMENTED"
+        },
+        {
+          "week": 4,
+          "version": "v04",
+          "window": 1,
+          "topic": "TCP, UDP, communication analysis",
+          "expertTargets": {
+            "packetEvidence": "TCP/UDP·DNS 장애 분리",
+            "ciscoOutput": "도달성과 포트 상태",
+            "security": "허용 정책과 연결 구분",
+            "automation": "흐름 분류"
+          },
+          "lessons": [
+            {
+              "id": "w04-d01/am",
+              "week": 4,
+              "title": "TCP와 UDP 전송 특성 비교",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d01/pm",
+              "week": 4,
+              "title": "포트와 통신 종단",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d02/am",
+              "week": 4,
+              "title": "TCP 연결 수립과 상태",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d02/pm",
+              "week": 4,
+              "title": "TCP 시퀀스·응답·재전송 관찰",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d03/am",
+              "week": 4,
+              "title": "TCP RST·연결 거부와 응답 없음",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d03/pm",
+              "week": 4,
+              "title": "UDP 데이터그램과 응답 해석",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d04/am",
+              "week": 4,
+              "title": "DNS와 TCP/UDP 사용 조건",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "4.3"
+                ],
+                "2.0": [
+                  "4.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d04/pm",
+              "week": 4,
+              "title": "DNS 이름·레코드·응답 오류 구분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "4.3"
+                ],
+                "2.0": [
+                  "4.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d05/am",
+              "week": 4,
+              "title": "ICMP와 서비스 연결 장애 구분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d05/pm",
+              "week": 4,
+              "title": "캡처 위치·요청·응답을 이용한 장애 분석",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d06/",
+              "week": 4,
+              "title": "정상·실패 TCP/UDP 가상 실습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5",
+                  "4.3"
+                ],
+                "2.0": [
+                  "2.4",
+                  "4.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-review/",
+              "week": 4,
+              "title": "TCP·UDP·통신 분석 종합 복습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5",
+                  "4.3"
+                ],
+                "2.0": [
+                  "2.4",
+                  "4.4"
+                ]
+              }
+            }
+          ],
+          "state": "IDS_RESERVED_NOT_IMPLEMENTED"
+        }
+      ],
+      "objectives": {
+        "1.1": [
+          {
+            "id": "1.1",
+            "topicGroupKo": "장비 역할",
+            "existingRelatedLessonIds": [
+              "w01-d04/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.1.a",
+            "topicGroupKo": "라우터와 L2/L3 스위치",
+            "existingRelatedLessonIds": [
+              "w01-d04/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.1.b",
+            "topicGroupKo": "라우터와 L2/L3 스위치",
+            "existingRelatedLessonIds": [
+              "w01-d04/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.1.f",
+            "topicGroupKo": "종단 장치·서버",
+            "existingRelatedLessonIds": [
+              "w01-d01/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.1.g",
+            "topicGroupKo": "종단 장치·서버",
+            "existingRelatedLessonIds": [
+              "w01-d01/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.5",
+            "topicGroupKo": "TCP/UDP 비교",
+            "existingRelatedLessonIds": [
+              "w01-d02/am",
+              "w01-d04/pm"
+            ],
+            "reservedLessonIds": [
+              "w04-d01/am",
+              "w04-d01/pm",
+              "w04-d02/am",
+              "w04-d02/pm",
+              "w04-d03/am",
+              "w04-d03/pm",
+              "w04-d05/am",
+              "w04-d05/pm",
+              "w04-d06/",
+              "w04-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.6",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d01/am",
+              "w03-d01/pm",
+              "w03-d02/am",
+              "w03-d02/pm",
+              "w03-d03/pm",
+              "w03-d04/am",
+              "w03-d05/am",
+              "w03-d05/pm",
+              "w03-d06/",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.7",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d03/am",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.10",
+            "topicGroupKo": "클라이언트 IP 설정",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d03/pm",
+              "w03-d04/pm",
+              "w03-d05/am",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d02/am",
+              "w02-d04/am",
+              "w02-d04/pm",
+              "w02-d05/am",
+              "w02-d06/",
+              "w02-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13.a",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d01/pm",
+              "w02-d03/pm"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13.b",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d01/am",
+              "w02-d01/pm"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13.c",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/am",
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d03/am"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13.d",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d02/pm",
+              "w02-d05/pm"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "4.3",
+            "topicGroupKo": "DHCP/DNS",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w04-d04/am",
+              "w04-d04/pm",
+              "w04-d06/",
+              "w04-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          }
         ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan",
-          "w24-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
+        "2.0": [
+          {
+            "id": "1.3",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스 장애·EUI-64",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d01/am",
+              "w03-d01/pm",
+              "w03-d02/am",
+              "w03-d02/pm",
+              "w03-d03/am",
+              "w03-d04/am",
+              "w03-d04/pm",
+              "w03-d05/am",
+              "w03-d05/pm",
+              "w03-d06/",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.6",
+            "topicGroupKo": "유무선 클라이언트 연결",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d03/pm",
+              "w03-d04/pm",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "2.4",
+            "topicGroupKo": "show·ping·경로 추적·캡처 기반 L2/L3 장애 분석",
+            "existingRelatedLessonIds": [
+              "w01-d04/pm",
+              "w01-d05/am",
+              "w01-d05/pm",
+              "w01-d06/",
+              "w01-review/"
+            ],
+            "reservedLessonIds": [
+              "w02-d05/am",
+              "w02-d05/pm",
+              "w02-d06/",
+              "w02-review/",
+              "w03-d05/pm",
+              "w04-d03/am",
+              "w04-d05/am",
+              "w04-d05/pm",
+              "w04-d06/",
+              "w04-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "4.4",
+            "topicGroupKo": "DNS 레코드 장애",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w04-d04/am",
+              "w04-d04/pm",
+              "w04-d06/",
+              "w04-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          }
+        ]
       },
-      {
-        "id": "1.2",
-        "topicGroupKo": "하이퍼바이저·가상 머신·컨테이너",
-        "weeks": [
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.3",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스 장애·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.4",
-        "topicGroupKo": "IPv4/IPv6 주소·프리픽스 장애·EUI-64",
-        "weeks": [
-          3
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.5",
-        "topicGroupKo": "무선 원리·채널·주파수·간섭",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.5.a",
-        "topicGroupKo": "무선 원리·채널·주파수·간섭",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.5.b",
-        "topicGroupKo": "무선 원리·채널·주파수·간섭",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.5.d",
-        "topicGroupKo": "무선 원리·채널·주파수·간섭",
-        "weeks": [
-          5
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.5.c",
-        "topicGroupKo": "무선 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.6",
-        "topicGroupKo": "유무선 클라이언트 연결",
-        "weeks": [
-          3,
-          24
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan",
-          "w24-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "1.7",
-        "topicGroupKo": "IOS DHCPv4 클라이언트·서버·릴레이",
-        "weeks": [
-          3,
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w03-competency-plan",
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1",
-        "topicGroupKo": "스위치·라우터 인프라 연결",
-        "weeks": [
-          7,
-          9,
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan",
-          "w09-competency-plan",
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1.a",
-        "topicGroupKo": "L2/L3 물리 인터페이스",
-        "weeks": [
-          5,
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan",
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1.b",
-        "topicGroupKo": "802.1Q",
-        "weeks": [
-          7
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1.c",
-        "topicGroupKo": "L2/L3 LACP 포트 채널",
-        "weeks": [
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.1.d",
-        "topicGroupKo": "스위치 가상 인터페이스",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2",
-        "topicGroupKo": "종단 포트 속성·PC/프린터/IoT·AP·IP 전화·가상 호스트·어플라이언스",
-        "weeks": [
-          7,
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan",
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2.a",
-        "topicGroupKo": "종단 포트 속성·PC/프린터/IoT·AP·IP 전화·가상 호스트·어플라이언스",
-        "weeks": [
-          7,
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan",
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2.b",
-        "topicGroupKo": "종단 포트 속성·PC/프린터/IoT·AP·IP 전화·가상 호스트·어플라이언스",
-        "weeks": [
-          7,
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan",
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2.c",
-        "topicGroupKo": "종단 포트 속성·PC/프린터/IoT·AP·IP 전화·가상 호스트·어플라이언스",
-        "weeks": [
-          7,
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan",
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2.d",
-        "topicGroupKo": "종단 포트 속성·PC/프린터/IoT·AP·IP 전화·가상 호스트·어플라이언스",
-        "weeks": [
-          7,
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan",
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.2.e",
-        "topicGroupKo": "종단 포트 속성·PC/프린터/IoT·AP·IP 전화·가상 호스트·어플라이언스",
-        "weeks": [
-          7,
-          9
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w07-competency-plan",
-          "w09-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.3",
-        "topicGroupKo": "CDP/LLDP 구성도 대조",
-        "weeks": [
-          5,
-          25
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w05-competency-plan",
-          "w25-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.4",
-        "topicGroupKo": "show·ping·경로 추적·캡처 기반 L2/L3 장애 분석",
-        "weeks": [
-          1,
-          24
-        ],
-        "existingRelatedLessonIds": [
-          "w01-d05/am",
-          "w01-d06/",
-          "w01-review/"
-        ],
-        "plannedTargetIds": [
-          "w24-competency-plan"
-        ],
-        "bindingState": "RELATED_EXISTING_NOT_VERIFIED",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5",
-        "topicGroupKo": "Rapid PVST+ 설정·루트·포트 역할/상태·PortFast·보호",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5.a",
-        "topicGroupKo": "Rapid PVST+ 설정·루트·포트 역할/상태·PortFast·보호",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5.b",
-        "topicGroupKo": "Rapid PVST+ 설정·루트·포트 역할/상태·PortFast·보호",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5.c",
-        "topicGroupKo": "Rapid PVST+ 설정·루트·포트 역할/상태·PortFast·보호",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "2.5.d",
-        "topicGroupKo": "Rapid PVST+ 설정·루트·포트 역할/상태·PortFast·보호",
-        "weeks": [
-          8
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w08-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.1",
-        "topicGroupKo": "라우팅 표로 다음 홉 판별",
-        "weeks": [
-          10
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w10-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2",
-        "topicGroupKo": "IPv4/IPv6 정적 경로 장애·기본/네트워크/호스트/플로팅",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2.a",
-        "topicGroupKo": "IPv4/IPv6 정적 경로 장애·기본/네트워크/호스트/플로팅",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2.b",
-        "topicGroupKo": "IPv4/IPv6 정적 경로 장애·기본/네트워크/호스트/플로팅",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2.c",
-        "topicGroupKo": "IPv4/IPv6 정적 경로 장애·기본/네트워크/호스트/플로팅",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.2.d",
-        "topicGroupKo": "IPv4/IPv6 정적 경로 장애·기본/네트워크/호스트/플로팅",
-        "weeks": [
-          11
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w11-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3",
-        "topicGroupKo": "단일 영역 OSPFv2/v3·인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3.a",
-        "topicGroupKo": "단일 영역 OSPFv2/v3·인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3.b",
-        "topicGroupKo": "단일 영역 OSPFv2/v3·인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3.c",
-        "topicGroupKo": "단일 영역 OSPFv2/v3·인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.3.d",
-        "topicGroupKo": "단일 영역 OSPFv2/v3·인접·점대점·DR/BDR·라우터 ID",
-        "weeks": [
-          12
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w12-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "3.4",
-        "topicGroupKo": "HSRP/VRRP 상태",
-        "weeks": [
-          22
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w22-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.1",
-        "topicGroupKo": "로컬 사용자·AAA·SFTP/SCP",
-        "weeks": [
-          29,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.2",
-        "topicGroupKo": "로컬 사용자·AAA·SFTP/SCP",
-        "weeks": [
-          29,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.3",
-        "topicGroupKo": "IOS XE NAT/PAT",
-        "weeks": [
-          15
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w15-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.4",
-        "topicGroupKo": "DNS 레코드 장애",
-        "weeks": [
-          4
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w04-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.5",
-        "topicGroupKo": "IPsec·IPv4 ACL·DHCP Snooping·DAI·Storm Control·RA Guard·포트 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.6",
-        "topicGroupKo": "IPsec·IPv4 ACL·DHCP Snooping·DAI·Storm Control·RA Guard·포트 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.7",
-        "topicGroupKo": "IPsec·IPv4 ACL·DHCP Snooping·DAI·Storm Control·RA Guard·포트 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.7.a",
-        "topicGroupKo": "IPsec·IPv4 ACL·DHCP Snooping·DAI·Storm Control·RA Guard·포트 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.7.b",
-        "topicGroupKo": "IPsec·IPv4 ACL·DHCP Snooping·DAI·Storm Control·RA Guard·포트 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.7.c",
-        "topicGroupKo": "IPsec·IPv4 ACL·DHCP Snooping·DAI·Storm Control·RA Guard·포트 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.7.d",
-        "topicGroupKo": "IPsec·IPv4 ACL·DHCP Snooping·DAI·Storm Control·RA Guard·포트 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "4.7.e",
-        "topicGroupKo": "IPsec·IPv4 ACL·DHCP Snooping·DAI·Storm Control·RA Guard·포트 보안",
-        "weeks": [
-          16
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w16-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.1",
-        "topicGroupKo": "에이전트 AI·프롬프트와 데이터 분류·장비/클라우드/컨트롤러/자동화/IaC",
-        "weeks": [
-          29,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.2",
-        "topicGroupKo": "에이전트 AI·프롬프트와 데이터 분류·장비/클라우드/컨트롤러/자동화/IaC",
-        "weeks": [
-          29,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.3",
-        "topicGroupKo": "에이전트 AI·프롬프트와 데이터 분류·장비/클라우드/컨트롤러/자동화/IaC",
-        "weeks": [
-          29,
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan",
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.4",
-        "topicGroupKo": "SNMP·Syslog",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.6",
-        "topicGroupKo": "SNMP·Syslog",
-        "weeks": [
-          29
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w29-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
-      },
-      {
-        "id": "5.5",
-        "topicGroupKo": "Ansible 명령 실행",
-        "weeks": [
-          30
-        ],
-        "existingRelatedLessonIds": [],
-        "plannedTargetIds": [
-          "w30-competency-plan"
-        ],
-        "bindingState": "PLANNED_ONLY",
-        "contentCoverage": "NOT VERIFIED"
+      "unallocatedRelatedObjectives": {
+        "1.1": [
+          {
+            "id": "1.8",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9.a",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9.b",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9.c",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9.d",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "4.6",
+            "topicGroupKo": "DHCP 클라이언트·릴레이",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          }
+        ],
+        "2.0": [
+          {
+            "id": "1.4",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스 장애·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.7",
+            "topicGroupKo": "IOS DHCPv4 클라이언트·서버·릴레이",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          }
+        ]
       }
-    ]
+    },
+    "architecture": {
+      "modules": [
+        {
+          "id": "architecture/01",
+          "unitId": "01",
+          "title": "구성도 읽기와 이중화 계층",
+          "objective": "물리·논리·서비스 관점의 구성도를 구분한다.",
+          "minutes": 40,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=01",
+          "questionIds": [
+            "01-0",
+            "01-1",
+            "01-2"
+          ]
+        },
+        {
+          "id": "architecture/02",
+          "unitId": "02",
+          "title": "LACP · Port-channel · 물리 링크",
+          "objective": "집성의 협상·해시·다중 섀시 조건을 설명한다.",
+          "minutes": 65,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=02",
+          "questionIds": [
+            "02-0",
+            "02-1",
+            "02-2"
+          ]
+        },
+        {
+          "id": "architecture/03",
+          "unitId": "03",
+          "title": "VRRP · 가상 게이트웨이",
+          "objective": "VIP·실제 IP·역할 선출·추적을 구별한다.",
+          "minutes": 55,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=03",
+          "questionIds": [
+            "03-0",
+            "03-1",
+            "03-2"
+          ]
+        },
+        {
+          "id": "architecture/04",
+          "unitId": "04",
+          "title": "ECMP · 경로 분산",
+          "objective": "LACP와 ECMP의 계층 및 해시 대상을 비교한다.",
+          "minutes": 50,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=04",
+          "questionIds": [
+            "04-0",
+            "04-1",
+            "04-2"
+          ]
+        },
+        {
+          "id": "architecture/05",
+          "unitId": "05",
+          "title": "OSPF Area · 인접성 · 물리 접속",
+          "objective": "동적 경로 계산과 물리 접속을 독립적으로 이해한다.",
+          "minutes": 75,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=05",
+          "questionIds": [
+            "05-0",
+            "05-1",
+            "05-2"
+          ]
+        },
+        {
+          "id": "architecture/06",
+          "unitId": "06",
+          "title": "Multi-VRRP · mVRRP 구분",
+          "objective": "독립 다중 그룹과 제품별 연동 기능을 구분한다.",
+          "minutes": 55,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=06",
+          "questionIds": [
+            "06-0",
+            "06-1",
+            "06-2"
+          ]
+        },
+        {
+          "id": "architecture/07",
+          "unitId": "07",
+          "title": "Firewall HA · 세션과 보안 경계",
+          "objective": "역할 전환과 서비스 연속성의 차이를 설명한다.",
+          "minutes": 70,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=07",
+          "questionIds": [
+            "07-0",
+            "07-1",
+            "07-2"
+          ]
+        },
+        {
+          "id": "architecture/08",
+          "unitId": "08",
+          "title": "통합 패킷 흐름 · 파일 서비스",
+          "objective": "왕복 전달과 계층별 주소 변화를 이해한다.",
+          "minutes": 65,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=08",
+          "questionIds": [
+            "08-0",
+            "08-1",
+            "08-2"
+          ]
+        },
+        {
+          "id": "architecture/09",
+          "unitId": "09",
+          "title": "장애 분석 · 미들급 판단",
+          "objective": "사실·가설·영향·복구 증거를 구조화한다.",
+          "minutes": 75,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=09",
+          "questionIds": [
+            "09-0",
+            "09-1",
+            "09-2"
+          ]
+        }
+      ]
+    },
+    "certification": {
+      "sessions": [
+        {
+          "id": "cert/c",
+          "unitId": "c",
+          "title": "C · 반복문과 변수 추적",
+          "dateLabel": "1/18 월",
+          "objective": "for 반복문은 조건이 참인 동안 본문과 증감식을 실행한다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=c",
+          "frozenQuestionIds": [
+            "CERT-W01-C-Q1",
+            "CERT-W01-C-Q2",
+            "CERT-W01-C-Q3",
+            "CERT-W01-C-Q4",
+            "CERT-W01-C-Q5",
+            "APPLY-W01-cert/c",
+            "EXPLAIN-W01-cert/c"
+          ]
+        },
+        {
+          "id": "cert/java",
+          "unitId": "java",
+          "title": "Java · 배열과 메서드 호출",
+          "dateLabel": "1/19 화",
+          "objective": "Java는 인수의 값을 복사하며 배열을 전달할 때는 배열 참조의 값을 복사한다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=java",
+          "frozenQuestionIds": [
+            "CERT-W01-JAVA-Q1",
+            "CERT-W01-JAVA-Q2",
+            "CERT-W01-JAVA-Q3",
+            "CERT-W01-JAVA-Q4",
+            "CERT-W01-JAVA-Q5",
+            "APPLY-W01-cert/java",
+            "EXPLAIN-W01-cert/java"
+          ]
+        },
+        {
+          "id": "cert/python",
+          "unitId": "python",
+          "title": "Python · range와 리스트",
+          "dateLabel": "1/20 수",
+          "objective": "Python의 range와 슬라이스는 종료 경계를 제외하며 단순 대입은 같은 객체를 가리킬 수 있다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=python",
+          "frozenQuestionIds": [
+            "CERT-W01-PYTHON-Q1",
+            "CERT-W01-PYTHON-Q2",
+            "CERT-W01-PYTHON-Q3",
+            "CERT-W01-PYTHON-Q4",
+            "CERT-W01-PYTHON-Q5",
+            "APPLY-W01-cert/python",
+            "EXPLAIN-W01-cert/python"
+          ]
+        },
+        {
+          "id": "cert/sql",
+          "unitId": "sql",
+          "title": "SQL · 필터와 집계 기초",
+          "dateLabel": "1/21 목",
+          "objective": "SQL(Structured Query Language, 구조화 질의 언어)의 WHERE는 참인 행을 남기고 COUNT는 지정한 행 또는 비NULL 값을 센다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=sql",
+          "frozenQuestionIds": [
+            "CERT-W01-SQL-Q1",
+            "CERT-W01-SQL-Q2",
+            "CERT-W01-SQL-Q3",
+            "CERT-W01-SQL-Q4",
+            "CERT-W01-SQL-Q5",
+            "APPLY-W01-cert/sql",
+            "EXPLAIN-W01-cert/sql"
+          ]
+        },
+        {
+          "id": "cert/reading",
+          "unitId": "reading",
+          "title": "지문 구분과 오답 분류",
+          "dateLabel": "1/22 금",
+          "objective": "코드 지문에서 출력값, 반환값, 변수 최종 상태는 서로 다른 답안 대상이다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=reading",
+          "frozenQuestionIds": [
+            "CERT-W01-READING-Q1",
+            "CERT-W01-READING-Q2",
+            "CERT-W01-READING-Q3",
+            "CERT-W01-READING-Q4",
+            "CERT-W01-READING-Q5",
+            "APPLY-W01-cert/reading",
+            "EXPLAIN-W01-cert/reading"
+          ]
+        },
+        {
+          "id": "cert/review",
+          "unitId": "review",
+          "title": "주말 진단 · 6문항과 오답 재풀이",
+          "dateLabel": "1/23–1/24 주말",
+          "objective": "주말 진단은 같은 규칙을 다른 조건에 적용하여 오답 원인을 확인하는 과정이다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=review",
+          "frozenQuestionIds": [
+            "CERT-W01-REVIEW-Q1",
+            "CERT-W01-REVIEW-Q2",
+            "CERT-W01-REVIEW-Q3",
+            "CERT-W01-REVIEW-Q4",
+            "CERT-W01-REVIEW-Q5",
+            "CERT-W01-REVIEW-Q6",
+            "APPLY-W01-cert/review",
+            "EXPLAIN-W01-cert/review"
+          ]
+        }
+      ],
+      "registration": "3/22–3/25",
+      "examDate": "4/18(일)",
+      "note": "Independent track; original study plan and national exam schedule retained. No Cisco exam mapping."
+    }
+  },
+  "validation": {
+    "type": "connector JS metadata structural checks",
+    "checks": {
+      "weekScope": true,
+      "week01IdsExact": true,
+      "plannedIds": true,
+      "networkGlobalIds": true,
+      "archIds": true,
+      "certIds": true,
+      "allTrackIds": true,
+      "noCertificationCiscoMix": true,
+      "noFutureWeekIds": true,
+      "objectiveBindingsResolve": true
+    },
+    "fullCI": "NOT RUN",
+    "independentSemanticReview": "NOT RUN",
+    "learnerContentVerified": false
   }
 }
