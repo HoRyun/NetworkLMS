@@ -6,9 +6,9 @@ globalThis.academyIntoWeek01 = {
     "summary": "계층 모델은 네트워크 통신에 필요한 기능을 역할별로 나눈다.",
     "why": "웹 접속이 실패했을 때 링크가 끊긴 것인지, 목적지까지 경로가 없는 것인지, 서버가 연결을 받지 않는 것인지 구분할 수 있어야 한다. 계층을 나누면 확인할 증거가 달라진다.",
     "structure": "PC(Personal Computer, 개인 컴퓨터) → L2(Layer 2, 데이터 링크 계층) 스위치 → L3(Layer 3, 네트워크 계층) 라우터 → 서버. 송신: 응용 데이터 → TCP(Transmission Control Protocol, 전송 제어 프로토콜) 세그먼트 → IPv4(Internet Protocol version 4, 인터넷 프로토콜 버전 4) 패킷 → Ethernet 프레임 → 물리 신호. 수신은 역순.",
-    "example": "(가상 예시) PC 192.0.2.10/24 → 스위치 S1 → 라우터 R1(왼쪽 192.0.2.1, 오른쪽 198.51.100.1) → 서버 198.51.100.20/24. 양쪽 호스트의 기본 게이트웨이는 각 링크의 R1 주소다. ① 이미 서버 주소를 아는 TCP 기반 HTTPS(Hypertext Transfer Protocol Secure, 암호화된 웹 통신) 클라이언트가 서버의 443번 포트로 연결한다. ② IPv4 목적지는 198.51.100.20이다. ③ PC의 첫 프레임 목적지는 R1 왼쪽 MAC(Media Access Control, 매체 접근 제어)이다. ④ R1은 오른쪽 링크에 새 프레임을 만들고 서버로 전달한다. ⑤ TCP 연결 후 TLS(Transport Layer Security, 전송 계층 보안) 협상이 성공하면 암호화된 웹 요청과 응답을 교환한다. 주소 변환 없는 예시다.",
+    "example": "(가상 예시) PC 192.0.2.10/24 → 스위치 S1 → 라우터 R1(왼쪽 192.0.2.1, 오른쪽 198.51.100.1) → 서버 198.51.100.20/24. 양쪽 호스트의 기본 게이트웨이는 각 링크의 R1 주소다. ① 서버 주소를 이미 아는 TCP 기반 HTTPS(Hypertext Transfer Protocol Secure, 암호화된 웹 통신) 클라이언트가 서버의 443번 포트로 연결하려 한다. ② 더 구체적인 경로가 없으므로 PC는 기본 게이트웨이 192.0.2.1을 다음 홉으로 선택한다. TCP를 운반할 IPv4 패킷의 목적지는 198.51.100.20이다. ③ ARP(Address Resolution Protocol, 주소 결정 프로토콜) 캐시에 게이트웨이의 유효한 MAC(Media Access Control, 매체 접근 제어) 주소가 있으면 TCP/IPv4 패킷을 담은 프레임을 바로 전송할 수 있다. 캐시가 비어 있으면 먼저 Ethernet 목적지 ff:ff:ff:ff:ff:ff인 ARP 요청(대상 IPv4 192.0.2.1)을 보내고 R1의 응답으로 MAC을 알아낸다. 어느 경우든 첫 TCP/IPv4 프레임의 목적지 MAC은 R1 왼쪽 MAC이다. ARP 요청 자체에는 TCP 헤더가 없다. ④ R1은 오른쪽 링크에서 서버의 MAC을 확보한 뒤 새 프레임으로 전달한다. ⑤ TCP 연결 후 TLS(Transport Layer Security, 전송 계층 보안) 협상이 성공하면 암호화된 웹 요청과 응답을 교환한다. 주소 변환 없는 예시다.",
     "boundary": "IP(Internet Protocol, 인터넷 프로토콜) 주소는 통신 상대의 네트워크 계층 주소이고 MAC 주소는 현재 Ethernet 링크의 전달 대상을 나타낸다. TCP 포트는 전송 계층 통신 종단의 식별 정보다. 포트 번호 443은 스위치의 물리 포트 번호가 아니다.",
-    "use": "Cisco Catalyst 9300, IOS XE(시스코 네트워크 운영체제 제품군; IOS는 Internetwork Operating System) 17.12.x의 검증 예: show mac address-table로 링크 계층 학습, show ip route로 IP 경로를 확인한다. 정상이라면 PC와 게이트웨이의 MAC 학습 및 서버망 경로가 예상 구성과 맞는다. 경로가 있어도 TCP 연결과 HTTPS 응답은 별도로 검증한다. 장비의 실제 명령 출력은 아직 수집하지 않았다.",
+    "use": "Cisco Catalyst 9300, IOS XE(시스코 네트워크 운영체제 제품군; IOS는 Internetwork Operating System) 17.12.x의 검증 예: L2 역할의 S1에서 show mac address-table로 PC와 R1 왼쪽 MAC이 예상 포트에 학습되었는지 확인한다(양쪽에서 프레임이 수신된 후). 별도로 IP 라우팅이 활성화된 R1 역할 장비에서 show ip route로 서버망 198.51.100.0/24의 직접 연결 경로를 확인하고, show ip arp로 주소 해석 후 PC·서버의 IPv4/MAC 대응을 확인한다. L2 전용 S1에 R1의 경로표나 ARP 캐시가 있다고 가정하지 않는다. 경로가 있어도 TCP 연결과 HTTPS 응답은 별도로 검증한다. 장비의 실제 명령 출력은 아직 수집하지 않았다.",
     "second": "(조건 비교) ICMP(Internet Control Message Protocol, 인터넷 제어 메시지 프로토콜) Echo 요청에는 TCP 포트가 없다. Ethernet과 IPv4는 여전히 필요하다. 따라서 모든 IP 패킷을 TCP 세그먼트라고 부를 수 없다.",
     "misconception": "오해: OSI(Open Systems Interconnection, 개방형 시스템 간 상호 연결) 7계층과 TCP/IP(Transmission Control Protocol / Internet Protocol, 전송 제어 프로토콜 / 인터넷 프로토콜) 4계층의 번호가 일대일 대응한다. 실제: 모델마다 기능을 묶는 방식이 다르므로 어떤 헤더를 읽고 어떤 기능을 수행하는지 먼저 판단한다.",
     "definition": "OSI(Open Systems Interconnection, 개방형 시스템 간 상호 연결)는 아래부터 물리·데이터 링크·네트워크·전송·세션·표현·응용의 일곱 계층으로 설명한다. TCP/IP(Transmission Control Protocol / Internet Protocol, 전송 제어 프로토콜 / 인터넷 프로토콜) 네 계층 모델은 링크·인터넷·전송·응용을 구분한다. PDU(Protocol Data Unit, 프로토콜 데이터 단위)는 해당 계층에서 처리하는 데이터 단위다. Ethernet의 프레임은 IPv4(Internet Protocol version 4, 인터넷 프로토콜 버전 4) 패킷을 담고, TCP는 포트와 순서 정보를 사용한다. MAC(Media Access Control, 매체 접근 제어)은 Ethernet의 링크 주소를 구분한다. HTTPS(Hypertext Transfer Protocol Secure, 암호화된 웹 통신)는 응용 서비스이며 여기서는 TCP 연결과 암호화 세션이 성립한 경우를 설명한다.",
@@ -22,7 +22,8 @@ globalThis.academyIntoWeek01 = {
       "https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1907.html",
       "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/command_reference/b_1712_9300_cr/system_management_commands.html",
       "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
-      "https://datatracker.ietf.org/doc/html/rfc9000"
+      "https://datatracker.ietf.org/doc/html/rfc9000",
+      "https://datatracker.ietf.org/doc/html/rfc826"
     ],
     "english": "Use the destination IP address to identify the remote host. Use the next-hop MAC address on the local link.",
     "terms": [
@@ -51,7 +52,7 @@ globalThis.academyIntoWeek01 = {
       "intent": "Identify → 특정 값이나 필드를 답한다. first Ethernet frame은 현재 링크만을 묻는 조건이다.",
       "answer": "The next-hop MAC address. 최종 서버의 IPv4 주소와 구분한다."
     },
-    "referenceNote": "RFC 1122(Requirements for Internet Hosts), 1.1.3절·3.3.1.1절; RFC 9293(TCP), 3.1절·3.5절; RFC 9114(HTTP/3), 1절·3.1절. Cisco Troubleshooting TCP/IP의 Internet Protocols는 모델 비교에만 사용했다. Catalyst 9300 IOS XE 17.12.x의 System Management Commands(show mac address-table)와 Configuring IP Unicast Routing(Monitoring and Maintaining IP Addressing)은 명령 확인 근거다. RFC 9000 1절(QUIC의 역할과 TLS 통합); RFC 9114 3.2절(연결 설정)."
+    "referenceNote": "RFC 1122(Requirements for Internet Hosts), 1.1.3절·3.3.1.1절; RFC 9293(TCP), 3.1절·3.5절; RFC 9114(HTTP/3), 1절·3.1절. Cisco Troubleshooting TCP/IP의 Internet Protocols는 모델 비교에만 사용했다. Catalyst 9300 IOS XE 17.12.x의 System Management Commands(show mac address-table)와 Configuring IP Unicast Routing(Monitoring and Maintaining IP Addressing)은 명령 확인 근거다. RFC 9000 1절(QUIC의 역할과 TLS 통합); RFC 9114 3.2절(연결 설정). RFC 826의 Packet Generation 및 Packet Reception은 다음 홉 주소 해석과 캐시 조회·요청·응답의 근거다. Catalyst 9300 IOS XE 17.12.x Configuring IP Unicast Routing의 Monitoring and Maintaining IP Addressing은 R1 역할 장비의 show ip route 및 show ip arp 근거다."
   },
   "w01-d01/pm": {
     "title": "첫 홉과 ARP",

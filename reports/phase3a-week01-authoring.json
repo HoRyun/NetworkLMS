@@ -185,7 +185,7 @@
     {
       "id": "W01-3A-013",
       "lessonId": "w01-d02/am",
-      "statement": "TCP/UDP 헤더 구조",
+      "statement": "TCP 헤더 구조(출발지·목적지 포트, 순서 번호 등)",
       "source": "https://datatracker.ietf.org/doc/html/rfc9293",
       "section": "3.1",
       "kind": "standard",
@@ -566,6 +566,28 @@
       "authorSourceCheck": "CONSULTED",
       "independentReview": "NOT RUN",
       "gradingEligible": false
+    },
+    {
+      "id": "W01-3A-048",
+      "lessonId": "w01-d01/am",
+      "statement": "선택된 Ethernet 다음 홉의 ARP 캐시 유효 시 직접 TCP/IPv4 프레임 전송 가능; 캐시 미스 시 일반 ARP 브로드캐스트 요청 후 주소 해석",
+      "source": "https://datatracker.ietf.org/doc/html/rfc826",
+      "section": "Packet Generation; Packet Reception",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false
+    },
+    {
+      "id": "W01-3A-049",
+      "lessonId": "w01-d01/am",
+      "statement": "라우팅 역할 장비에서 show ip arp로 IPv4 주소 해석 캐시 확인",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Monitoring and Maintaining IP Addressing",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false
     }
   ],
   "limitations": [
@@ -725,5 +747,70 @@
     ],
     "independentReview": "NOT RUN",
     "browser": "NOT RUN"
+  },
+  "targetedRepair": {
+    "reviewedCandidate": "f0d00200738d94b59c7c61ee8063bad5df1a773d",
+    "reviewFile": "reports/phase3a-week01-independent-review.md",
+    "status": "REPAIRED — targeted independent recheck pending",
+    "findings": {
+      "P3A-F01": "Concept example fixed; protected question/examEnglish first-frame wording deferred to 3b, preserve IDs and grading.",
+      "P3A-F02": "S1 and R1 verification separated.",
+      "P3A-F03": "Draft claim 013 narrowed to TCP; 014 UDP retained; canonical claim review deferred to 3d."
+    },
+    "skill": {
+      "upstreamCommit": "1ca1b0dc8405d5e0b458c72ad91582b143cd67fc",
+      "filesRead": [
+        "SKILL.md",
+        "formats/concept.md",
+        "outputs/quiz.md",
+        "outputs/shorts.md",
+        "UPSTREAM.json"
+      ]
+    },
+    "sourcesReopened": [
+      "RFC 826",
+      "RFC 1122 §3.3.1.1",
+      "RFC 9293 §3.1",
+      "RFC 768 Format",
+      "Catalyst 9300 IOS XE 17.12.x Configuring IP Unicast Routing",
+      "Catalyst 9300 IOS XE 17.12.x System Management Commands"
+    ],
+    "cases": [
+      {
+        "id": "cold",
+        "cache": "miss",
+        "firstEthernetDestination": "ff:ff:ff:ff:ff:ff",
+        "arpTarget": "192.0.2.1",
+        "firstTcpIpDestination": "198.51.100.20",
+        "firstTcpEthernetDestination": "R1 left MAC",
+        "observedInText": true
+      },
+      {
+        "id": "warm",
+        "cache": "valid",
+        "firstTcpIpDestination": "198.51.100.20",
+        "firstTcpEthernetDestination": "R1 left MAC",
+        "observedInText": true
+      }
+    ],
+    "checks": {
+      "exactInputBlob": true,
+      "sameIds": true,
+      "sameFields": true,
+      "onlyFourFields": true,
+      "other17RecordsUnchanged": true,
+      "protectedFields": true,
+      "sourcesPreserved": true,
+      "coldCaseText": true,
+      "warmCaseText": true,
+      "tcpDestinationDistinct": true,
+      "deviceRoles": true,
+      "claimScope": true,
+      "claimLinks": true,
+      "uniqueClaims": true,
+      "claimsPending": true,
+      "cacheOnly": true
+    },
+    "limits": "Text and structure checks only; standards-derived expected cases, not model/PCAP execution; no CI or browser or independent recheck."
   }
 }

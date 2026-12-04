@@ -13,3 +13,5 @@ Active registry schema v2: network Week 01 existing 7 lessons/12 sessions; Week 
 Author self-review: first-use abbreviation explanations and platform naming refined; eight additional structural checks passed. Independent review and full execution remain NOT RUN.
 
 Phase 3a follow-up: concept draft reviewed and 22 field edits made; 13/13 structural checks PASS. 47 draft claims; independent review/full CI/browser not run. Next gate fresh-session review; no Phase 3b authoring, main merge, deployment or automation resume.
+
+Phase 3a targeted revision: supplied independent review P3A-F01/F02 repaired in one concept; F03 draft precision corrected, canonical validation deferred to 3d. Protected question wording deferred to 3b. 16/16 text/structural checks PASS; targeted recheck pending, not full approval. No subsequent authoring/deploy.
