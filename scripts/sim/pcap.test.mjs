@@ -41,3 +41,21 @@ test('W0-R02 synthetic topology PCAP rejects bad echo code with valid checksum a
   assert.throws(()=>readCapture(x));
  }
 });
+
+test('W0-R03 unfragmented IPv4 and DF accepted; MF or any nonzero fragment offset rejected before transport decoding',()=>{
+ for(const protocol of ['ICMP','TCP','UDP'])for(const vlanTag of [null,10]){
+  const row={link:'a',srcMAC:'02:00:00:00:00:01',dstMAC:'02:00:00:00:00:02',srcIP:'192.0.2.1',dstIP:'192.0.2.2',vlanTag,protocol,ttl:64,srcPort:49152,dstPort:443};
+  const seq={steps:[{flag:'SYN',seq:1,ack:0,result:{events:[row]}}]};
+  const original=capture(seq,'a'),normal=readCapture(original);
+  assert.equal(normal.length,1);assert.equal(normal[0].protocol,protocol);assert.equal(normal[0].vlanTag,vlanTag);
+  const ip=24+16+(vlanTag===null?14:18);
+  const fields=[[0,true],[0x4000,true],[0x2000,false],[1,false],[0x1fff,false],[0x2001,false],[0x6000,false],[0x4001,false]];
+  for(const [field,accept] of fields){
+   const b=Buffer.from(original);b.writeUInt16BE(field,ip+6);b.writeUInt16BE(0,ip+10);
+   // Independently recompute IPv4 checksum so the flag/offset alone determines rejection.
+   let sum=0;for(let i=ip;i<ip+20;i+=2)sum+=b.readUInt16BE(i);while(sum>>>16)sum=(sum&65535)+(sum>>>16);b.writeUInt16BE((~sum)&65535,ip+10);
+   if(accept)assert.deepEqual(readCapture(b),normal);
+   else assert.throws(()=>readCapture(b),/Unsupported IPv4 fragmentation/);
+  }
+ }
+});
