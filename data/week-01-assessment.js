@@ -1,4 +1,4 @@
-'use strict';
+ 'use strict';
 
 globalThis.academyWeek01Assessment = {
   "revision": "week01-phase3b-20261205-r1",
@@ -1548,13 +1548,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-pdu",
       "prompt": "S1이 Ethernet 목적지 MAC(Media Access Control, 매체 접근 제어)으로 출력 포트를 고른다. OSI(Open Systems Interconnection, 개방형 시스템 간 상호 연결) 모델에서 이 판단의 계층은?",
       "choices": [
-        "물리 신호 전달",
-        "데이터 링크",
-        "네트워크 경로 선택",
-        "전송 연결 제어"
+        "물리 계층",
+        "데이터 링크 계층",
+        "네트워크 계층",
+        "전송 계층"
       ],
       "correctIndex": 1,
-      "answer": "데이터 링크",
+      "answer": "데이터 링크 계층",
       "explanation": "프레임의 링크 주소를 이용한다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
       "explanationKey": 1,
       "distractorReasons": [
@@ -1590,13 +1590,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-model",
       "prompt": "R1이 IPv4(Internet Protocol version 4, 인터넷 프로토콜 버전 4) 목적지와 경로표를 비교한다. TCP/IP 4계층의 기능은?",
       "choices": [
-        "응용 서비스 계층",
+        "응용 계층",
         "링크 계층의 프레임 전달",
         "전송 계층의 연결 제어",
-        "인터넷 계층"
+        "인터넷 계층의 IP 전달"
       ],
       "correctIndex": 3,
-      "answer": "인터넷 계층",
+      "answer": "인터넷 계층의 IP 전달",
       "explanation": "IPv4의 네트워크 간 전달 기능이다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
       "explanationKey": 3,
       "distractorReasons": [
@@ -1632,13 +1632,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-model",
       "prompt": "S1의 케이블이 분리되어 전기 신호 연결이 끊겼다. OSI에서 최초 확인할 범위는?",
       "choices": [
-        "물리 계층",
-        "표현 계층의 데이터 형식",
-        "네트워크 계층 경로",
-        "전송 계층의 포트 번호"
+        "물리 계층의 연결 상태",
+        "표현 계층",
+        "네트워크 경로",
+        "전송 계층의 포트 상태"
       ],
       "correctIndex": 0,
-      "answer": "물리 계층",
+      "answer": "물리 계층의 연결 상태",
       "explanation": "매체와 신호부터 확인한다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
       "explanationKey": 0,
       "distractorReasons": [
@@ -1674,7 +1674,7 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-pdu",
       "prompt": "TCP(Transmission Control Protocol, 전송 제어 프로토콜) 기반 웹 연결의 서버 포트가 443인지 확인한다. 첫 연결 세그먼트에서 읽을 필드는?",
       "choices": [
-        "IPv4 목적지 주소",
+        "IPv4 목적지",
         "Ethernet 목적지 MAC",
         "TCP 목적지 포트",
         "TCP 출발지 포트"
@@ -1716,13 +1716,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-evidence",
       "prompt": "같은 PC에서 서버 TCP 443 연결 설정이 완료됐다. TLS(Transport Layer Security, 전송 계층 보안) 협상은 아직 확인하지 않았다. 입증된 범위는?",
       "choices": [
-        "HTTPS 로그인 성공",
+        "웹 로그인 성공",
         "TLS 인증서 검증 성공",
-        "링크 오류가 전혀 없음",
-        "TCP 연결 성립"
+        "통신 경로의 링크 오류가 전혀 없음",
+        "서버와의 TCP 연결 성립"
       ],
       "correctIndex": 3,
-      "answer": "TCP 연결 성립",
+      "answer": "서버와의 TCP 연결 성립",
       "explanation": "전송 연결만 확인했다. · 근거: RFC 9293 · 3.1; 3.5",
       "explanationKey": 3,
       "distractorReasons": [
@@ -1758,10 +1758,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-model",
       "prompt": "OSI 세션·표현·응용 기능을 TCP/IP 네 계층 모델로 크게 묶을 때 대응 범위는?",
       "choices": [
-        "인터넷 계층의 경로 결정",
+        "인터넷 계층",
         "응용 계층",
-        "링크 계층의 매체 접근",
-        "전송 계층의 세그먼트 전달"
+        "링크 계층",
+        "전송 계층"
       ],
       "correctIndex": 1,
       "answer": "응용 계층",
@@ -1884,13 +1884,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "next-hop-mac",
       "prompt": "PC 192.0.2.10/24에서 198.51.100.20으로 보낸다. 기본 경로 .1과 유효한 ARP(Address Resolution Protocol, 주소 결정 프로토콜) 항목이 있다. 첫 IPv4 데이터 프레임의 Ethernet 목적지는?",
       "choices": [
-        "원격 서버의 MAC 주소",
-        "게이트웨이 MAC",
+        "서버 MAC",
+        "게이트웨이의 인터페이스 MAC",
         "PC 자신의 송신 MAC",
-        "브로드캐스트 MAC 주소"
+        "브로드캐스트 MAC"
       ],
       "correctIndex": 1,
-      "answer": "게이트웨이 MAC",
+      "answer": "게이트웨이의 인터페이스 MAC",
       "explanation": "선택된 다음 홉의 링크 주소를 사용한다. · 근거: RFC 826 · Packet Generation; Packet Reception",
       "explanationKey": 1,
       "distractorReasons": [
@@ -1926,13 +1926,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "next-hop-mac",
       "prompt": "A와 B는 192.0.2.0/24의 동일 Ethernet 링크에 있다. 직접 연결 경로와 B의 유효한 이웃 항목이 있다. A의 IPv4 데이터 프레임 목적지는?",
       "choices": [
-        "A 자신의 MAC 주소",
-        "기본 게이트웨이 MAC",
-        "Ethernet 브로드캐스트",
-        "B의 MAC"
+        "A의 MAC",
+        "게이트웨이의 MAC",
+        "Ethernet 브로드캐스트 주소",
+        "B의 개별 인터페이스 MAC"
       ],
       "correctIndex": 3,
-      "answer": "B의 MAC",
+      "answer": "B의 개별 인터페이스 MAC",
       "explanation": "직접 연결 호스트가 다음 홉이다. · 근거: RFC 826 · Packet Generation; Packet Reception",
       "explanationKey": 3,
       "distractorReasons": [
@@ -2010,13 +2010,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-evidence",
       "prompt": "PC 측 송신 캡처에 R1 왼쪽 MAC을 목적지로 한 서버행 IPv4 프레임이 있다. 입증된 사실은?",
       "choices": [
-        "서버의 TCP 연결 수락",
-        "R1 출구의 성공적 전달",
-        "PC 측 송신 관측",
-        "서버의 HTTPS 응답 도착"
+        "서버 연결 수락",
+        "R1 출구 전달 성공",
+        "PC에서 서버행 프레임 송신",
+        "서버의 HTTPS 응답이 PC까지 도착"
       ],
       "correctIndex": 2,
-      "answer": "PC 측 송신 관측",
+      "answer": "PC에서 서버행 프레임 송신",
       "explanation": "해당 지점의 송신 기록만 확인했다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
       "explanationKey": 2,
       "distractorReasons": [
@@ -2052,13 +2052,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "next-hop-mac",
       "prompt": "주소 변환 없이 R1이 두 Ethernet 링크 사이에서 서버행 IPv4를 전달한다. 입구와 출구에서 유지되는 필드는?",
       "choices": [
-        "Ethernet 목적지 MAC",
-        "Ethernet 출발지 MAC",
-        "IPv4 생존 한도 TTL",
-        "목적지 IPv4"
+        "목적지 MAC",
+        "출발지 MAC",
+        "IPv4의 TTL",
+        "IPv4의 최종 목적지 주소"
       ],
       "correctIndex": 3,
-      "answer": "목적지 IPv4",
+      "answer": "IPv4의 최종 목적지 주소",
       "explanation": "일반 라우팅은 최종 목적지를 유지한다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
       "explanationKey": 3,
       "distractorReasons": [
@@ -2094,13 +2094,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-evidence",
       "prompt": "같은 서브넷의 B와 정상 통신하지만 원격 서버로의 IP 도달성 시험만 실패한다. 주소·경로 측면의 우선 점검은?",
       "choices": [
-        "응용 로그인 비밀번호",
-        "기본 경로와 다음 홉",
-        "TCP 재전송 간격 설정",
-        "정상 링크 속도의 강제 변경"
+        "로그인 암호",
+        "기본 경로와 다음 홉 도달성",
+        "TCP 재전송 설정",
+        "정상 링크의 속도 강제 변경"
       ],
       "correctIndex": 1,
-      "answer": "기본 경로와 다음 홉",
+      "answer": "기본 경로와 다음 홉 도달성",
       "explanation": "서브넷 경계의 차이를 확인한다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
       "explanationKey": 1,
       "distractorReasons": [
@@ -2136,13 +2136,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-pdu",
       "prompt": "원격 서버행 IP 패킷의 경로를 결정했다. 게이트웨이 MAC을 얻는 ARP 요청과 실제 데이터 전송에서 최종 IP가 기록되는 곳은?",
       "choices": [
-        "ARP 대상 하드웨어 주소",
-        "Ethernet 목적지 MAC 필드",
-        "데이터의 IPv4 헤더",
+        "ARP 대상 MAC",
+        "Ethernet 목적지 MAC",
+        "데이터의 IPv4 목적지 필드",
         "ARP 송신자 프로토콜 주소"
       ],
       "correctIndex": 2,
-      "answer": "데이터의 IPv4 헤더",
+      "answer": "데이터의 IPv4 목적지 필드",
       "explanation": "ARP 요청의 대상 IPv4는 다음 홉이며 데이터의 목적지 IPv4는 서버다. · 근거: RFC 826 · Packet Generation; Packet Reception",
       "explanationKey": 2,
       "distractorReasons": [
@@ -2220,10 +2220,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "encapsulation",
       "prompt": "완전한 Ethernet IPv4 ping 요청을 수집했다. 바깥에서 안쪽으로 헤더를 읽는 순서는?",
       "choices": [
-        "Ethernet → TCP → ICMP 메시지",
+        "Ethernet → TCP → ICMP",
         "Ethernet → IPv4 → ICMP",
-        "IPv4 → Ethernet → ICMP 메시지",
-        "Ethernet → IPv4 → UDP 데이터그램"
+        "IPv4 → Ethernet → ICMP",
+        "Ethernet → IPv4 → UDP"
       ],
       "correctIndex": 1,
       "answer": "Ethernet → IPv4 → ICMP",
@@ -2262,9 +2262,9 @@ globalThis.academyWeek01Assessment = {
       "skill": "encapsulation",
       "prompt": "Ethernet 프레임에 정상 IPv4 TCP 세그먼트가 들어 있다. 바깥부터 해석할 순서는?",
       "choices": [
-        "TCP → IPv4 → Ethernet 프레임",
-        "IPv4 → TCP → Ethernet 프레임",
-        "Ethernet → TCP → IPv4 패킷",
+        "TCP → IPv4 → Ethernet",
+        "IPv4 → TCP → Ethernet",
+        "Ethernet → TCP → IPv4",
         "Ethernet → IPv4 → TCP"
       ],
       "correctIndex": 3,
@@ -2304,13 +2304,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "encapsulation",
       "prompt": "IPv4 Protocol=17, Fragment Offset=0이며 전송 헤더가 충분히 수집됐다. 다음 헤더는?",
       "choices": [
-        "UDP 헤더",
-        "TCP 연결 헤더",
-        "ICMP 제어 메시지",
+        "UDP 전송 계층 헤더",
+        "TCP 헤더",
+        "ICMP 메시지",
         "Ethernet 링크 헤더"
       ],
       "correctIndex": 0,
-      "answer": "UDP 헤더",
+      "answer": "UDP 전송 계층 헤더",
       "explanation": "번호 17은 UDP(User Datagram Protocol, 사용자 데이터그램 프로토콜)다. · 근거: IANA Protocol Numbers · Assigned Internet Protocol Numbers 1/6/17",
       "explanationKey": 0,
       "distractorReasons": [
@@ -2346,7 +2346,7 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-pdu",
       "prompt": "TCP의 전송 계층 프로토콜 데이터 단위(PDU, Protocol Data Unit)는?",
       "choices": [
-        "Ethernet 프레임",
+        "프레임",
         "IPv4 데이터그램",
         "TCP 세그먼트",
         "UDP 데이터그램"
@@ -2430,10 +2430,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "encapsulation",
       "prompt": "태그 없는 Ethernet II의 EtherType은 0x0800이다. 바로 내부의 프로토콜은?",
       "choices": [
-        "ARP 주소 해석 메시지",
+        "ARP 메시지",
         "IPv4 패킷",
-        "TCP 전송 세그먼트",
-        "IPv6 인터넷 패킷"
+        "TCP 세그먼트",
+        "IPv6 패킷"
       ],
       "correctIndex": 1,
       "answer": "IPv4 패킷",
@@ -2472,10 +2472,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "IPv4 IHL(Internet Header Length, 인터넷 헤더 길이)=6이다. IPv4 시작점부터 데이터가 시작하는 위치는?",
       "choices": [
-        "20바이트 뒤(기본 길이)",
-        "6바이트 뒤(필드 숫자 그대로)",
+        "20바이트 뒤",
+        "6바이트 뒤",
         "24바이트 뒤",
-        "40바이트 뒤(고정 길이 가정)"
+        "40바이트 뒤"
       ],
       "correctIndex": 2,
       "answer": "24바이트 뒤",
@@ -2514,13 +2514,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "condition-transfer",
       "prompt": "IPv4 Protocol=6이지만 Fragment Offset=185인 후속 단편만 수집했다. 원래 TCP 목적지 포트를 직접 판독할 수 있는가?",
       "choices": [
-        "직접 판독 불가",
-        "Protocol=6이므로 바로 읽는다",
+        "직접 판독할 수 없다",
+        "바로 판독 가능",
         "단편 오프셋을 포트로 읽는다",
         "EtherType에서 TCP 포트를 읽는다"
       ],
       "correctIndex": 0,
-      "answer": "직접 판독 불가",
+      "answer": "직접 판독할 수 없다",
       "explanation": "후속 단편은 원래 TCP 헤더의 시작이 아니다. · 근거: RFC 791 · 2.3; 3.1",
       "explanationKey": 0,
       "distractorReasons": [
@@ -2559,7 +2559,7 @@ globalThis.academyWeek01Assessment = {
         "서버 MAC / 게이트웨이 IP",
         "게이트웨이 MAC / 서버 IP",
         "게이트웨이 MAC / 게이트웨이 IP",
-        "PC의 송신 MAC / 최종 서버 IP"
+        "PC MAC / 서버 IP"
       ],
       "correctIndex": 1,
       "answer": "게이트웨이 MAC / 서버 IP",
@@ -2598,9 +2598,9 @@ globalThis.academyWeek01Assessment = {
       "skill": "ttl",
       "prompt": "라우터 입구 TTL(Time To Live, 패킷 생존 한도)=9인 통과 IPv4를 즉시 전달하며 정확히 1 감소시킨다. 출구 TTL은?",
       "choices": [
-        "9 (감소하지 않음)",
-        "7 (두 홉 통과)",
-        "0 (즉시 소진)",
+        "9",
+        "7",
+        "0",
         "8"
       ],
       "correctIndex": 3,
@@ -2640,13 +2640,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "next-hop-mac",
       "prompt": "R1 출구 링크에 서버가 직접 연결돼 있고 주소 해석이 완료됐다. 서버행 데이터 프레임의 Ethernet 목적지는?",
       "choices": [
-        "서버 MAC",
-        "PC의 원래 출발지 MAC",
+        "서버 인터페이스 MAC",
+        "PC MAC",
         "R1의 왼쪽 수신 MAC",
         "R1 오른쪽 출발지 MAC"
       ],
       "correctIndex": 0,
-      "answer": "서버 MAC",
+      "answer": "서버 인터페이스 MAC",
       "explanation": "출구 링크의 직접 연결 다음 홉이다. · 근거: RFC 826 · Packet Generation; Packet Reception",
       "explanationKey": 0,
       "distractorReasons": [
@@ -2682,13 +2682,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "encapsulation",
       "prompt": "순수 Layer 2 스위치 하나만 경로에 추가했다. 같은 IPv4 패킷의 TTL은 일반 스위칭 통과로 어떻게 되는가?",
       "choices": [
-        "최소 1만큼 감소",
+        "1 감소",
         "기본값 64로 초기화",
-        "그대로 유지",
+        "입구와 같은 값 유지",
         "복제 포트 수만큼 감소"
       ],
       "correctIndex": 2,
-      "answer": "그대로 유지",
+      "answer": "입구와 같은 값 유지",
       "explanation": "L2 전달은 IPv4 라우팅이 아니다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
       "explanationKey": 2,
       "distractorReasons": [
@@ -2766,13 +2766,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "icmp-fields",
       "prompt": "라우터 출구의 IPv4 Protocol=1이다. 이 숫자의 의미는?",
       "choices": [
-        "Echo Reply 유형 번호가 1",
-        "ICMP를 운반한다",
-        "TCP 목적지 포트 번호 1",
-        "한 번 라우팅됐다는 홉 수"
+        "Echo Type 1",
+        "IPv4가 ICMP를 운반",
+        "TCP 목적지 포트 1",
+        "라우터 통과 홉 수"
       ],
       "correctIndex": 1,
-      "answer": "ICMP를 운반한다",
+      "answer": "IPv4가 ICMP를 운반",
       "explanation": "IPv4 내부 프로토콜 번호다. · 근거: IANA Protocol Numbers · Assigned Internet Protocol Numbers 1/6/17",
       "explanationKey": 1,
       "distractorReasons": [
@@ -2808,13 +2808,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "next-hop-mac",
       "prompt": "NAT(Network Address Translation, 네트워크 주소 변환) 없는 정상 IPv4 전달에서 최종 서버 IP는?",
       "choices": [
-        "출구 인터페이스 IP로 대체",
-        "다음 홉 MAC 주소로 대체",
-        "입구·출구에서 동일",
-        "패킷에서 목적지 주소 삭제"
+        "출구 IP로 대체",
+        "다음 홉 MAC으로 대체",
+        "입구와 출구의 목적지 IP가 동일",
+        "목적지 주소 삭제"
       ],
       "correctIndex": 2,
-      "answer": "입구·출구에서 동일",
+      "answer": "입구와 출구의 목적지 IP가 동일",
       "explanation": "새 링크 헤더와 달리 목적지 IP는 유지된다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
       "explanationKey": 2,
       "distractorReasons": [
@@ -2892,10 +2892,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "VLAN(Virtual Local Area Network, 가상 근거리 통신망) 10의 Ethernet 목적지 주소가 ff:ff:ff:ff:ff:ff다. 관측 포트가 하나여도 주소 유형은?",
       "choices": [
-        "미학습 개별 유니캐스트",
+        "미학습 유니캐스트",
         "브로드캐스트",
-        "IPv4 멀티캐스트 그룹",
-        "학습된 개별 유니캐스트"
+        "멀티캐스트",
+        "학습된 유니캐스트"
       ],
       "correctIndex": 1,
       "answer": "브로드캐스트",
@@ -2934,13 +2934,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "A가 개별 MAC을 목적지로 보냈다. B 항목이 미학습이라 여러 적격 포트에 복제됐다. 주소 유형은?",
       "choices": [
-        "Ethernet 브로드캐스트",
-        "IP 멀티캐스트 그룹 전달",
+        "브로드캐스트",
+        "멀티캐스트 그룹 전달",
         "라우터 간 경로 전달",
-        "유니캐스트"
+        "개별 목적지 유니캐스트"
       ],
       "correctIndex": 3,
-      "answer": "유니캐스트",
+      "answer": "개별 목적지 유니캐스트",
       "explanation": "복제 여부와 관계없이 개별 주소다. · 근거: Cisco Catalyst 9300 IOS XE 17.12.x · Administering the Device · MAC Address Table Creation; MAC Addresses and VLANs",
       "explanationKey": 3,
       "distractorReasons": [
@@ -2976,13 +2976,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "A·B·C는 VLAN 10, D는 VLAN 20이다. A의 Ethernet 브로드캐스트를 정상 L2 스위치가 복제한다. 범위는?",
       "choices": [
-        "VLAN 10 적격 포트",
-        "VLAN 20의 D 포트까지",
-        "기본 게이트웨이 포트 하나만",
+        "VLAN 10 내 수신 포트 제외 적격 포트",
+        "VLAN 20까지",
+        "게이트웨이 포트만",
         "라우터 너머의 원격 링크까지"
       ],
       "correctIndex": 0,
-      "answer": "VLAN 10 적격 포트",
+      "answer": "VLAN 10 내 수신 포트 제외 적격 포트",
       "explanation": "수신 포트 제외 같은 VLAN에 전달한다. · 근거: Cisco Catalyst 9300 IOS XE 17.12.x · Administering the Device · MAC Address Table Creation; MAC Addresses and VLANs",
       "explanationKey": 0,
       "distractorReasons": [
@@ -3018,7 +3018,7 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "직접 연결된 B의 IPv4 주소는 알지만 MAC 캐시가 없다. 일반 Ethernet ARP 요청의 전달 범위는?",
       "choices": [
-        "가입된 멀티캐스트 그룹의 포트만",
+        "가입 그룹만",
         "원격망을 포함한 모든 라우팅 링크",
         "현재 링크의 브로드캐스트 영역",
         "B의 이미 학습된 MAC에 대응하는 포트만"
@@ -3060,13 +3060,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "A가 일반 ARP 요청을 브로드캐스트했고 B가 자신의 주소로 응답한다. B의 정상 ARP Reply 목적지는?",
       "choices": [
-        "B 자신의 인터페이스 MAC",
-        "가입된 IP 멀티캐스트 그룹",
+        "B의 MAC",
+        "가입된 멀티캐스트 그룹",
         "다른 VLAN의 브로드캐스트 주소",
-        "A의 개별 MAC"
+        "요청자 A의 개별 MAC"
       ],
       "correctIndex": 3,
-      "answer": "A의 개별 MAC",
+      "answer": "요청자 A의 개별 MAC",
       "explanation": "요청자의 송신 MAC으로 응답한다. · 근거: RFC 826 · Packet Generation; Packet Reception",
       "explanationKey": 3,
       "distractorReasons": [
@@ -3102,13 +3102,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "IPv4 호스트가 멀티캐스트 그룹 수신 상태를 알리는 프로토콜은?",
       "choices": [
-        "TCP 연결 제어 프로토콜",
-        "IGMP",
-        "ARP 주소 결정 프로토콜",
-        "ICMP Echo 요청 메시지"
+        "TCP",
+        "IGMP(그룹 관리)",
+        "ARP",
+        "ICMP"
       ],
       "correctIndex": 1,
-      "answer": "IGMP",
+      "answer": "IGMP(그룹 관리)",
       "explanation": "Internet Group Management Protocol, 인터넷 그룹 관리 프로토콜이다. · 근거: RFC 1112 · 3; 6.4",
       "explanationKey": 1,
       "distractorReasons": [
@@ -3144,13 +3144,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "A의 VLAN 10과 D의 VLAN 20은 분리되어 있다. 별도 미러링이나 브리지 확장이 없다. VLAN 10의 브로드캐스트가 D에 전달되는가?",
       "choices": [
-        "목적지 MAC이 같으면 전달한다",
-        "동일 스위치면 자동 전달한다",
-        "일반 L2 전달로는 아니다",
-        "기본 경로가 있으면 복제한다"
+        "MAC이 같으면 전달",
+        "동일 스위치면 전달",
+        "해당 VLAN에 한정되므로 전달 안 됨",
+        "기본 경로가 있으면 복제"
       ],
       "correctIndex": 2,
-      "answer": "일반 L2 전달로는 아니다",
+      "answer": "해당 VLAN에 한정되므로 전달 안 됨",
       "explanation": "VLAN은 논리적 전달 영역을 분리한다. · 근거: Cisco Catalyst 9300 IOS XE 17.12.x · Administering the Device · MAC Address Table Creation; MAC Addresses and VLANs",
       "explanationKey": 2,
       "distractorReasons": [
@@ -3228,13 +3228,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "IPv4 호스트들이 특정 그룹 주소 239.10.8.2로 송신된 데이터를 받으려 한다. 주소 유형은?",
       "choices": [
-        "IPv4 제한 브로드캐스트",
-        "멀티캐스트",
-        "개별 IPv4 유니캐스트",
-        "호스트 내부 루프백"
+        "제한 브로드캐스트",
+        "IPv4 멀티캐스트",
+        "IPv4 유니캐스트",
+        "루프백"
       ],
       "correctIndex": 1,
-      "answer": "멀티캐스트",
+      "answer": "IPv4 멀티캐스트",
       "explanation": "224.0.0.0–239.255.255.255는 IPv4 그룹 범위다. · 근거: RFC 1112 · 3; 6.4",
       "explanationKey": 1,
       "distractorReasons": [
@@ -3270,13 +3270,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "B의 개별 MAC이 테이블에 없고 VLAN 10의 B·C 포트에서 A→B가 관측된다. 직접적인 설명은?",
       "choices": [
-        "Ethernet 브로드캐스트 주소로 송신",
-        "멀티캐스트 그룹 가입 정보가 반영",
-        "라우터의 IPv4 TTL 소진 처리",
-        "미학습 유니캐스트 복제"
+        "브로드캐스트 송신",
+        "그룹 가입 정보에 의한 전달",
+        "라우터 TTL 소진 처리",
+        "미학습 유니캐스트의 포트 복제"
       ],
       "correctIndex": 3,
-      "answer": "미학습 유니캐스트 복제",
+      "answer": "미학습 유니캐스트의 포트 복제",
       "explanation": "목적지 조회 실패로 적격 포트에 복제한다. · 근거: Cisco Catalyst 9300 IOS XE 17.12.x · Administering the Device · MAC Address Table Creation; MAC Addresses and VLANs",
       "explanationKey": 3,
       "distractorReasons": [
@@ -3354,8 +3354,8 @@ globalThis.academyWeek01Assessment = {
       "skill": "device-role",
       "prompt": "스위치가 VLAN 10 포트 2에서 B의 응답을 수신했다. 동적 학습이 켜져 있다. 갱신할 정보는?",
       "choices": [
-        "A 목적지 MAC·VLAN 10·포트 2",
-        "B IPv4 주소·TCP 목적지 포트",
+        "A MAC·VLAN 10·포트 2",
+        "B IPv4·TCP 목적지 포트",
         "B MAC·VLAN 10·포트 2",
         "라우터 기본 경로와 IPv4 다음 홉"
       ],
@@ -3396,9 +3396,9 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "첫 A→B 프레임은 C에도 보였으나 다음 프레임은 B에만 보인다. 정상 학습 가설을 확인할 자료는?",
       "choices": [
-        "TCP 포트 번호의 변화 기록만",
-        "두 프레임의 총 길이 비교만",
-        "게이트웨이의 DNS 응답 로그만",
+        "TCP 포트만",
+        "프레임 길이만",
+        "게이트웨이의 DNS 응답 로그",
         "전후 MAC 표와 수집 시각"
       ],
       "correctIndex": 3,
@@ -3438,10 +3438,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "VLAN 10에 전달 상태인 P1·P2·P3, VLAN 20에 P4가 있다. P1으로 B 미학습 개별 프레임이 들어왔다. 적격 출력은?",
       "choices": [
-        "P1과 P2와 P3",
+        "P1·P2·P3",
         "P2와 P3",
-        "P2와 P3와 P4",
-        "P4 포트 하나만"
+        "P2·P3·P4",
+        "P4"
       ],
       "correctIndex": 1,
       "answer": "P2와 P3",
@@ -3480,13 +3480,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "delivery-scope",
       "prompt": "목적지 MAC이 전체 1이고 수집 위치는 B 포트 하나다. 주소 유형은?",
       "choices": [
-        "개별 목적지 유니캐스트",
-        "가입 그룹 멀티캐스트",
-        "브로드캐스트",
-        "주소 유형을 결정할 수 없음"
+        "유니캐스트",
+        "멀티캐스트",
+        "Ethernet 브로드캐스트",
+        "주소 유형 결정 불가"
       ],
       "correctIndex": 2,
-      "answer": "브로드캐스트",
+      "answer": "Ethernet 브로드캐스트",
       "explanation": "한 관측 지점의 수신 수가 분류 기준은 아니다. · 근거: Cisco Catalyst 9300 IOS XE 17.12.x · Administering the Device · MAC Address Table Creation; MAC Addresses and VLANs",
       "explanationKey": 2,
       "distractorReasons": [
@@ -3564,9 +3564,9 @@ globalThis.academyWeek01Assessment = {
       "skill": "device-role",
       "prompt": "R1에 198.51.100.0/24 경로와 기본 경로가 있다. 목적지 198.51.100.20의 일반 IPv4 전달에서 우선 사용하는 정보는?",
       "choices": [
-        "TCP 출발지 포트와 연결 상태",
+        "TCP 출발지 포트",
         "목적지 IP의 최장 일치 경로",
-        "Ethernet 프레임의 오류 검사 값",
+        "Ethernet 오류 검사 값",
         "먼저 설치된 기본 경로의 인터페이스"
       ],
       "correctIndex": 1,
@@ -3648,13 +3648,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "device-role",
       "prompt": "라우터에 목적지 .20의 구체 경로가 없고 유효한 0.0.0.0/0 경로만 있다. 선택되는 경로는?",
       "choices": [
-        "기본 경로",
-        "MAC 동적 학습 항목",
-        "TCP 수신 서비스 포트",
+        "기본 경로 0.0.0.0/0",
+        "MAC 학습 항목",
+        "TCP 수신 포트",
         "임의의 출구 인터페이스"
       ],
       "correctIndex": 0,
-      "answer": "기본 경로",
+      "answer": "기본 경로 0.0.0.0/0",
       "explanation": "더 구체적인 일치 경로가 없다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
       "explanationKey": 0,
       "distractorReasons": [
@@ -3690,13 +3690,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "device-role",
       "prompt": "경로가 정상이고 상태 기반 방화벽을 거친 TCP 연결이 실패한다. 정책 판단을 분석할 정보 조합은?",
       "choices": [
-        "라우터 경로표의 목적지 대역만",
-        "스위치의 출발지 MAC 학습만",
-        "정책과 연결 상태",
+        "목적지 경로표만",
+        "출발지 MAC 학습만",
+        "적용 정책과 연결 추적 상태",
         "서버 이름 해석 결과만"
       ],
       "correctIndex": 2,
-      "answer": "정책과 연결 상태",
+      "answer": "적용 정책과 연결 추적 상태",
       "explanation": "상태 기반 검사는 둘을 함께 고려한다. · 근거: Cisco IOS XE 17.x · Zone-Based Policy Firewalls · Zone-Based Policy Firewall; inspect",
       "explanationKey": 2,
       "distractorReasons": [
@@ -3732,13 +3732,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "device-role",
       "prompt": "L3 스위치가 VLAN 10에서 VLAN 20으로 서로 다른 IPv4 서브넷의 패킷을 전달한다. 수행 기능은?",
       "choices": [
-        "Ethernet 브로드캐스트 복제",
-        "물리 계층 신호 중계",
+        "브로드캐스트 복제",
+        "신호 중계",
         "TLS 응용 서비스 협상",
-        "IP 라우팅"
+        "VLAN 간 IP 라우팅"
       ],
       "correctIndex": 3,
-      "answer": "IP 라우팅",
+      "answer": "VLAN 간 IP 라우팅",
       "explanation": "네트워크 사이에서 목적지 경로로 전달한다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
       "explanationKey": 3,
       "distractorReasons": [
@@ -3774,13 +3774,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "Catalyst 9300 IOS XE 17.12.x의 L2 역할 S1에서 B가 어느 포트에 학습됐는지 확인한다. 읽을 자료는?",
       "choices": [
-        "IPv4 목적지 라우팅 테이블",
-        "MAC 주소 테이블",
-        "IPv4와 MAC 대응 ARP 캐시",
-        "TCP 상태 기반 검사 세션"
+        "IPv4 경로표",
+        "VLAN별 MAC 주소 테이블",
+        "ARP 캐시",
+        "상태 기반 검사 세션"
       ],
       "correctIndex": 1,
-      "answer": "MAC 주소 테이블",
+      "answer": "VLAN별 MAC 주소 테이블",
       "explanation": "VLAN·MAC·포트 대응이 필요하다. · 근거: Cisco Catalyst 9300 IOS XE 17.12.x · Administering the Device · MAC Address Table Creation; MAC Addresses and VLANs",
       "explanationKey": 1,
       "distractorReasons": [
@@ -3858,13 +3858,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "condition-transfer",
       "prompt": "S1은 L2 전용, R1은 라우팅 활성화된 Catalyst 9300 IOS XE 17.12.x 역할이다. R1 서버망 경로를 확인할 명령은?",
       "choices": [
-        "R1: show ip route",
-        "S1: show mac address-table",
-        "R1: show ip arp 단독",
-        "S1: show interfaces 단독"
+        "R1의 show ip route",
+        "S1의 MAC 표",
+        "R1의 ARP 캐시만",
+        "S1의 show interfaces"
       ],
       "correctIndex": 0,
-      "answer": "R1: show ip route",
+      "answer": "R1의 show ip route",
       "explanation": "R1의 IP 경로표를 확인한다. · 근거: Cisco Catalyst 9300 IOS XE 17.12.x · Configuring IP Unicast Routing · Monitoring and Maintaining IP Addressing",
       "explanationKey": 0,
       "distractorReasons": [
@@ -3984,13 +3984,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "R1 입구에서 서버행 패킷을 수집했으나 예상 출구에 보이지 않는다. 먼저 비교할 자료는?",
       "choices": [
-        "선택 경로·출구·수집 조건",
-        "서버 인증서의 발급일과 만료일만",
-        "PC의 로그인 계정 및 인증 상태만",
+        "선택 경로·실제 출구·수집 조건",
+        "서버 인증서",
+        "로그인 계정 상태",
         "장비 교체 이력만으로 고장 확정"
       ],
       "correctIndex": 0,
-      "answer": "선택 경로·출구·수집 조건",
+      "answer": "선택 경로·실제 출구·수집 조건",
       "explanation": "예상 위치와 실제 전달 선택을 확인한다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
       "explanationKey": 0,
       "distractorReasons": [
@@ -4026,13 +4026,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "layer-evidence",
       "prompt": "같은 클라이언트에서 숫자 IP로 서비스에 접속되지만 호스트 이름 해석이 실패한다. 우선 검증할 범위는?",
       "choices": [
-        "IPv4 생존 한도 TTL 변경",
-        "Ethernet 오류 검사 값 변경",
-        "이름 해석 결과",
-        "TCP 서비스 포트 강제 변경"
+        "TTL 변경",
+        "FCS 변경",
+        "DNS 이름 해석 결과",
+        "TCP 포트 강제 변경"
       ],
       "correctIndex": 2,
-      "answer": "이름 해석 결과",
+      "answer": "DNS 이름 해석 결과",
       "explanation": "DNS(Domain Name System, 도메인 이름 시스템) 조회를 별도로 확인한다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
       "explanationKey": 2,
       "distractorReasons": [
@@ -4068,13 +4068,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "방화벽 로그에서 해당 흐름을 못 찾았다. 허용·차단을 단정하기 전 확인할 것은?",
       "choices": [
-        "정책 이름만 보고 허용 확정",
-        "서버 주소 존재로 차단 확정",
-        "로그 없는 장비를 즉시 교체",
-        "기록 설정과 실제 관측"
+        "정책 이름만 확인",
+        "주소로 차단 확정",
+        "로그 없는 장비 교체",
+        "로그 기록 설정과 실제 패킷 관측"
       ],
       "correctIndex": 3,
-      "answer": "기록 설정과 실제 관측",
+      "answer": "로그 기록 설정과 실제 패킷 관측",
       "explanation": "로그 부재는 패킷 부재와 다르다. · 근거: Cisco IOS XE 17.x · Zone-Based Policy Firewalls · Zone-Based Policy Firewall; inspect",
       "explanationKey": 3,
       "distractorReasons": [
@@ -4110,13 +4110,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "device-role",
       "prompt": "라우팅 활성화된 R1이 198.51.100.20을 어느 방향으로 보낼지 확인할 자료는?",
       "choices": [
-        "스위치 MAC 주소 학습표만",
-        "목적지 경로와 출구",
-        "웹 서버 응답 상태 코드만",
-        "PC의 DNS 이름 해석 캐시만"
+        "MAC 표만",
+        "목적지 경로와 선택된 출구",
+        "HTTP 상태 코드",
+        "DNS 이름 캐시만"
       ],
       "correctIndex": 1,
-      "answer": "목적지 경로와 출구",
+      "answer": "목적지 경로와 선택된 출구",
       "explanation": "경로표에서 일치 경로와 인터페이스를 본다. · 근거: Cisco Catalyst 9300 IOS XE 17.12.x · Configuring IP Unicast Routing · Monitoring and Maintaining IP Addressing",
       "explanationKey": 1,
       "distractorReasons": [
@@ -4194,13 +4194,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "condition-transfer",
       "prompt": "PC 캡처에 SYN(Synchronize, 순서 동기화)만 보인다. 서버 캡처 및 반환 경로는 확인 전이다. 방화벽 차단 여부는?",
       "choices": [
-        "아직 확정 불가",
-        "SYN만 보이면 정책 차단 확정",
-        "TCP 연결이 이미 성립했다고 확정",
-        "HTTPS 인증까지 성공했다고 확정"
+        "추가 관측 전에는 원인 확정 불가",
+        "정책 차단 확정",
+        "TCP 연결 성립 확정",
+        "HTTPS 인증 성공 확정"
       ],
       "correctIndex": 0,
-      "answer": "아직 확정 불가",
+      "answer": "추가 관측 전에는 원인 확정 불가",
       "explanation": "서버 수신·응답 및 수집 조건을 대조한다. · 근거: RFC 9293 · 3.1; 3.5",
       "explanationKey": 0,
       "distractorReasons": [
@@ -4236,10 +4236,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "icmp-fields",
       "prompt": "IPv4 ICMP 메시지의 Type=0, Code=0이다. 메시지 유형은?",
       "choices": [
-        "Echo Request 메시지",
+        "Echo Request",
         "Echo Reply",
-        "Time Exceeded 메시지",
-        "Destination Unreachable 메시지"
+        "Time Exceeded",
+        "Destination Unreachable"
       ],
       "correctIndex": 1,
       "answer": "Echo Reply",
@@ -4278,9 +4278,9 @@ globalThis.academyWeek01Assessment = {
       "skill": "icmp-fields",
       "prompt": "IPv4 Echo 요청을 판독한다. 해당 ICMP Type/Code 조합은?",
       "choices": [
-        "0 / 0 (Echo 응답)",
-        "3 / 0 (목적지 도달 불가)",
-        "11 / 0 (시간 초과)",
+        "0 / 0",
+        "3 / 0",
+        "11 / 0",
         "8 / 0"
       ],
       "correctIndex": 3,
@@ -4321,9 +4321,9 @@ globalThis.academyWeek01Assessment = {
       "prompt": "저장된 IPv4 ping 캡처에서 Echo Reply만 화면에 표시할 표현은?",
       "choices": [
         "icmp.type == 0",
-        "icmp.type == 8 (Echo 요청)",
-        "tcp.port == 443 (웹 연결)",
-        "icmp.type == 11 (시간 초과)"
+        "icmp.type == 8",
+        "tcp.port == 443",
+        "icmp.type == 11"
       ],
       "correctIndex": 0,
       "answer": "icmp.type == 0",
@@ -4362,13 +4362,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "선택한 IPv4 패킷의 출발지 주소를 Packet Details에서 확인한다. 펼칠 위치는?",
       "choices": [
-        "Ethernet 링크 헤더",
-        "ICMP Echo 식별자 영역",
-        "IPv4 헤더",
+        "Ethernet 헤더",
+        "Echo 식별자 영역",
+        "IPv4 헤더의 출발지 주소",
         "캡처 인터페이스 설정 메뉴"
       ],
       "correctIndex": 2,
-      "answer": "IPv4 헤더",
+      "answer": "IPv4 헤더의 출발지 주소",
       "explanation": "IP 주소 필드가 있다. · 근거: RFC 791 · 2.3; 3.1",
       "explanationKey": 2,
       "distractorReasons": [
@@ -4404,9 +4404,9 @@ globalThis.academyWeek01Assessment = {
       "skill": "icmp-fields",
       "prompt": "주소 변환 없는 A 192.0.2.10→B 192.0.2.20의 IPv4 Echo 요청에 B가 정상 응답한다. 응답의 출발지 주소는?",
       "choices": [
-        "192.0.2.10 (A 주소)",
-        "192.0.2.1 (게이트웨이)",
-        "255.255.255.255 (브로드캐스트)",
+        "192.0.2.10",
+        "192.0.2.1",
+        "255.255.255.255",
         "192.0.2.20"
       ],
       "correctIndex": 3,
@@ -4446,13 +4446,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-filter",
       "prompt": "저장된 파일에서 표시 필터 icmp.type == 8을 제거한다. 원본 데이터의 변화는?",
       "choices": [
-        "미수집 패킷이 새로 추가된다",
-        "저장 패킷은 유지",
-        "숨겼던 패킷이 영구히 삭제된다",
-        "저장된 모든 시각이 초기화된다"
+        "새 패킷 추가",
+        "저장된 패킷은 그대로 유지",
+        "숨긴 패킷 삭제",
+        "저장 시각 초기화"
       ],
       "correctIndex": 1,
-      "answer": "저장 패킷은 유지",
+      "answer": "저장된 패킷은 그대로 유지",
       "explanation": "화면 표시 범위만 바뀐다. · 근거: Wireshark User Guide · 6.4 Building Display Filter Expressions",
       "explanationKey": 1,
       "distractorReasons": [
@@ -4488,13 +4488,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "같은 관측 지점에서 대응 요청은 10.000초, 응답은 10.025초다. 계산할 수 있는 값은?",
       "choices": [
-        "서버의 순수 처리 시간 25ms",
-        "순방향 편도 전송 지연 25ms",
-        "관측 왕복 간격 25ms",
+        "서버 처리 시간 25ms",
+        "편도 지연 25ms",
+        "해당 지점의 왕복 간격 25ms",
         "각 스위치의 처리 지연 25ms"
       ],
       "correctIndex": 2,
-      "answer": "관측 왕복 간격 25ms",
+      "answer": "해당 지점의 왕복 간격 25ms",
       "explanation": "두 시각 차이는 그 지점의 왕복 간격이다. · 근거: RFC 792 · Echo or Echo Reply Message",
       "explanationKey": 2,
       "distractorReasons": [
@@ -4530,13 +4530,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "condition-transfer",
       "prompt": "A→B 요청은 id 50/seq 9와 id 60/seq 9다. B→A 응답은 Type 0 Code 0, id 60/seq 9이다. 대응 요청은?",
       "choices": [
-        "id 60 / seq 9",
+        "A→B id 60 / seq 9",
         "A→B id 50 / seq 9",
         "A→B id 60 / seq 8",
-        "B→A 방향의 새 Type 8 요청"
+        "B→A Type 8"
       ],
       "correctIndex": 0,
-      "answer": "id 60 / seq 9",
+      "answer": "A→B id 60 / seq 9",
       "explanation": "방향·유형·식별자·순번이 일치한다. · 근거: RFC 792 · Echo or Echo Reply Message",
       "explanationKey": 0,
       "distractorReasons": [
@@ -4614,13 +4614,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-filter",
       "prompt": "icmp.type == 8 표시 필터를 적용한 파일에서 Reply가 보이지 않는다. 저장된 응답 존재 여부를 확인할 첫 조치는?",
       "choices": [
-        "수집 인터페이스를 교체한 뒤 새 캡처",
-        "게이트웨이 경로 설정을 즉시 수정",
-        "방화벽 정책에 의한 차단으로 확정",
-        "표시 필터 해제"
+        "새 캡처",
+        "게이트웨이 경로 수정",
+        "방화벽 차단으로 확정",
+        "표시 필터를 제거해 원본 확인"
       ],
       "correctIndex": 3,
-      "answer": "표시 필터 해제",
+      "answer": "표시 필터를 제거해 원본 확인",
       "explanation": "응답이 단순히 숨겨졌을 수 있다. · 근거: Wireshark User Guide · 6.4 Building Display Filter Expressions",
       "explanationKey": 3,
       "distractorReasons": [
@@ -4656,13 +4656,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "B가 해당 요청에 대한 응답을 송신한 캡처가 있다. A에서 같은 응답이 미관측이다. 다음 검증 범위는?",
       "choices": [
-        "반환 경로와 A 수집 조건",
-        "A에서 B까지 순방향 경로만 재확인",
-        "B의 응답 생성 여부만 반복 시험",
-        "A의 DNS 이름 변경부터 수행"
+        "반환 경로와 A의 수집 조건",
+        "순방향만 재확인",
+        "B의 응답 생성만 재시험",
+        "A의 DNS 이름 변경"
       ],
       "correctIndex": 0,
-      "answer": "반환 경로와 A 수집 조건",
+      "answer": "반환 경로와 A의 수집 조건",
       "explanation": "응답 송신 이후의 구간을 좁힌다. · 근거: Wireshark User Guide · 6.4 Building Display Filter Expressions",
       "explanationKey": 0,
       "distractorReasons": [
@@ -4698,13 +4698,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "A에서 요청 송신을 봤지만 B에서는 동일 요청이 보이지 않는다. B 수집 조건도 확인 전이다. 우선 범위는?",
       "choices": [
-        "반환 경로의 응답 전송 지연만",
-        "B의 TCP 서비스 포트 설정만",
-        "순방향 경로·B 수집 조건",
-        "A의 이름 해석 서버 변경부터"
+        "반환 지연만",
+        "B의 TCP 포트",
+        "순방향 경로와 B의 수집 조건",
+        "A의 DNS 서버 변경"
       ],
       "correctIndex": 2,
-      "answer": "순방향 경로·B 수집 조건",
+      "answer": "순방향 경로와 B의 수집 조건",
       "explanation": "요청 도착 이전과 관측 누락을 구분한다. · 근거: Wireshark User Guide · 6.4 Building Display Filter Expressions",
       "explanationKey": 2,
       "distractorReasons": [
@@ -4740,13 +4740,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-filter",
       "prompt": "수집 필터가 응답을 제외해 저장 파일에는 요청만 있다. 표시 필터 제거로 응답을 되살릴 수 있는가?",
       "choices": [
-        "icmp로 표시하면 항상 복구된다",
-        "표시 필터 해제로 새 패킷이 생긴다",
-        "응답 필터를 TCP로 바꾸면 복구된다",
-        "불가능하다"
+        "icmp로 표시하면 복구",
+        "필터 해제로 새 수집",
+        "TCP 필터로 변경하면 복구",
+        "불가: 저장된 파일에 응답이 없음"
       ],
       "correctIndex": 3,
-      "answer": "불가능하다",
+      "answer": "불가: 저장된 파일에 응답이 없음",
       "explanation": "수집되지 않은 패킷은 파일에 없다. · 근거: Wireshark User Guide · 4.10 Filtering while capturing",
       "explanationKey": 3,
       "distractorReasons": [
@@ -4782,13 +4782,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-filter",
       "prompt": "Wireshark 표시 필터 ip.addr == 192.0.2.10의 IPv4 주소 비교 범위는?",
       "choices": [
-        "Ethernet 출발지 MAC 주소만",
-        "출발지 또는 목적지",
-        "TCP 목적지 포트 번호만",
-        "IPv4 출발지 주소만 항상 비교"
+        "출발지 MAC만",
+        "IPv4 출발지 또는 목적지 주소",
+        "TCP 목적지 포트",
+        "IPv4 출발지만"
       ],
       "correctIndex": 1,
-      "answer": "출발지 또는 목적지",
+      "answer": "IPv4 출발지 또는 목적지 주소",
       "explanation": "ip.addr는 양쪽 IPv4 주소를 대상으로 한다. · 근거: Wireshark User Guide · 6.4 Building Display Filter Expressions",
       "explanationKey": 1,
       "distractorReasons": [
@@ -4866,13 +4866,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "condition-transfer",
       "prompt": "A의 수집 파일에 ICMP 요청 5개, 응답 3개가 있다. 수집 필터와 매칭을 확인하지 않았다. 실제 네트워크 손실 건수는?",
       "choices": [
-        "아직 알 수 없다",
-        "관측한 요청 수와 같은 5건",
-        "관측한 응답 수와 같은 3건",
-        "요청 수와 응답 수의 차이인 2건"
+        "매칭·수집 조건 확인 전 판정 불가",
+        "5건",
+        "3건",
+        "요청과 응답 수의 차이인 2건"
       ],
       "correctIndex": 0,
-      "answer": "아직 알 수 없다",
+      "answer": "매칭·수집 조건 확인 전 판정 불가",
       "explanation": "수집 누락과 요청 대응을 검토해야 한다. · 근거: Wireshark User Guide · 4.10 Filtering while capturing",
       "explanationKey": 0,
       "distractorReasons": [
@@ -4908,13 +4908,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "capture-evidence",
       "prompt": "격리 실습에서 A 캡처에 Echo 요청만 보인다. 다음 증거 수집 전에 기록할 항목은?",
       "choices": [
-        "관측 위치·필터·방향",
-        "방화벽이 차단한 정책 이름 확정",
-        "TCP 재전송 횟수의 측정만",
-        "운영망 인터페이스의 즉시 변경"
+        "수집 위치·필터·방향과 요청 식별자",
+        "정책 이름 확정",
+        "TCP 재전송 횟수",
+        "운영망 인터페이스 변경"
       ],
       "correctIndex": 0,
-      "answer": "관측 위치·필터·방향",
+      "answer": "수집 위치·필터·방향과 요청 식별자",
       "explanation": "관측 범위를 먼저 명시한다. · 근거: Wireshark User Guide · 6.4 Building Display Filter Expressions",
       "explanationKey": 0,
       "distractorReasons": [
@@ -4950,10 +4950,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "icmp-fields",
       "prompt": "같은 링크의 합성 캡처에서 .10→.20 Echo 요청의 정상 응답을 분석한다. IPv4 주소 방향은?",
       "choices": [
-        ".10 → .20으로 그대로 유지",
-        ".1 → .20으로 게이트웨이 변경",
+        ".10 → .20",
+        ".1 → .20",
         ".20 → .10",
-        "IPv4 주소가 응답에서 사라짐"
+        "IPv4 주소 없음"
       ],
       "correctIndex": 2,
       "answer": ".20 → .10",
@@ -4992,13 +4992,13 @@ globalThis.academyWeek01Assessment = {
       "skill": "condition-transfer",
       "prompt": "두 링크의 가상 실습에서 서버 측 Echo 요청 수신·응답 송신을 확인했다. PC 캡처에는 같은 응답이 없다. 다음 검증은?",
       "choices": [
-        "서버의 최초 요청 수신만 반복 검증",
-        "반환 구간·PC 수집 조건",
-        "합성 파일의 예상 결과를 실측으로 기록",
+        "서버 요청 수신만",
+        "반환 구간과 PC 수집 조건의 비교",
+        "합성 결과를 실측으로 기록",
         "PC의 TCP 443 서비스 포트 변경"
       ],
       "correctIndex": 1,
-      "answer": "반환 구간·PC 수집 조건",
+      "answer": "반환 구간과 PC 수집 조건의 비교",
       "explanation": "이미 확인한 요청 수신 이후를 조사한다. · 근거: RFC 792 · Echo or Echo Reply Message",
       "explanationKey": 1,
       "distractorReasons": [
@@ -5035,9 +5035,9 @@ globalThis.academyWeek01Assessment = {
       "prompt": "PC .10/24에서 기본 경로 .1을 사용해 원격 서버 198.51.100.20으로 보낸다. ARP 캐시 미스 때 대상 IPv4는?",
       "choices": [
         "192.0.2.1",
-        "198.51.100.20 (최종 서버)",
-        "192.0.2.10 (송신 PC)",
-        "255.255.255.255 (제한 브로드캐스트)"
+        "198.51.100.20",
+        "192.0.2.10",
+        "255.255.255.255"
       ],
       "correctIndex": 0,
       "answer": "192.0.2.1",
@@ -5118,10 +5118,10 @@ globalThis.academyWeek01Assessment = {
       "skill": "condition-transfer",
       "prompt": "PC .10에서 서버 198.51.100.20으로 가는 패킷이 주소 변환 없는 R1을 한 번 정상 통과했다. TTL이 1 감소할 때 맞는 관측은?",
       "choices": [
-        "목적지 IP가 R1로 변경되고 TTL은 유지",
+        "목적지 IP 변경·TTL 유지",
         "목적지 IP 유지·TTL 감소·MAC 변경",
-        "목적지 MAC이 양쪽에서 같고 TTL은 초기화",
-        "Ethernet 주소가 삭제되고 IP 목적지도 삭제"
+        "MAC 유지·TTL 초기화",
+        "Ethernet 주소와 최종 IP 삭제"
       ],
       "correctIndex": 1,
       "answer": "목적지 IP 유지·TTL 감소·MAC 변경",
