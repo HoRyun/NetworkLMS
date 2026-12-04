@@ -622,7 +622,23 @@
     "note": "Pre-repair regression and mobile-smoke only"
   },
   "limits": [
-    "Connector JS structural checks only; actual runtime checks and new CI pending at this commit.",
-    "No independent recheck, merge, deploy, or Phase 3c."
-  ]
+    "Author targeted runtime and structural screens, not a fresh independent review.",
+    "CI for repaired code and its explicit stale-r2 endpoint regression must be verified separately; prior CI is not current evidence.",
+    "No Phase 3c, merge, deploy or live Notion write."
+  ],
+  "testedImplementation": "aa441fca37e7e8fe0fb67ac67a0be9ad78dffc28",
+  "runtime": {
+    "requiredIdsPreserved": 74,
+    "individualWrongOptionChanges": 222,
+    "staleR2ResolverRejections": 12,
+    "uiFeedbackPairs": 344,
+    "legacyAndCertificationUnchanged": true,
+    "shortsAndRubricsUnchanged": true,
+    "adaptedStudyUI": {
+      "assertions": 854,
+      "sessions": 18,
+      "questions": 197,
+      "mode": "Executed existing check-study-ui.mjs body with Code Mode filesystem/assert/VM substitutes; no actual browser in this run."
+    }
+  }
 }

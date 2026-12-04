@@ -21,3 +21,8 @@ Keep original endpoint and question arrays for legacy clients. Revised UI sends 
 ## Exit status
 
 AUTHORED + INTEGRATED; targeted independent semantic review and full CI/browser/release gates remain pending. GitHub clean clone failed with DNS error. Do not represent adapted mock execution as full C01–C23, real browser, or live Worker evidence. The frozen verifier has not been changed; integration needs the assessment module in its loaders. No main merge, deployment, Notion write or automation resume; Phase 3c–3f not started. See JSON for detailed evidence and limitations.
+
+
+## Subsequent targeted review
+
+P3B-F01 and P3B-F02 repaired; r3 supersedes r2. See [targeted repair](phase3b-targeted-repair.md). Prior report remains historical evidence, not a grade of r3.
