@@ -163,6 +163,7 @@ function makeRecord(input, academyUrl, revision = 'legacy') {
   link.hash = hash.toString();
   return {
     ...grade,
+    ...(revision === 'legacy' ? {} : { quizRevision: revision }),
     sessionId: `${date}|${lesson.session}|${id}`,
     date,
     week: 'Week 01',

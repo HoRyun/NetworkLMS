@@ -1,7 +1,7 @@
 'use strict';
 
 globalThis.academyWeek01Assessment = {
-  "revision": "week01-phase3b-20261205-r1",
+  "revision": "week01-phase3b-20261205-r2",
   "units": {
     "w01-d01/am": {
       "graded": [
@@ -19,7 +19,7 @@ globalThis.academyWeek01Assessment = {
           "01 · 질문",
           "계층과 주소",
           "첫 프레임은 언제 브로드캐스트인가?",
-          "답을 예상하세요."
+          "ARP · Address Resolution Protocol · 주소 결정 프로토콜"
         ],
         [
           "02 · 핵심",
@@ -31,7 +31,7 @@ globalThis.academyWeek01Assessment = {
           "03 · 구조",
           "가상 흐름",
           "PC → S1 → R1 → 서버; Ethernet은 링크, IPv4는 목적지, TCP는 포트.",
-          "판단 주체를 구분하세요."
+          "TCP · Transmission Control Protocol · 전송 제어 프로토콜"
         ],
         [
           "04 · 예시",
@@ -74,13 +74,13 @@ globalThis.academyWeek01Assessment = {
           "01 · 질문",
           "첫 홉과 ARP",
           "원격 서버의 MAC을 PC가 직접 조회할까?",
-          "답을 예상하세요."
+          "MAC · Media Access Control · 매체 접근 제어"
         ],
         [
           "02 · 핵심",
           "첫 홉과 ARP",
           "경로 선택 뒤 로컬 다음 홉의 주소를 해석한다.",
-          "한 문장으로 기억하세요."
+          "ARP · Address Resolution Protocol · 주소 결정 프로토콜"
         ],
         [
           "03 · 구조",
@@ -129,7 +129,7 @@ globalThis.academyWeek01Assessment = {
           "01 · 질문",
           "캡슐화와 프로토콜 번호",
           "Protocol 6이면 언제나 TCP 포트를 읽을 수 있을까?",
-          "답을 예상하세요."
+          "TCP · Transmission Control Protocol · 전송 제어 프로토콜"
         ],
         [
           "02 · 핵심",
@@ -147,7 +147,7 @@ globalThis.academyWeek01Assessment = {
           "04 · 예시",
           "조건을 따라가기",
           "EtherType 0x0800 → IPv4; Protocol 6/17/1 → TCP/UDP/ICMP. IHL과 단편 오프셋을 확인한다.",
-          "설명용 가상 사례입니다."
+          "IHL · Internet Header Length · 인터넷 헤더 길이"
         ],
         [
           "05 · 답과 조건",
@@ -184,7 +184,7 @@ globalThis.academyWeek01Assessment = {
           "01 · 질문",
           "라우터의 헤더 재작성",
           "라우터 뒤에서 서버 IP와 MAC은 어떻게 변할까?",
-          "답을 예상하세요."
+          "IP · Internet Protocol · 인터넷 프로토콜"
         ],
         [
           "02 · 핵심",
@@ -202,7 +202,7 @@ globalThis.academyWeek01Assessment = {
           "04 · 예시",
           "조건을 따라가기",
           "입구 목적지 R1 MAC → 서버망 경로 선택 → TTL 64→63(즉시 전달 가정) → 출구 목적지 서버 MAC.",
-          "설명용 가상 사례입니다."
+          "TTL · Time To Live · 패킷 생존 한도"
         ],
         [
           "05 · 답과 조건",
@@ -251,7 +251,7 @@ globalThis.academyWeek01Assessment = {
           "03 · 구조",
           "가상 흐름",
           "A → S1 VLAN 10 → B/C; VLAN 20은 분리.",
-          "판단 주체를 구분하세요."
+          "VLAN · Virtual Local Area Network · 가상 근거리 통신망"
         ],
         [
           "04 · 예시",
@@ -263,7 +263,7 @@ globalThis.academyWeek01Assessment = {
           "05 · 답과 조건",
           "정상과 예외",
           "개별 MAC은 복제되어도 유니캐스트다. 그룹도 스누핑 및 라우터 포트에 따라 다르다.",
-          "조건을 함께 기억하세요."
+          "IGMP · Internet Group Management Protocol · 인터넷 그룹 관리 프로토콜"
         ],
         [
           "06 · 복습",
@@ -294,7 +294,7 @@ globalThis.academyWeek01Assessment = {
           "01 · 질문",
           "MAC 학습과 플러딩",
           "스위치는 목적지 MAC을 학습할까?",
-          "답을 예상하세요."
+          "MAC · Media Access Control · 매체 접근 제어"
         ],
         [
           "02 · 핵심",
@@ -306,7 +306,7 @@ globalThis.academyWeek01Assessment = {
           "03 · 구조",
           "가상 흐름",
           "A/P1 → S1 → B/P2, C/P3 (VLAN 10).",
-          "판단 주체를 구분하세요."
+          "VLAN · Virtual Local Area Network · 가상 근거리 통신망"
         ],
         [
           "04 · 예시",
@@ -355,7 +355,7 @@ globalThis.academyWeek01Assessment = {
           "02 · 핵심",
           "장비별 판단 범위",
           "스위칭·라우팅·보안 정책은 별도 판단이다.",
-          "한 문장으로 기억하세요."
+          "L2/L3 · Layer 2/3 · 데이터 링크/네트워크 계층"
         ],
         [
           "03 · 구조",
@@ -367,7 +367,7 @@ globalThis.academyWeek01Assessment = {
           "04 · 예시",
           "조건을 따라가기",
           "S1 MAC 표 → R1 경로 → 방화벽 정책·연결 상태 → 서버 TCP 수신을 각각 확인.",
-          "설명용 가상 사례입니다."
+          "ARP · Address Resolution Protocol · 주소 결정 프로토콜"
         ],
         [
           "05 · 답과 조건",
@@ -404,7 +404,7 @@ globalThis.academyWeek01Assessment = {
           "01 · 질문",
           "관측과 가설 분리",
           "ping 성공이면 HTTPS도 정상일까?",
-          "답을 예상하세요."
+          "HTTPS · Hypertext Transfer Protocol Secure · 암호화된 웹 통신"
         ],
         [
           "02 · 핵심",
@@ -422,7 +422,7 @@ globalThis.academyWeek01Assessment = {
           "04 · 예시",
           "조건을 따라가기",
           "Echo 성공 기록 → TCP SYN 송신 확인 → 서버 수신·응답 확인 → 반환 관측 대조.",
-          "설명용 가상 사례입니다."
+          "SYN · Synchronize · 순서 동기화"
         ],
         [
           "05 · 답과 조건",
@@ -471,13 +471,13 @@ globalThis.academyWeek01Assessment = {
           "03 · 구조",
           "가상 흐름",
           "IPv4 Protocol 1 → ICMP Type/Code → Identifier/Sequence.",
-          "판단 주체를 구분하세요."
+          "ICMP · Internet Control Message Protocol · 인터넷 제어 메시지 프로토콜"
         ],
         [
           "04 · 예시",
           "조건을 따라가기",
           "A→B 요청 Type 8 id50/seq9, id60/seq9 → B→A 응답 Type 0 id60/seq9 → 두 번째 요청과 대응.",
-          "설명용 가상 사례입니다."
+          "id · Identifier(식별자), seq · Sequence Number(순번)"
         ],
         [
           "05 · 답과 조건",
@@ -532,7 +532,7 @@ globalThis.academyWeek01Assessment = {
           "04 · 예시",
           "조건을 따라가기",
           "icmp.type == 8 화면 확인 → 필터 제거 → 저장 응답 확인 → 필요 시 양쪽 수집 위치 비교.",
-          "설명용 가상 사례입니다."
+          "ICMP · Internet Control Message Protocol · 인터넷 제어 메시지 프로토콜"
         ],
         [
           "05 · 답과 조건",
@@ -564,7 +564,7 @@ globalThis.academyWeek01Assessment = {
           "01 · 질문",
           "격리 가상망 검증 실습",
           "합성 캡처가 Cisco 실장비 동작을 입증할까?",
-          "답을 예상하세요."
+          "PCAP · Packet Capture · 패킷 캡처 파일"
         ],
         [
           "02 · 핵심",
@@ -582,7 +582,7 @@ globalThis.academyWeek01Assessment = {
           "04 · 예시",
           "조건을 따라가기",
           "양쪽 게이트웨이·경로 확인 → 수집 시작 → ping → 주소 방향·MAC 변화·TTL·식별자 대응 확인.",
-          "설명용 가상 사례입니다."
+          "TTL · Time To Live · 패킷 생존 한도"
         ],
         [
           "05 · 답과 조건",
@@ -614,7 +614,7 @@ globalThis.academyWeek01Assessment = {
           "01 · 질문",
           "계층·첫 홉·증거 종합",
           "다음 홉 주소와 최종 목적지 주소를 바꿔 쓸 수 있을까?",
-          "답을 예상하세요."
+          "IP · Internet Protocol · 인터넷 프로토콜"
         ],
         [
           "02 · 핵심",
@@ -632,7 +632,7 @@ globalThis.academyWeek01Assessment = {
           "04 · 예시",
           "조건을 따라가기",
           "원격 목적지이면 .1 해석 → R1 MAC으로 송신 → 서버 IP 유지 및 TTL 감소 → 응답 대응 확인.",
-          "설명용 가상 사례입니다."
+          "ARP · Address Resolution Protocol · 주소 결정 프로토콜"
         ],
         [
           "05 · 답과 조건",
