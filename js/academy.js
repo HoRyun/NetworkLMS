@@ -32,7 +32,7 @@ function showLesson({ lessons, terms }, commute) {
   const slot = (fragment.get('session') ?? query.get('session')) === 'pm' ? 'pm' : 'am';
   const content = weekday?.[slot];
   const recordSlot = weekday ? slot : '';
-  const { session: sessionName, title, questions, plannedMinutes } =
+  const { session: sessionName, title, questions, plannedMinutes, quizRevision } =
     window.academyNetworkQuiz.lesson(id, recordSlot, lessons, commute);
 
   element('days').replaceChildren(...lessons.map(([dayId, label, , name]) => {
@@ -130,7 +130,7 @@ function showLesson({ lessons, terms }, commute) {
     const { date, score, rows, weak } = graded;
     element('record').value = [
       'Academy 학습 결과 저장', `Week: Week 01 · Lesson: ${id}`, `Date (Asia/Seoul): ${date}`,
-      `Topic: ${title}`, `Quiz Score: ${score}`, `Weak Points: ${weak.join(', ') || '없음'}`,
+      `Topic: ${title}`, `Quiz Score: ${score}`, ...(quizRevision ? [`Quiz Revision: ${quizRevision}`] : []), `Weak Points: ${weak.join(', ') || '없음'}`,
       ...rows.map((row) => `${row.questionId} ${row.correct ? '정답' : '오답'} · 선택: ${row.answer}`),
       `Session: ${sessionName}`, `Planned Minutes: ${plannedMinutes}`,
       `Actual Minutes: ${actualMinutes ?? ''}`, `Understanding Level (1–4): ${understandingLevel ?? ''}`,
@@ -154,6 +154,7 @@ function showLesson({ lessons, terms }, commute) {
     try {
       const url = await window.academyNotion.save(bridge, {
         id, slot: recordSlot, date: current.date, selections: current.selections, ...readMetadata(),
+        ...(quizRevision ? { quizRevision } : {}),
       });
       if (ownsStatus()) {
         const link = create('a', 'Notion 기록 열기');

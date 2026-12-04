@@ -43,14 +43,14 @@ globalThis.academyIntoWeek01 = {
         "Select the next hop."
       ]
     ],
-    "question": "TCP 기반 HTTPS의 첫 Ethernet 프레임에서 목적지 포트 443과 목적지 MAC은 어떤 역할인가?",
+    "question": "TCP 기반 HTTPS의 첫 TCP/IPv4 데이터 프레임에서 TCP 목적지 포트 443과 Ethernet 목적지 MAC은 각각 어떤 역할인가요?",
     "answer": "443은 TCP 서비스 종단을 구분하고 MAC은 현재 링크의 다음 수신자를 지정한다.",
     "englishKo": "원격 호스트는 목적지 IP 주소로 식별한다. 로컬 링크에서는 다음 홉 MAC 주소를 사용한다.",
     "examEnglish": {
-      "question": "For a TCP-based HTTPS request to a remote server, identify the address used in the first Ethernet frame.",
-      "translation": "원격 서버로 가는 TCP 기반 HTTPS 요청의 첫 Ethernet 프레임에 쓰이는 목적지 주소를 식별하세요.",
-      "intent": "Identify → 특정 값이나 필드를 답한다. first Ethernet frame은 현재 링크만을 묻는 조건이다.",
-      "answer": "The next-hop MAC address. 최종 서버의 IPv4 주소와 구분한다."
+      "question": "For a TCP-based HTTPS connection to a remote server, identify the destination MAC address in the first Ethernet frame carrying a TCP/IPv4 packet. The default gateway is the selected next hop and its ARP entry is valid.",
+      "translation": "원격 서버로의 TCP 기반 HTTPS 연결에서 TCP/IPv4 패킷을 담은 첫 Ethernet 프레임의 목적지 MAC을 식별하세요. 기본 게이트웨이가 선택된 다음 홉이며 ARP 항목은 유효합니다.",
+      "intent": "Identify는 특정 필드를 답하라는 뜻이다. 첫 ARP 프레임이 아니라 TCP/IPv4 패킷을 운반하는 첫 프레임이며 다음 홉과 캐시 조건을 명시했다.",
+      "answer": "The default gateway's MAC address. 최종 서버의 IPv4 주소와 구별한다."
     },
     "referenceNote": "RFC 1122(Requirements for Internet Hosts), 1.1.3절·3.3.1.1절; RFC 9293(TCP), 3.1절·3.5절; RFC 9114(HTTP/3), 1절·3.1절. Cisco Troubleshooting TCP/IP의 Internet Protocols는 모델 비교에만 사용했다. Catalyst 9300 IOS XE 17.12.x의 System Management Commands(show mac address-table)와 Configuring IP Unicast Routing(Monitoring and Maintaining IP Addressing)은 명령 확인 근거다. RFC 9000 1절(QUIC의 역할과 TLS 통합); RFC 9114 3.2절(연결 설정). RFC 826의 Packet Generation 및 Packet Reception은 다음 홉 주소 해석과 캐시 조회·요청·응답의 근거다. Catalyst 9300 IOS XE 17.12.x Configuring IP Unicast Routing의 Monitoring and Maintaining IP Addressing은 R1 역할 장비의 show ip route 및 show ip arp 근거다."
   },
