@@ -1,0 +1,18 @@
+{
+  "input": {
+    "inventory": [
+      {
+        "claimId": "claim1",
+        "text": "fixture-command",
+        "kind": "command",
+        "platform": "IOS XE",
+        "release": "fixture"
+      }
+    ],
+    "claims": [],
+    "gradedClaimIds": [
+      "claim1"
+    ]
+  },
+  "expected": "TOPOLOGY_CLAIM_MISSING"
+}

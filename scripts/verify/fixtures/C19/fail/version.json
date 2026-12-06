@@ -1,0 +1,26 @@
+{
+  "input": {
+    "version": "v01",
+    "questions": [
+      {
+        "id": "q1",
+        "version": "v02",
+        "layer": 1
+      }
+    ],
+    "configLines": [
+      {
+        "id": "cfg1",
+        "version": "v01",
+        "layer": 3,
+        "device": "S1",
+        "setting": {
+          "interface": "a",
+          "mode": "access",
+          "vlan": 10
+        }
+      }
+    ]
+  },
+  "expected": "TRACE_INVALID"
+}
