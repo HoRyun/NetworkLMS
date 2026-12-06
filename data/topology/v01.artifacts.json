@@ -1,0 +1,2269 @@
+{
+  "version": "v01",
+  "scenarios": [
+    {
+      "id": "normal",
+      "scenario": {
+        "source": "PC/eth0",
+        "dstIP": "198.51.100.20",
+        "protocol": "ICMP",
+        "ttl": 64
+      },
+      "output": {
+        "status": "DELIVERED",
+        "deliveries": [
+          {
+            "hops": [
+              "PC",
+              "S1",
+              "R1",
+              "SERVER"
+            ],
+            "fields": [
+              {
+                "link": "pc-s1",
+                "from": "PC/eth0",
+                "to": "S1/Gi1/0/1",
+                "srcMAC": "02:00:00:00:01:10",
+                "dstMAC": "02:00:00:00:01:01",
+                "srcIP": "192.0.2.10",
+                "dstIP": "198.51.100.20",
+                "vlanTag": null,
+                "ttl": 64,
+                "protocol": "ICMP",
+                "srcPort": null,
+                "dstPort": null
+              },
+              {
+                "link": "s1-r1",
+                "from": "S1/Gi1/0/2",
+                "to": "R1/Gi1/0/1",
+                "srcMAC": "02:00:00:00:01:10",
+                "dstMAC": "02:00:00:00:01:01",
+                "srcIP": "192.0.2.10",
+                "dstIP": "198.51.100.20",
+                "vlanTag": null,
+                "ttl": 64,
+                "protocol": "ICMP",
+                "srcPort": null,
+                "dstPort": null
+              },
+              {
+                "link": "r1-server",
+                "from": "R1/Gi1/0/2",
+                "to": "SERVER/eth0",
+                "srcMAC": "02:00:00:00:02:01",
+                "dstMAC": "02:00:00:00:02:20",
+                "srcIP": "192.0.2.10",
+                "dstIP": "198.51.100.20",
+                "vlanTag": null,
+                "ttl": 63,
+                "protocol": "ICMP",
+                "srcPort": null,
+                "dstPort": null
+              }
+            ]
+          }
+        ],
+        "drops": [],
+        "events": [
+          {
+            "link": "pc-s1",
+            "from": "PC/eth0",
+            "to": "S1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          },
+          {
+            "link": "s1-r1",
+            "from": "S1/Gi1/0/2",
+            "to": "R1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          },
+          {
+            "link": "r1-server",
+            "from": "R1/Gi1/0/2",
+            "to": "SERVER/eth0",
+            "srcMAC": "02:00:00:00:02:01",
+            "dstMAC": "02:00:00:00:02:20",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 63,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          }
+        ],
+        "macTable": [
+          {
+            "device": "S1",
+            "vlan": 10,
+            "mac": "02:00:00:00:01:10",
+            "port": "S1/Gi1/0/1"
+          }
+        ]
+      },
+      "questionKey": [
+        {
+          "hops": [
+            "PC",
+            "S1",
+            "R1",
+            "SERVER"
+          ],
+          "fields": [
+            {
+              "link": "pc-s1",
+              "from": "PC/eth0",
+              "to": "S1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "s1-r1",
+              "from": "S1/Gi1/0/2",
+              "to": "R1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "r1-server",
+              "from": "R1/Gi1/0/2",
+              "to": "SERVER/eth0",
+              "srcMAC": "02:00:00:00:02:01",
+              "dstMAC": "02:00:00:00:02:20",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            }
+          ]
+        }
+      ],
+      "visualization": [
+        {
+          "hops": [
+            "PC",
+            "S1",
+            "R1",
+            "SERVER"
+          ],
+          "fields": [
+            {
+              "link": "pc-s1",
+              "from": "PC/eth0",
+              "to": "S1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "s1-r1",
+              "from": "S1/Gi1/0/2",
+              "to": "R1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "r1-server",
+              "from": "R1/Gi1/0/2",
+              "to": "SERVER/eth0",
+              "srcMAC": "02:00:00:00:02:01",
+              "dstMAC": "02:00:00:00:02:20",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reverse",
+      "scenario": {
+        "source": "SERVER/eth0",
+        "dstIP": "192.0.2.10",
+        "protocol": "ICMP",
+        "ttl": 64
+      },
+      "output": {
+        "status": "DELIVERED",
+        "deliveries": [
+          {
+            "hops": [
+              "SERVER",
+              "R1",
+              "S1",
+              "PC"
+            ],
+            "fields": [
+              {
+                "link": "r1-server",
+                "from": "SERVER/eth0",
+                "to": "R1/Gi1/0/2",
+                "srcMAC": "02:00:00:00:02:20",
+                "dstMAC": "02:00:00:00:02:01",
+                "srcIP": "198.51.100.20",
+                "dstIP": "192.0.2.10",
+                "vlanTag": null,
+                "ttl": 64,
+                "protocol": "ICMP",
+                "srcPort": null,
+                "dstPort": null
+              },
+              {
+                "link": "s1-r1",
+                "from": "R1/Gi1/0/1",
+                "to": "S1/Gi1/0/2",
+                "srcMAC": "02:00:00:00:01:01",
+                "dstMAC": "02:00:00:00:01:10",
+                "srcIP": "198.51.100.20",
+                "dstIP": "192.0.2.10",
+                "vlanTag": null,
+                "ttl": 63,
+                "protocol": "ICMP",
+                "srcPort": null,
+                "dstPort": null
+              },
+              {
+                "link": "pc-s1",
+                "from": "S1/Gi1/0/1",
+                "to": "PC/eth0",
+                "srcMAC": "02:00:00:00:01:01",
+                "dstMAC": "02:00:00:00:01:10",
+                "srcIP": "198.51.100.20",
+                "dstIP": "192.0.2.10",
+                "vlanTag": null,
+                "ttl": 63,
+                "protocol": "ICMP",
+                "srcPort": null,
+                "dstPort": null
+              }
+            ]
+          }
+        ],
+        "drops": [],
+        "events": [
+          {
+            "link": "r1-server",
+            "from": "SERVER/eth0",
+            "to": "R1/Gi1/0/2",
+            "srcMAC": "02:00:00:00:02:20",
+            "dstMAC": "02:00:00:00:02:01",
+            "srcIP": "198.51.100.20",
+            "dstIP": "192.0.2.10",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          },
+          {
+            "link": "s1-r1",
+            "from": "R1/Gi1/0/1",
+            "to": "S1/Gi1/0/2",
+            "srcMAC": "02:00:00:00:01:01",
+            "dstMAC": "02:00:00:00:01:10",
+            "srcIP": "198.51.100.20",
+            "dstIP": "192.0.2.10",
+            "vlanTag": null,
+            "ttl": 63,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          },
+          {
+            "link": "pc-s1",
+            "from": "S1/Gi1/0/1",
+            "to": "PC/eth0",
+            "srcMAC": "02:00:00:00:01:01",
+            "dstMAC": "02:00:00:00:01:10",
+            "srcIP": "198.51.100.20",
+            "dstIP": "192.0.2.10",
+            "vlanTag": null,
+            "ttl": 63,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          }
+        ],
+        "macTable": [
+          {
+            "device": "S1",
+            "vlan": 10,
+            "mac": "02:00:00:00:01:01",
+            "port": "S1/Gi1/0/2"
+          }
+        ]
+      },
+      "questionKey": [
+        {
+          "hops": [
+            "SERVER",
+            "R1",
+            "S1",
+            "PC"
+          ],
+          "fields": [
+            {
+              "link": "r1-server",
+              "from": "SERVER/eth0",
+              "to": "R1/Gi1/0/2",
+              "srcMAC": "02:00:00:00:02:20",
+              "dstMAC": "02:00:00:00:02:01",
+              "srcIP": "198.51.100.20",
+              "dstIP": "192.0.2.10",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "s1-r1",
+              "from": "R1/Gi1/0/1",
+              "to": "S1/Gi1/0/2",
+              "srcMAC": "02:00:00:00:01:01",
+              "dstMAC": "02:00:00:00:01:10",
+              "srcIP": "198.51.100.20",
+              "dstIP": "192.0.2.10",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "pc-s1",
+              "from": "S1/Gi1/0/1",
+              "to": "PC/eth0",
+              "srcMAC": "02:00:00:00:01:01",
+              "dstMAC": "02:00:00:00:01:10",
+              "srcIP": "198.51.100.20",
+              "dstIP": "192.0.2.10",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            }
+          ]
+        }
+      ],
+      "visualization": [
+        {
+          "hops": [
+            "SERVER",
+            "R1",
+            "S1",
+            "PC"
+          ],
+          "fields": [
+            {
+              "link": "r1-server",
+              "from": "SERVER/eth0",
+              "to": "R1/Gi1/0/2",
+              "srcMAC": "02:00:00:00:02:20",
+              "dstMAC": "02:00:00:00:02:01",
+              "srcIP": "198.51.100.20",
+              "dstIP": "192.0.2.10",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "s1-r1",
+              "from": "R1/Gi1/0/1",
+              "to": "S1/Gi1/0/2",
+              "srcMAC": "02:00:00:00:01:01",
+              "dstMAC": "02:00:00:00:01:10",
+              "srcIP": "198.51.100.20",
+              "dstIP": "192.0.2.10",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "pc-s1",
+              "from": "S1/Gi1/0/1",
+              "to": "PC/eth0",
+              "srcMAC": "02:00:00:00:01:01",
+              "dstMAC": "02:00:00:00:01:10",
+              "srcIP": "198.51.100.20",
+              "dstIP": "192.0.2.10",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "scenario": {
+        "source": "PC/eth0",
+        "dstIP": "192.0.2.1",
+        "protocol": "ICMP",
+        "ttl": 64
+      },
+      "output": {
+        "status": "DELIVERED",
+        "deliveries": [
+          {
+            "hops": [
+              "PC",
+              "S1",
+              "R1"
+            ],
+            "fields": [
+              {
+                "link": "pc-s1",
+                "from": "PC/eth0",
+                "to": "S1/Gi1/0/1",
+                "srcMAC": "02:00:00:00:01:10",
+                "dstMAC": "02:00:00:00:01:01",
+                "srcIP": "192.0.2.10",
+                "dstIP": "192.0.2.1",
+                "vlanTag": null,
+                "ttl": 64,
+                "protocol": "ICMP",
+                "srcPort": null,
+                "dstPort": null
+              },
+              {
+                "link": "s1-r1",
+                "from": "S1/Gi1/0/2",
+                "to": "R1/Gi1/0/1",
+                "srcMAC": "02:00:00:00:01:10",
+                "dstMAC": "02:00:00:00:01:01",
+                "srcIP": "192.0.2.10",
+                "dstIP": "192.0.2.1",
+                "vlanTag": null,
+                "ttl": 64,
+                "protocol": "ICMP",
+                "srcPort": null,
+                "dstPort": null
+              }
+            ]
+          }
+        ],
+        "drops": [],
+        "events": [
+          {
+            "link": "pc-s1",
+            "from": "PC/eth0",
+            "to": "S1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "192.0.2.1",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          },
+          {
+            "link": "s1-r1",
+            "from": "S1/Gi1/0/2",
+            "to": "R1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "192.0.2.1",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          }
+        ],
+        "macTable": [
+          {
+            "device": "S1",
+            "vlan": 10,
+            "mac": "02:00:00:00:01:10",
+            "port": "S1/Gi1/0/1"
+          }
+        ]
+      },
+      "questionKey": [
+        {
+          "hops": [
+            "PC",
+            "S1",
+            "R1"
+          ],
+          "fields": [
+            {
+              "link": "pc-s1",
+              "from": "PC/eth0",
+              "to": "S1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "192.0.2.1",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "s1-r1",
+              "from": "S1/Gi1/0/2",
+              "to": "R1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "192.0.2.1",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            }
+          ]
+        }
+      ],
+      "visualization": [
+        {
+          "hops": [
+            "PC",
+            "S1",
+            "R1"
+          ],
+          "fields": [
+            {
+              "link": "pc-s1",
+              "from": "PC/eth0",
+              "to": "S1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "192.0.2.1",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            },
+            {
+              "link": "s1-r1",
+              "from": "S1/Gi1/0/2",
+              "to": "R1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "192.0.2.1",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "ICMP",
+              "srcPort": null,
+              "dstPort": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tcp",
+      "scenario": {
+        "source": "PC/eth0",
+        "dstIP": "198.51.100.20",
+        "protocol": "TCP",
+        "ttl": 64,
+        "srcPort": 49152,
+        "dstPort": 443
+      },
+      "output": {
+        "status": "DELIVERED",
+        "deliveries": [
+          {
+            "hops": [
+              "PC",
+              "S1",
+              "R1",
+              "SERVER"
+            ],
+            "fields": [
+              {
+                "link": "pc-s1",
+                "from": "PC/eth0",
+                "to": "S1/Gi1/0/1",
+                "srcMAC": "02:00:00:00:01:10",
+                "dstMAC": "02:00:00:00:01:01",
+                "srcIP": "192.0.2.10",
+                "dstIP": "198.51.100.20",
+                "vlanTag": null,
+                "ttl": 64,
+                "protocol": "TCP",
+                "srcPort": 49152,
+                "dstPort": 443
+              },
+              {
+                "link": "s1-r1",
+                "from": "S1/Gi1/0/2",
+                "to": "R1/Gi1/0/1",
+                "srcMAC": "02:00:00:00:01:10",
+                "dstMAC": "02:00:00:00:01:01",
+                "srcIP": "192.0.2.10",
+                "dstIP": "198.51.100.20",
+                "vlanTag": null,
+                "ttl": 64,
+                "protocol": "TCP",
+                "srcPort": 49152,
+                "dstPort": 443
+              },
+              {
+                "link": "r1-server",
+                "from": "R1/Gi1/0/2",
+                "to": "SERVER/eth0",
+                "srcMAC": "02:00:00:00:02:01",
+                "dstMAC": "02:00:00:00:02:20",
+                "srcIP": "192.0.2.10",
+                "dstIP": "198.51.100.20",
+                "vlanTag": null,
+                "ttl": 63,
+                "protocol": "TCP",
+                "srcPort": 49152,
+                "dstPort": 443
+              }
+            ]
+          }
+        ],
+        "drops": [],
+        "events": [
+          {
+            "link": "pc-s1",
+            "from": "PC/eth0",
+            "to": "S1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          },
+          {
+            "link": "s1-r1",
+            "from": "S1/Gi1/0/2",
+            "to": "R1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          },
+          {
+            "link": "r1-server",
+            "from": "R1/Gi1/0/2",
+            "to": "SERVER/eth0",
+            "srcMAC": "02:00:00:00:02:01",
+            "dstMAC": "02:00:00:00:02:20",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 63,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          }
+        ],
+        "macTable": [
+          {
+            "device": "S1",
+            "vlan": 10,
+            "mac": "02:00:00:00:01:10",
+            "port": "S1/Gi1/0/1"
+          }
+        ]
+      },
+      "questionKey": [
+        {
+          "hops": [
+            "PC",
+            "S1",
+            "R1",
+            "SERVER"
+          ],
+          "fields": [
+            {
+              "link": "pc-s1",
+              "from": "PC/eth0",
+              "to": "S1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            },
+            {
+              "link": "s1-r1",
+              "from": "S1/Gi1/0/2",
+              "to": "R1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            },
+            {
+              "link": "r1-server",
+              "from": "R1/Gi1/0/2",
+              "to": "SERVER/eth0",
+              "srcMAC": "02:00:00:00:02:01",
+              "dstMAC": "02:00:00:00:02:20",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            }
+          ]
+        }
+      ],
+      "visualization": [
+        {
+          "hops": [
+            "PC",
+            "S1",
+            "R1",
+            "SERVER"
+          ],
+          "fields": [
+            {
+              "link": "pc-s1",
+              "from": "PC/eth0",
+              "to": "S1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            },
+            {
+              "link": "s1-r1",
+              "from": "S1/Gi1/0/2",
+              "to": "R1/Gi1/0/1",
+              "srcMAC": "02:00:00:00:01:10",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            },
+            {
+              "link": "r1-server",
+              "from": "R1/Gi1/0/2",
+              "to": "SERVER/eth0",
+              "srcMAC": "02:00:00:00:02:01",
+              "dstMAC": "02:00:00:00:02:20",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leftDown",
+      "scenario": {
+        "source": "PC/eth0",
+        "dstIP": "198.51.100.20",
+        "protocol": "ICMP",
+        "ttl": 64,
+        "downLinks": [
+          "pc-s1"
+        ],
+        "expectedStatus": "BLACKHOLE"
+      },
+      "output": {
+        "status": "BLACKHOLE",
+        "deliveries": [],
+        "drops": [
+          {
+            "reason": "LINK_DOWN",
+            "hops": [
+              "PC"
+            ]
+          }
+        ],
+        "events": [],
+        "macTable": []
+      },
+      "questionKey": [],
+      "visualization": []
+    },
+    {
+      "id": "middleDown",
+      "scenario": {
+        "source": "PC/eth0",
+        "dstIP": "198.51.100.20",
+        "protocol": "ICMP",
+        "ttl": 64,
+        "downLinks": [
+          "s1-r1"
+        ],
+        "expectedStatus": "BLACKHOLE"
+      },
+      "output": {
+        "status": "BLACKHOLE",
+        "deliveries": [],
+        "drops": [
+          {
+            "reason": "LINK_DOWN",
+            "hops": [
+              "PC",
+              "S1"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "link": "pc-s1",
+            "from": "PC/eth0",
+            "to": "S1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          }
+        ],
+        "macTable": [
+          {
+            "device": "S1",
+            "vlan": 10,
+            "mac": "02:00:00:00:01:10",
+            "port": "S1/Gi1/0/1"
+          }
+        ]
+      },
+      "questionKey": [],
+      "visualization": []
+    },
+    {
+      "id": "rightDown",
+      "scenario": {
+        "source": "PC/eth0",
+        "dstIP": "198.51.100.20",
+        "protocol": "ICMP",
+        "ttl": 64,
+        "downLinks": [
+          "r1-server"
+        ],
+        "expectedStatus": "BLACKHOLE"
+      },
+      "output": {
+        "status": "BLACKHOLE",
+        "deliveries": [],
+        "drops": [
+          {
+            "reason": "LINK_DOWN",
+            "hops": [
+              "PC",
+              "S1",
+              "R1"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "link": "pc-s1",
+            "from": "PC/eth0",
+            "to": "S1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          },
+          {
+            "link": "s1-r1",
+            "from": "S1/Gi1/0/2",
+            "to": "R1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          }
+        ],
+        "macTable": [
+          {
+            "device": "S1",
+            "vlan": 10,
+            "mac": "02:00:00:00:01:10",
+            "port": "S1/Gi1/0/1"
+          }
+        ]
+      },
+      "questionKey": [],
+      "visualization": []
+    },
+    {
+      "id": "ttl1",
+      "scenario": {
+        "source": "PC/eth0",
+        "dstIP": "198.51.100.20",
+        "protocol": "ICMP",
+        "ttl": 1,
+        "expectedStatus": "BLACKHOLE"
+      },
+      "output": {
+        "status": "BLACKHOLE",
+        "deliveries": [],
+        "drops": [
+          {
+            "reason": "TTL_EXPIRED",
+            "hops": [
+              "PC",
+              "S1",
+              "R1"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "link": "pc-s1",
+            "from": "PC/eth0",
+            "to": "S1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 1,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          },
+          {
+            "link": "s1-r1",
+            "from": "S1/Gi1/0/2",
+            "to": "R1/Gi1/0/1",
+            "srcMAC": "02:00:00:00:01:10",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 1,
+            "protocol": "ICMP",
+            "srcPort": null,
+            "dstPort": null
+          }
+        ],
+        "macTable": [
+          {
+            "device": "S1",
+            "vlan": 10,
+            "mac": "02:00:00:00:01:10",
+            "port": "S1/Gi1/0/1"
+          }
+        ]
+      },
+      "questionKey": [],
+      "visualization": []
+    }
+  ],
+  "configLines": [
+    {
+      "id": "PC/interface/eth0/gateway",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "gateway",
+        "value": "192.0.2.1"
+      }
+    },
+    {
+      "id": "PC/interface/eth0/ip",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "ip",
+        "value": "192.0.2.10"
+      }
+    },
+    {
+      "id": "PC/interface/eth0/mac",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "mac",
+        "value": "02:00:00:00:01:10"
+      }
+    },
+    {
+      "id": "PC/interface/eth0/mode",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "mode",
+        "value": "routed"
+      }
+    },
+    {
+      "id": "PC/interface/eth0/prefix",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "prefix",
+        "value": 24
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/1/ip",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "ip",
+        "value": "192.0.2.1"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/1/mac",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "mac",
+        "value": "02:00:00:00:01:01"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/1/mode",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "mode",
+        "value": "routed"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/1/prefix",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "prefix",
+        "value": 24
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/2/ip",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "ip",
+        "value": "198.51.100.1"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/2/mac",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "mac",
+        "value": "02:00:00:00:02:01"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/2/mode",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "mode",
+        "value": "routed"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/2/prefix",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "prefix",
+        "value": 24
+      }
+    },
+    {
+      "id": "S1/interface/Gi1/0/1/mode",
+      "device": "S1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "mode",
+        "value": "access"
+      }
+    },
+    {
+      "id": "S1/interface/Gi1/0/1/vlan",
+      "device": "S1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "vlan",
+        "value": 10
+      }
+    },
+    {
+      "id": "S1/interface/Gi1/0/2/mode",
+      "device": "S1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "mode",
+        "value": "access"
+      }
+    },
+    {
+      "id": "S1/interface/Gi1/0/2/vlan",
+      "device": "S1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "vlan",
+        "value": 10
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/gateway",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "gateway",
+        "value": "198.51.100.1"
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/ip",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "ip",
+        "value": "198.51.100.20"
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/mac",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "mac",
+        "value": "02:00:00:00:02:20"
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/mode",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "mode",
+        "value": "routed"
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/prefix",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "prefix",
+        "value": 24
+      }
+    }
+  ],
+  "questions": [],
+  "mutationSets": [
+    {
+      "scenarioId": "normal",
+      "mutations": [
+        {
+          "kind": "link",
+          "id": "pc-s1",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        },
+        {
+          "kind": "link",
+          "id": "s1-r1",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        },
+        {
+          "kind": "link",
+          "id": "r1-server",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        }
+      ]
+    },
+    {
+      "scenarioId": "reverse",
+      "mutations": [
+        {
+          "kind": "link",
+          "id": "pc-s1",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        },
+        {
+          "kind": "link",
+          "id": "s1-r1",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        },
+        {
+          "kind": "link",
+          "id": "r1-server",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        }
+      ]
+    },
+    {
+      "scenarioId": "local",
+      "mutations": [
+        {
+          "kind": "link",
+          "id": "pc-s1",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        },
+        {
+          "kind": "link",
+          "id": "s1-r1",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        }
+      ]
+    },
+    {
+      "scenarioId": "tcp",
+      "mutations": [
+        {
+          "kind": "link",
+          "id": "pc-s1",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        },
+        {
+          "kind": "link",
+          "id": "s1-r1",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        },
+        {
+          "kind": "link",
+          "id": "r1-server",
+          "expectedStatus": "BLACKHOLE",
+          "expectedHops": []
+        }
+      ]
+    }
+  ],
+  "redundancyFeatures": [],
+  "failureItems": [],
+  "checkpointItems": [],
+  "protectedScenarioIds": [
+    "normal",
+    "tcp"
+  ],
+  "spof": [
+    {
+      "kind": "device",
+      "id": "PC",
+      "affected": [
+        "normal",
+        "tcp"
+      ],
+      "changed": [
+        "normal",
+        "tcp"
+      ],
+      "spof": true
+    },
+    {
+      "kind": "device",
+      "id": "R1",
+      "affected": [
+        "normal",
+        "tcp"
+      ],
+      "changed": [
+        "normal",
+        "tcp"
+      ],
+      "spof": true
+    },
+    {
+      "kind": "device",
+      "id": "S1",
+      "affected": [
+        "normal",
+        "tcp"
+      ],
+      "changed": [
+        "normal",
+        "tcp"
+      ],
+      "spof": true
+    },
+    {
+      "kind": "device",
+      "id": "SERVER",
+      "affected": [
+        "normal",
+        "tcp"
+      ],
+      "changed": [
+        "normal",
+        "tcp"
+      ],
+      "spof": true
+    },
+    {
+      "kind": "link",
+      "id": "pc-s1",
+      "affected": [
+        "normal",
+        "tcp"
+      ],
+      "changed": [
+        "normal",
+        "tcp"
+      ],
+      "spof": true
+    },
+    {
+      "kind": "link",
+      "id": "r1-server",
+      "affected": [
+        "normal",
+        "tcp"
+      ],
+      "changed": [
+        "normal",
+        "tcp"
+      ],
+      "spof": true
+    },
+    {
+      "kind": "link",
+      "id": "s1-r1",
+      "affected": [
+        "normal",
+        "tcp"
+      ],
+      "changed": [
+        "normal",
+        "tcp"
+      ],
+      "spof": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "W01-3A-001",
+      "lessonId": "w01-d01/am",
+      "statement": "TCP/IP 네 계층의 역할 분리와 호스트의 로컬/원격 전달 판단",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1122",
+      "section": "1.1.3; 3.3.1.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "TCP/IP 네 계층의 역할 분리와 호스트의 로컬/원격 전달 판단",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1122"
+    },
+    {
+      "id": "W01-3A-002",
+      "lessonId": "w01-d01/am",
+      "statement": "TCP 포트와 연결 수립의 의미",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9293",
+      "section": "3.1; 3.5",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "TCP 포트와 연결 수립의 의미",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9293"
+    },
+    {
+      "id": "W01-3A-003",
+      "lessonId": "w01-d01/am",
+      "statement": "HTTP/3는 QUIC을 사용하며 UDP 차단은 연결에 영향을 줄 수 있음",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9114",
+      "section": "1; 3.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "HTTP/3는 QUIC을 사용하며 UDP 차단은 연결에 영향을 줄 수 있음",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9114"
+    },
+    {
+      "id": "W01-3A-004",
+      "lessonId": "w01-d01/am",
+      "statement": "Catalyst 9300 IOS XE 17.12.x show mac address-table",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/command_reference/b_1712_9300_cr/system_management_commands.html",
+      "section": "show mac address-table",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "Catalyst 9300 IOS XE 17.12.x show mac address-table",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/command_reference/b_1712_9300_cr/system_management_commands.html"
+    },
+    {
+      "id": "W01-3A-005",
+      "lessonId": "w01-d01/am",
+      "statement": "Catalyst 9300 IOS XE 17.12.x show ip route",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Monitoring and Maintaining IP Addressing",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "Catalyst 9300 IOS XE 17.12.x show ip route",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html"
+    },
+    {
+      "id": "W01-3A-006",
+      "lessonId": "w01-d01/pm",
+      "statement": "로컬/원격 경로 결정 후 다음 홉 주소 해석",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1122",
+      "section": "3.3.1.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "로컬/원격 경로 결정 후 다음 홉 주소 해석",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1122"
+    },
+    {
+      "id": "W01-3A-007",
+      "lessonId": "w01-d01/pm",
+      "statement": "ARP 일반 요청은 선택된 Ethernet 링크에 브로드캐스트; 본문 대상 하드웨어 필드는 별개",
+      "source": "https://datatracker.ietf.org/doc/html/rfc826",
+      "section": "Packet Generation; Packet Reception",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "ARP 일반 요청은 선택된 Ethernet 링크에 브로드캐스트; 본문 대상 하드웨어 필드는 별개",
+      "url": "https://datatracker.ietf.org/doc/html/rfc826"
+    },
+    {
+      "id": "W01-3A-008",
+      "lessonId": "w01-d01/pm",
+      "statement": "show ip arp는 IP 주소 해석 캐시를 표시",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Monitoring and Maintaining IP Addressing",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "show ip arp는 IP 주소 해석 캐시를 표시",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html"
+    },
+    {
+      "id": "W01-3A-009",
+      "lessonId": "w01-d02/am",
+      "statement": "EtherType 0800은 IPv4",
+      "source": "https://www.iana.org/assignments/ieee-802-numbers",
+      "section": "Ether Types table: 0800",
+      "kind": "registry",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "EtherType 0800은 IPv4",
+      "url": "https://www.iana.org/assignments/ieee-802-numbers"
+    },
+    {
+      "id": "W01-3A-010",
+      "lessonId": "w01-d02/am",
+      "statement": "IPv4 Protocol 1/6/17은 ICMP/TCP/UDP",
+      "source": "https://www.iana.org/assignments/protocol-numbers",
+      "section": "Assigned Internet Protocol Numbers",
+      "kind": "registry",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "IPv4 Protocol 1/6/17은 ICMP/TCP/UDP",
+      "url": "https://www.iana.org/assignments/protocol-numbers"
+    },
+    {
+      "id": "W01-3A-011",
+      "lessonId": "w01-d02/am",
+      "statement": "IPv4 IHL·Protocol·단편 오프셋 필드",
+      "source": "https://datatracker.ietf.org/doc/html/rfc791",
+      "section": "3.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "IPv4 IHL·Protocol·단편 오프셋 필드",
+      "url": "https://datatracker.ietf.org/doc/html/rfc791"
+    },
+    {
+      "id": "W01-3A-012",
+      "lessonId": "w01-d02/am",
+      "statement": "ICMP Echo 형식에는 TCP/UDP 포트 없음",
+      "source": "https://datatracker.ietf.org/doc/html/rfc792",
+      "section": "Echo or Echo Reply Message",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "ICMP Echo 형식에는 TCP/UDP 포트 없음",
+      "url": "https://datatracker.ietf.org/doc/html/rfc792"
+    },
+    {
+      "id": "W01-3A-013",
+      "lessonId": "w01-d02/am",
+      "statement": "TCP 헤더 구조(출발지·목적지 포트, 순서 번호 등)",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9293",
+      "section": "3.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "TCP 헤더 구조(출발지·목적지 포트, 순서 번호 등)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9293"
+    },
+    {
+      "id": "W01-3A-014",
+      "lessonId": "w01-d02/am",
+      "statement": "UDP 헤더 구조",
+      "source": "https://datatracker.ietf.org/doc/html/rfc768",
+      "section": "Format",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "UDP 헤더 구조",
+      "url": "https://datatracker.ietf.org/doc/html/rfc768"
+    },
+    {
+      "id": "W01-3A-015",
+      "lessonId": "w01-d02/pm",
+      "statement": "라우터 자체 목적지와 통과 전달을 먼저 구분",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1812",
+      "section": "5.2.3",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "라우터 자체 목적지와 통과 전달을 먼저 구분",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1812"
+    },
+    {
+      "id": "W01-3A-016",
+      "lessonId": "w01-d02/pm",
+      "statement": "가장 긴 프리픽스 일치",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1812",
+      "section": "5.2.4.3",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "가장 긴 프리픽스 일치",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1812"
+    },
+    {
+      "id": "W01-3A-017",
+      "lessonId": "w01-d02/pm",
+      "statement": "IPv4 전달 시 TTL 감소 및 헤더 체크섬 변경",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1812",
+      "section": "5.3.1; 5.2.2",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "IPv4 전달 시 TTL 감소 및 헤더 체크섬 변경",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1812"
+    },
+    {
+      "id": "W01-3A-018",
+      "lessonId": "w01-d02/pm",
+      "statement": "Catalyst 9300 IOS XE 17.12.x routed port 구성 및 검증 명령",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Assigning IP Addresses to Network Interfaces; Enabling IP Unicast Routing; Monitoring and Maintaining IP Addressing",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "Catalyst 9300 IOS XE 17.12.x routed port 구성 및 검증 명령",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html"
+    },
+    {
+      "id": "W01-3A-019",
+      "lessonId": "w01-d03/am",
+      "statement": "IP 멀티캐스트는 그룹 목적지 모델",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1112",
+      "section": "3; 6.4",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "IP 멀티캐스트는 그룹 목적지 모델",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1112"
+    },
+    {
+      "id": "W01-3A-020",
+      "lessonId": "w01-d03/am",
+      "statement": "Catalyst의 VLAN별 논리 MAC 테이블",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/administering_the_device.html",
+      "section": "MAC Addresses and VLANs",
+      "kind": "cisco-implementation",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "Catalyst의 VLAN별 논리 MAC 테이블",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/administering_the_device.html"
+    },
+    {
+      "id": "W01-3A-021",
+      "lessonId": "w01-d03/am",
+      "statement": "IGMP 스누핑 그룹/라우터 포트 확인 명령",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/ip_mcast_rtng/b_1712_ip_mcast_rtng_9300_cg/configuring_igmp.html",
+      "section": "Monitoring IGMP Snooping Information",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "IGMP 스누핑 그룹/라우터 포트 확인 명령",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/ip_mcast_rtng/b_1712_ip_mcast_rtng_9300_cg/configuring_igmp.html"
+    },
+    {
+      "id": "W01-3A-022",
+      "lessonId": "w01-d03/pm",
+      "statement": "동적 출발지 학습·VLAN별 조회·수신 포트 필터링",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/administering_the_device.html",
+      "section": "MAC Address Table Creation; MAC Addresses and VLANs",
+      "kind": "cisco-implementation",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "동적 출발지 학습·VLAN별 조회·수신 포트 필터링",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/administering_the_device.html"
+    },
+    {
+      "id": "W01-3A-023",
+      "lessonId": "w01-d03/pm",
+      "statement": "Catalyst 9300 IOS XE 17.12.x MAC 동적 항목 기본 aging 300초",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/administering_the_device.html",
+      "section": "Table 2. Default Settings for the MAC Address",
+      "kind": "cisco-default",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "Catalyst 9300 IOS XE 17.12.x MAC 동적 항목 기본 aging 300초",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/administering_the_device.html"
+    },
+    {
+      "id": "W01-3A-024",
+      "lessonId": "w01-d03/pm",
+      "statement": "show mac address-table vlan 10 명령",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/command_reference/b_1712_9300_cr/system_management_commands.html",
+      "section": "show mac address-table",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "show mac address-table vlan 10 명령",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/command_reference/b_1712_9300_cr/system_management_commands.html"
+    },
+    {
+      "id": "W01-3A-025",
+      "lessonId": "w01-d04/am",
+      "statement": "Cisco IOS XE 17.x 영역 기반 방화벽의 inspect 세션 확인 명령",
+      "source": "https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/sec-vpn/b-security-vpn/m_sec-zone-pol-fw-xe.html",
+      "section": "show policy-map type inspect zone-pair session",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "Cisco IOS XE 17.x 영역 기반 방화벽의 inspect 세션 확인 명령",
+      "url": "https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/sec-vpn/b-security-vpn/m_sec-zone-pol-fw-xe.html"
+    },
+    {
+      "id": "W01-3A-026",
+      "lessonId": "w01-d04/am",
+      "statement": "경로 선택과 TCP 연결 수립은 다른 처리",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1812",
+      "section": "5.2.4",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "경로 선택과 TCP 연결 수립은 다른 처리",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1812"
+    },
+    {
+      "id": "W01-3A-027",
+      "lessonId": "w01-d04/am",
+      "statement": "TCP 연결 수립",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9293",
+      "section": "3.5",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "TCP 연결 수립",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9293"
+    },
+    {
+      "id": "W01-3A-028",
+      "lessonId": "w01-d04/pm",
+      "statement": "ICMP Echo와 TCP 연결 설정은 별개",
+      "source": "https://datatracker.ietf.org/doc/html/rfc792",
+      "section": "Echo or Echo Reply Message",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "ICMP Echo와 TCP 연결 설정은 별개",
+      "url": "https://datatracker.ietf.org/doc/html/rfc792"
+    },
+    {
+      "id": "W01-3A-029",
+      "lessonId": "w01-d04/pm",
+      "statement": "TCP 세 단계 연결 설정 및 RST 생성",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9293",
+      "section": "3.5; 3.5.2",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "TCP 세 단계 연결 설정 및 RST 생성",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9293"
+    },
+    {
+      "id": "W01-3A-030",
+      "lessonId": "w01-d04/pm",
+      "statement": "Catalyst 9300 IOS XE 17.12.x ping의 연결 시험",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/troubleshooting_the_software_configuration.html",
+      "section": "Ping; Executing Ping",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "Catalyst 9300 IOS XE 17.12.x ping의 연결 시험",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/troubleshooting_the_software_configuration.html"
+    },
+    {
+      "id": "W01-3A-031",
+      "lessonId": "w01-d05/am",
+      "statement": "IPv4 Echo Request 8/0, Reply 0/0, 주소 반전, 식별자와 순번 대응",
+      "source": "https://datatracker.ietf.org/doc/html/rfc792",
+      "section": "Echo or Echo Reply Message (pp. 14–15)",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "IPv4 Echo Request 8/0, Reply 0/0, 주소 반전, 식별자와 순번 대응",
+      "url": "https://datatracker.ietf.org/doc/html/rfc792"
+    },
+    {
+      "id": "W01-3A-032",
+      "lessonId": "w01-d05/am",
+      "statement": "icmp는 IPv4 프로토콜 번호 1",
+      "source": "https://www.iana.org/assignments/protocol-numbers",
+      "section": "Assigned Internet Protocol Numbers",
+      "kind": "registry",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "icmp는 IPv4 프로토콜 번호 1",
+      "url": "https://www.iana.org/assignments/protocol-numbers"
+    },
+    {
+      "id": "W01-3A-033",
+      "lessonId": "w01-d05/am",
+      "statement": "표시 필터는 프로토콜/필드 기준으로 화면 표시 제어",
+      "source": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html",
+      "section": "6.4",
+      "kind": "tool-doc",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "표시 필터는 프로토콜/필드 기준으로 화면 표시 제어",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html"
+    },
+    {
+      "id": "W01-3A-034",
+      "lessonId": "w01-d05/pm",
+      "statement": "수집 필터는 수집 과정의 기록 대상을 제한",
+      "source": "https://www.wireshark.org/docs/wsug_html_chunked/ChCapCaptureFilterSection.html",
+      "section": "4.10",
+      "kind": "tool-doc",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "수집 필터는 수집 과정의 기록 대상을 제한",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChCapCaptureFilterSection.html"
+    },
+    {
+      "id": "W01-3A-035",
+      "lessonId": "w01-d05/pm",
+      "statement": "표시 필터는 수집된 패킷의 화면 표시를 선택",
+      "source": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html",
+      "section": "6.4",
+      "kind": "tool-doc",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "표시 필터는 수집된 패킷의 화면 표시를 선택",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html"
+    },
+    {
+      "id": "W01-3A-036",
+      "lessonId": "w01-d05/pm",
+      "statement": "학습된 유니캐스트 포트 전달",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/administering_the_device.html",
+      "section": "MAC Address Table Creation",
+      "kind": "cisco-implementation",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "학습된 유니캐스트 포트 전달",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/sys_mgmt/b_1712_sys_mgmt_9300_cg/administering_the_device.html"
+    },
+    {
+      "id": "W01-3A-037",
+      "lessonId": "w01-d06/",
+      "statement": "ICMP 요청/응답 필드 대응",
+      "source": "https://datatracker.ietf.org/doc/html/rfc792",
+      "section": "Echo or Echo Reply Message",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "ICMP 요청/응답 필드 대응",
+      "url": "https://datatracker.ietf.org/doc/html/rfc792"
+    },
+    {
+      "id": "W01-3A-038",
+      "lessonId": "w01-d06/",
+      "statement": "일반적인 IPv4 라우팅과 TTL 감소",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1812",
+      "section": "5.2.4.3; 5.3.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "일반적인 IPv4 라우팅과 TTL 감소",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1812"
+    },
+    {
+      "id": "W01-3A-039",
+      "lessonId": "w01-d06/",
+      "statement": "격리 실습용 Catalyst 9300 검증 명령",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Monitoring and Maintaining IP Addressing",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "격리 실습용 Catalyst 9300 검증 명령",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html"
+    },
+    {
+      "id": "W01-3A-040",
+      "lessonId": "w01-review/",
+      "statement": "경로 선택 후 다음 홉 주소 해석",
+      "source": "https://datatracker.ietf.org/doc/html/rfc826",
+      "section": "Packet Generation",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "경로 선택 후 다음 홉 주소 해석",
+      "url": "https://datatracker.ietf.org/doc/html/rfc826"
+    },
+    {
+      "id": "W01-3A-041",
+      "lessonId": "w01-review/",
+      "statement": "라우팅 시 IPv4 TTL 처리",
+      "source": "https://datatracker.ietf.org/doc/html/rfc1812",
+      "section": "5.3.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "라우팅 시 IPv4 TTL 처리",
+      "url": "https://datatracker.ietf.org/doc/html/rfc1812"
+    },
+    {
+      "id": "W01-3A-042",
+      "lessonId": "w01-review/",
+      "statement": "Echo 요청과 응답을 식별 정보로 대조",
+      "source": "https://datatracker.ietf.org/doc/html/rfc792",
+      "section": "Echo or Echo Reply Message",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "Echo 요청과 응답을 식별 정보로 대조",
+      "url": "https://datatracker.ietf.org/doc/html/rfc792"
+    },
+    {
+      "id": "W01-3A-043",
+      "lessonId": "w01-d01/am",
+      "statement": "QUIC은 UDP 기반 보안 전송이며 TLS 협상을 통합; HTTP/3의 전송 방식",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9000",
+      "section": "1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "QUIC은 UDP 기반 보안 전송이며 TLS 협상을 통합; HTTP/3의 전송 방식",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9000"
+    },
+    {
+      "id": "W01-3A-044",
+      "lessonId": "w01-d01/am",
+      "statement": "HTTP/3 연결은 QUIC v1 및 TLS 협상 사용",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9114",
+      "section": "3.2",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "HTTP/3 연결은 QUIC v1 및 TLS 협상 사용",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9114"
+    },
+    {
+      "id": "W01-3A-045",
+      "lessonId": "w01-d01/pm",
+      "statement": "IPv6 이웃 발견의 링크 주소 해석",
+      "source": "https://datatracker.ietf.org/doc/html/rfc4861",
+      "section": "7.2",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "IPv6 이웃 발견의 링크 주소 해석",
+      "url": "https://datatracker.ietf.org/doc/html/rfc4861"
+    },
+    {
+      "id": "W01-3A-046",
+      "lessonId": "w01-d02/am",
+      "statement": "IPv4 후속 단편의 오프셋과 재조립; 원래 전송 헤더 시작으로 해석하지 않음",
+      "source": "https://datatracker.ietf.org/doc/html/rfc791",
+      "section": "2.3; 3.1",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "IPv4 후속 단편의 오프셋과 재조립; 원래 전송 헤더 시작으로 해석하지 않음",
+      "url": "https://datatracker.ietf.org/doc/html/rfc791"
+    },
+    {
+      "id": "W01-3A-047",
+      "lessonId": "w01-d03/am",
+      "statement": "그룹 가입 기반 전달과 링크 로컬 224.0.0.0/24 예외 권고",
+      "source": "https://datatracker.ietf.org/doc/html/rfc4541",
+      "section": "2.1.2",
+      "kind": "informational",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "그룹 가입 기반 전달과 링크 로컬 224.0.0.0/24 예외 권고",
+      "url": "https://datatracker.ietf.org/doc/html/rfc4541"
+    },
+    {
+      "id": "W01-3A-048",
+      "lessonId": "w01-d01/am",
+      "statement": "선택된 Ethernet 다음 홉의 ARP 캐시 유효 시 직접 TCP/IPv4 프레임 전송 가능; 캐시 미스 시 일반 ARP 브로드캐스트 요청 후 주소 해석",
+      "source": "https://datatracker.ietf.org/doc/html/rfc826",
+      "section": "Packet Generation; Packet Reception",
+      "kind": "standard",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "선택된 Ethernet 다음 홉의 ARP 캐시 유효 시 직접 TCP/IPv4 프레임 전송 가능; 캐시 미스 시 일반 ARP 브로드캐스트 요청 후 주소 해석",
+      "url": "https://datatracker.ietf.org/doc/html/rfc826"
+    },
+    {
+      "id": "W01-3A-049",
+      "lessonId": "w01-d01/am",
+      "statement": "라우팅 역할 장비에서 show ip arp로 IPv4 주소 해석 캐시 확인",
+      "source": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Monitoring and Maintaining IP Addressing",
+      "kind": "cisco-command",
+      "authorSourceCheck": "CONSULTED",
+      "independentReview": "NOT RUN",
+      "gradingEligible": false,
+      "status": "UNVERIFIED",
+      "text": "라우팅 역할 장비에서 show ip arp로 IPv4 주소 해석 캐시 확인",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html"
+    },
+    {
+      "id": "V01-CMD-01",
+      "text": "show mac address-table vlan 10",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/command_reference/b_1712_9300_cr/system_management_commands.html",
+      "section": "show mac address-table",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-02",
+      "text": "show ip route",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Monitoring and Maintaining IP Addressing",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-03",
+      "text": "show ip arp",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Monitoring and Maintaining IP Addressing",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-04",
+      "text": "show ip interface",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Monitoring and Maintaining IP Addressing",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    }
+  ],
+  "claimInventory": [
+    {
+      "claimId": "V01-CMD-01",
+      "text": "show mac address-table vlan 10",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x"
+    },
+    {
+      "claimId": "V01-CMD-02",
+      "text": "show ip route",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x"
+    },
+    {
+      "claimId": "V01-CMD-03",
+      "text": "show ip arp",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x"
+    },
+    {
+      "claimId": "V01-CMD-04",
+      "text": "show ip interface",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x"
+    }
+  ],
+  "gradedClaimIds": [],
+  "visualizeSkill": {
+    "commit": "301077038e988088f720e8f6452c8c8e8cbea6f1",
+    "files": [
+      "SKILL.md",
+      "references/skeleton.md"
+    ],
+    "scope": "inherited Phase 3c only; current lab is existing study renderer, not standalone visualization"
+  },
+  "status": "DRAFT; runtime question bindings and independent claim verification pending; do not grade"
+}
