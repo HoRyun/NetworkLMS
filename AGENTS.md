@@ -49,7 +49,7 @@ Each lesson is `lessons/<slug>/index.html` + `lessons/<slug>/lesson.json` (`LESS
 | `quiz` | 3 or more items. Each `{q, answer}`, both non-empty |
 | `timeline` | keys `requested, pr_opened, verified, merged, studied` all present. Each value is an empty string or ISO 8601 with a time zone |
 
-Lesson HTML contract: 퀴즈 컨테이너 `[data-quiz]` 안에 `[data-quiz-item]` 3개 이상, 각 항목에 `button` 1개와 처음엔 숨겨진 `[data-quiz-answer]`. 버튼을 누르면 답이 보인다. The page must not scroll sideways at 375×812 and must log no console errors.
+Lesson HTML contract: 퀴즈 컨테이너 `[data-quiz]` 안에 `[data-quiz-item]` 3개 이상, 각 항목에 `button` 1개와 처음엔 숨겨진 `[data-quiz-answer]`. 버튼을 누르면 답이 보인다. The page needs `<meta name="viewport" content="width=device-width, initial-scale=1">`, must not scroll sideways at 375×812 and must log no console errors.
 
 Allowed source domains: cisco.com, rfc-editor.org, ietf.org, ieee.org (subdomains included, https only).
 
