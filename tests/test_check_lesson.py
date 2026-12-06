@@ -108,6 +108,19 @@ def test_request_must_be_notion():
     assert validate_lesson(data) == []
 
 
+def test_schedule_request_accepted():
+    data = load()
+    data["request"] = "schedule:w02-d01-am"
+    assert validate_lesson(data) == []
+
+
+@pytest.mark.parametrize("bad", ["schedule:w2-d1-am", "schedule:w02-d01-noon", "schedule:w02-d01-am-x"])
+def test_bad_schedule_request_rejected(bad):
+    data = load()
+    data["request"] = bad
+    assert any("request" in e for e in validate_lesson(data))
+
+
 def test_claim_count_limits():
     data = load()
     data["claims"] = []
