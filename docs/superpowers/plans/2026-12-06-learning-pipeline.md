@@ -75,14 +75,14 @@ NetworkLMS 학습 파이프라인 설계안을 실제로 만드는 작업 순서
 - Produces: `tools.config.LESSONS_DIR: Path`(레포 루트 기준 레슨 폴더), `tools.config.REPO_ROOT: Path`, `tools.config.ALLOWED_DOMAINS: tuple[str, ...]`
 
 - [x] **Step 1: (사람) `gh auth login`, `codex login` 후 clone.** (2026-12-06 완료: 두 로그인은 내가 직접 했고, Claude가 clone했다. main은 origin/main과 같은 2026-12-02 PR #18 커밋) 로그인은 사람이 한다. 이후 Claude가 `gh repo clone <NetworkLMS 레포> "%USERPROFILE%\dev\NetworkLMS"`.
-- [ ] **Step 2: 현황 확인.** 아래를 읽고 결과를 PR 설명 초안(`build/pr-body.md`, 커밋 안 함)에 적는다. ① 기존 `AGENTS.md`·`CLAUDE.md` 유무와 내용 ② Pages 배포 방식(Settings는 못 보므로 `.github/workflows/`에 pages 배포 워크플로가 있는지, 없으면 브랜치 배포로 본다) ③ 기존 레슨 HTML 위치 ④ `.claude/skills/`에 into·visualize 스킬이 있는지와 고정 버전 ⑤ 레포 공개 여부.
+- [x] **Step 2: 현황 확인.** 아래를 읽고 결과를 PR 설명 초안(`build/pr-body.md`, 커밋 안 함)에 적는다. ① 기존 `AGENTS.md`·`CLAUDE.md` 유무와 내용 ② Pages 배포 방식(Settings는 못 보므로 `.github/workflows/`에 pages 배포 워크플로가 있는지, 없으면 브랜치 배포로 본다) ③ 기존 레슨 HTML 위치 ④ `.claude/skills/`에 into·visualize 스킬이 있는지와 고정 버전 ⑤ 레포 공개 여부.
   - 2026-12-06 조사 결과(clone과 `gh` CLI로 확인): ① `AGENTS.md`만 있고 `CLAUDE.md` 없음 ② `.github/workflows/`에 Pages 배포 워크플로 없음, Pages는 main 루트 브랜치 배포(상태 built) ③ 레슨 HTML 폴더 없음. 수업 데이터는 `data/*.js`, 시각화는 `visualizations/` ④ into·visualize 스킬은 `.claude/skills/`가 아니라 `.agents/skills/`에 고정 커밋으로 있음 ⑤ 공개 레포. 그래서 Step 4의 `LESSONS_DIR`는 `REPO_ROOT / "lessons"`로 둔다.
-- [ ] **Step 3: `git switch -c feat/pipeline-setup origin/main`**
-- [ ] **Step 4: `tools/config.py` 작성.** `LESSONS_DIR`는 Step 2의 기존 레슨 위치에 맞추고, 없으면 `REPO_ROOT / "lessons"`. `ALLOWED_DOMAINS = ("cisco.com", "rfc-editor.org", "ietf.org", "ieee.org")`.
-- [ ] **Step 5: `requirements-dev.txt`** = `pytest>=8`, `pytest-playwright>=0.5`. `.gitignore`에 `build/`, `artifacts/`, `.claude/settings.local.json`, `__pycache__/` 추가. 기존 AGENTS.md가 있으면 덮어쓰지 않는다(Task 3에서 합친다).
-- [ ] **Step 6: 설계안과 이 계획을 `docs/superpowers/`에 복사.** 위키 프런트매터는 지운다.
-- [ ] **Step 7: 확인.** `python -m pip install -r requirements-dev.txt && python -m playwright install chromium && python -c "from tools.config import LESSONS_DIR; print(LESSONS_DIR)"` → 경로 출력.
-- [ ] **Step 8: 커밋** `chore: scaffold learning pipeline`
+- [x] **Step 3: `git switch -c feat/pipeline-setup origin/main`**
+- [x] **Step 4: `tools/config.py` 작성.** `LESSONS_DIR`는 Step 2의 기존 레슨 위치에 맞추고, 없으면 `REPO_ROOT / "lessons"`. `ALLOWED_DOMAINS = ("cisco.com", "rfc-editor.org", "ietf.org", "ieee.org")`.
+- [x] **Step 5: `requirements-dev.txt`** = `pytest>=8`, `pytest-playwright>=0.5`. `.gitignore`에 `build/`, `artifacts/`, `.claude/settings.local.json`, `__pycache__/` 추가. 기존 AGENTS.md가 있으면 덮어쓰지 않는다(Task 3에서 합친다).
+- [x] **Step 6: 설계안과 이 계획을 `docs/superpowers/`에 복사.** 위키 프런트매터는 지운다.
+- [x] **Step 7: 확인.** `python -m pip install -r requirements-dev.txt && python -m playwright install chromium && python -c "from tools.config import LESSONS_DIR; print(LESSONS_DIR)"` → 경로 출력.
+- [x] **Step 8: 커밋** `chore: scaffold learning pipeline`
 
 ### Task 2: 민감 정보 검사기
 
@@ -107,7 +107,7 @@ NetworkLMS 학습 파이프라인 설계안을 실제로 만드는 작업 순서
 - MAC(`aa:bb:..`, `aa-bb-..`, `aabb.ccdd.eeff`) 통과: `00-00-5E-00-53-xx`, `01-00-5E-90-10-xx`(RFC 7042 문서용), `FF-FF-FF-FF-FF-FF`, 그룹 주소 접두 `01-00-5E`, `33-33`, `01-80-C2`. 대소문자 무시.
 - 차단 목록: 대소문자 무시 부분 문자열 일치.
 
-- [ ] **Step 1: 실패하는 테스트 작성.** 테스트 파일 안에도 차단 대상 값을 그대로 쓰지 않는다. `ip = ".".join` 같은 조립으로 만든다(그래야 레포 전체 검사에서 테스트 파일이 걸리지 않는다).
+- [x] **Step 1: 실패하는 테스트 작성.** 테스트 파일 안에도 차단 대상 값을 그대로 쓰지 않는다. `ip = ".".join` 같은 조립으로 만든다(그래야 레포 전체 검사에서 테스트 파일이 걸리지 않는다).
 
 ```python
 def dotted(*p): return ".".join(str(x) for x in p)
@@ -173,11 +173,11 @@ def test_hook_allows_clean_edit(tmp_path):
 
 `run_cli(args, stdin=None, env_home=...)`는 테스트 파일 안의 도우미다. `HOME`·`USERPROFILE`을 `env_home`으로 바꿔 실제 차단 목록 파일을 읽지 않게 하고 `subprocess.run([sys.executable, "tools/scan_sensitive.py", *args], ...)`을 부른다.
 
-- [ ] **Step 2: 실행해 실패 확인.** `python -m pytest tests/test_scan_sensitive.py -q` → ImportError/FAIL
-- [ ] **Step 3: 위 인터페이스와 판정 규칙대로 구현.** 표준 라이브러리(`re`, `ipaddress`, `json`, `subprocess`, `argparse`)만 쓴다.
-- [ ] **Step 4: 통과 확인.** 같은 명령 → 모두 PASS
-- [ ] **Step 5: 레포 전체 검사.** `python tools/scan_sensitive.py .` → exit 0. 걸리면 그 파일이 기존 파일이라도 값을 고치지 말고 목록을 PR 설명 초안에 적은 뒤 사람에게 보고한다(기존 레슨 수정은 이번 범위 밖).
-- [ ] **Step 6: 커밋** `feat: add sensitive value scanner`
+- [x] **Step 2: 실행해 실패 확인.** `python -m pytest tests/test_scan_sensitive.py -q` → ImportError/FAIL
+- [x] **Step 3: 위 인터페이스와 판정 규칙대로 구현.** 표준 라이브러리(`re`, `ipaddress`, `json`, `subprocess`, `argparse`)만 쓴다.
+- [x] **Step 4: 통과 확인.** 같은 명령 → 모두 PASS
+- [x] **Step 5: 레포 전체 검사.** `python tools/scan_sensitive.py .` → exit 0. 걸리면 그 파일이 기존 파일이라도 값을 고치지 말고 목록을 PR 설명 초안에 적은 뒤 사람에게 보고한다(기존 레슨 수정은 이번 범위 밖).
+- [x] **Step 6: 커밋** `feat: add sensitive value scanner`
 
 ### Task 3: 지시 파일과 훅 연결
 
@@ -188,15 +188,15 @@ def test_hook_allows_clean_edit(tmp_path):
 **Interfaces:**
 - Consumes: `tools/scan_sensitive.py --hook`, `--staged` (Task 2)
 
-- [ ] **Step 1: `AGENTS.md`.** 기존 내용이 있으면 유지하고 아래를 덧붙인다: 민감 정보 규칙(Global Constraints의 주소·호스트명 줄 그대로), 레슨 폴더 `LESSONS_DIR/<slug>/index.html + lesson.json`, `lesson.json` 필드(Task 4 스키마), 레슨 HTML 계약(Task 5), 출처 허용 도메인, 브랜치 규칙, "main에 직접 push·merge 금지", 검증 역할(Codex는 주장만 판정, 코드 수정 안 함).
-- [ ] **Step 2: `CLAUDE.md`.** 첫 줄 `@AGENTS.md`, 이어서 Claude 전용 3줄: 레슨 생성은 `/new-lesson`, 학습 기록은 `/record-lesson` / 볼트 wiki는 읽기만 / Notion 요청에서 민감 값을 발견하면 쓰지 말고 사람에게 알린다.
-- [ ] **Step 3: `.claude/settings.json`** PreToolUse, matcher `Write|Edit|MultiEdit`, command `python "$CLAUDE_PROJECT_DIR/tools/scan_sensitive.py" --hook`, timeout 30.
-- [ ] **Step 4: 파이프 테스트.** `echo '{"tool_name":"Write","tool_input":{"file_path":"a.html","content":"192.0.2.1"}}' | python tools/scan_sensitive.py --hook; echo $?` → `0`. 같은 명령에 사설 IP를 넣으면 → `2`.
-- [ ] **Step 5: `.githooks/pre-commit`** = `#!/bin/sh` + `exec python tools/scan_sensitive.py --staged`. `git config core.hooksPath .githooks`. 확인: 사설 IP 한 줄을 담은 임시 파일을 stage하고 `git commit` → 거부됨, 이후 임시 파일 unstage·삭제.
-- [ ] **Step 6: `.claude/settings.local.json`.** `permissions.additionalDirectories`에 볼트 wiki 절대 경로(`%USERPROFILE%` 펼친 값), `permissions.deny`에 같은 경로의 `Edit(...)`. `git check-ignore .claude/settings.local.json` → 경로 출력.
-- [ ] **Step 7: 차단 목록 빈 틀.** `%USERPROFILE%\.config\networklms\denylist.txt`에 사용법 주석 3줄만 쓴다(한 줄에 하나, 대소문자 무시, 이 파일은 레포 밖). **내용은 사람이 채운다.**
+- [x] **Step 1: `AGENTS.md`.** 기존 내용이 있으면 유지하고 아래를 덧붙인다: 민감 정보 규칙(Global Constraints의 주소·호스트명 줄 그대로), 레슨 폴더 `LESSONS_DIR/<slug>/index.html + lesson.json`, `lesson.json` 필드(Task 4 스키마), 레슨 HTML 계약(Task 5), 출처 허용 도메인, 브랜치 규칙, "main에 직접 push·merge 금지", 검증 역할(Codex는 주장만 판정, 코드 수정 안 함).
+- [x] **Step 2: `CLAUDE.md`.** 첫 줄 `@AGENTS.md`, 이어서 Claude 전용 3줄: 레슨 생성은 `/new-lesson`, 학습 기록은 `/record-lesson` / 볼트 wiki는 읽기만 / Notion 요청에서 민감 값을 발견하면 쓰지 말고 사람에게 알린다.
+- [x] **Step 3: `.claude/settings.json`** PreToolUse, matcher `Write|Edit|MultiEdit`, command `python "$CLAUDE_PROJECT_DIR/tools/scan_sensitive.py" --hook`, timeout 30.
+- [x] **Step 4: 파이프 테스트.** `echo '{"tool_name":"Write","tool_input":{"file_path":"a.html","content":"192.0.2.1"}}' | python tools/scan_sensitive.py --hook; echo $?` → `0`. 같은 명령에 사설 IP를 넣으면 → `2`.
+- [x] **Step 5: `.githooks/pre-commit`** = `#!/bin/sh` + `exec python tools/scan_sensitive.py --staged`. `git config core.hooksPath .githooks`. 확인: 사설 IP 한 줄을 담은 임시 파일을 stage하고 `git commit` → 거부됨, 이후 임시 파일 unstage·삭제.
+- [x] **Step 6: `.claude/settings.local.json`.** `permissions.additionalDirectories`에 볼트 wiki 절대 경로(`%USERPROFILE%` 펼친 값), `permissions.deny`에 같은 경로의 `Edit(...)`. `git check-ignore .claude/settings.local.json` → 경로 출력.
+- [x] **Step 7: 차단 목록 빈 틀.** `%USERPROFILE%\.config\networklms\denylist.txt`에 사용법 주석 3줄만 쓴다(한 줄에 하나, 대소문자 무시, 이 파일은 레포 밖). **내용은 사람이 채운다.**
 - [ ] **Step 8: Claude Code에서 훅 확인.** 새 세션에서 레포를 열고 Write로 사설 IP가 든 파일 작성을 시도 → 차단 메시지. `/memory` 또는 첫 응답으로 AGENTS.md 내용이 로드됐는지 확인.
-- [ ] **Step 9: 커밋** `feat: wire AGENTS.md, Claude hook and pre-commit scan`
+- [x] **Step 9: 커밋** `feat: wire AGENTS.md, Claude hook and pre-commit scan`
 
 ### Task 4: 레슨 구조·출처 검사
 
@@ -224,7 +224,7 @@ def test_hook_allows_clean_edit(tmp_path):
 | `quiz` | 3개 이상. 각 `{q, answer}` 비어 있지 않음 |
 | `timeline` | 키 `requested, pr_opened, verified, merged, studied` 모두 존재. 값은 빈 문자열 또는 ISO 8601(시간대 포함) |
 
-- [ ] **Step 1: 실패하는 테스트 작성.** 핵심 단언:
+- [x] **Step 1: 실패하는 테스트 작성.** 핵심 단언:
 
 ```python
 def test_fixture_valid(): assert validate_lesson(load(FIXTURE)) == []
@@ -256,10 +256,10 @@ def test_cli_no_lessons_exit_zero(tmp_path): ...
 
 픽스처 레슨: slug `lesson-ok`, 주장 3개(첫 레슨 핵심 사실 3개), 출처는 허용 도메인 URL, 퀴즈 3개, `index.html`은 Task 5 계약을 따르는 최소 페이지. 픽스처 폴더 이름과 slug를 맞춘다.
 
-- [ ] **Step 2: 실패 확인** `python -m pytest tests/test_check_lesson.py -q`
-- [ ] **Step 3: 구현.** HTML 추출은 `html.parser.HTMLParser`로 `script`·`style` 안을 버리고 텍스트만 모은다. `--changed-from REF`는 `git diff --name-only REF...HEAD -- <LESSONS_DIR>`에서 slug를 뽑는다.
-- [ ] **Step 4: 통과 확인**
-- [ ] **Step 5: 커밋** `feat: add lesson structure and source checker`
+- [x] **Step 2: 실패 확인** `python -m pytest tests/test_check_lesson.py -q`
+- [x] **Step 3: 구현.** HTML 추출은 `html.parser.HTMLParser`로 `script`·`style` 안을 버리고 텍스트만 모은다. `--changed-from REF`는 `git diff --name-only REF...HEAD -- <LESSONS_DIR>`에서 slug를 뽑는다.
+- [x] **Step 4: 통과 확인**
+- [x] **Step 5: 커밋** `feat: add lesson structure and source checker`
 
 ### Task 5: 모바일 화면 검사
 
@@ -271,14 +271,14 @@ def test_cli_no_lessons_exit_zero(tmp_path): ...
 - Produces: 레슨 HTML 계약(AGENTS.md에 같은 문장으로 기록) — 퀴즈 컨테이너 `[data-quiz]` 안에 `[data-quiz-item]` 3개 이상, 각 항목에 `button` 1개와 처음엔 숨겨진 `[data-quiz-answer]`. 버튼을 누르면 답이 보인다.
 - 환경변수 `LESSON_BASE_URL`: 있으면 그 주소의 레슨만 검사(배포 확인용), 없으면 레포 루트를 로컬 `http.server`(빈 포트, 스레드)로 띄우고 `LESSONS_DIR`의 레슨 + `tests/fixtures/lesson-ok/`를 검사.
 
-- [ ] **Step 1: 테스트 작성.** `browser_context_args`를 `viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True`로 덮어쓴다. 레슨 경로마다 parametrize:
+- [x] **Step 1: 테스트 작성.** `browser_context_args`를 `viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True`로 덮어쓴다. 레슨 경로마다 parametrize:
   - `test_overflow_detector_catches_wide_page(page)`: `page.set_content('<div style="width:800px">x</div>')` 후 `overflow_px(page) > 0`
   - `test_no_horizontal_overflow(page, lesson_url)`: `overflow_px(page) == 0` (`document.documentElement.scrollWidth - clientWidth`)
   - `test_no_console_errors(page, lesson_url)`: `console` 이벤트 중 `type == "error"`와 `pageerror`가 0개
   - `test_quiz_reveals_answers(page, lesson_url)`: `[data-quiz-item]` 3개 이상, 각 버튼 클릭 후 해당 `[data-quiz-answer]`가 보임
   - 각 레슨 첫 화면을 `artifacts/screenshots/<slug>.png`로 저장
-- [ ] **Step 2: 실행.** `python -m pytest tests/e2e -q` → 픽스처가 계약을 따르면 PASS. 감지기 테스트가 먼저 실패하는지 보려면 `overflow_px`를 0을 돌려주는 상태로 시작한다.
-- [ ] **Step 3: 커밋** `test: add 375x812 mobile checks for lessons`
+- [x] **Step 2: 실행.** `python -m pytest tests/e2e -q` → 픽스처가 계약을 따르면 PASS. 감지기 테스트가 먼저 실패하는지 보려면 `overflow_px`를 0을 돌려주는 상태로 시작한다.
+- [x] **Step 3: 커밋** `test: add 375x812 mobile checks for lessons`
 
 ### Task 6: 로컬 Codex 판정과 verify.yml
 
@@ -297,7 +297,7 @@ def test_cli_no_lessons_exit_zero(tmp_path): ...
   - CLI `python tools/codex_verdict.py run LESSON_DIR`(이 PC 전용, 실패면 exit 1) / `python tools/codex_verdict.py check [--changed-from REF]`(CI용, 바뀐 레슨이 없으면 "no lesson changes" 출력 후 exit 0, `$GITHUB_STEP_SUMMARY`가 있으면 표로 기록, 오류 있으면 exit 1)
   - 워크플로 job 이름(필수 검사로 쓴다): `scan`, `lesson-check`, `e2e-mobile`, `codex-verdict`
 
-- [ ] **Step 1: 실패하는 테스트.**
+- [x] **Step 1: 실패하는 테스트.**
 
 ```python
 OK = '[{"id":"c1","verdict":"PASS","reason":"r"},{"id":"c2","verdict":"PASS","reason":"r"}]'
@@ -317,16 +317,16 @@ def test_check_passes(tmp_path): # 해시 일치 + PASS → []
 def test_run_writes_verdict_with_fake_codex(tmp_path): # 가짜 runner가 OK를 out_file에 쓰면 verdicts/<slug>.json의 result == "PASS", lesson_hash 일치
 ```
 
-- [ ] **Step 2: 실패 확인 → Step 3: 구현 → Step 4: 통과 확인** (`python -m pytest tests/test_codex_verdict.py -q`). 테스트는 진짜 `codex`를 부르지 않는다(runner 주입).
-- [ ] **Step 5: Codex CLI 플래그 확인.** `codex exec --help`로 `-s read-only`, `-C`, `--output-schema`, `-o`, `--ephemeral`, stdin `-`가 있는지 본다(2026-12-06 codex-cli 0.174.0에서 확인). 버전이 바뀌어 이름이 다르면 `codex_exec`만 고친다.
-- [ ] **Step 6: 프롬프트와 스키마.** `tools/prompts/verify-claims.md` 내용: `build/sources/<slug>/claims.json`의 각 주장을 같은 폴더 `<id>.txt` 본문하고만 대조할 것 / 외부 지식·인터넷 사용 금지 / 본문이 주장을 직접 뒷받침하면 PASS, 반대면 FAIL, 판단 불가면 UNSURE / 출력은 `{"verdicts": [{"id","verdict","reason"}]}` JSON 객체 하나만 / 파일을 고치지 말 것. `tools/prompts/verdict-schema.json`: 루트는 객체 `{verdicts: [...]}`(Codex CLI 0.174.0은 배열 루트 스키마를 거부한다, 2026-12-06 확인), 배열 항목은 `{id: string, verdict: enum[PASS,FAIL,UNSURE], reason: string}`, 세 필드 모두 필수, 두 단계 모두 `additionalProperties: false`.
-- [ ] **Step 7: `verify.yml`.** `on: push: branches: ["feat/**"]`, `pull_request: branches: [main]`. Python 3.12, `pip install -r requirements-dev.txt`. `permissions: contents: read`.
+- [x] **Step 2: 실패 확인 → Step 3: 구현 → Step 4: 통과 확인** (`python -m pytest tests/test_codex_verdict.py -q`). 테스트는 진짜 `codex`를 부르지 않는다(runner 주입).
+- [x] **Step 5: Codex CLI 플래그 확인.** `codex exec --help`로 `-s read-only`, `-C`, `--output-schema`, `-o`, `--ephemeral`, stdin `-`가 있는지 본다(2026-12-06 codex-cli 0.174.0에서 확인). 버전이 바뀌어 이름이 다르면 `codex_exec`만 고친다.
+- [x] **Step 6: 프롬프트와 스키마.** `tools/prompts/verify-claims.md` 내용: `build/sources/<slug>/claims.json`의 각 주장을 같은 폴더 `<id>.txt` 본문하고만 대조할 것 / 외부 지식·인터넷 사용 금지 / 본문이 주장을 직접 뒷받침하면 PASS, 반대면 FAIL, 판단 불가면 UNSURE / 출력은 `{"verdicts": [{"id","verdict","reason"}]}` JSON 객체 하나만 / 파일을 고치지 말 것. `tools/prompts/verdict-schema.json`: 루트는 객체 `{verdicts: [...]}`(Codex CLI 0.174.0은 배열 루트 스키마를 거부한다, 2026-12-06 확인), 배열 항목은 `{id: string, verdict: enum[PASS,FAIL,UNSURE], reason: string}`, 세 필드 모두 필수, 두 단계 모두 `additionalProperties: false`.
+- [x] **Step 7: `verify.yml`.** `on: push: branches: ["feat/**"]`, `pull_request: branches: [main]`. Python 3.12, `pip install -r requirements-dev.txt`. `permissions: contents: read`.
   - `scan`: `python tools/scan_sensitive.py . --require-denylist`, env `SENSITIVE_DENYLIST: ${{ secrets.SENSITIVE_DENYLIST }}`
   - `lesson-check`: `fetch-depth: 0`, `python tools/check_lesson.py --fetch-to build/sources --changed-from origin/main`
   - `e2e-mobile`: `python -m playwright install --with-deps chromium`, `python -m pytest tests -q`, `artifacts/screenshots`를 artifact로 업로드(`if: always()`)
   - `codex-verdict`: `fetch-depth: 0`, `python tools/codex_verdict.py check --changed-from origin/main`. 비밀값 없음, Codex 호출 없음
-- [ ] **Step 8: 문법 확인.** `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/verify.yml'))"`(PyYAML은 Anaconda에 있음). 실제 동작은 Task 9에서 push 후 확인.
-- [ ] **Step 9: 커밋** `ci: add feat branch verification with local Codex verdict check`
+- [x] **Step 8: 문법 확인.** `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/verify.yml'))"`(PyYAML은 Anaconda에 있음). 실제 동작은 Task 9에서 push 후 확인.
+- [x] **Step 9: 커밋** `ci: add feat branch verification with local Codex verdict check`
 
 ### Task 7: 배포 후 실제 주소 확인
 
@@ -336,9 +336,9 @@ def test_run_writes_verdict_with_fake_codex(tmp_path): # 가짜 runner가 OK를 
 **Interfaces:**
 - Consumes: `tests/e2e`의 `LESSON_BASE_URL` 모드(Task 5)
 
-- [ ] **Step 1: 워크플로 작성.** `on: deployment_status`, job 조건 `github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages'`. `LESSON_BASE_URL: ${{ github.event.deployment_status.environment_url }}`로 `python -m pytest tests/e2e -q` 실행, 스크린샷 artifact 업로드. 실패하면 job 실패로 알림만 하고 되돌리기는 하지 않는다. Pages 배포 방식(브랜치/Actions)과 상관없이 Pages가 `github-pages` 배포 이벤트를 남기므로 이 방식을 쓴다.
-- [ ] **Step 2: `LESSON_BASE_URL` 모드 로컬 확인.** 현재 Pages 주소로 `LESSON_BASE_URL=<Pages 주소> python -m pytest tests/e2e -q -k "not fixture"` → 기존 레슨이 있다면 결과를 PR 설명 초안에 기록(기존 레슨 실패는 고치지 않고 보고).
-- [ ] **Step 3: 커밋** `ci: smoke-test the live Pages URL after deploy`
+- [x] **Step 1: 워크플로 작성.** `on: deployment_status`, job 조건 `github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages'`. `LESSON_BASE_URL: ${{ github.event.deployment_status.environment_url }}`로 `python -m pytest tests/e2e -q` 실행, 스크린샷 artifact 업로드. 실패하면 job 실패로 알림만 하고 되돌리기는 하지 않는다. Pages 배포 방식(브랜치/Actions)과 상관없이 Pages가 `github-pages` 배포 이벤트를 남기므로 이 방식을 쓴다.
+- [x] **Step 2: `LESSON_BASE_URL` 모드 로컬 확인.** 현재 Pages 주소로 `LESSON_BASE_URL=<Pages 주소> python -m pytest tests/e2e -q -k "not fixture"` → 기존 레슨이 있다면 결과를 PR 설명 초안에 기록(기존 레슨 실패는 고치지 않고 보고).
+- [x] **Step 3: 커밋** `ci: smoke-test the live Pages URL after deploy`
 - [ ] **Step 4: 실제 이벤트 확인은 Task 11에서.** 첫 merge 뒤 이 워크플로가 돌지 않으면 `> [!question]`으로 위키에 남기고 `workflow_run` 방식으로 바꾼다.
 
 ### Task 8: 학습 기록과 스킬
@@ -355,9 +355,9 @@ def test_run_writes_verdict_with_fake_codex(tmp_path): # 가짜 runner가 OK를 
   - `render_record(lesson: dict, quiz_result: str, comparison: str) -> str` — 제목, 주장 3개와 출처, 단계별 시간 표, 가장 느린 단계, 퀴즈 결과, 2026-12-02 답변과의 한 줄 비교
   - CLI `python tools/export_record.py LESSON_DIR --quiz "3/3" --comparison "..."` → `exports/YYYY-MM-DD-<slug>.md`(날짜는 `studied`), 쓴 뒤 `scan_sensitive`로 그 파일 검사
 
-- [ ] **Step 1: 실패하는 테스트.** `stage_durations`에 `2026-12-07T09:00:00+09:00`→`2026-12-07T09:40:00+09:00` 생성 40분, 빈 값은 None / `slowest`가 가장 긴 단계 이름 / 빈 timeline이면 `slowest`가 None / `render_record` 출력에 `"가장 느린 단계"`와 각 주장 출처 URL 포함.
-- [ ] **Step 2~4: 실패 확인 → 구현 → 통과 확인** (`python -m pytest tests/test_export_record.py -q`)
-- [ ] **Step 5: `/new-lesson` 스킬.** 인자: Notion 요청 링크. 순서:
+- [x] **Step 1: 실패하는 테스트.** `stage_durations`에 `2026-12-07T09:00:00+09:00`→`2026-12-07T09:40:00+09:00` 생성 40분, 빈 값은 None / `slowest`가 가장 긴 단계 이름 / 빈 timeline이면 `slowest`가 None / `render_record` 출력에 `"가장 느린 단계"`와 각 주장 출처 URL 포함.
+- [x] **Step 2~4: 실패 확인 → 구현 → 통과 확인** (`python -m pytest tests/test_export_record.py -q`)
+- [x] **Step 5: `/new-lesson` 스킬.** 인자: Notion 요청 링크. 순서:
   1. Notion MCP로 요청 행 읽기 → 주제·이미 아는 것·확인할 것 + 생성 시각
   2. 요청 텍스트를 `scan_sensitive.py`에 넣어 검사(임시 파일은 `build/`), 걸리면 멈추고 사람에게 알림
   3. 허용 도메인에서 공식 출처 찾기, 주장별 근거 문장 확보
@@ -366,15 +366,15 @@ def test_run_writes_verdict_with_fake_codex(tmp_path): # 가짜 runner가 OK를 
   6. `git switch -c feat/lesson-<slug> origin/main`, 레슨과 `verdicts/<slug>.json`을 함께 커밋, push, `timeline.pr_opened` 기록
   7. Draft PR: `gh pr create --draft --base main`
   8. Notion 행 상태를 `검증중`, PR 링크 기록
-- [ ] **Step 6: `/record-lesson` 스킬.** 인자: slug. Notion 행에서 퀴즈 결과·학습 시각, `gh pr view <번호> --json statusCheckRollup,mergedAt`으로 PR의 검사 완료·merge 시각을 읽어 `timeline`을 채우고 `export_record.py` 실행. 볼트로 옮기는 것은 사람이 한다고 안내.
-- [ ] **Step 7: 커밋** `feat: add new-lesson and record-lesson skills with export record`
+- [x] **Step 6: `/record-lesson` 스킬.** 인자: slug. Notion 행에서 퀴즈 결과·학습 시각, `gh pr view <번호> --json statusCheckRollup,mergedAt`으로 PR의 검사 완료·merge 시각을 읽어 `timeline`을 채우고 `export_record.py` 실행. 볼트로 옮기는 것은 사람이 한다고 안내.
+- [x] **Step 7: 커밋** `feat: add new-lesson and record-lesson skills with export record`
 
 ### Task 9: push, CI 확인, GitHub 설정
 
-- [ ] **Step 1: 전체 로컬 검사.** `python tools/scan_sensitive.py . && python -m pytest tests -q` → 모두 통과
+- [x] **Step 1: 전체 로컬 검사.** `python tools/scan_sensitive.py . && python -m pytest tests -q` → 모두 통과
 - [ ] **Step 2: (사람) 비밀값 등록.** 레포 Settings → Secrets: `SENSITIVE_DENYLIST`(로컬 `denylist.txt`와 같은 내용) 하나만. Codex는 이 PC에서 ChatGPT 로그인으로 돌기 때문에 `OPENAI_API_KEY`는 필요 없다. Claude는 값을 입력하지 않는다.
-- [ ] **Step 3: push.** `git push -u origin feat/pipeline-setup` → Actions에서 `scan`, `lesson-check`, `e2e-mobile` 통과 확인. 비밀값이 아직 없으면 `scan`이 exit 3으로 실패해야 정상이다(Review Focus 3 실증).
-- [ ] **Step 4: Draft PR 생성.** `gh pr create --draft --base main --body-file build/pr-body.md`, 본문 끝에 Claude Code 생성 표시. `codex-verdict`는 레슨 변경이 없어 "no lesson changes"로 성공하는지 확인.
+- [x] **Step 3: push.** `git push -u origin feat/pipeline-setup` → Actions에서 `scan`, `lesson-check`, `e2e-mobile` 통과 확인. 비밀값이 아직 없으면 `scan`이 exit 3으로 실패해야 정상이다(Review Focus 3 실증).
+- [x] **Step 4: Draft PR 생성.** `gh pr create --draft --base main --body-file build/pr-body.md`, 본문 끝에 Claude Code 생성 표시. `codex-verdict`는 레슨 변경이 없어 "no lesson changes"로 성공하는지 확인.
 - [ ] **Step 5: (사람) main 보호 규칙.** 필수 검사 `scan`, `lesson-check`, `e2e-mobile`, `codex-verdict`. 기존 PR #17·#19·#20이 이 규칙 때문에 막히는 것은 감수(건드리지 않기로 함). Workers Builds는 필수로 넣지 않는다.
 - [ ] **Step 6: (사람) PR 검토 후 merge.**
 
@@ -400,7 +400,7 @@ def test_run_writes_verdict_with_fake_codex(tmp_path): # 가짜 runner가 OK를 
 | 구분 | 내용 |
 |---|---|
 | 내 선택 | 설계안 승인, 구현 계획 작성 요청(2026-12-06). 같은 날 Codex 검증을 CI의 API 키 방식에서 이 PC의 Codex CLI(ChatGPT 로그인)로 바꾸기로 함. 로그인은 직접 하겠다고 함 |
-| 확인한 결과 | 도구 설치 확인(2026-12-06): codex-cli 0.174.0, gh 2.106.1, Playwright 1.65.2. `codex exec` 플래그(`-s`, `-C`, `--output-schema`, `-o`, `--ephemeral`)를 `--help`로 확인. 같은 날 두 로그인 완료, clone, Task 1 Step 2 조사 완료(위 Task 1). 열린 PR #17·#19 ~ #22는 모두 Draft·미병합이고 이 계획은 건드리지 않는다 |
-| 남은 확인 | ~~`gh auth login`, Task 1 현황 확인 결과~~(2026-12-06 확인). Task 1 Step 3 이후 실행, Pages 배포 이벤트 동작(브랜치 배포에서도 `github-pages` 배포 이벤트가 오는지) |
+| 확인한 결과 | 도구 설치 확인(2026-12-06): codex-cli 0.174.0, gh 2.106.1, Playwright 1.65.2. `codex exec` 플래그(`-s`, `-C`, `--output-schema`, `-o`, `--ephemeral`)를 `--help`로 확인. 같은 날 두 로그인 완료, clone, Task 1 Step 2 조사 완료(위 Task 1). 열린 PR #17·#19 ~ #22는 모두 Draft·미병합이고 이 계획은 건드리지 않는다. Task 1~8 구현·커밋 완료(2026-12-06, 로컬 테스트 96개 통과, 레포 전체 검사 exit 0). 계획과 달라진 점: (1) 검사기는 절 번호(`§x.x.x.x`), 루프백, 멀티캐스트, 로컬 관리 MAC을 통과시킨다(기존 파일 오탐 20건 정리). (2) Codex `--output-schema`는 배열 루트를 받지 않아 객체 루트(`{claims: [...]}`)로 바꿨다. (3) 뷰포트 메타 누락은 375px에서 실제 레이아웃 폭으로 판정한다. Task 7 실제 Pages 주소 확인: 2 passed, 3 skipped(레슨이 아직 없음). Task 9: push와 Draft PR #23 생성. CI 첫 실행에서 `scan`은 비밀값이 없어 exit 3으로 실패(예상대로), `lesson-check`·`e2e-mobile` 통과, `codex-verdict`는 "no lesson changes"로 통과 |
+| 남은 확인 | ~~`gh auth login`, Task 1 현황 확인 결과~~(2026-12-06 확인). ~~Task 1 Step 3 이후 실행~~(Task 8까지 완료). Pages 배포 이벤트 동작(브랜치 배포에서도 `github-pages` 배포 이벤트가 오는지, Task 11에서). 사람 단계: 차단 목록 채우기, `SENSITIVE_DENYLIST` 등록, 새 세션 훅 확인(Task 3 Step 8), main 보호 규칙, PR #23 merge, Notion DB(Task 10) |
 
 관련: NetworkLMS 학습 파이프라인 설계안 · NetworkLMS · Claude Code
