@@ -15,6 +15,12 @@ assert.deepEqual(Object.keys(d.labs).sort(),Object.keys(u.academyIntoWeek01).fil
 assert.deepEqual(validateSnapshot(t),[]);
 assert.deepEqual(d.topology,t);
 assert.deepEqual(t.configLines,deriveConfigLines(t));
+const portName=p=>p.id.replace(/^Gi/,'GigabitEthernet');
+const sw=t.devices.find(d=>d.id==='S1'), rt=t.devices.find(d=>d.id==='R1');
+const switchLines=['enable','configure terminal',...t.vlans.flatMap(v=>['vlan '+v.id,'exit']),...sw.interfaces.flatMap(p=>['interface '+portName(p),'switchport mode access','switchport access vlan '+p.vlan,'no shutdown','exit'])];switchLines[switchLines.length-1]='end';
+const mask=p=>Array.from({length:4},(_,i)=>Math.max(0,Math.min(8,p-i*8))).map(n=>n===0?0:256-2**(8-n)).join('.');
+const routerLines=['enable','configure terminal','ip routing',...rt.interfaces.flatMap(p=>['interface '+portName(p),'no switchport','ip address '+p.ip+' '+mask(p.prefix),'no shutdown','exit'])];routerLines[routerLines.length-1]='end';
+assert.deepEqual(d.config,{S1:switchLines,R1:routerLines});
 const get=id=>b.scenarios.find(s=>s.id===id).scenario;
 for(const s of b.scenarios){const o=simulate(t,s.scenario);assert.deepEqual(s.output,o);assert.deepEqual(d.scenarios[s.id],o);assert.equal(o.status,s.scenario.expectedStatus??'DELIVERED');}
 for(const l of Object.values(d.labs)){assert(d.scenarios[l[1]]&&d.scenarios[l[2]]&&d.captures[l[3]]);assert.equal(d.scenarios[l[1]].status,'DELIVERED');assert.equal(d.scenarios[l[2]].status,'BLACKHOLE');}
