@@ -50,16 +50,3 @@ jobs:
           name: mobile-screenshots
           path: artifacts/screenshots
           if-no-files-found: ignore
-
-  codex-verdict:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements-dev.txt
-      - name: Check stored Codex verdicts (Codex is not called in CI)
-        run: python tools/codex_verdict.py check --changed-from origin/main

@@ -15,22 +15,22 @@ description: 학습을 마친 레슨의 slug를 받아 Notion의 퀴즈 결과·
    ```
    gh pr view <번호> --json number,statusCheckRollup,mergedAt
    ```
-   - `verified`는 `statusCheckRollup`에서 `codex-verdict`를 포함한 네 검사가 모두 성공한 뒤 가장 늦은 `completedAt`이다.
+   - `verified`는 `statusCheckRollup`에서 `scan`, `lesson-check`, `e2e-mobile`, `regression`, `mobile-smoke`가 모두 성공한 뒤 가장 늦은 `completedAt`이다.
    - `merged`는 `mergedAt`이다.
-   - 네 검사 중 성공하지 않은 것이 있거나 `mergedAt`이 비어 있으면 멈추고 알린다.
+   - 검사 중 성공하지 않은 것이 있거나 `mergedAt`이 비어 있으면 멈추고 알린다.
 3. **timeline 채우기.** main 기준 최신 코드에서 `git switch -c chore/record-<slug> origin/main`.
    - `lessons/<slug>/lesson.json`의 `timeline`에 `verified`, `merged`, `studied`(Notion 학습 시각)를 시간대 포함 ISO 8601로 적는다.
    - `requested`, `pr_opened`는 이미 있는 값을 그대로 둔다.
+   - timeline을 바꾸면 `lesson.json` 해시가 바뀌어 `review.json`이 맞지 않게 된다. 주장 검토를 다시 한다. `python tools/check_lesson.py lessons/<slug> --fetch-to build/sources`로 출처를 다시 받고, 새 하위 에이전트에 `.claude/skills/daily-lesson/claim-review-prompt.md`와 `build/sources/<slug>/`만 주어 `review.json`을 새로 쓴다. `python tools/claim_review.py check lessons/<slug>`가 `ok`여야 한다.
 4. **비교 한 줄 쓰기.** 2026-12-02에 텍스트로 받은 답변과 이번 레슨을 비교한 한 문장을 쓴다(출처가 분명해졌는지, 퀴즈로 확인했는지 등). 사람이 비교 문장을 주면 그 문장을 쓴다.
 5. **기록 만들기.**
    ```
    python tools/export_record.py lessons/<slug> --quiz "<퀴즈 결과>" --comparison "<비교 한 줄>"
    ```
    - 0이 아니면 출력을 읽고 원인을 고친다. 민감한 값 때문에 기록이 지워졌다면 그 값을 옮겨 적지 말고 입력을 고친다.
-6. **검증 다시 받기.** timeline을 바꿨으므로 `python tools/codex_verdict.py run lessons/<slug>`를 다시 돌려 `verdicts/<slug>.json`을 새로 만든다.
-7. **커밋과 Draft PR.** `lessons/<slug>/lesson.json`, `verdicts/<slug>.json`, `exports/<날짜>-<slug>.md`를 함께 커밋한다. 메시지는 `chore: record study of <slug>`.
+6. **커밋과 Draft PR.** `lessons/<slug>/lesson.json`, `lessons/<slug>/review.json`, `exports/<날짜>-<slug>.md`를 함께 커밋한다. 메시지는 `chore: record study of <slug>`.
    - push 뒤 `gh pr create --draft --base main`. 본문 끝은 `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
-8. **Notion 갱신.** 행 `상태`를 `학습완료`로 바꾼다.
+7. **Notion 갱신.** 행 `상태`를 `학습완료`로 바꾼다.
 
 ## 끝나면 알릴 것
 
