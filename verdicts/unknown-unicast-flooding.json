@@ -1,0 +1,24 @@
+{
+  "slug": "unknown-unicast-flooding",
+  "lesson_hash": "63ea31b1fa91cada4f7cfdc9a6946e6ff41dde5666e0fa1c2c28957c8442932b",
+  "judged_at": "2026-12-06T22:12:42+09:00",
+  "codex_version": "codex-cli 0.174.0",
+  "verdicts": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "reason": "원문은 스위치가 목적지를 모르는 유니캐스트 프레임을 플러딩한다고 명시한다."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "reason": "원문은 스위치가 이렇게 플러딩한 프레임의 출발지 주소를 포워딩 테이블에 항목으로 추가한다고 명시한다."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "reason": "원문은 주소 테이블이 넘치면 유휴 항목이 만료될 때까지 새 주소 학습이 중단될 수 있으며, 그 결과 뒤이어 들어오는 목적지를 모르는 프레임이 대량으로 플러딩된다고 설명한다."
+    }
+  ],
+  "result": "PASS"
+}
