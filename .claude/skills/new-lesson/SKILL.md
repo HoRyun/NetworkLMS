@@ -24,7 +24,7 @@ description: Notion "학습 요청" 행 링크 하나를 받아 레슨 하나(le
    - Notion 상태를 `생성중`으로 바꾼다.
 2. **요청 검사.** 세 값을 `build/request-<slug>.txt`에 쓰고 `python tools/scan_sensitive.py build/request-<slug>.txt`를 돌린다. 0이 아니면 멈춘다(위 조건).
 3. **출처 찾기.** 허용 도메인의 공식 문서에서 주장 3개를 정한다. 주장마다 출처 URL(https)과, 그 페이지 본문에 그대로 있는 근거 문장 하나를 확보한다. 근거 문장은 페이지 문장을 그대로 옮긴다. 요약하거나 바꿔 쓰지 않는다.
-4. **레슨 만들기.** `.agents/skills/into`로 내용의 뼈대를 잡고 `.agents/skills/visualize`로 화면을 만든다.
+4. **레슨 만들기.** `.agents/skills/into`로 내용의 뼈대를 잡는다. 화면은 `docs/handoff/2026-12-06/README.md`의 Academy 방식(탭 5개: 개념·시각화·퀴즈·쇼츠·실습)으로 만들고, `lessons/unknown-unicast-flooding/index.html`을 기준 구현으로 복사해 쓴다. `.agents/skills/visualize`로 만든 독립 페이지는 `lessons/<slug>/visualization.html`에 두고 시각화 탭에서 연결한다.
    - `lessons/<slug>/index.html`: 375×812 휴대폰 화면 기준. 퀴즈 계약은 `[data-quiz]` 안에 `[data-quiz-item]` 3개 이상, 항목마다 `button` 1개와 처음엔 숨겨진 `[data-quiz-answer]`. 버튼을 누르면 답이 보인다.
    - `lessons/<slug>/lesson.json`: `slug`, `title`, `request`, `claims`(`id`·`text`·`source`·`evidence`), `quiz`(`q`·`answer`), `timeline`.
    - `timeline.requested`는 Notion 생성 시각(시간대 포함 ISO 8601)이다. 나머지 timeline 값은 빈 문자열로 둔다.
