@@ -288,7 +288,7 @@ def test_cli_no_lessons_exit_zero(tmp_path): ...
 **Interfaces:**
 - Consumes: `check_lesson.py --fetch-to build/sources`(출력 `build/sources/<slug>/claims.json`, `<id>.txt`), `lesson.json`의 주장 id(Task 4)
 - Produces:
-  - `parse_verdicts(text: str) -> list[dict]` — 텍스트에서 마지막으로 완전한 JSON 배열을 찾는다(`json.JSONDecoder.raw_decode`를 `[` 위치마다 시도). 없으면 `ValueError`
+  - `parse_verdicts(text: str) -> list[dict]` — 텍스트에서 `{"verdicts": [...]}` 객체나 맨 배열을 찾는다(전체를 먼저 `json.loads`, 실패하면 `json.JSONDecoder.raw_decode`를 `[`·`{` 위치마다 시도하고 마지막 후보를 쓴다). 없으면 `ValueError`
   - `judge(verdicts: list[dict], claim_ids: list[str]) -> list[str]` — 빠진 id, 남는 id, 중복 id, `verdict != "PASS"`(사유 포함)를 오류로
   - `lesson_hash(lesson_dir: Path) -> str` — 레슨 폴더 파일을 상대 경로순으로 정렬해 `경로 + "\0" + 내용`을 SHA-256. 내용은 CRLF를 LF로 바꾼 뒤 해시한다
   - `codex_exec(prompt: str, out_file: Path, repo: Path) -> None` — `codex exec -s read-only -C <repo> --output-schema tools/prompts/verdict-schema.json -o <out_file> --ephemeral -`, 프롬프트는 stdin. 실패하면 예외
@@ -319,7 +319,7 @@ def test_run_writes_verdict_with_fake_codex(tmp_path): # 가짜 runner가 OK를 
 
 - [ ] **Step 2: 실패 확인 → Step 3: 구현 → Step 4: 통과 확인** (`python -m pytest tests/test_codex_verdict.py -q`). 테스트는 진짜 `codex`를 부르지 않는다(runner 주입).
 - [ ] **Step 5: Codex CLI 플래그 확인.** `codex exec --help`로 `-s read-only`, `-C`, `--output-schema`, `-o`, `--ephemeral`, stdin `-`가 있는지 본다(2026-12-06 codex-cli 0.174.0에서 확인). 버전이 바뀌어 이름이 다르면 `codex_exec`만 고친다.
-- [ ] **Step 6: 프롬프트와 스키마.** `tools/prompts/verify-claims.md` 내용: `build/sources/<slug>/claims.json`의 각 주장을 같은 폴더 `<id>.txt` 본문하고만 대조할 것 / 외부 지식·인터넷 사용 금지 / 본문이 주장을 직접 뒷받침하면 PASS, 반대면 FAIL, 판단 불가면 UNSURE / 출력은 `[{"id","verdict","reason"}]` JSON 배열 하나만 / 파일을 고치지 말 것. `tools/prompts/verdict-schema.json`: `{id: string, verdict: enum[PASS,FAIL,UNSURE], reason: string}` 객체의 배열, 세 필드 모두 필수.
+- [ ] **Step 6: 프롬프트와 스키마.** `tools/prompts/verify-claims.md` 내용: `build/sources/<slug>/claims.json`의 각 주장을 같은 폴더 `<id>.txt` 본문하고만 대조할 것 / 외부 지식·인터넷 사용 금지 / 본문이 주장을 직접 뒷받침하면 PASS, 반대면 FAIL, 판단 불가면 UNSURE / 출력은 `{"verdicts": [{"id","verdict","reason"}]}` JSON 객체 하나만 / 파일을 고치지 말 것. `tools/prompts/verdict-schema.json`: 루트는 객체 `{verdicts: [...]}`(Codex CLI 0.174.0은 배열 루트 스키마를 거부한다, 2026-12-06 확인), 배열 항목은 `{id: string, verdict: enum[PASS,FAIL,UNSURE], reason: string}`, 세 필드 모두 필수, 두 단계 모두 `additionalProperties: false`.
 - [ ] **Step 7: `verify.yml`.** `on: push: branches: ["feat/**"]`, `pull_request: branches: [main]`. Python 3.12, `pip install -r requirements-dev.txt`. `permissions: contents: read`.
   - `scan`: `python tools/scan_sensitive.py . --require-denylist`, env `SENSITIVE_DENYLIST: ${{ secrets.SENSITIVE_DENYLIST }}`
   - `lesson-check`: `fetch-depth: 0`, `python tools/check_lesson.py --fetch-to build/sources --changed-from origin/main`
