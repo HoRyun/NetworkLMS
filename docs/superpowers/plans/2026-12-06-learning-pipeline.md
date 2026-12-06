@@ -380,8 +380,8 @@ def test_run_writes_verdict_with_fake_codex(tmp_path): # 가짜 runner가 OK를 
 
 ### Task 10: Notion 요청 DB
 
-- [ ] **Step 1: Notion Academy 페이지 찾기**(Notion MCP 검색). 찾은 위치를 사람에게 보여 주고 확인받은 뒤 만든다.
-- [ ] **Step 2: DB "학습 요청" 생성.** 속성: `주제`(제목), `이미 아는 것`(텍스트), `확인할 것`(텍스트), `상태`(선택: 요청·생성중·검증중·학습완료), `PR`(URL), `퀴즈 결과`(텍스트), `학습 시각`(날짜), `생성 시각`(created time). DB 설명 첫 줄: "실제 장비명·IP·기관명은 쓰지 않는다. 예시는 SW1, 192.0.2.1처럼."
+- [x] **Step 1: Notion Academy 페이지 찾기**(Notion MCP 검색). 찾은 위치를 사람에게 보여 주고 확인받은 뒤 만든다.
+- [x] **Step 2: DB "학습 요청" 생성.** 속성: `주제`(제목), `이미 아는 것`(텍스트), `확인할 것`(텍스트), `상태`(선택: 요청·생성중·검증중·학습완료), `PR`(URL), `퀴즈 결과`(텍스트), `학습 시각`(날짜), `생성 시각`(created time). DB 설명 첫 줄: "실제 장비명·IP·기관명은 쓰지 않는다. 예시는 SW1, 192.0.2.1처럼."
 - [ ] **Step 3: 휴대폰에서 첫 요청 1건 입력**(사람): 주제 "Unknown Unicast Flooding".
 
 ### Task 11: 첫 레슨 한 바퀴
@@ -401,6 +401,6 @@ def test_run_writes_verdict_with_fake_codex(tmp_path): # 가짜 runner가 OK를 
 |---|---|
 | 내 선택 | 설계안 승인, 구현 계획 작성 요청(2026-12-06). 같은 날 Codex 검증을 CI의 API 키 방식에서 이 PC의 Codex CLI(ChatGPT 로그인)로 바꾸기로 함. 로그인은 직접 하겠다고 함 |
 | 확인한 결과 | 도구 설치 확인(2026-12-06): codex-cli 0.174.0, gh 2.106.1, Playwright 1.65.2. `codex exec` 플래그(`-s`, `-C`, `--output-schema`, `-o`, `--ephemeral`)를 `--help`로 확인. 같은 날 두 로그인 완료, clone, Task 1 Step 2 조사 완료(위 Task 1). 열린 PR #17·#19 ~ #22는 모두 Draft·미병합이고 이 계획은 건드리지 않는다. Task 1~8 구현·커밋 완료(2026-12-06, 로컬 테스트 96개 통과, 레포 전체 검사 exit 0). 계획과 달라진 점: (1) 검사기는 절 번호(`§x.x.x.x`), 루프백, 멀티캐스트, 로컬 관리 MAC을 통과시킨다(기존 파일 오탐 20건 정리). (2) Codex `--output-schema`는 배열 루트를 받지 않아 객체 루트(`{claims: [...]}`)로 바꿨다. (3) 뷰포트 메타 누락은 375px에서 실제 레이아웃 폭으로 판정한다. Task 7 실제 Pages 주소 확인: 2 passed, 3 skipped(레슨이 아직 없음). Task 9: push와 Draft PR #23 생성. CI 첫 실행에서 `scan`은 비밀값이 없어 exit 3으로 실패(예상대로), `lesson-check`·`e2e-mobile` 통과, `codex-verdict`는 "no lesson changes"로 통과 |
-| 남은 확인 | ~~`gh auth login`, Task 1 현황 확인 결과~~(2026-12-06 확인). ~~Task 1 Step 3 이후 실행~~(Task 8까지 완료). Pages 배포 이벤트 동작(브랜치 배포에서도 `github-pages` 배포 이벤트가 오는지, Task 11에서). 사람 단계: 차단 목록 채우기, `SENSITIVE_DENYLIST` 등록, 새 세션 훅 확인(Task 3 Step 8), main 보호 규칙, PR #23 merge, Notion DB(Task 10) |
+| 남은 확인 | ~~`gh auth login`, Task 1 현황 확인 결과~~(2026-12-06 확인). ~~Task 1 Step 3 이후 실행~~(Task 8까지 완료). Pages 배포 이벤트 동작(브랜치 배포에서도 `github-pages` 배포 이벤트가 오는지, Task 11에서). 사람 단계: 차단 목록 채우기, `SENSITIVE_DENYLIST` 등록, 새 세션 훅 확인(Task 3 Step 8), main 보호 규칙, PR #23 merge, Notion 첫 요청 입력(Task 10 Step 3). ~~Notion DB~~(2026-12-06 Academy 페이지 아래에 만듦) |
 
 관련: NetworkLMS 학습 파이프라인 설계안 · NetworkLMS · Claude Code
