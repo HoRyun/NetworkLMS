@@ -1,0 +1,14 @@
+{
+  "input": {
+    "prose": "TCP 설명",
+    "used": [
+      "TCP"
+    ],
+    "glossary": [
+      {
+        "term": "TCP"
+      }
+    ]
+  },
+  "expected": "FIRST_USE_EXPANSION"
+}

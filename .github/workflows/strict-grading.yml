@@ -1,0 +1,64 @@
+name: Strict grading (phase 1)
+on:
+  pull_request:
+  push:
+    branches: [main, audit/window0-regression-fixes]
+permissions:
+  contents: read
+jobs:
+  strict-grading:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert immutable candidate checkout
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+          git rev-parse HEAD
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Verify harness file manifest
+        run: node scripts/verify/manifest.mjs
+      - name: Reject mixed harness and content changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/verify/scope.mjs "$BASE_SHA" "$HEAD_SHA"
+      - name: Reject mixed changes on isolated repair branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/audit/window0-regression-fixes'
+        run: node scripts/verify/scope.mjs 21415fc27ccc0cc585acddaf6e920bc90d34f87b "$(git rev-parse HEAD)"
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 html-to-image@1.11.11 ajv@8.17.1
+      - run: npx --no-install playwright install chromium
+      - run: node scripts/verify/env.mjs
+      - run: node scripts/verify/mutate/run.mjs
+      - run: node scripts/verify/independent/compare.mjs
+      - run: node scripts/verify/determinism.mjs
+      - name: Enforce strict grading result and human approval
+        if: always()
+        run: |
+          node -e "const r=require('./reports/score.json');const h=require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();if(r.execution?.candidate!==h||r.execution?.runId!==process.env.GITHUB_RUN_ID||r.execution?.runAttempt!==process.env.GITHUB_RUN_ATTEMPT||r.harnessApproved!==true||r.week?.pass!==true)process.exit(1)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: strict-grading-report
+          path: |
+            reports/score.json
+            reports/score.md
+            reports/phase1-browser.json
+            reports/phase1-runtime-browser.json
+            reports/phase1-mutation.json
+            reports/phase1-differential.json
+            reports/phase1-determinism.json
+            reports/phase1-env-ci.json
+          if-no-files-found: error

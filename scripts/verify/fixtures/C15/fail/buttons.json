@@ -1,0 +1,14 @@
+{
+  "expected": "SHORT_BUTTONS",
+  "input": {
+    "shortSource": "button('');button('다음 →');on('keydown',ArrowLeft,ArrowRight);",
+    "assets": [
+      {
+        "path": "test.js",
+        "changed": true,
+        "previousVersion": "1",
+        "currentVersion": "2"
+      }
+    ]
+  }
+}
