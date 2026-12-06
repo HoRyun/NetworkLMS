@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>VLAN 안에서 스위치가 프레임을 퍼뜨리는 방식</title>
+<style>
+  body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0 auto; max-width: 40rem; padding: 1rem; }
+  [data-quiz-item] { border: 1px solid #ccc; border-radius: 8px; margin: 0.75rem 0; padding: 0.75rem; }
+  button { font: inherit; padding: 0.4rem 0.8rem; }
+</style>
+</head>
+<body>
+<h1>VLAN 안에서 스위치가 프레임을 퍼뜨리는 방식</h1>
+<ol>
+  <li>목적지를 모르는 프레임은 같은 VLAN의 포트로만 보낸다.</li>
+  <li>프레임이 들어온 포트는 뺀다.</li>
+  <li>목적지 MAC 주소는 바뀌지 않는다.</li>
+</ol>
+<section data-quiz>
+  <h2>확인 퀴즈</h2>
+  <div data-quiz-item>
+    <p>VLAN 10의 포트로 들어온 목적지 모르는 프레임은 VLAN 20 포트로도 나가나요?</p>
+    <button type="button">답 보기</button>
+    <p data-quiz-answer hidden>아니요. 같은 VLAN의 포트로만 나갑니다.</p>
+  </div>
+  <div data-quiz-item>
+    <p>프레임이 들어온 포트로도 복사본이 나가나요?</p>
+    <button type="button">답 보기</button>
+    <p data-quiz-answer hidden>아니요. 들어온 포트는 뺍니다.</p>
+  </div>
+  <div data-quiz-item>
+    <p>스위치를 지나면서 목적지 MAC 주소가 바뀌나요?</p>
+    <button type="button">답 보기</button>
+    <p data-quiz-answer hidden>아니요. 목적지 MAC은 그대로입니다.</p>
+  </div>
+</section>
+<script>
+  document.querySelectorAll("[data-quiz-item]").forEach(function (item) {
+    item.querySelector("button").addEventListener("click", function () {
+      item.querySelector("[data-quiz-answer]").hidden = false;
+    });
+  });
+</script>
+</body>
+</html>
