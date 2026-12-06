@@ -14,6 +14,7 @@ permissions:
 concurrency: daily-merge-${{ github.event.workflow_run.head_branch }}
 jobs:
   merge:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     outputs:
       merged: ${{ steps.merge.outputs.merged }}
@@ -92,6 +93,13 @@ jobs:
           PR: ${{ steps.pr.outputs.number }}
         run: |
           echo "merged=false" >> "$GITHUB_OUTPUT"
+          # A PR that went to draft with needs-review and was fixed and pushed is still a draft.
+          if [ "$(gh pr view "$PR" --json isDraft --jq .isDraft)" = "true" ]; then
+            gh pr ready "$PR"
+          fi
+          if gh pr view "$PR" --json labels --jq '.labels[].name' | grep -Fxq needs-review; then
+            gh pr edit "$PR" --remove-label needs-review
+          fi
           state=UNKNOWN
           for i in 1 2 3 4 5 6; do
             state=$(gh pr view "$PR" --json mergeable --jq .mergeable)

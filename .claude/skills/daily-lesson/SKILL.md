@@ -18,6 +18,7 @@ description: 예약 작업(07:50·17:50 KST)이 "오늘 레슨"을 만들 때 �
 - `scan_sensitive`가 무언가를 찾았다. push 없이 끝낸다. 실행 기록에는 파일과 줄 번호만 적고 찾은 값은 적지 않는다.
 - 허용 도메인(cisco.com, rfc-editor.org, ietf.org, ieee.org)에서 주장을 받쳐 줄 공식 문장을 찾지 못했다. push 없이 끝낸다.
 - 클라우드 검사가 고쳐지지 않는다. push 없이 끝낸다. 실행 2시간 뒤 감시 작업이 이슈를 연다.
+- 체크아웃한 main에 `lessons/unknown-unicast-flooding/index.html`(페이지 틀)이 없다. 브랜치를 만들거나 push하지 않고 끝낸다. 실행 기록에 "페이지 틀 없음"을 적는다.
 - 자격 증명(로그인, 비밀값)이 필요하다. 입력하지 않고 끝낸다.
 
 ## 순서
@@ -25,12 +26,13 @@ description: 예약 작업(07:50·17:50 KST)이 "오늘 레슨"을 만들 때 �
 1. **회차.** `git fetch origin` 다음 `python tools/daily_slot.py --exists`를 돌린다.
    - 회차는 실행 시작 시각으로 한 번 정하고 중간에 바꾸지 않는다.
    - 시작 시각을 `+09:00`이 붙은 ISO 8601로 적어 둔다. `timeline.requested`에 쓴다.
-2. **브랜치.** `git switch -c feat/lesson-<slug> origin/main`. slug는 `<slot_id>-<주제 영문 슬러그>`이다. 예: `w02-d01-am-ethernet-frame`. 폴더 이름과 같다.
-3. **주제 파일.** `data/daily-topics/wNN.json`을 아래 순서로 찾는다.
+2. **주제 파일과 slug.** `data/daily-topics/wNN.json`을 아래 순서로 찾는다.
    1. main에 있다.
    2. `git ls-remote --heads origin 'feat/lesson-wNN-*'`로 찾은 그 주 브랜치에 있다. 그 파일을 바이트 그대로 가져온다: `git show origin/<branch>:data/daily-topics/wNN.json`.
    3. 어디에도 없다. 스펙 6.2 형식과 순서 규칙(기초 → 응용 → 장애 분석, 마지막 날 복습, 오전은 개념, 오후는 응용·장애)으로 만든다. `plan/window1-competency-map` 브랜치는 참고로만 읽는다.
    - 지난 항목은 다시 쓰지 않는다. 이번 회차 항목의 주제로 레슨을 만든다.
+   - 이번 회차의 주제를 정하고 slug를 확정한다. slug는 `<slot_id>-<주제 영문 슬러그>`이다. 예: `w02-d01-am-ethernet-frame`. 폴더 이름과 같다.
+3. **브랜치.** 페이지 틀 `lessons/unknown-unicast-flooding/index.html`이 main에 있는지 먼저 확인한다(없으면 멈춘다). 있으면 `git switch -c feat/lesson-<slug> origin/main`. slug는 2단계에서 확정한 값이다.
 4. **출처와 레슨.** `AGENTS.md`의 into·visualize 규칙 그대로 따른다.
    - Academy 기준 구현 `lessons/unknown-unicast-flooding/index.html`을 복사해 5탭(개념·시각화·퀴즈·쇼츠·실습)으로 만든다.
    - `visualization.html`은 visualize 스킬로 만든다.
@@ -54,7 +56,7 @@ description: 예약 작업(07:50·17:50 KST)이 "오늘 레슨"을 만들 때 �
      ```
      {"slug": "<slug>", "lesson_hash": "<hash 출력>", "reviewed_at": "2026-12-08T08:10:00+09:00", "claims": [{"id": "c1", "verdict": "PASS", "evidence": "<출처 문장>", "reason": "<이유>"}], "browser_checks": "e2e 통과"}
      ```
-     `slug`는 폴더 이름과 같다. `reviewed_at`은 시간대가 붙은 ISO 8601이다. `claims`의 id는 `lesson.json`의 주장 id와 정확히 같다. `browser_checks`는 PR 본문에 그대로 찍히는 문자열이다. 브라우저 검사를 건너뛰었으면 아래 문구를 쓴다.
+     `slug`는 폴더 이름과 같다. `reviewed_at`은 시간대가 붙은 ISO 8601이다. `claims`의 id는 `lesson.json`의 주장 id와 정확히 같다. `browser_checks`는 PR 본문에 그대로 찍히는 문자열이다. 브라우저 검사를 건너뛰었으면 5단계의 문구를 쓴다.
    - 전부 PASS가 아니면 주장과 근거를 고치고 다시 검토한다. 최대 2번이다. `lesson.json`을 고치면 해시가 바뀌므로 `review.json`을 새로 쓴다.
    - 그래도 PASS가 아니면 그 상태로 push한다. Actions가 PR을 draft + `needs-review`로 둔다.
    - 프롬프트와 판정 기준을 바꾸지 않는다. UNSURE도 실패다.

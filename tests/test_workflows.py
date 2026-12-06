@@ -47,6 +47,12 @@ def test_merge_runs_from_main_tools():
     assert "persist-credentials: false" in text and "--match-head-commit" in text
     assert "daily_scope.py --repo head" in text and "claim_review.py check head/" in text
     assert wf["jobs"]["deploy"]["needs"] == "merge"
+    guard = wf["jobs"]["merge"]["if"]
+    assert "workflow_run.event == 'push'" in guard
+    assert "head_repository.full_name == github.repository" in guard
+    assert 'gh pr ready "$PR"' in text and "--remove-label needs-review" in text
+    assert text.index('gh pr ready "$PR"') < text.index("gh pr merge")
+    assert text.index("--remove-label needs-review") < text.index("gh pr merge")
 
 
 def test_pages_deploy_serialized():
