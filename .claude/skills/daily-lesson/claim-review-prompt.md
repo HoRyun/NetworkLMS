@@ -12,7 +12,7 @@ For each claim in claims.json:
 1. Read only `build/sources/<slug>/<cid>.txt` for that claim. Do not use outside knowledge, other files or the internet. Do not fill gaps from background knowledge.
 2. Decide whether that text directly supports the claim's `text`:
    - `PASS`: the text states what the claim says (the evidence sentence alone is enough if it says it).
-   - `FAIL`: the text contradicts the claim, says more or less than the claim, or does not directly support it.
+   - `FAIL`: the text contradicts the claim, the claim says more than the text does, or the text does not directly support the claim.
    - `UNSURE`: you cannot tell from the text.
 3. Copy into `evidence` one sentence from the source text, word for word. Use the sentence that decides your verdict.
 4. Give a one-line `reason` that points to what the text says.
