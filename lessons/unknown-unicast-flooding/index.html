@@ -111,17 +111,20 @@ figcaption { font-size: .85rem; color: var(--muted); }
 .verdict.no { color: var(--bad); }
 
 /* shorts */
-.short-flow { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
-.short-flow span { flex: 0 0 auto; font-size: .8rem; padding: 2px 8px; border: 1px solid var(--chip); border-radius: 999px; color: var(--muted); }
-.short-flow span.active { border-color: var(--blue); background: #e0e8fa; color: #253b76; font-weight: 700; }
-.short { margin-top: 8px; background: #f1f4fb; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; min-height: 300px; touch-action: pan-y; user-select: none; display: flex; flex-direction: column; gap: 10px; }
-.short small { color: var(--blue); font-weight: 700; }
-.short strong { color: var(--blue); font-size: 1.15rem; line-height: 1.4; }
-.short-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-.short-dots { display: flex; justify-content: center; gap: 0; margin-top: 4px; }
-.short-dots button { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; }
-.short-dots button::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--chip); }
-.short-dots button[aria-current="true"]::after { background: var(--blue); }
+/* shorts: OSI-7-layers card format (navy card, meta, chips, progress). Swipe right-to-left = next. */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
 
 /* lab */
 .lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
@@ -161,7 +164,7 @@ dialog.study-sheet::backdrop { background: #232e4277; }
 #glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
 
 @media print {
-  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-nav, .short-dots, .mastery-actions, .skip { display: none !important; }
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
   [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
   #lessonQuizApp { display: none !important; }
   #lessonQuizFallback[hidden] { display: block !important; }
@@ -497,19 +500,23 @@ dialog.study-sheet::backdrop { background: #232e4277; }
 
   <!-- ========== 쇼츠 ========== -->
   <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
-    <h2>카드형 쇼츠</h2>
-    <p class="note">오른쪽으로 밀면 다음 카드, 왼쪽으로 밀면 이전 카드로 이동합니다. 자동 재생 없이 원하는 속도로 읽으세요. 키보드는 ← → 키를 씁니다.</p>
-    <div class="short-flow" id="shortFlow" aria-hidden="true"></div>
-    <article class="short" id="shortCard" tabindex="0" aria-live="polite" aria-roledescription="카드">
-      <small id="shortLabel"></small>
-      <strong id="shortTitle"></strong>
-      <p id="shortBody"></p>
-    </article>
-    <div class="short-nav">
-      <button type="button" id="shortPrev">← 이전 장</button>
-      <button type="button" id="shortNext">다음 장 →</button>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
     </div>
-    <div class="short-dots" id="shortDots" role="group" aria-label="카드 바로 가기"></div>
   </section>
 
   <!-- ========== 실습 ========== -->
@@ -811,51 +818,53 @@ dialog.study-sheet::backdrop { background: #232e4277; }
   });
   renderStep();
 
-  /* ---------- shorts: learner-paced cards, swipe left = next ---------- */
+  /* ---------- shorts: learner-paced cards (OSI-7-layers format), swipe right-to-left = next ---------- */
   var SHORTS = [
-    { label: '질문', title: 'SW1에서 192.0.2.1로 가는 프레임이 계속 플러딩된다. 왜일까?', body: '스위치는 IP가 아니라 목적지 MAC을 본다. 그러면 질문은 “SW1이 0000.5e00.5301을 왜 계속 모르나?”가 된다.' },
-    { label: '요약', title: '모르면 뿌리고, 출발지로만 배운다', body: '목적지 MAC이 테이블에 없으면 같은 VLAN의 다른 모든 포트로 보낸다. 배우기는 들어온 프레임의 출발지 주소로만 한다.' },
-    { label: '구조', title: '도착 → 배움 → 찾음 → 전달 또는 플러딩', body: '① 프레임 도착 ② 출발지 MAC을 테이블에 적음 ③ 목적지 MAC을 찾음 ④ 있으면 그 포트로만 ⑤ 없으면 플러딩. aging 타이머는 한동안 안 보인 항목을 지운다.' },
-    { label: '예', title: '응답이 다른 길로 가면 다시 배우지 못한다', body: '서버의 게이트웨이가 R2라서 서버의 프레임은 SW1을 지나지 않는다. aging으로 항목이 지워진 뒤에도 R1의 ARP 항목은 남아 R1은 계속 보내고, SW1은 계속 플러딩한다.' },
-    { label: '답과 조건', title: '원인은 셋: 비대칭 경로 · 테이블 넘침 · 토폴로지 변경 반복', body: '목적지가 FFFF.FFFF.FFFF인 브로드캐스트와 L2 루프의 브로드캐스트 스톰은 여기에 들지 않는다. count가 최대면 넘침, topology changes가 늘면 STP를 의심한다.' },
-    { label: '복습', title: '스스로 답해 본다', body: '① 스위치는 무엇으로 배우나? ② aging 뒤에 플러딩이 왜 이어지나? ③ 게이트웨이를 R1으로 바꾸면 어떻게 되나? 막히면 개념 탭으로 돌아간다.' }
+    { label: '도입', chips: ['SW1', '192.0.2.1', '플러딩'], title:'SW1에서 192.0.2.1로 가는 프레임이 계속 플러딩된다. 왜일까?', body: '스위치는 IP가 아니라 목적지 MAC을 본다. 그러면 질문은 “SW1이 0000.5e00.5301을 왜 계속 모르나?”가 된다.' },
+    { label: '요약', chips: ['목적지 모름', '플러딩', '출발지로 배움'], title:'모르면 뿌리고, 출발지로만 배운다', body: '목적지 MAC이 테이블에 없으면 같은 VLAN의 다른 모든 포트로 보낸다. 배우기는 들어온 프레임의 출발지 주소로만 한다.' },
+    { label: '구조', chips: ['도착', '배움', '찾음', '전달', '플러딩'], title:'도착 → 배움 → 찾음 → 전달 또는 플러딩', body: '① 프레임 도착 ② 출발지 MAC을 테이블에 적음 ③ 목적지 MAC을 찾음 ④ 있으면 그 포트로만 ⑤ 없으면 플러딩. aging 타이머는 한동안 안 보인 항목을 지운다.' },
+    { label: '예시', chips: ['R1 → SW1', '서버 → R2', 'aging'], title:'응답이 다른 길로 가면 다시 배우지 못한다', body: '서버의 게이트웨이가 R2라서 서버의 프레임은 SW1을 지나지 않는다. aging으로 항목이 지워진 뒤에도 R1의 ARP 항목은 남아 R1은 계속 보내고, SW1은 계속 플러딩한다.' },
+    { label: '답과 조건', chips: ['비대칭 경로', '테이블 넘침', '토폴로지 변경 반복'], title:'원인은 셋: 비대칭 경로 · 테이블 넘침 · 토폴로지 변경 반복', body: '목적지가 FFFF.FFFF.FFFF인 브로드캐스트와 L2 루프의 브로드캐스트 스톰은 여기에 들지 않는다. count가 최대면 넘침, topology changes가 늘면 STP를 의심한다.' },
+    { label: '복습', chips: ['배움', 'aging', '게이트웨이'], title:'스스로 답해 본다', body: '① 스위치는 무엇으로 배우나? ② aging 뒤에 플러딩이 왜 이어지나? ③ 게이트웨이를 R1으로 바꾸면 어떻게 되나? 막히면 개념 탭으로 돌아간다.' }
   ];
   var shortIndex = 0;
-  var flow = $('#shortFlow'), dots = $('#shortDots');
-  SHORTS.forEach(function (s, i) {
-    var span = document.createElement('span'); span.textContent = s.label; flow.appendChild(span);
-    var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', (i + 1) + '번째 카드: ' + s.label);
-    d.addEventListener('click', function () { shortIndex = i; renderShort(); });
-    dots.appendChild(d);
-  });
-  function pad(n) { return n < 10 ? '0' + n : String(n); }
-  function renderShort() {
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
     var s = SHORTS[shortIndex];
-    $('#shortLabel').textContent = pad(shortIndex + 1) + ' · ' + s.label;
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
     $('#shortTitle').textContent = s.title;
     $('#shortBody').textContent = s.body;
-    $all('span', flow).forEach(function (sp, i) { sp.className = i === shortIndex ? 'active' : ''; });
-    $all('button', dots).forEach(function (b, i) { if (i === shortIndex) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
     $('#shortPrev').disabled = shortIndex === 0;
     $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
   }
-  function goShort(d) { var n = shortIndex + d; if (n < 0 || n >= SHORTS.length) return; shortIndex = n; renderShort(); }
-  $('#shortPrev').addEventListener('click', function () { goShort(-1); });
-  $('#shortNext').addEventListener('click', function () { goShort(1); });
-  var card = $('#shortCard'), startX = null, startY = null;
-  card.addEventListener('pointerdown', function (e) { startX = e.clientX; startY = e.clientY; });
-  card.addEventListener('pointerup', function (e) {
-    if (startX === null) return;
-    var dx = e.clientX - startX, dy = e.clientY - startY;
-    startX = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goShort(dx > 0 ? 1 : -1);
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
   });
-  card.addEventListener('pointercancel', function () { startX = null; });
-  card.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight') { e.preventDefault(); goShort(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goShort(-1); }
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
   });
-  renderShort();
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
 
   /* ---------- lab scenarios (synthetic model values) ---------- */
   var SCENARIOS = {
