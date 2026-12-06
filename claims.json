@@ -725,6 +725,76 @@
       "platform": "IOS XE",
       "release": "17.12.x",
       "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-05",
+      "text": "ip routing",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Enabling IP Unicast Routing",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-06",
+      "text": "no switchport",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Assigning IP Addresses to Network Interfaces",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-07",
+      "text": "ip address <ip-address> <subnet-mask>",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Assigning IP Addresses to Network Interfaces",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-08",
+      "text": "no shutdown",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9300_cg/configuring_ip_unicast_routing.html",
+      "section": "Assigning IP Addresses to Network Interfaces",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-09",
+      "text": "vlan 10",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/vlan/b_1712_vlan_9300_cg/configuring_vlans.html",
+      "section": "Creating or Modifying an Ethernet VLAN",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-10",
+      "text": "switchport mode access",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/vlan/b_1712_vlan_9300_cg/configuring_vlans.html",
+      "section": "Assigning Static-Access Ports to a VLAN",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "V01-CMD-11",
+      "text": "switchport access vlan 10",
+      "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/vlan/b_1712_vlan_9300_cg/configuring_vlans.html",
+      "section": "Assigning Static-Access Ports to a VLAN",
+      "kind": "command",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "status": "UNVERIFIED"
     }
   ]
 }
