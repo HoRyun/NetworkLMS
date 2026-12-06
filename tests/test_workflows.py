@@ -66,3 +66,18 @@ def test_deploy_smoke_is_callable():
 def test_watchdog_crons_map_to_slots():
     text = raw("daily-watchdog.yml")
     assert "50 0 * * *" in text and "50 10 * * *" in text and "--slot" in text
+
+
+def test_pages_build_checks_out_current_main():
+    steps = load("pages-deploy.yml")["jobs"]["build"]["steps"]
+    checkout = next(s for s in steps if s.get("uses", "").startswith("actions/checkout"))
+    assert checkout["with"]["ref"] == "main"
+
+
+def test_merge_can_read_run_jobs():
+    assert load("daily-merge.yml")["permissions"]["actions"] == "read"
+
+
+def test_watchdog_skips_null_slot():
+    text = raw("daily-watchdog.yml")
+    assert "jq -r '.slot'" in text and '"$out" = "null"' not in text
