@@ -50,11 +50,17 @@ description: 예약 작업(07:50·17:50 KST)이 "오늘 레슨"을 만들 때 �
    - Playwright나 Chromium을 설치하지 못하면 e2e를 건너뛴다. `review.json`의 `browser_checks`에 "클라우드에서 브라우저 검사 못 함"을 적는다.
 6. **주장 검토.** 새 하위 에이전트에 `.claude/skills/daily-lesson/claim-review-prompt.md`와 `build/sources/<slug>/` 경로만 준다. 이 대화의 다른 내용은 주지 않는다.
    - 결과로 `lessons/<slug>/review.json`을 쓴다. `lesson_hash`는 `python tools/claim_review.py hash lessons/<slug>`가 낸 값이다.
+   - 하위 에이전트는 JSON 배열만 낸다. 그것을 아래 틀의 `claims`에 넣는다. 틀이 틀리면 `check`가 실패한다.
+     ```
+     {"slug": "<slug>", "lesson_hash": "<hash 출력>", "reviewed_at": "2026-12-08T08:10:00+09:00", "claims": [{"id": "c1", "verdict": "PASS", "evidence": "<출처 문장>", "reason": "<이유>"}], "browser_checks": "e2e 통과"}
+     ```
+     `slug`는 폴더 이름과 같다. `reviewed_at`은 시간대가 붙은 ISO 8601이다. `claims`의 id는 `lesson.json`의 주장 id와 정확히 같다. `browser_checks`는 PR 본문에 그대로 찍히는 문자열이다. 브라우저 검사를 건너뛰었으면 아래 문구를 쓴다.
    - 전부 PASS가 아니면 주장과 근거를 고치고 다시 검토한다. 최대 2번이다. `lesson.json`을 고치면 해시가 바뀌므로 `review.json`을 새로 쓴다.
    - 그래도 PASS가 아니면 그 상태로 push한다. Actions가 PR을 draft + `needs-review`로 둔다.
    - 프롬프트와 판정 기준을 바꾸지 않는다. UNSURE도 실패다.
 7. **커밋과 push.** `lessons/<slug>/`와, 새로 만들었거나 가져온 주제 파일을 커밋 하나로 묶는다. 메시지는 `lesson: add <slug> (daily)`이고 `Co-Authored-By` 줄을 단다.
-   - `python tools/claim_review.py check lessons/<slug>`를 돌린다. 결과가 `ok`가 아니어도 5단계의 scan이 0이면 `git push -u origin feat/lesson-<slug>`를 한다.
+   - 6단계에서 주장과 `review.json`을 고쳤을 수 있으므로 커밋 직전에 `python tools/scan_sensitive.py . --require-denylist`를 다시 돌린다. 종료 코드 0이 push 조건이다. 0이 아니면 push 없이 끝낸다.
+   - `python tools/claim_review.py check lessons/<slug>`를 돌린다. 결과가 `ok`가 아니어도 위 scan이 0이면 `git push -u origin feat/lesson-<slug>`를 한다.
    - main에 직접 push하거나 merge하지 않는다.
 
 ## 끝나면 남길 것
