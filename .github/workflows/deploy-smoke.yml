@@ -1,15 +1,26 @@
 name: Deploy smoke
-# Pages leaves a github-pages deployment whether it builds from a branch or from Actions.
+# Called by pages-deploy.yml after each Pages deploy, or run by hand.
 # A failure here only alerts; nothing is rolled back.
-on: deployment_status
+on:
+  workflow_call:
+    inputs:
+      base_url:
+        description: Live Pages URL to test
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Live Pages URL to test
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
   live-mobile:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages'
     runs-on: ubuntu-latest
     env:
-      LESSON_BASE_URL: ${{ github.event.deployment_status.environment_url }}
+      LESSON_BASE_URL: ${{ inputs.base_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

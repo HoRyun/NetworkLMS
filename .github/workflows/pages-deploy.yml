@@ -1,0 +1,84 @@
+name: Pages deploy
+on:
+  workflow_call:
+    inputs:
+      smoke_path:
+        description: Path under the Pages URL that must return HTTP 200
+        type: string
+        default: ""
+concurrency:
+  group: pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/build_lesson_index.py --out lessons/index.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Page answers HTTP 200
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          SMOKE_PATH: ${{ inputs.smoke_path }}
+        run: |
+          url="${PAGE_URL%/}/${SMOKE_PATH#/}"
+          for i in 1 2 3; do
+            if curl -fsS -o /dev/null "$url"; then echo "ok: $url"; exit 0; fi
+            echo "attempt $i failed: $url"; sleep 10
+          done
+          exit 1
+
+  live-e2e:
+    needs: [deploy, smoke]
+    uses: ./.github/workflows/deploy-smoke.yml
+    with:
+      base_url: ${{ needs.deploy.outputs.page_url }}
+
+  alert:
+    needs: [smoke, live-e2e]
+    if: always() && (needs.smoke.result == 'failure' || needs.live-e2e.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SMOKE_PATH: ${{ inputs.smoke_path }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open an issue unless one is already open
+        run: |
+          title="daily lesson deploy failed: ${SMOKE_PATH:-/}"
+          gh label create daily-lesson-failed --force
+          if gh issue list --state open --label daily-lesson-failed --json title --jq '.[].title' | grep -Fxq "$title"; then
+            echo "open issue exists"; exit 0
+          fi
+          gh issue create --title "$title" --label daily-lesson-failed --body "Deploy smoke failed. Run: $RUN_URL"

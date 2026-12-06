@@ -1,9 +1,11 @@
 name: Verify
+# Daily lesson branches are checked by daily-lesson.yml, which calls this workflow.
 on:
   push:
-    branches: ["feat/**"]
+    branches: ["feat/**", "!feat/lesson-w*-d*-*"]
   pull_request:
     branches: [main]
+  workflow_call:
 permissions:
   contents: read
 jobs:
