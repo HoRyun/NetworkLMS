@@ -1,0 +1,17 @@
+name: Pages
+# GITHUB_TOKEN merges do not create push events, so a daily merge does not deploy twice.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    uses: ./.github/workflows/pages-deploy.yml
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+      issues: write
+    secrets: inherit

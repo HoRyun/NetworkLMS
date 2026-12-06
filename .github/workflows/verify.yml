@@ -1,9 +1,11 @@
 name: Verify
+# Daily lesson branches are checked by daily-lesson.yml, which calls this workflow.
 on:
   push:
-    branches: ["feat/**"]
+    branches: ["feat/**", "!feat/lesson-w*-d*-*"]
   pull_request:
     branches: [main]
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -50,16 +52,3 @@ jobs:
           name: mobile-screenshots
           path: artifacts/screenshots
           if-no-files-found: ignore
-
-  codex-verdict:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements-dev.txt
-      - name: Check stored Codex verdicts (Codex is not called in CI)
-        run: python tools/codex_verdict.py check --changed-from origin/main

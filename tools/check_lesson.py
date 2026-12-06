@@ -44,6 +44,7 @@ MAX_BYTES = 10 * 1024 * 1024
 SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CLAIM_ID_RE = re.compile(r"^c[1-9][0-9]*$")
 REQUEST_PREFIXES = ("https://www.notion.so/", "https://notion.so/")
+SCHEDULE_REQUEST_RE = re.compile(r"^schedule:w\d{2}-d\d{2}-(am|pm)$")
 TIMELINE_KEYS = ("requested", "pr_opened", "verified", "merged", "studied")
 MIN_EVIDENCE = 20
 MAX_CLAIMS = 5
@@ -99,8 +100,8 @@ def validate_lesson(data: dict, folder: str | None = None) -> list[str]:
         errs.append("title must be a non-empty string")
 
     req = data.get("request")
-    if not isinstance(req, str) or not req.startswith(REQUEST_PREFIXES):
-        errs.append("request must start with https://www.notion.so/ or https://notion.so/")
+    if not isinstance(req, str) or not (req.startswith(REQUEST_PREFIXES) or SCHEDULE_REQUEST_RE.match(req)):
+        errs.append("request must start with https://www.notion.so/ or https://notion.so/, or be schedule:wNN-dNN-am|pm")
 
     claims = data.get("claims")
     if not isinstance(claims, list) or not 1 <= len(claims) <= MAX_CLAIMS:

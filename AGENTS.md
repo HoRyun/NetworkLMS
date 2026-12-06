@@ -31,7 +31,7 @@ These rules apply to lessons made through the pipeline in `docs/superpowers/plan
 - IPv4 허용: 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24. 사설 대역(10/8, 172.16/12, 192.168/16) 포함 나머지는 차단.
 - IPv6 허용: 2001:db8::/32. MAC 허용: 00-00-5E-00-53-xx(`0000.5e00.53xx` 표기 포함).
 - 호스트명은 SW1, R1, Host-A 같은 일반 이름만. 공개 장비 모델명(예: Catalyst 9300)은 허용.
-- Names on the denylist (`%USERPROFILE%\.config\networklms\denylist.txt` locally, the `SENSITIVE_DENYLIST` secret in CI) must not appear in the repo. Never commit the denylist itself.
+- Names on the denylist (`%USERPROFILE%\.config\networklms\denylist.txt` locally, the `SENSITIVE_DENYLIST` secret in CI and the `SENSITIVE_DENYLIST` environment variable in the Claude cloud environment) must not appear in the repo. Never commit the denylist itself.
 - `tools/scan_sensitive.py` enforces these rules in the Claude Code hook, the git pre-commit hook and CI. There is no per-line ignore comment. Fix the value instead.
 
 ### Lesson folder
@@ -44,7 +44,7 @@ Each lesson is `lessons/<slug>/index.html` + `lessons/<slug>/lesson.json` (`LESS
 |---|---|
 | `slug` | `^[a-z0-9]+(-[a-z0-9]+)*$`, same as the folder name |
 | `title` | non-empty string |
-| `request` | starts with `https://www.notion.so/` or `https://notion.so/` |
+| `request` | starts with `https://www.notion.so/` or `https://notion.so/`, or is `schedule:wNN-dNN-am|pm` for a daily lesson |
 | `claims` | 1 to 5 items. Each `{id: "c1"…, text, source, evidence}`. No duplicate ids. `source` is on an allowed domain. `evidence` is at least 20 characters and appears in the source page |
 | `quiz` | 3 or more items. Each `{q, answer}`, both non-empty |
 | `timeline` | keys `requested, pr_opened, verified, merged, studied` all present. Each value is an empty string or ISO 8601 with a time zone |
@@ -55,7 +55,7 @@ Allowed source domains: cisco.com, rfc-editor.org, ietf.org, ieee.org (subdomain
 
 ### Branches and roles
 
-- Infrastructure work goes on `feat/pipeline-setup`, each lesson on `feat/lesson-<slug>`.
-- main에 직접 push·merge 금지. A person merges.
+- Infrastructure work goes on `feat/pipeline-*` or `feat/daily-lesson-pipeline`, each Notion lesson on `feat/lesson-<slug>`, each daily lesson on `feat/lesson-wNN-dNN-am|pm-<topic>`.
+- main에 직접 push 금지. 일일 레슨 브랜치(`feat/lesson-wNN-dNN-am|pm-*`)는 `daily-lesson.yml`의 검사가 모두 통과하면 `daily-merge.yml`이 merge한다. 그 밖의 PR은 사람이 merge한다.
 - Do not touch open PRs that this pipeline did not create, or the Cloudflare Workers Builds settings.
-- Codex only judges claims: it reads the fetched source text and returns `PASS`, `FAIL` or `UNSURE` for each claim. It does not change code or lessons. Every claim must be `PASS`; `UNSURE` counts as a failure. Codex runs on the owner's PC only; CI checks the committed `verdicts/<slug>.json` and its lesson hash.
+- Claude claim review: a new subagent gets only the claims and the fetched source text (`.claude/skills/daily-lesson/claim-review-prompt.md`) and returns `PASS`, `FAIL` or `UNSURE` for each claim. The result is `lessons/<slug>/review.json` with the `lesson.json` hash. Every claim must be `PASS`; `UNSURE` counts as a failure. Do not change the prompt or the criteria to pass. For daily lesson branches the CI `claim-review` check (`daily-lesson.yml`) checks that `review.json` exists, matches the current hash and is all `PASS`; it cannot judge the claims again. For manual Notion lessons, `new-lesson` runs `python tools/claim_review.py check lessons/<slug>` locally and a person merges.

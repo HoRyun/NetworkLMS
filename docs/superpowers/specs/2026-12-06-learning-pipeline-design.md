@@ -7,6 +7,8 @@ Notion 요청 한 건을 Claude Code가 레슨(HTML)으로 만들고, GitHub Act
 > [!info] 상태: 설계 승인(2026-12-06). 구현 순서는 NetworkLMS 학습 파이프라인 구현 계획
 > 아직 아무것도 만들지 않았다. 레포 clone, 워크플로, 스킬, 필터 모두 계획이다. 이 PC에는 NetworkLMS 레포 clone이 없었다(2026-12-06 확인). 같은 날 `%USERPROFILE%\dev\NetworkLMS`에 clone했다(main, 2026-12-02 PR #18 커밋).
 
+> 2026-12-06 변경: Codex 판정 제외. docs/superpowers/specs/2026-12-06-daily-lesson-pipeline-design.md 6.5 참고.
+
 ## 왜 바꾸나 (내 선택)
 
 - 빌더를 Claude Code로 바꾼다. 쓰임새가 넓고, visualize 쪽 결과가 내가 원하는 방향과 맞다고 느꼈다.

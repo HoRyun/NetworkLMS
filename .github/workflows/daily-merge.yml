@@ -1,0 +1,157 @@
+name: Daily merge
+# Runs from the workflow file on main (workflow_run), never from the pushed branch.
+# Tools come from main; the branch checkout in head/ is only read, never executed.
+on:
+  workflow_run:
+    workflows: ["Daily lesson"]
+    types: [completed]
+    branches: ["feat/lesson-w*-d*-*"]
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency: daily-merge-${{ github.event.workflow_run.head_branch }}
+jobs:
+  merge:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+      slug: ${{ steps.ids.outputs.slug }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - name: Checkout main (tools)
+        uses: actions/checkout@v4
+      - name: Checkout the branch head (read only)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: head
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Derive slug and slot id
+        id: ids
+        run: |
+          slug="${BRANCH#feat/lesson-}"
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          echo "slot_id=$(echo "$slug" | cut -d- -f1-3)" >> "$GITHUB_OUTPUT"
+          echo "week=$(echo "$slug" | cut -d- -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Re-check with the tools on main
+        id: recheck
+        env:
+          SLUG: ${{ steps.ids.outputs.slug }}
+          WEEK: ${{ steps.ids.outputs.week }}
+          SENSITIVE_DENYLIST: ${{ secrets.SENSITIVE_DENYLIST }}
+        run: |
+          : > failed.txt
+          python tools/daily_scope.py --repo head --branch "$BRANCH" --base origin/main || echo "recheck-scope" >> failed.txt
+          python tools/claim_review.py check head/lessons/"$SLUG" || echo "claim-review" >> failed.txt
+          paths="head/lessons/$SLUG"
+          if [ -f "head/data/daily-topics/$WEEK.json" ]; then paths="$paths head/data/daily-topics/$WEEK.json"; fi
+          python tools/scan_sensitive.py $paths --require-denylist || echo "recheck-scan" >> failed.txt
+          if [ -s failed.txt ]; then echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Prepare labels
+        run: |
+          gh label create daily-lesson --force
+          gh label create needs-review --force
+          gh label create daily-lesson-failed --force
+
+      - name: Open or update the pull request
+        id: pr
+        env:
+          SLUG: ${{ steps.ids.outputs.slug }}
+        run: |
+          title=$(python -c "import json,sys; print(json.load(open('head/lessons/'+sys.argv[1]+'/lesson.json',encoding='utf-8')).get('title') or sys.argv[1])" "$SLUG" 2>/dev/null || echo "$SLUG")
+          python tools/claim_review.py pr-body "head/lessons/$SLUG" > pr-body.md || printf 'Daily lesson %s. Claim review body could not be generated.\n' "$SLUG" > pr-body.md
+          n=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -z "$n" ]; then
+            gh pr create --head "$BRANCH" --base main --title "lesson: $title (daily)" --label daily-lesson --body-file pr-body.md
+            n=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
+          else
+            gh pr edit "$n" --body-file pr-body.md
+          fi
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Merge when every check passed
+        id: merge
+        if: env.CONCLUSION == 'success' && steps.recheck.outputs.ok == 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          echo "merged=false" >> "$GITHUB_OUTPUT"
+          # A PR that went to draft with needs-review and was fixed and pushed is still a draft.
+          if [ "$(gh pr view "$PR" --json isDraft --jq .isDraft)" = "true" ]; then
+            gh pr ready "$PR"
+          fi
+          if gh pr view "$PR" --json labels --jq '.labels[].name' | grep -Fxq needs-review; then
+            gh pr edit "$PR" --remove-label needs-review
+          fi
+          state=UNKNOWN
+          for i in 1 2 3 4 5 6; do
+            state=$(gh pr view "$PR" --json mergeable --jq .mergeable)
+            [ "$state" != "UNKNOWN" ] && break
+            sleep 10
+          done
+          echo "mergeable: $state"
+          if [ "$state" = "MERGEABLE" ]; then
+            if gh pr merge "$PR" --squash --delete-branch --match-head-commit "$HEAD_SHA"; then
+              echo "merged=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "merge" >> failed.txt
+            fi
+          else
+            echo "merge-$state" >> failed.txt
+          fi
+
+      - name: Handle failure (needs-review or issue)
+        if: always() && steps.pr.outcome == 'success' && steps.merge.outputs.merged != 'true'
+        env:
+          SLOT_ID: ${{ steps.ids.outputs.slot_id }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          touch failed.txt
+          if [ "$CONCLUSION" != "success" ]; then
+            gh run view "$RUN_ID" --json jobs --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name' >> failed.txt
+          fi
+          sort -u failed.txt -o failed.txt
+          if [ ! -s failed.txt ]; then echo "run-$CONCLUSION" > failed.txt; fi
+          echo "failed jobs:"; cat failed.txt
+          # Reusable-workflow jobs are named "<caller> / <job>"; claim-review is a plain job.
+          if [ "$(cat failed.txt)" = "claim-review" ]; then
+            gh pr ready "$PR" --undo
+            gh pr edit "$PR" --add-label needs-review
+            exit 0
+          fi
+          title="daily lesson failed: $SLOT_ID"
+          if gh issue list --state open --label daily-lesson-failed --json title --jq '.[].title' | grep -Fxq "$title"; then
+            echo "open issue exists"; exit 0
+          fi
+          { echo "Failed jobs:"; sed 's/^/- /' failed.txt; echo; echo "Run: $RUN_URL"; } > issue-body.md
+          gh issue create --title "$title" --label daily-lesson-failed --body-file issue-body.md
+
+  deploy:
+    needs: merge
+    if: needs.merge.outputs.merged == 'true'
+    uses: ./.github/workflows/pages-deploy.yml
+    with:
+      smoke_path: lessons/${{ needs.merge.outputs.slug }}/
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+      issues: write
+    secrets: inherit

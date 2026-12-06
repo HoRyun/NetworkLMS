@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레슨 목록 - NetworkLMS</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #f2f6f8; color: #152838; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
+a { color: #125375; }
+header.top { background: #102d41; color: #e8f6fc; padding: .8rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+header.top strong { color: #94ded4; }
+header.top a { color: #e8f6fc; display: inline-flex; align-items: center; min-height: 44px; }
+main { max-width: 42rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.3rem; margin: .4rem 0 1rem; }
+h2 { font-size: 1.05rem; margin: 1.4rem 0 .6rem; color: #316575; }
+.today-cards { display: grid; gap: .7rem; }
+.card { display: block; background: #fff; border: 2px solid #50b5aa; border-radius: .6rem; padding: 1rem; text-decoration: none; overflow-wrap: anywhere; }
+.card .tag { display: inline-block; background: #94ded4; color: #102d41; border-radius: 1rem; padding: 0 .6rem; font-size: .8rem; font-weight: 700; }
+.card .name { display: block; margin-top: .4rem; font-size: 1.1rem; font-weight: 700; }
+ul.list { list-style: none; margin: 0; padding: 0; }
+ul.list li { border-bottom: 1px solid #50b5aa; }
+ul.list a { display: flex; flex-direction: column; min-height: 44px; padding: .6rem .2rem; overflow-wrap: anywhere; }
+.meta { color: #316575; font-size: .85rem; }
+.empty { color: #316575; padding: 1rem 0; }
+[hidden] { display: none; }
+@media (prefers-color-scheme: dark) { body { background: #0e1d28; color: #e8f6fc; } a { color: #94ded4; } .card { background: #14303f; } .meta, .empty, h2 { color: #94ded4; } }
+</style>
+</head>
+<body>
+<header class="top"><strong>NetworkLMS</strong><a href="../">학습 홈으로</a></header>
+<main>
+  <h1>레슨 목록</h1>
+  <section id="today" hidden aria-labelledby="today-h">
+    <h2 id="today-h">오늘의 레슨</h2>
+    <div id="today-cards" class="today-cards"></div>
+  </section>
+  <section id="rest" hidden aria-labelledby="rest-h">
+    <h2 id="rest-h">지난 레슨</h2>
+    <ul id="rest-list" class="list"></ul>
+  </section>
+  <p id="empty" class="empty" hidden>아직 레슨이 없습니다</p>
+</main>
+<script>
+(function () {
+  var SLOT = { am: '오전', pm: '오후' };
+  function kstToday() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+  }
+  function meta(e) {
+    var parts = [];
+    if (e.date) parts.push(e.date);
+    if (SLOT[e.slot]) parts.push(SLOT[e.slot]);
+    if (e.week) parts.push(e.week);
+    return parts.join(' · ');
+  }
+  function link(e, cls) {
+    var a = document.createElement('a');
+    a.href = e.href;
+    if (cls) a.className = cls;
+    return a;
+  }
+  function text(tag, cls, value) {
+    var el = document.createElement(tag);
+    el.className = cls;
+    el.textContent = value;
+    return el;
+  }
+  function show(id) { document.getElementById(id).hidden = false; }
+  function render(data) {
+    var lessons = (data && Array.isArray(data.lessons)) ? data.lessons : [];
+    if (!lessons.length) { show('empty'); return; }
+    var today = kstToday();
+    var todayBox = document.getElementById('today-cards');
+    var restList = document.getElementById('rest-list');
+    lessons.forEach(function (e) {
+      if (e.date === today) {
+        var a = link(e, 'card');
+        a.appendChild(text('span', 'tag', SLOT[e.slot] || '레슨'));
+        a.appendChild(text('span', 'name', e.title));
+        todayBox.appendChild(a);
+      } else {
+        var li = document.createElement('li');
+        var b = link(e);
+        b.appendChild(text('span', 'name', e.title));
+        b.appendChild(text('span', 'meta', meta(e)));
+        li.appendChild(b);
+        restList.appendChild(li);
+      }
+    });
+    if (todayBox.children.length) show('today');
+    if (restList.children.length) show('rest');
+  }
+  fetch('index.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('index.json ' + r.status); return r.json(); })
+    .then(render, function () { show('empty'); });
+})();
+</script>
+</body>
+</html>

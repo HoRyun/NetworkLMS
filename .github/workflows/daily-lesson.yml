@@ -1,0 +1,42 @@
+name: Daily lesson
+# Checks only, with read access. Merge and deploy run in daily-merge.yml (workflow_run),
+# which always uses the workflow files and tools on main, not the pushed branch.
+on:
+  push:
+    branches: ["feat/lesson-w*-d*-*"]
+permissions:
+  contents: read
+concurrency: daily-lesson-${{ github.ref }}
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+    secrets: inherit
+
+  learning:
+    uses: ./.github/workflows/learning-checks.yml
+
+  daily-scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Branch changes only allowed paths
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: python tools/daily_scope.py --branch "$BRANCH" --base origin/main
+
+  claim-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check claim review for the lesson
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: python tools/claim_review.py check "lessons/${BRANCH#feat/lesson-}"

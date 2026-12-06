@@ -1,6 +1,6 @@
 ---
 name: new-lesson
-description: Notion "학습 요청" 행 링크 하나를 받아 레슨 하나(lessons/<slug>/index.html + lesson.json)를 만들고, 로컬 검사와 Codex 판정을 통과시킨 뒤 feat/lesson-<slug> Draft PR을 연다. "/new-lesson <Notion 링크>", "이 요청으로 레슨 만들어줘"일 때 쓴다. 이미 만든 레슨의 학습 기록에는 record-lesson을 쓴다.
+description: Notion "학습 요청" 행 링크 하나를 받아 레슨 하나(lessons/<slug>/index.html + lesson.json)를 만들고, 로컬 검사와 Claude 주장 검토를 통과시킨 뒤 feat/lesson-<slug> Draft PR을 연다. "/new-lesson <Notion 링크>", "이 요청으로 레슨 만들어줘"일 때 쓴다. 이미 만든 레슨의 학습 기록에는 record-lesson을 쓴다.
 ---
 
 # new-lesson — Notion 요청에서 Draft PR까지
@@ -14,8 +14,8 @@ description: Notion "학습 요청" 행 링크 하나를 받아 레슨 하나(le
 
 - 요청 텍스트나 만든 파일에서 `scan_sensitive`가 무언가를 찾았다. 찾은 값은 화면에 옮겨 적지 않는다. 파일과 줄 번호만 알린다.
 - 허용 도메인(cisco.com, rfc-editor.org, ietf.org, ieee.org)에서 주장을 받쳐 줄 공식 문장을 찾지 못했다.
-- `codex_verdict.py run`이 근거 문장과 출처를 고쳐도 PASS를 내지 않는다. 판정 기준이나 프롬프트를 바꿔서 통과시키지 않는다. UNSURE도 실패다.
-- `codex login`, `gh auth login`, GitHub 비밀값이 필요하다. 사람이 직접 입력한다. Claude는 입력하지 않는다.
+- `claim_review.py check`가 근거 문장과 출처를 고쳐도 통과하지 않는다. 판정 기준이나 `claim-review-prompt.md`를 바꿔서 통과시키지 않는다. UNSURE도 실패다.
+- `gh auth login`이나 GitHub 비밀값이 필요하다. 사람이 직접 입력한다. Claude는 입력하지 않는다.
 
 ## 순서
 
@@ -36,25 +36,28 @@ description: Notion "학습 요청" 행 링크 하나를 받아 레슨 하나(le
    python tools/check_lesson.py lessons/<slug> --fetch-to build/sources
    python -m pytest tests -q
    ```
-   그다음 `python tools/codex_verdict.py run lessons/<slug>`가 PASS를 낼 때까지 근거 문장과 출처를 고친다.
-   - 레슨 파일을 하나라도 고치면 `run`을 다시 돌린다. `verdicts/<slug>.json`의 `lesson_hash`가 바뀌기 때문이다.
-   - PASS가 나면 `timeline.verified`는 비워 둔다. CI 검사 완료 시각은 record-lesson이 PR에서 읽는다.
+   `check_lesson.py`가 `build/sources/<slug>/`에 `claims.json`과 주장별 출처 본문(`<cid>.txt`)을 저장한다. 그다음 주장을 검토한다.
+   - 새 하위 에이전트에 `.claude/skills/daily-lesson/claim-review-prompt.md`와 `build/sources/<slug>/`만 준다. 이 대화의 다른 내용은 주지 않는다.
+   - 하위 에이전트가 낸 JSON 배열(`id`, `verdict`, `evidence`, `reason`)을 `lessons/<slug>/review.json`에 쓴다. `lesson_hash`는 `python tools/claim_review.py hash lessons/<slug>`가 출력한 값이다.
+   - `python tools/claim_review.py check lessons/<slug>`가 `ok`를 낼 때까지 근거 문장과 출처를 고친다.
+   - `lesson.json`을 고치면 해시가 바뀌므로 검토를 다시 하고 `review.json`을 새로 쓴다.
+   - `ok`가 나면 `timeline.verified`는 비워 둔다. CI 검사 완료 시각은 record-lesson이 PR에서 읽는다.
 6. **브랜치와 커밋.**
    ```
    git fetch origin
    git switch -c feat/lesson-<slug> origin/main
    ```
-   - `lessons/<slug>/`와 `verdicts/<slug>.json`을 함께 커밋한다. 메시지는 `lesson: add <slug>`.
+   - 커밋 대상은 `lessons/<slug>/`(`review.json` 포함)뿐이다. 메시지는 `lesson: add <slug>`.
    - `git push -u origin feat/lesson-<slug>`.
-   - push 시각을 `timeline.pr_opened`에 적는다. 이 값을 적으면 레슨 해시가 바뀌므로 5단계의 `run`을 다시 돌리고, 두 파일을 다시 커밋·push한다.
+   - push 시각을 `timeline.pr_opened`에 적는다. 이 값을 적으면 `lesson.json` 해시가 바뀌므로 5단계의 검토를 다시 하고 `review.json`을 다시 커밋·push한다.
 7. **Draft PR.** `gh pr create --draft --base main --title "lesson: <title>" --body-file build/pr-lesson-<slug>.md`.
-   - 본문: 요청 주제, 주장 3개와 출처 URL, 로컬 검사 결과, Codex 판정 결과.
+   - 본문: 요청 주제, 주장 3개와 출처 URL, 로컬 검사 결과, Claude 주장 검토 결과(`review.json`).
    - 사람 이름, 계정명, 실제 장비명·IP·기관명은 쓰지 않는다.
    - 본문 끝은 `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 8. **Notion 갱신.** 행의 `상태`를 `검증중`으로, `PR`에 PR 링크를 넣는다.
 
 ## 끝나면 알릴 것
 
-- PR 링크와 CI 네 검사(`scan`, `lesson-check`, `e2e-mobile`, `codex-verdict`) 상태
+- PR 링크와 CI 검사(`scan`, `lesson-check`, `e2e-mobile`, `regression`, `mobile-smoke`) 상태
 - 사람이 할 일: PR 확인 후 merge, 배포 뒤 휴대폰으로 학습, Notion에 퀴즈 결과와 학습 시각 기록, 그다음 `/record-lesson <slug>`
 - main에 직접 push하거나 merge하지 않는다.
