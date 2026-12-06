@@ -5,7 +5,7 @@
 
 ## 1. 왜 만드나
 
-- 매일 정해진 시간에, 그 주 커리큘럼 주제에 맞는 레슨 하나가 GitHub Pages에 올라와 있게 한다. 아침에 휴대폰으로 바로 학습한다. **(사용자 결정)**
+- 매일 정해진 두 시간(07:50, 17:50 KST)에, 그 주 커리큘럼 주제에 맞는 레슨이 하나씩 GitHub Pages에 올라와 있게 한다. 오전·오후에 휴대폰으로 학습한다. **(사용자 결정)**
 - Notion 요청이 필요 없다. 생성 → 검사 → Pages 배포가 사람 손 없이 한 파이프라인으로 끝난다. **(사용자 결정)**
 - 특정 개념을 따로 공부하고 싶을 때의 수시 레슨은 사용자가 Codex Cloud로 따로 처리한다. 이 설계의 범위가 아니다. **(사용자 결정)**
 - 개인 학습 사이트라서 잘못돼도 서비스 장애가 아니다. 그래서 Codex 판정은 빼고, GitHub Actions와 Claude 안에서 할 수 있는 검사로 바꾼다. **(사용자 결정)**
@@ -14,7 +14,7 @@
 ## 2. 목표 / 하지 않을 것 / 실패로 보는 것
 
 **목표**
-- 매일 05:30 KST에 그날의 레슨 하나를 만든다. **(제안: 시간)**
+- 매일 07:50 KST와 17:50 KST에 실행한다. **(사용자 결정)** 실행마다 레슨 하나, 하루 두 개(오전 `am`, 오후 `pm`)를 만든다. 오전은 그날 하위 주제의 개념, 오후는 같은 하위 주제의 응용·장애 분석이다. **(제안: 두 실행이 각각 다른 레슨을 만든다는 해석과 오전·오후 나누기)**
 - 모든 필수 검사가 통과하면 사람 승인 없이 main에 merge되고 Pages에 배포된다. **(사용자 결정: 자동 merge)**
 - 실패하면 사용자가 알 수 있는 흔적(열린 PR 또는 GitHub 이슈)이 남는다.
 
@@ -26,7 +26,7 @@
 - 정보처리기사 주차(W17–W20)와 최종 정리 기간(07-12~07-15)의 레슨 생성. 허용 출처 도메인(cisco.com, rfc-editor.org, ietf.org, ieee.org)으로는 근거를 댈 수 없고, 최종 정리는 개인 포트폴리오 작업이라서다. **(제안)**
 - Week 01 다시 만들기. Week 01은 이미 있다. 파이프라인은 2026-12-07(W02 1일차)부터 시작한다. **(제안)**
 - 기존 `data/week-01.js`, study-ui 질문 ID, 저장 키, Notion 저장 형식 바꾸기.
-- 놓친 날 채우기(backfill). 예약 실행이 하루 빠지면 그날 레슨은 없다. **(제안)**
+- 놓친 실행 채우기(backfill). 예약 실행이 한 번 빠지면 그 회차 레슨은 없다. **(제안)**
 
 **실패로 보는 것 (기능은 돌아가도 실패)**
 - 민감 값(실제 IP·MAC·호스트명·denylist 이름)이 main에 들어간다. 공개 레포라서 PR 브랜치에 push되는 것도 실패로 본다(그래서 push 전에 denylist까지 검사한다, 6.1).
@@ -38,6 +38,7 @@
 ## 3. 제약
 
 - **비용 0.** Claude 구독에 포함된 클라우드 예약 작업, 공개 레포의 무료 GitHub Actions, 무료 GitHub Pages만 쓴다. (레포는 public이다.)
+- **구독 사용량.** 하루 두 번 실행은 구독의 클라우드 사용량과 예약 실행 한도를 하루 두 번 쓴다. 돈은 더 들지 않지만, 같은 날 다른 Claude 작업에 쓸 사용량이 줄어든다. 플랜의 예약 실행 한도는 예약 작업을 만들 때 확인한다.
 - **저장하는 자격 증명 없음.** 클라우드 에이전트는 git push만 한다. PR 열기, 라벨, merge, 배포, 이슈는 GitHub Actions가 레포의 `GITHUB_TOKEN`으로 한다. 따로 만든 GitHub 토큰을 클라우드에 두지 않는다. **(사용자 결정)**
 - **AGENTS.md 규칙은 그대로 적용된다.** into 스킬 형식, visualize 스킬(독립 시각화 페이지), Cisco 우선 규칙(IOS/IOS XE 기본, 플랫폼 표시), 학습 표현 규칙(약어 풀기, 출처는 접힌 참고 블록), 모바일 디자인 A, 쇼츠 카드 형식과 스와이프 방향, 레슨 HTML 계약, `lesson.json` 스키마, 민감 값 규칙.
 - **허용 출처 도메인**: cisco.com, rfc-editor.org, ietf.org, ieee.org(하위 도메인 포함, https만).
@@ -50,7 +51,7 @@
 | 방식 | 내용 | 판단 |
 |---|---|---|
 | A. Actions + API 키 | `openai/codex-action`이나 Claude Code Action을 예약 워크플로로 돌린다 | 버림. API 키 사용량만큼 돈이 든다. **(사용자 결정)** |
-| B. 이 PC에서 예약 | Codex 앱 Automations, Windows 작업 스케줄러 + Claude CLI | 버림. 05:30에 PC가 켜져 있고 앱이 떠 있어야 한다. |
+| B. 이 PC에서 예약 | Codex 앱 Automations, Windows 작업 스케줄러 + Claude CLI | 버림. 실행 시각마다 PC가 켜져 있고 앱이 떠 있어야 한다. |
 | C. Codex Cloud | 클라우드에서 Codex 실행 | 버림. 예약 기능이 없고 `@codex` 호출이나 사람이 시작해야 한다. |
 | **D. Claude 클라우드 예약 작업 → Actions가 검사·merge·배포** | 구독에 포함된 클라우드 에이전트가 cron으로 레슨을 만들어 브랜치에 push만 한다. 그 push를 받은 Actions 워크플로 하나가 PR을 열고, 검사하고, merge하고, Pages에 배포한다. | **고름. (사용자 결정)** 비용 0, PC 불필요, 저장 토큰 없음. 대신 Codex 같은 독립 판정이 없고, 같은 모델이 만든 레슨을 같은 모델이 검토한다. 개인 학습용이라 이 약점을 받아들인다. |
 
@@ -64,17 +65,18 @@ D 안의 merge 방법도 둘을 비교했다.
 ## 5. 전체 흐름
 
 ```
-05:30 KST  Claude 클라우드 예약 작업 시작 (레포 체크아웃)
+07:50 · 17:50 KST  Claude 클라우드 예약 작업 시작 (레포 체크아웃)
   │  .claude/skills/daily-lesson/SKILL.md 를 따른다
-  ├─ 1. 오늘 날짜(Asia/Seoul) → data/curriculum.json 에서 주차 찾기
-  │     생성 안 하는 주차면 조용히 끝
-  ├─ 2. 오늘 레슨이 main에 있거나 오늘 브랜치가 origin에 있으면 끝 (중복 방지)
-  ├─ 3. data/daily-topics/wNN.json 이 없으면 그 주 일별 주제를 만들어 둔다
+  ├─ 1. 지금 시각(Asia/Seoul) → 날짜와 회차(12시 전 am, 뒤 pm)
+  │     → data/curriculum.json 에서 주차 찾기. 생성 안 하는 주차면 조용히 끝
+  ├─ 2. 이 회차 레슨이 main에 있거나 이 회차 브랜치가 origin에 있으면 끝 (중복 방지)
+  ├─ 3. data/daily-topics/wNN.json 을 main → 그 주 열린 일일 브랜치 순으로 찾고,
+  │     어디에도 없으면 그 주 일별·회차별 주제를 만들어 둔다
   ├─ 4. 출처 찾기 → 레슨 만들기 (into → Academy 5탭 → visualize)
   ├─ 5. 클라우드 안 검사: scan(denylist 포함) · check_lesson · pytest · node 회귀
   │     scan이 무언가 찾으면 push하지 않고 끝
   ├─ 6. Claude 주장 검토(새 하위 에이전트) → lessons/<slug>/review.json
-  └─ 7. git push origin feat/lesson-wNN-dNN-<topic>
+  └─ 7. git push origin feat/lesson-wNN-dNN-am|pm-<topic>
   ▼
 GitHub Actions  .github/workflows/daily-lesson.yml  (그 브랜치 push로 시작)
   ├─ PR 열기(없으면), 라벨 daily-lesson
@@ -82,15 +84,15 @@ GitHub Actions  .github/workflows/daily-lesson.yml  (그 브랜치 push로 시�
   ├─ 전부 성공 → PR squash merge, 브랜치 삭제
   │   claim-review 만 실패 → PR draft + needs-review, merge 안 함
   │   다른 검사 실패 → PR 열린 채, 이슈 daily-lesson-failed
-  └─ merge 뒤 main을 GitHub Pages에 배포 → /lessons/<slug>/ 확인(smoke)
-07:30 KST  Actions 감시 작업: 오늘 생성 주차인데 오늘 브랜치·레슨이 없으면 이슈
+  └─ merge 뒤 레슨 목록을 만들어 main을 GitHub Pages에 배포 → /lessons/<slug>/ 확인(smoke)
+09:50 · 19:50 KST  Actions 감시 작업: 생성 주차인데 방금 회차의 브랜치·레슨이 없으면 이슈
 ```
 
 ## 6. 부품별 설계
 
 ### 6.1 예약 작업과 클라우드 환경
 
-- Claude 클라우드 예약 작업(`schedule` 스킬로 만든다) 하나. cron `30 20 * * *`(UTC) = 매일 05:30 KST. **(제안)**
+- Claude 클라우드 예약 작업(`schedule` 스킬로 만든다) 하나. cron `50 8,22 * * *`(UTC) = 매일 17:50 KST, 07:50 KST. **(사용자 결정: 시각)** UTC 22:50 실행은 한국 날짜로 다음 날 아침이므로, 날짜와 회차는 반드시 Asia/Seoul 기준으로 계산한다. 예약 작업이 cron 식 하나에 두 시각을 받지 못하면 같은 프롬프트로 예약 작업 두 개(`50 22 * * *`, `50 8 * * *`)를 만든다.
 - 예약 작업의 프롬프트는 짧게 둔다: "`.claude/skills/daily-lesson/SKILL.md`를 따라 오늘 레슨을 만든다." 실제 절차는 레포의 스킬 파일에 둔다. 그래야 절차가 버전 관리되고 PR로 검토된다. **(제안)**
 - 클라우드 환경 설정(사용자가 한다):
   - 네트워크 허용 목록: `rfc-editor.org`, `www.rfc-editor.org`, `ietf.org`, `datatracker.ietf.org`, `ieee.org`, `standards.ieee.org`, `cisco.com`, `www.cisco.com`, 그리고 기본 개발 도메인(GitHub, PyPI, npm, Playwright 브라우저 다운로드).
@@ -110,30 +112,32 @@ GitHub Actions  .github/workflows/daily-lesson.yml  (그 브랜치 push로 시�
    ]}
   ```
   W01부터 최종 정리까지 33줄 모두 넣는다. W01, W17–W20, 최종 정리는 `generate: false`. **(제안)**
-- **일차 계산**: 오늘(Asia/Seoul) − `start` + 1 = 일차. `dNN`으로 쓴다. 주 길이가 7일이 아닌 주(W05는 4일, W06은 10일)도 달력 하루에 레슨 하나다. **(제안)**
-- **`data/daily-topics/wNN.json`** (새 파일, 주마다 하나). 그 주의 첫 실행에서 파일이 없으면 에이전트가 만든다. 주제를 그 주 날짜 수만큼 하위 주제로 나눈다.
+- **일차·회차 계산**: 오늘(Asia/Seoul) − `start` + 1 = 일차, `dNN`으로 쓴다. 실행 시각이 12:00 KST 전이면 `am`, 뒤면 `pm`. 주 길이가 7일이 아닌 주(W05는 4일, W06은 10일)도 달력 하루에 레슨 두 개다. **(제안)**
+- **`data/daily-topics/wNN.json`** (새 파일, 주마다 하나). 그 주의 첫 실행에서 파일이 없으면 에이전트가 만든다. 주제를 그 주 날짜 수만큼 하위 주제로 나누고, 날마다 오전·오후 항목을 둔다.
   ```json
   {"week": "W02", "topic": "Ethernet, MAC, ARP",
-   "days": [{"id": "w02-d01", "date": "2026-12-07", "title": "Ethernet 프레임 구조", "focus": "..."}]}
+   "days": [{"day": "d01", "date": "2026-12-07", "title": "Ethernet 프레임 구조",
+             "slots": [{"id": "w02-d01-am", "focus": "프레임 필드와 역할"},
+                       {"id": "w02-d01-pm", "focus": "캡처로 필드 읽기, 잘못된 프레임 찾기"}]}]}
   ```
-  - 순서는 기초 → 응용 → 장애 분석. 마지막 날은 그 주 복습·종합 레슨으로 둔다. **(제안)**
-  - 한번 만든 파일의 지난 날짜 항목은 다시 쓰지 않는다. 사용자가 이 파일을 직접 고쳐서 남은 날 주제를 바꿀 수 있다.
-  - 이 파일은 그날 레슨 브랜치에 같이 들어간다.
-  - 참고: `plan/window1-competency-map` 브랜치(main 아님)에 W02–W04 예약 ID 36개(`w02-d01/am` 형식, 하루 오전·오후)가 있다. 이 파이프라인은 하루 레슨 하나라서 `wNN-dNN`만 쓴다. 그 브랜치에 주제 목록이 있으면 일별 주제 순서의 참고로만 읽는다. **(제안)**
+  - 날 순서는 기초 → 응용 → 장애 분석. 마지막 날은 그 주 복습·종합. 하루 안에서는 오전이 개념, 오후가 같은 하위 주제의 응용·장애 분석이다. **(제안)**
+  - 한번 만든 파일의 지난 항목은 다시 쓰지 않는다. 사용자가 이 파일을 직접 고쳐서 남은 회차 주제를 바꿀 수 있다.
+  - 이 파일은 그 주 첫 레슨 브랜치에 같이 들어간다. 앞 회차 PR이 아직 merge되지 않았으면 다음 회차는 그 브랜치의 파일을 그대로 가져와 쓴다. 두 PR이 같은 내용의 새 파일을 더하므로 merge 충돌이 나지 않는다. 내용이 다르면 `daily-scope`가 실패로 본다. **(제안)**
+  - 참고: `plan/window1-competency-map` 브랜치(main 아님)에 W02–W04 예약 ID(`w02-d01/am` 형식, 하루 오전·오후)가 있다. 회차 ID는 이와 맞춰 `wNN-dNN-am|pm`으로 쓴다(슬래시는 slug 규칙에 맞지 않아 하이픈으로 바꾼다). 그 브랜치에 주제 목록이 있으면 일별 주제 순서의 참고로만 읽는다. **(제안)**
 
 ### 6.3 레슨 만들기 (`daily-lesson` 스킬)
 
 `.claude/skills/daily-lesson/SKILL.md`(새 파일). `new-lesson` 스킬의 3·4단계와 검사를 Notion 없이 쓴다.
 
-- **slug**: `wNN-dNN-<주제 영문 슬러그>`. 예: `w02-d01-ethernet-frame`. 폴더 이름과 같다. 브랜치는 `feat/lesson-<slug>`.
-- **중복 방지**: `lessons/wNN-dNN-*`가 main에 있거나, origin에 `feat/lesson-wNN-dNN-*` 브랜치가 있으면(`git ls-remote`) 아무것도 하지 않고 끝낸다.
+- **slug**: `wNN-dNN-am|pm-<주제 영문 슬러그>`. 예: `w02-d01-am-ethernet-frame`, `w02-d01-pm-ethernet-frame-capture`. 폴더 이름과 같다. 브랜치는 `feat/lesson-<slug>`.
+- **중복 방지**: 이 회차의 `lessons/wNN-dNN-am|pm-*`가 main에 있거나, origin에 `feat/lesson-wNN-dNN-am|pm-*` 브랜치가 있으면(`git ls-remote`) 아무것도 하지 않고 끝낸다. 오전 레슨이 실패해도 오후 회차는 자기 레슨을 만든다.
 - **출처**: 허용 도메인 공식 문서에서 주장 1–5개(보통 3개). 근거 문장은 페이지 문장을 그대로 옮긴다.
 - **화면**: `docs/handoff/2026-12-06/README.md`의 Academy 방식, 기준 구현 `lessons/unknown-unicast-flooding/index.html`을 복사해 쓴다(탭 5개: 개념·시각화·퀴즈·쇼츠·실습). 시각화는 `.agents/skills/visualize`로 `lessons/<slug>/visualization.html`에 만든다. 퀴즈는 3개 이상, study-ui 사용, `[data-quiz]` 대체 목록 유지.
   - 기준 구현은 PR 24(`feat/lesson-unknown-unicast-flooding`)에 있다. 파이프라인 시작 전에 PR 24가 main에 merge돼 있어야 한다(사용자가 merge한다).
 - **Cisco 명령과 기본값**: cisco.com을 받아 확인하지 못한 IOS/IOS XE 명령·기본값은 본문에 "Cisco 명령 참조로 확인 안 함" 표시를 단다. 기준 구현과 같은 방식이다. **(제안)**
-- **`lesson.json`**: `request`는 `schedule:wNN-dNN`. `timeline.requested`는 예약 실행 시작 시각(`+09:00` ISO 8601). 나머지 timeline은 빈 문자열.
-- **`lessons/index.json`**: 한 줄 추가(6.6).
-- **커밋**: 레슨 폴더, 주제 파일, 레슨 목록을 커밋 하나로. 메시지는 `lesson: add <slug> (daily)`. 그다음 `git push -u origin feat/lesson-<slug>`.
+- **`lesson.json`**: `request`는 `schedule:wNN-dNN-am` 또는 `schedule:wNN-dNN-pm`. `timeline.requested`는 예약 실행 시작 시각(`+09:00` ISO 8601). 나머지 timeline은 빈 문자열.
+- **레슨 목록**: 브랜치에서 고치지 않는다. 배포할 때 만든다(6.6). 두 회차 PR이 같은 파일을 고쳐 충돌하는 일을 없애기 위해서다. **(제안)**
+- **커밋**: 레슨 폴더와 (그 주 첫 레슨이면) 주제 파일을 커밋 하나로. 메시지는 `lesson: add <slug> (daily)`. 그다음 `git push -u origin feat/lesson-<slug>`.
 - 클라우드 실행에서 PR·라벨·이슈는 만들지 않는다. Actions가 한다.
 
 ### 6.4 검사 (Codex 판정 대신)
@@ -152,8 +156,7 @@ GitHub Actions  .github/workflows/daily-lesson.yml  (그 브랜치 push로 시�
 - Actions 쪽 검사는 모두 `daily-lesson.yml` 안에서 돈다. 기존 `verify.yml`·`learning-checks.yml`의 잡은 재사용 워크플로(`workflow_call`)로 바꿔 두 곳에서 같이 쓴다. 같은 검사를 두 벌 쓰지 않는다. **(제안)**
 - **`daily-scope`**: 바뀐 파일이 아래 목록 안에만 있어야 통과한다.
   - `lessons/<slug 하나>/**` (slug는 브랜치 이름과 같아야 한다)
-  - `data/daily-topics/wNN.json`
-  - `lessons/index.json`
+  - `data/daily-topics/wNN.json` (새로 더하는 경우만. main에 이미 있으면 바꾸지 못한다)
 - **Claude 주장 검토**: Codex가 하던 일을 같은 실행 안에서 새 하위 에이전트가 한다.
   - 하위 에이전트에게는 `lesson.json`의 주장과 `build/sources/`에 받아 둔 출처 본문만 준다. 레슨을 만든 대화 맥락은 주지 않는다.
   - 주장마다 `PASS` / `FAIL` / `UNSURE`와, 판단 근거가 된 출처 문장을 돌려준다. `UNSURE`는 실패다(기존 규칙 유지).
@@ -174,7 +177,8 @@ GitHub Actions  .github/workflows/daily-lesson.yml  (그 브랜치 push로 시�
 ### 6.6 학습 진입점
 
 - 지금 루트 `index.html`은 `lessons/`를 어디에도 연결하지 않는다. 매일 레슨이 생겨도 찾을 길이 없다.
-- `lessons/index.json`(레슨 목록: id, slug, title, date, week)과 `lessons/index.html`(날짜 역순 목록, 오늘 레슨을 맨 위에 크게)을 만든다. 각 일일 레슨은 `lessons/index.json`에 한 줄을 더한다. **(제안)**
+- `lessons/index.html`(날짜·회차 역순 목록, 오늘 오전·오후 레슨을 맨 위에 크게)을 만든다. 이 페이지는 `lessons/index.json`을 읽는다. **(제안)**
+- `lessons/index.json`은 커밋하지 않는다. 배포 잡이 `lessons/*/lesson.json`(title, request)과 `data/daily-topics/*.json`(date, week)에서 만들어 Pages 결과물에 넣는다(예: `tools/build_lesson_index.py`). `daily-lesson.yml`과 `pages.yml`이 같은 스크립트를 쓴다. 로컬에서 볼 때는 이 스크립트를 한 번 돌린다. **(제안)**
 - 루트 `index.html`에 "오늘의 레슨" 링크를 한 번 넣는다(구현 PR에서, 자산 버전 올림). **(제안)**
 - `lessons/index.html`도 레슨 HTML과 같은 기준(375px, 가로 스크롤 없음, 콘솔 오류 없음)을 지킨다.
 
@@ -185,9 +189,10 @@ GitHub Actions  .github/workflows/daily-lesson.yml  (그 브랜치 push로 시�
   1. 그 브랜치의 PR이 없으면 연다(제목 `lesson: <title> (daily)`, 라벨 `daily-lesson`). PR 본문에는 주장·출처 표와 `review.json` 판정 표를 넣는다.
   2. 6.4의 Actions 검사를 모두 돌린다.
   3. 전부 성공하면 `gh pr merge --squash --delete-branch`로 바로 merge한다(GitHub 자동 merge 설정은 쓰지 않는다).
-  4. 같은 워크플로의 다음 잡이 main을 체크아웃해 `actions/upload-pages-artifact` → `actions/deploy-pages`로 배포한다.
+  4. 같은 워크플로의 다음 잡이 main을 체크아웃해 레슨 목록을 만들고(6.6) `actions/upload-pages-artifact` → `actions/deploy-pages`로 배포한다.
   5. 배포 뒤 `/lessons/<slug>/`가 200을 주는지 확인한다(smoke).
 - 왜 한 워크플로인가: `GITHUB_TOKEN`으로 만든 PR·push는 다른 워크플로(`pull_request`, `push`, `deployment_status`)를 시작하지 않는다. 그래서 PR 생성으로 `learning-checks.yml`이 돌기를, merge push로 Pages 빌드가 돌기를 기대할 수 없다. 검사·merge·배포·smoke를 한 실행 안에 둔다.
+- 같은 날 두 회차가 겹쳐도 되도록 배포 잡은 `concurrency: pages`로 한 번에 하나씩 돈다. merge 잡은 merge 직전에 PR이 main 기준으로 merge 가능한지 다시 확인한다. **(제안)**
 - 사람이 merge하는 다른 PR의 배포: Pages 소스가 "GitHub Actions"로 바뀌면 legacy 빌드가 멈추므로, main push에 배포하는 `pages.yml`을 같이 만든다. 기존 `deploy-smoke.yml`은 이 배포에 맞게 고친다(빌더 몫).
 - 레포 설정(사용자가 한다):
   1. Settings → Pages → Source를 "GitHub Actions"로.
@@ -197,9 +202,9 @@ GitHub Actions  .github/workflows/daily-lesson.yml  (그 브랜치 push로 시�
 ### 6.8 AGENTS.md 규칙 바꾸기
 
 - "main에 직접 push·merge 금지. A person merges." →
-  "main에 직접 push 금지. 일일 레슨 브랜치(`feat/lesson-wNN-dNN-*`)는 `daily-lesson.yml`이 필수 검사를 모두 통과시킨 뒤 merge한다. 그 밖의 PR은 사람이 merge한다." **(사용자 결정: 자동 merge)**
+  "main에 직접 push 금지. 일일 레슨 브랜치(`feat/lesson-wNN-dNN-am|pm-*`)는 `daily-lesson.yml`이 필수 검사를 모두 통과시킨 뒤 merge한다. 그 밖의 PR은 사람이 merge한다." **(사용자 결정: 자동 merge)**
 - Codex 문단 → Claude 주장 검토(6.4) 설명으로 바꾼다.
-- `lesson.json`의 `request` 규칙 → "`https://www.notion.so/`·`https://notion.so/`로 시작하거나 `schedule:wNN-dNN` 형식". `tools/check_lesson.py`의 `REQUEST_PREFIXES` 검사와 테스트도 같이 바꾼다.
+- `lesson.json`의 `request` 규칙 → "`https://www.notion.so/`·`https://notion.so/`로 시작하거나 `schedule:wNN-dNN-am|pm` 형식". `tools/check_lesson.py`의 `REQUEST_PREFIXES` 검사와 테스트도 같이 바꾼다.
 - 브랜치 규칙에 일일 레슨 브랜치 형식을 더한다. 인프라 작업은 이번에 `feat/daily-lesson-pipeline`에서 한다(`feat/pipeline-setup`은 이미 squash merge돼 main과 갈라졌다). 규칙 문구를 "`feat/pipeline-*` 또는 `feat/daily-lesson-pipeline`"처럼 넓힌다. **(제안)**
 - denylist 줄에 "클라우드 환경 변수 `SENSITIVE_DENYLIST`"를 더한다.
 
@@ -208,13 +213,13 @@ GitHub Actions  .github/workflows/daily-lesson.yml  (그 브랜치 push로 시�
 | 상황 | 결과 |
 |---|---|
 | 생성 안 하는 주차 | 아무것도 남기지 않고 끝 |
-| 이미 오늘 레슨·브랜치가 있음 | 끝 |
-| 출처를 못 찾음, 클라우드 검사가 고쳐지지 않음 | push 없음. 07:30 KST 감시 작업이 이슈 `daily lesson missing: wNN-dNN`(라벨 `daily-lesson-failed`)를 연다. 이유는 Claude 앱의 예약 작업 실행 기록에서 본다 |
+| 이미 이 회차 레슨·브랜치가 있음 | 끝 |
+| 출처를 못 찾음, 클라우드 검사가 고쳐지지 않음 | push 없음. 실행 2시간 뒤(09:50, 19:50 KST) 감시 작업이 이슈 `daily lesson missing: wNN-dNN-am|pm`(라벨 `daily-lesson-failed`)를 연다. 이유는 Claude 앱의 예약 작업 실행 기록에서 본다. GitHub 예약 워크플로는 몇십 분 늦게 돌 수 있어서 간격을 2시간으로 둔다 |
 | 클라우드 scan이 민감 값 발견 | push 없음(위와 같이 감시 작업이 이슈). 실행 기록에도 값은 적지 않고 파일과 줄 번호만 적는다 |
 | Claude 주장 검토 실패 | push는 한다. `claim-review` 실패 → PR draft + `needs-review`, merge 없음 |
-| Actions의 다른 검사 실패 | PR이 열린 채 남고, 이슈 `daily lesson failed: wNN-dNN`. 사용자가 고치거나 닫는다. 고쳐서 push하면 워크플로가 다시 돈다 |
+| Actions의 다른 검사 실패 | PR이 열린 채 남고, 이슈 `daily lesson failed: wNN-dNN-am|pm`. 사용자가 고치거나 닫는다. 고쳐서 push하면 워크플로가 다시 돈다 |
 | 배포 smoke 실패 | 이슈. main은 이미 merge된 상태다 |
-| 다음 날 | 앞날 실패와 상관없이 다음 일차 주제로 간다. 다시 시도하지 않는다 |
+| 다음 회차 | 앞 회차 실패와 상관없이 다음 회차 주제로 간다. 다시 시도하지 않는다 |
 
 GitHub 이슈와 PR은 GitHub 앱·메일 알림으로 사용자에게 보인다.
 
@@ -233,4 +238,5 @@ GitHub 이슈와 PR은 GitHub 앱·메일 알림으로 사용자에게 보인다
 - `pages.yml`과 `deploy-smoke.yml`을 Actions 배포 방식에 맞추는 방법.
 - `lessons/index.html` 화면 세부(기존 Academy 파란 라이트 테마를 따른다).
 - 클라우드 실행에서 Playwright·Chromium 설치가 안 되면 로컬 e2e는 건너뛰고 CI에 맡긴다. 이때 `review.json`과 PR 본문에 "클라우드에서 브라우저 검사 못 함"이라고 적는다(없는 검사를 했다고 쓰지 않는다).
-- 첫 주(W02) 동안은 결과를 보고 일별 주제 나누기와 검토 기준을 다듬는다.
+- 첫 주(W02) 동안은 결과를 보고 일별·회차별 주제 나누기와 검토 기준을 다듬는다.
+- 한 실행이 길어져 12:00 KST를 넘겨도 회차는 실행 시작 시각으로 정한다.
