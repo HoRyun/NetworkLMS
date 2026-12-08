@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic NetworkLMS topology snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "previous",
+    "delta",
+    "devices",
+    "links",
+    "vlans",
+    "configLines",
+    "redundancyGroups",
+    "decisionIds",
+    "services"
+  ],
+  "properties": {
+    "version": {
+      "enum": [
+        "v01",
+        "v02",
+        "v03",
+        "v04",
+        "v05",
+        "v06",
+        "v07",
+        "v08",
+        "v09",
+        "v10",
+        "v11",
+        "v12",
+        "v13",
+        "v14",
+        "v15",
+        "v16",
+        "v21",
+        "v22",
+        "v23",
+        "v24",
+        "v25",
+        "v26",
+        "v27",
+        "v28",
+        "v29",
+        "v30",
+        "v31",
+        "v32"
+      ]
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "enum": [
+            "v01",
+            "v02",
+            "v03",
+            "v04",
+            "v05",
+            "v06",
+            "v07",
+            "v08",
+            "v09",
+            "v10",
+            "v11",
+            "v12",
+            "v13",
+            "v14",
+            "v15",
+            "v16",
+            "v21",
+            "v22",
+            "v23",
+            "v24",
+            "v25",
+            "v26",
+            "v27",
+            "v28",
+            "v29",
+            "v30",
+            "v31",
+            "v32"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added",
+        "changed",
+        "removed",
+        "why"
+      ],
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "devices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/device"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "vlans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4094
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "configLines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "device",
+          "version",
+          "layer",
+          "setting"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "setting": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "redundancyGroups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "members"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "decisionIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "device",
+          "protocol",
+          "port"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "protocol": {
+            "enum": [
+              "TCP",
+              "UDP"
+            ]
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "device": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "platform",
+        "release",
+        "interfaces"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "host",
+            "switch",
+            "router"
+          ]
+        },
+        "platform": {
+          "enum": [
+            "synthetic-host",
+            "IOS",
+            "IOS XE",
+            "NX-OS"
+          ]
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interfaces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/interface"
+          }
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "prefix",
+              "interface"
+            ],
+            "properties": {
+              "prefix": {
+                "type": "string"
+              },
+              "interface": {
+                "type": "string"
+              },
+              "nextHop": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ad": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "metric": {
+                "type": "number",
+                "minimum": 0
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "rack": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "interface": {
+      "type": "object",
+      "required": [
+        "id",
+        "mode"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "access",
+            "trunk",
+            "routed"
+          ]
+        },
+        "vlan": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4094
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4094
+          },
+          "uniqueItems": true
+        },
+        "nativeVlan": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4094
+        },
+        "ip": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "integer",
+          "minimum": 24,
+          "maximum": 32
+        },
+        "mac": {
+          "type": "string"
+        },
+        "gateway": {
+          "type": "string"
+        },
+        "speedMbps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "duplex": {
+          "enum": [
+            "half",
+            "full",
+            "auto"
+          ]
+        },
+        "media": {
+          "type": "string"
+        },
+        "subinterfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "vlan",
+              "ip",
+              "prefix",
+              "mac"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "vlan": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4094
+              },
+              "ip": {
+                "type": "string"
+              },
+              "prefix": {
+                "type": "integer",
+                "minimum": 24,
+                "maximum": 32
+              },
+              "mac": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "multicastMACs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "id",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "up": {
+          "type": "boolean"
+        },
+        "media": {
+          "type": "string"
+        },
+        "patchPanel": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

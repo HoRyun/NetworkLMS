@@ -1,0 +1,18 @@
+{
+  "input": {
+    "platform": "IOS XE",
+    "release": "17.12",
+    "commands": [
+      {
+        "platform": "IOS XE",
+        "release": "17.12"
+      }
+    ],
+    "protocols": [
+      "VRRP"
+    ],
+    "requiredProtocols": [
+      "VRRP"
+    ]
+  }
+}

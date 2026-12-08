@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {simulate,limitations,supportedVersion} from './model.mjs';
+const [version,scenarioPath]=process.argv.slice(2);
+if(!supportedVersion(version)||!scenarioPath)throw Error('Usage: node scripts/sim/run.mjs vNN scenario.json');
+const topology=JSON.parse(readFileSync('data/topology/'+version+'.json','utf8'));
+if(topology.version!==version)throw Error('Topology version mismatch');
+const scenario=JSON.parse(readFileSync(scenarioPath,'utf8'));
+const result=simulate(topology,scenario);
+console.log(JSON.stringify({version,limitations,...result},null,2));
+if(result.status!==(scenario.expectedStatus??'DELIVERED'))process.exitCode=1;
