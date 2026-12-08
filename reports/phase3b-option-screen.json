@@ -1,0 +1,164 @@
+{
+  "status": "STRUCTURAL SCREEN ONLY",
+  "structural": {
+    "w01-d01/am": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0.125,
+      "longest": [
+        "APPLY-W01-w01-d01/am"
+      ],
+      "shortestShare": 0.125,
+      "issues": []
+    },
+    "w01-d01/pm": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0,
+      "longest": [],
+      "shortestShare": 0.25,
+      "issues": []
+    },
+    "w01-d02/am": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0.375,
+      "longest": [
+        "W01-D02-Q01",
+        "W01-D02-AM-Q5",
+        "W01-D02-AM-Q7"
+      ],
+      "shortestShare": 0.25,
+      "issues": []
+    },
+    "w01-d02/pm": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0.25,
+      "longest": [
+        "W01-D02-PM-Q2",
+        "W01-D02-PM-Q5"
+      ],
+      "shortestShare": 0.25,
+      "issues": []
+    },
+    "w01-d03/am": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0,
+      "longest": [],
+      "shortestShare": 0.125,
+      "issues": []
+    },
+    "w01-d03/pm": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0,
+      "longest": [],
+      "shortestShare": 0.125,
+      "issues": []
+    },
+    "w01-d04/am": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0.125,
+      "longest": [
+        "W01-D04-AM-Q2"
+      ],
+      "shortestShare": 0.125,
+      "issues": []
+    },
+    "w01-d04/pm": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0.25,
+      "longest": [
+        "W01-D04-PM-Q2",
+        "W01-D04-PM-Q7"
+      ],
+      "shortestShare": 0,
+      "issues": []
+    },
+    "w01-d05/am": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0,
+      "longest": [],
+      "shortestShare": 0.375,
+      "issues": []
+    },
+    "w01-d05/pm": {
+      "positionShare": {
+        "0": 0.25,
+        "1": 0.25,
+        "2": 0.25,
+        "3": 0.25
+      },
+      "longestShare": 0.25,
+      "longest": [
+        "W01-D05-Q02",
+        "W01-D05-PM-Q7"
+      ],
+      "shortestShare": 0,
+      "issues": []
+    },
+    "w01-d06/": {
+      "positionShare": {
+        "0": 0.3333333333333333,
+        "1": 0.3333333333333333,
+        "2": 0.3333333333333333
+      },
+      "longestShare": 0,
+      "longest": [],
+      "shortestShare": 0,
+      "issues": []
+    },
+    "w01-review/": {
+      "positionShare": {
+        "0": 0.3333333333333333,
+        "1": 0.3333333333333333,
+        "2": 0.3333333333333333
+      },
+      "longestShare": 0,
+      "longest": [],
+      "shortestShare": 0.3333333333333333,
+      "issues": []
+    }
+  }
+}

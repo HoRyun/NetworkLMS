@@ -474,6 +474,20 @@
   const make = (tag, value) => { const el = document.createElement(tag); if (value !== undefined) el.textContent = value; return el; };
   const button = (label, fn) => { const el = make('button', label); el.type = 'button'; el.onclick = fn; return el; };
   const sourceLabels = {
+  "rfc9114": "RFC 9114 · HTTP/3",
+  "rfc9000": "RFC 9000 · QUIC 보안 전송",
+  "rfc4541": "RFC 4541 · IGMP 스누핑 전달 권고",
+  "rfc4861": "RFC 4861 · IPv6 이웃 발견",
+  "tr1907.html": "Cisco · TCP/IP 계층 및 장애 분석",
+  "system_management_commands.html": "Cisco Catalyst 9300 IOS XE 17.12.x · 시스템 관리 명령",
+  "configuring_ip_unicast_routing.html": "Cisco Catalyst 9300 IOS XE 17.12.x · IPv4 유니캐스트 라우팅",
+  "administering_the_device.html": "Cisco Catalyst 9300 IOS XE 17.12.x · MAC 및 ARP 테이블",
+  "protocol-numbers": "IANA · IP 프로토콜 번호",
+  "ieee-802-numbers": "IANA · IEEE 802 EtherType 번호",
+  "configuring_igmp.html": "Cisco Catalyst 9300 IOS XE 17.12.x · IGMP 그룹 관리",
+  "m_sec-zone-pol-fw-xe.html": "Cisco IOS XE 17.x · 영역 기반 방화벽",
+  "troubleshooting_the_software_configuration.html": "Cisco Catalyst 9300 IOS XE 17.12.x · 연결 장애 및 ping",
+  "ChCapCaptureFilterSection.html": "Wireshark 사용자 안내서 · 수집 필터",
   "rfc1122": "RFC 1122 · 인터넷 호스트의 통신 계층 요구사항",
   "rfc9293": "RFC 9293 · TCP 전송 제어 프로토콜",
   "rfc826": "RFC 826 · ARP 주소 결정 프로토콜",
@@ -570,7 +584,7 @@
             const prev=button('이전 단계',()=>draw(current-1)),next=button('다음 단계',()=>draw(current+1));
             const controls=make('div');controls.className='mastery-subtabs';controls.append(prev,next);body.append(area,detail,controls);
             function draw(n){current=Math.max(0,Math.min(rows.length-1,n));const [name,value,en,ko]=rows[current];area.replaceChildren(make('p',(current+1)+' / '+rows.length));detail.replaceChildren(make('h4',name),make('p',value),make('p',ko),make('p',en));prev.disabled=current===0;next.disabled=current===rows.length-1;}draw(0);
-          }else if(i===1){const link=make('a','Visualize · 인터랙티브 HTML 열기');link.href='visualizations/week-01-interactive.html?session='+encodeURIComponent(key);body.append(link);}
+          }else if(i===1){const link=make('a','Visualize · 인터랙티브 HTML 열기');link.href='visualizations/week-01-interactive.html?session='+encodeURIComponent(key)+'&v=3c1';body.append(link);}
           else attach(body,'packet-example');
         }
         nav.append(...buttons);panel.append(nav,body);drawView(mode===2?1:0);
@@ -587,11 +601,13 @@
         if(custom){const area=make('div'),controls=make('div');controls.className='mastery-card-controls';let current=0;const count=make('p');count.className='mastery-card-count';const prev=button('← 이전',()=>draw(current-1)),next=button('다음 →',()=>draw(current+1));function draw(i){current=Math.max(0,Math.min(custom.labs.length-1,i));area.replaceChildren(make('h4','가상 실습 '+(current+1)),make('p',custom.labs[current]));count.textContent=(current+1)+' / '+custom.labs.length;prev.disabled=current===0;next.disabled=current===custom.labs.length-1;}controls.append(prev,count,next);panel.append(area,controls);draw(0);}
         else if(network){
           const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
-          const pages=['실습 자료',...(slot?['예제']:[]),...(drills.length?['직접 설명']:[])];
+          const phase3e=Boolean(globalThis.academyWeek01Labs?.labs[key]&&globalThis.academyLabUI);
+          const pages=[...(phase3e?['가상 실습']:[]),'실습 자료',...(slot?['예제']:[]),...(drills.length?['직접 설명']:[])];
           const buttons=pages.map((label,i)=>button(label,()=>drawLab(i)));
           function drawLab(i){
             window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-            if(pages[i]==='실습 자료'){attach(body,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;}
+            if(pages[i]==='가상 실습'){globalThis.academyLabUI.mount(body,key,concept);}
+            else if(pages[i]==='실습 자료'){attach(body,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;}
             else if(pages[i]==='예제')attach(body,'example-section');
             else{
               let current=0;const area=make('div'),controls=make('div');controls.className='mastery-subtabs';
@@ -603,7 +619,8 @@
           nav.append(...buttons);panel.append(nav,body);drawLab(0);
         }else{panel.append(make('p',concept?.use||'퀴즈 탭에서 직접 풀어 보세요.'));}
       } else {
-        const cards=[
+        const revisedCards=network?globalThis.academyWeek01Assessment?.units[key]?.shorts:null;
+        const cards=revisedCards||[
           ['01 · 질문',concept?.title||title,concept?.question||rows[0][3],'답을 예상한 뒤 다음 장을 보세요.'],
           ['02 · 핵심',concept?.title||title,concept?.summary||rows[0][3],'무엇을 하는 기능인가?'],
           ['03 · 전체 구조','흐름 한눈에 보기',concept?.structure||rows.map(r=>r[0]).join(' → '),comparison?'조건별 비교':'단계별 흐름'],
@@ -620,7 +637,7 @@
         const controls=make('div');controls.className='mastery-card-controls';
         const prev=button('← 이전',()=>go(page-1)),next=button('다음 →',()=>go(page+1));
         const dots=make('div');dots.className='mastery-card-dots';const dotButtons=cards.map((_,i)=>{const b=button(String(i+1),()=>go(i));b.setAttribute('aria-label',(i+1)+'번째 카드');return b;});dots.append(...dotButtons);
-        function draw(){const [phase,heading,body,foot]=cards[page];const label=make('small',phase);const content=make('div');content.className='mastery-card-body';content.append(make('h4',heading),make('p',body));if(page===2||page>=3&&page<3+rows.length){const track=make('div');track.className='mastery-card-flow';rows.forEach(([name],i)=>{const item=make('span',name);if(page===i+3)item.className='active';track.append(item);});content.append(track);}screen.replaceChildren(label,content,make('strong',foot));count.textContent=(page+1)+' / '+cards.length+'장';prev.disabled=page===0;next.disabled=page===cards.length-1;dotButtons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===page));if(i===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
+        function draw(){const [phase,heading,body,foot]=cards[page];const label=make('small',phase);const content=make('div');content.className='mastery-card-body';content.append(make('h4',heading),make('p',body));if(!revisedCards&&(page===2||page>=3&&page<3+rows.length)){const track=make('div');track.className='mastery-card-flow';rows.forEach(([name],i)=>{const item=make('span',name);if(page===i+3)item.className='active';track.append(item);});content.append(track);}screen.replaceChildren(label,content,make('strong',foot));count.textContent=(page+1)+' / '+cards.length+'장';prev.disabled=page===0;next.disabled=page===cards.length-1;dotButtons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===page));if(i===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
         function go(i){const n=Math.max(0,Math.min(cards.length-1,i));if(n!==page){page=n;draw();}}
         screen.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.pointerType==='mouse'&&e.button!==0)return;touch={x:e.clientX,y:e.clientY,id:e.pointerId};if(screen.setPointerCapture)screen.setPointerCapture(e.pointerId);});
         screen.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)go(page+(dx<0?1:-1));});

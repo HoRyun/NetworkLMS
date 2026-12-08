@@ -67,6 +67,10 @@ function exchangeWithWorker(bridge, message, responseType) {
           finish(new Error('Gemini 질문 기능이 아직 배포되지 않았습니다. 잠시 뒤 다시 시도해 주세요.'));
           return;
         }
+        if (responseType === 'academy-notion-result' && message.payload?.quizRevision && event.data.quizRevision !== message.payload.quizRevision) {
+          finish(new Error('웹과 저장 서버의 퀴즈 버전이 다릅니다. 잘못된 채점을 막기 위해 저장을 중단했습니다. 결과 복사를 이용하세요.'));
+          return;
+        }
         sent = true;
         popup.postMessage(message, bridge.origin);
       } else if (sent && event.data?.type === responseType) {
