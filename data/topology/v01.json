@@ -1,0 +1,398 @@
+{
+  "version": "v01",
+  "previous": null,
+  "delta": {
+    "added": [
+      "configLines/PC/interface/eth0/gateway",
+      "configLines/PC/interface/eth0/ip",
+      "configLines/PC/interface/eth0/mac",
+      "configLines/PC/interface/eth0/mode",
+      "configLines/PC/interface/eth0/prefix",
+      "configLines/R1/interface/Gi1/0/1/ip",
+      "configLines/R1/interface/Gi1/0/1/mac",
+      "configLines/R1/interface/Gi1/0/1/mode",
+      "configLines/R1/interface/Gi1/0/1/prefix",
+      "configLines/R1/interface/Gi1/0/2/ip",
+      "configLines/R1/interface/Gi1/0/2/mac",
+      "configLines/R1/interface/Gi1/0/2/mode",
+      "configLines/R1/interface/Gi1/0/2/prefix",
+      "configLines/S1/interface/Gi1/0/1/mode",
+      "configLines/S1/interface/Gi1/0/1/vlan",
+      "configLines/S1/interface/Gi1/0/2/mode",
+      "configLines/S1/interface/Gi1/0/2/vlan",
+      "configLines/SERVER/interface/eth0/gateway",
+      "configLines/SERVER/interface/eth0/ip",
+      "configLines/SERVER/interface/eth0/mac",
+      "configLines/SERVER/interface/eth0/mode",
+      "configLines/SERVER/interface/eth0/prefix",
+      "devices/PC",
+      "devices/R1",
+      "devices/S1",
+      "devices/SERVER",
+      "links/pc-s1",
+      "links/r1-server",
+      "links/s1-r1",
+      "services/https-demo",
+      "vlans/10"
+    ],
+    "changed": [],
+    "removed": [],
+    "why": "계층별 주소 변화와 단일 경로 장애를 비교하기 위한 첫 격리 가상망이다."
+  },
+  "devices": [
+    {
+      "id": "PC",
+      "kind": "host",
+      "platform": "synthetic-host",
+      "release": "educational",
+      "interfaces": [
+        {
+          "id": "eth0",
+          "mode": "routed",
+          "ip": "192.0.2.10",
+          "prefix": 24,
+          "mac": "02:00:00:00:01:10",
+          "gateway": "192.0.2.1"
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "kind": "switch",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "role": "Catalyst 9300 L2",
+      "interfaces": [
+        {
+          "id": "Gi1/0/1",
+          "mode": "access",
+          "vlan": 10
+        },
+        {
+          "id": "Gi1/0/2",
+          "mode": "access",
+          "vlan": 10
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "kind": "router",
+      "platform": "IOS XE",
+      "release": "17.12.x",
+      "role": "Catalyst 9300 L3",
+      "interfaces": [
+        {
+          "id": "Gi1/0/1",
+          "mode": "routed",
+          "ip": "192.0.2.1",
+          "prefix": 24,
+          "mac": "02:00:00:00:01:01"
+        },
+        {
+          "id": "Gi1/0/2",
+          "mode": "routed",
+          "ip": "198.51.100.1",
+          "prefix": 24,
+          "mac": "02:00:00:00:02:01"
+        }
+      ],
+      "routes": []
+    },
+    {
+      "id": "SERVER",
+      "kind": "host",
+      "platform": "synthetic-host",
+      "release": "educational",
+      "interfaces": [
+        {
+          "id": "eth0",
+          "mode": "routed",
+          "ip": "198.51.100.20",
+          "prefix": 24,
+          "mac": "02:00:00:00:02:20",
+          "gateway": "198.51.100.1"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "pc-s1",
+      "a": "PC/eth0",
+      "b": "S1/Gi1/0/1"
+    },
+    {
+      "id": "s1-r1",
+      "a": "S1/Gi1/0/2",
+      "b": "R1/Gi1/0/1"
+    },
+    {
+      "id": "r1-server",
+      "a": "R1/Gi1/0/2",
+      "b": "SERVER/eth0"
+    }
+  ],
+  "vlans": [
+    {
+      "id": 10,
+      "name": "LAB-LEFT"
+    }
+  ],
+  "configLines": [
+    {
+      "id": "PC/interface/eth0/gateway",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "gateway",
+        "value": "192.0.2.1"
+      }
+    },
+    {
+      "id": "PC/interface/eth0/ip",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "ip",
+        "value": "192.0.2.10"
+      }
+    },
+    {
+      "id": "PC/interface/eth0/mac",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "mac",
+        "value": "02:00:00:00:01:10"
+      }
+    },
+    {
+      "id": "PC/interface/eth0/mode",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "mode",
+        "value": "routed"
+      }
+    },
+    {
+      "id": "PC/interface/eth0/prefix",
+      "device": "PC",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "prefix",
+        "value": 24
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/1/ip",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "ip",
+        "value": "192.0.2.1"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/1/mac",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "mac",
+        "value": "02:00:00:00:01:01"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/1/mode",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "mode",
+        "value": "routed"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/1/prefix",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "prefix",
+        "value": 24
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/2/ip",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "ip",
+        "value": "198.51.100.1"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/2/mac",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "mac",
+        "value": "02:00:00:00:02:01"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/2/mode",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "mode",
+        "value": "routed"
+      }
+    },
+    {
+      "id": "R1/interface/Gi1/0/2/prefix",
+      "device": "R1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "prefix",
+        "value": 24
+      }
+    },
+    {
+      "id": "S1/interface/Gi1/0/1/mode",
+      "device": "S1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "mode",
+        "value": "access"
+      }
+    },
+    {
+      "id": "S1/interface/Gi1/0/1/vlan",
+      "device": "S1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/1",
+        "field": "vlan",
+        "value": 10
+      }
+    },
+    {
+      "id": "S1/interface/Gi1/0/2/mode",
+      "device": "S1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "mode",
+        "value": "access"
+      }
+    },
+    {
+      "id": "S1/interface/Gi1/0/2/vlan",
+      "device": "S1",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "Gi1/0/2",
+        "field": "vlan",
+        "value": 10
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/gateway",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "gateway",
+        "value": "198.51.100.1"
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/ip",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "ip",
+        "value": "198.51.100.20"
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/mac",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "mac",
+        "value": "02:00:00:00:02:20"
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/mode",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "mode",
+        "value": "routed"
+      }
+    },
+    {
+      "id": "SERVER/interface/eth0/prefix",
+      "device": "SERVER",
+      "version": "v01",
+      "layer": 3,
+      "setting": {
+        "interface": "eth0",
+        "field": "prefix",
+        "value": 24
+      }
+    }
+  ],
+  "redundancyGroups": [],
+  "decisionIds": [
+    "V01-D01"
+  ],
+  "services": [
+    {
+      "id": "https-demo",
+      "device": "SERVER",
+      "protocol": "TCP",
+      "port": 443
+    }
+  ]
+}

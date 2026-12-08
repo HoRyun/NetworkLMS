@@ -1,5 +1,6 @@
 import '../data/week-01.js';
 import '../data/week-01-commute.js';
+import '../data/week-01-assessment.js';
 import '../js/network-quiz.js';
 import { SaveError, saveToNotion } from './notion.mjs';
 import {
@@ -60,6 +61,7 @@ function loginPage(status = 200, message = '') {
 function bridgePage(academyOrigin) {
   return savePage('<p id="status" role="status">학습 페이지의 요청을 기다리는 중입니다.</p>', `
 const academyOrigin = ${JSON.stringify(academyOrigin)};
+const quizRevision = ${JSON.stringify(globalThis.academyWeek01Assessment.revision)};
 const academyWindow = window.opener;
 const status = document.querySelector('#status');
 if (academyWindow) {
@@ -85,7 +87,7 @@ if (academyWindow) {
     status.textContent = 'Notion에 저장하는 중입니다.';
     let result;
     try {
-      const response = await fetch('/api/learning-log', {
+      const response = await fetch(event.data.payload?.quizRevision ? '/api/learning-log-v2' : '/api/learning-log', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -99,7 +101,7 @@ if (academyWindow) {
     status.textContent = result.url ? '학습 기록을 저장했습니다.' : result.error;
     academyWindow.postMessage({ type: 'academy-notion-result', ...result }, academyOrigin);
   });
-  academyWindow.postMessage({ type: 'academy-notion-ready', gemini: true }, academyOrigin);
+  academyWindow.postMessage({ type: 'academy-notion-ready', gemini: true, quizRevision }, academyOrigin);
 } else {
   status.textContent = '로그인했습니다. 학습 페이지로 돌아가 Notion에 저장을 눌러 주세요.';
 }
@@ -138,7 +140,7 @@ function optionalNumber(value, min, max) {
   return value == null || (Number.isInteger(value) && value >= min && value <= max);
 }
 
-function makeRecord(input, academyUrl) {
+function makeRecord(input, academyUrl, revision = 'legacy') {
   const { id, slot, date, selections, actualMinutes = null, understandingLevel = null, note = '' } = input ?? {};
   if (typeof id !== 'string' || typeof slot !== 'string' || typeof date !== 'string'
     || !/^20\d{2}-\d{2}-\d{2}$/.test(date)
@@ -151,7 +153,7 @@ function makeRecord(input, academyUrl) {
   }
 
   const quiz = globalThis.academyNetworkQuiz;
-  const lesson = quiz.lesson(id, slot, globalThis.academyWeek.lessons, globalThis.academyCommute);
+  const lesson = quiz.lesson(id, slot, globalThis.academyWeek.lessons, globalThis.academyCommute, revision);
   const grade = lesson && quiz.grade(lesson.questions, selections);
   if (!grade) throw new SaveError(400, '수업과 채점 결과를 다시 확인해 주세요.');
 
@@ -161,6 +163,7 @@ function makeRecord(input, academyUrl) {
   link.hash = hash.toString();
   return {
     ...grade,
+    ...(revision === 'legacy' ? {} : { quizRevision: revision }),
     sessionId: `${date}|${lesson.session}|${id}`,
     date,
     week: 'Week 01',
@@ -249,7 +252,7 @@ export default {
         return json(issueGeminiAccess(credentials));
       }
 
-      if (url.pathname !== '/api/learning-log') return json({ error: '저장 주소를 찾을 수 없습니다.' }, 404);
+      if (!['/api/learning-log', '/api/learning-log-v2'].includes(url.pathname)) return json({ error: '저장 주소를 찾을 수 없습니다.' }, 404);
       if (request.method !== 'POST') return json({ error: '저장 요청 방식이 올바르지 않습니다.' }, 405);
       if (request.headers.get('Origin') !== url.origin) return json({ error: '저장 요청 출처가 올바르지 않습니다.' }, 403);
       if (credentials.missing.length) {
@@ -260,7 +263,13 @@ export default {
         return json({ error: 'Notion 연동 설정이 필요합니다.' }, 503);
       }
 
-      const record = makeRecord(await readJson(request), env.ACADEMY_URL);
+      const input = await readJson(request);
+      const revised = url.pathname === '/api/learning-log-v2';
+      const revision = revised ? input?.quizRevision : 'legacy';
+      if (revised ? revision !== globalThis.academyWeek01Assessment.revision : input?.quizRevision !== undefined) {
+        return json({ error: '퀴즈 버전이 일치하지 않습니다. 새로고침 후 다시 시도해 주세요.' }, 409);
+      }
+      const record = makeRecord(input, env.ACADEMY_URL, revision);
       return await env.SESSION_WRITER.getByName(record.sessionId).fetch(new Request('https://session-writer/save', {
         method: 'POST',
         body: JSON.stringify(record),

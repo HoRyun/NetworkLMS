@@ -32,7 +32,7 @@ async function requestNotion(token, path, method, body) {
 function resultBlock(record) {
   const lines = record.rows.map((row) =>
     `${row.questionId} ${row.correct ? '정답' : '오답'} · 선택: ${row.answer}`);
-  const heading = `\n${record.correctCount}/${record.rows.length} 정답 · ${record.score}%`;
+  const heading = `\n${record.correctCount}/${record.rows.length} 정답 · ${record.score}%${record.quizRevision ? ` · Quiz Revision: ${record.quizRevision}` : ''}`;
   return {
     type: 'paragraph',
     paragraph: {
