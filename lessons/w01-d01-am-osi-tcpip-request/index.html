@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSI와 TCP/IP로 요청 한 건 따라가기 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .arrowhead { fill: var(--muted); }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.learn { stroke: var(--blue); stroke-width: 5; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+/* shorts: OSI-7-layers card format (navy card, meta, chips, progress). Swipe right-to-left = next. */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+.stack-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); font-family: ui-monospace, Consolas, monospace; }
+svg.diagram g.ghost { opacity: .2; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>OSI와 TCP/IP</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d01 출근 <span class="v2-badge" data-ccna-v2="기초">CCNA v2.0 · 기초</span></p>
+    <h1 id="lesson-title">OSI와 TCP/IP로 요청 한 건 따라가기</h1>
+    <p>보내는 쪽은 요청 한 건을 위 계층에서 아래 계층으로 내려보내며 계층마다 헤더를 하나씩 붙인다. 받는 쪽은 아래 계층부터 그 헤더를 하나씩 떼어 낸다. 이 레슨은 PC-A의 웹 요청 한 건이 어느 계층에서 무엇을 붙이는지 따라간다.</p>
+    <p class="note">OSI = Open Systems Interconnection(개방형 시스템 상호 연결, 7계층으로 나눈 참조 모델). TCP/IP = Transmission Control Protocol / Internet Protocol(인터넷이 실제로 쓰는 프로토콜 묶음, 4계층). 헤더 = 계층마다 데이터 앞에 붙이는 제어 정보.</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>질문에 대한 답: 요청 한 건은 어느 계층에서 무엇을 붙이며 내려가는가</h2>
+      <div class="answer-box">
+        <p><strong>보내는 쪽은 위 계층에서 아래 계층으로 내려가며 계층마다 헤더를 하나씩 앞에 붙인다. 받는 쪽은 아래 계층부터 그 헤더를 하나씩 떼어 낸다.</strong> 헤더를 붙여 감싸는 것을 캡슐화(encapsulation)라고 한다.</p>
+        <p>PC-A의 브라우저가 Server에 웹 페이지를 요청하면 계층마다 이렇게 붙는다.</p>
+        <table class="kv">
+          <thead><tr><th>TCP/IP 계층</th><th>OSI 계층</th><th>붙이는 것</th><th>이 요청에서</th></tr></thead>
+          <tbody>
+            <tr><td>애플리케이션</td><td>7 응용, 6 표현 (5 세션)</td><td>요청 내용 (HTTP)</td><td>웹 페이지 요청</td></tr>
+            <tr><td>전송</td><td>4 전송</td><td>TCP 헤더: 포트 번호</td><td>출발지 49152 → 목적지 80</td></tr>
+            <tr><td>인터넷</td><td>3 네트워크</td><td>IP 헤더: IP 주소</td><td>192.0.2.10 → 198.51.100.20</td></tr>
+            <tr><td>링크</td><td>2 데이터 링크, 1 물리</td><td>이더넷 헤더: MAC 주소, 끝에 FCS</td><td>PC-A MAC → R1 MAC</td></tr>
+          </tbody>
+        </table>
+        <p class="note">HTTP = HyperText Transfer Protocol(웹 페이지를 주고받는 프로토콜). TCP = Transmission Control Protocol(연결을 맺고 순서와 재전송을 챙기는 전송 프로토콜). IP = Internet Protocol(호스트에서 호스트로 데이터를 나르는 프로토콜). MAC = Media Access Control(이더넷 장치의 하드웨어 주소). FCS = Frame Check Sequence(프레임 끝에 붙는 오류 검사 값). 출발지 포트 49152는 예시 값이다.</p>
+        <p class="note">세션 계층(5)을 애플리케이션 계층 쪽에 둔 것은 흔히 쓰는 대응이다. RFC 1122 1.1.3절은 애플리케이션 계층이 OSI의 표현 계층과 응용 계층의 기능을 합친 것이라고만 적는다.</p>
+      </div>
+      <h3>왜 있나</h3>
+      <p>계층을 나누면 각 계층은 자기 일만 한다. 브라우저는 IP 주소로 길을 찾는 법을 몰라도 되고, 스위치는 HTTP를 몰라도 된다. 한 계층을 바꿔도(예: 유선 이더넷에서 무선으로) 위 계층은 그대로 쓴다.</p>
+      <p>문제가 생겼을 때도 쓸모가 있다. “어느 계층까지 정상인가”를 아래에서부터 확인하면 원인이 있는 계층을 좁힐 수 있다. 이 레슨의 실습 탭이 그 연습이다.</p>
+      <h3>전체 구조</h3>
+      <figure>
+        <svg class="diagram" viewBox="0 0 340 240" role="img" aria-labelledby="structTitle structDesc">
+          <title id="structTitle">OSI 7계층과 TCP/IP 4계층의 대응</title>
+          <desc id="structDesc">왼쪽은 OSI 7계층, 오른쪽은 TCP/IP 4계층이다. 응용, 표현, 세션 계층은 애플리케이션 계층에, 전송 계층은 전송 계층에, 네트워크 계층은 인터넷 계층에, 데이터 링크 계층과 물리 계층은 링크 계층에 대응한다.</desc>
+          <text x="80" y="15" text-anchor="middle" class="small">OSI 7계층</text>
+          <text x="260" y="15" text-anchor="middle" class="small">TCP/IP 4계층</text>
+          <rect class="box" x="10" y="24" width="140" height="26" rx="5"/><text x="80" y="42" text-anchor="middle">7 응용</text>
+          <rect class="box" x="10" y="54" width="140" height="26" rx="5"/><text x="80" y="72" text-anchor="middle">6 표현</text>
+          <rect class="box" x="10" y="84" width="140" height="26" rx="5"/><text x="80" y="102" text-anchor="middle">5 세션</text>
+          <rect class="box" x="10" y="114" width="140" height="26" rx="5"/><text x="80" y="132" text-anchor="middle">4 전송</text>
+          <rect class="box" x="10" y="144" width="140" height="26" rx="5"/><text x="80" y="162" text-anchor="middle">3 네트워크</text>
+          <rect class="box" x="10" y="174" width="140" height="26" rx="5"/><text x="80" y="192" text-anchor="middle">2 데이터 링크</text>
+          <rect class="box" x="10" y="204" width="140" height="26" rx="5"/><text x="80" y="222" text-anchor="middle">1 물리</text>
+          <rect class="box" x="190" y="24" width="140" height="86" rx="5"/><text x="260" y="64" text-anchor="middle">애플리케이션</text><text x="260" y="80" text-anchor="middle" class="small">요청 내용</text>
+          <rect class="box" x="190" y="114" width="140" height="26" rx="5"/><text x="260" y="132" text-anchor="middle">전송 · 포트</text>
+          <rect class="box" x="190" y="144" width="140" height="26" rx="5"/><text x="260" y="162" text-anchor="middle">인터넷 · IP 주소</text>
+          <rect class="box" x="190" y="174" width="140" height="56" rx="5"/><text x="260" y="200" text-anchor="middle">링크 · MAC</text><text x="260" y="216" text-anchor="middle" class="small">FCS</text>
+          <path class="arrow" d="M152,67 L188,67"/>
+          <path class="arrow" d="M152,127 L188,127"/>
+          <path class="arrow" d="M152,157 L188,157"/>
+          <path class="arrow" d="M152,202 L188,202"/>
+        </svg>
+        <figcaption>보낼 때는 위에서 아래로 내려가며 붙이고, 받을 때는 아래에서 위로 올라가며 뗀다. 세션 계층의 위치는 흔히 쓰는 대응을 따랐다.</figcaption>
+      </figure>
+      <p class="stack-row">[이더넷 헤더] [IP 헤더] [TCP 헤더] [요청 데이터] [FCS]</p>
+      <p class="note">링크로 나가는 프레임 한 개의 모양이다. 바깥 헤더일수록 아래 계층의 것이다.</p>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>예시: PC-A의 웹 요청이 Server까지 가는 길 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">표준 합성 토폴로지다. PC-A(192.0.2.10/24, MAC 0000.5e00.5310)는 SW1 Gi1/0/1에 연결된다. SW1 Gi1/0/24는 R1 Gi0/0/0(192.0.2.1, MAC 0000.5e00.5301)에 연결된다. R1 Gi0/0/1(198.51.100.1, MAC 0000.5e00.5302)은 Server(198.51.100.20/24, MAC 0000.5e00.5320)에 연결된다. PC-A의 기본 게이트웨이는 R1이다.</p>
+      <ol>
+        <li>브라우저가 웹 페이지 요청(HTTP)을 만든다. 애플리케이션 계층의 일이다.</li>
+        <li>TCP가 목적지 포트 80과 출발지 포트(예시: 49152)를 담은 헤더를 앞에 붙인다. 전송 계층의 일이다.</li>
+        <li>IP가 출발지 192.0.2.10, 목적지 198.51.100.20을 담은 헤더를 앞에 붙인다. 인터넷 계층의 일이다.</li>
+        <li>198.51.100.20은 PC-A의 서브넷(192.0.2.0/24) 밖에 있다. 그래서 PC-A는 프레임을 기본 게이트웨이 R1에게 보낸다. 이더넷 헤더의 목적지 MAC은 R1의 것이다. 링크 계층의 일이다.</li>
+        <li>SW1은 목적지 MAC만 보고 R1로 넘긴다. R1은 이더넷 헤더를 떼고 목적지 IP를 본 뒤, Server 쪽 링크에 맞는 새 이더넷 헤더를 붙여 보낸다. Server는 아래 계층부터 헤더를 떼며 올라가 TCP 80의 웹 서비스에 요청을 건넨다.</li>
+      </ol>
+      <h3>링크마다 바뀌는 것과 끝까지 같은 것</h3>
+      <table class="kv">
+        <thead><tr><th>필드</th><th>PC-A → R1 구간</th><th>R1 → Server 구간</th></tr></thead>
+        <tbody>
+          <tr><td>출발지 MAC</td><td>0000.5e00.5310 (PC-A)</td><td>0000.5e00.5302 (R1 Gi0/0/1)</td></tr>
+          <tr><td>목적지 MAC</td><td>0000.5e00.5301 (R1 Gi0/0/0)</td><td>0000.5e00.5320 (Server)</td></tr>
+          <tr><td>출발지 IP</td><td>192.0.2.10</td><td>192.0.2.10</td></tr>
+          <tr><td>목적지 IP</td><td>198.51.100.20</td><td>198.51.100.20</td></tr>
+          <tr><td>목적지 포트</td><td>TCP 80</td><td>TCP 80</td></tr>
+        </tbody>
+      </table>
+      <p class="note">MAC 주소는 링크(구간)마다 바뀐다. IP 주소와 포트 번호는 끝까지 같다. 단, 중간에 NAT(Network Address Translation, 주소 변환)가 없을 때다. 이 예시에는 NAT가 없다. PC-A가 R1의 MAC을 알아내는 방법(ARP)은 d01 퇴근과 d02 퇴근에서 다룬다. 이 흐름은 <strong>시각화</strong> 탭에서 단계별로 볼 수 있다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li><strong>같은 서브넷 안의 통신</strong>: PC-A가 192.0.2.0/24 안의 다른 호스트에 보내면 목적지 MAC은 그 호스트의 MAC이다. 게이트웨이를 거치지 않는다.</li>
+        <li><strong>ping</strong>: ping은 ICMP(Internet Control Message Protocol, 오류와 상태를 알리는 프로토콜)를 쓴다. TCP 헤더와 포트 번호가 없다. 그래서 ping 성공은 L3(인터넷 계층)까지 닿는다는 뜻이다. TCP 80이 열려 있다는 뜻은 아니다.</li>
+        <li><strong>HTTP 내용의 세부</strong>: 요청 메시지의 형식은 이 세션의 범위 밖이다.</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명</h2>
+      <div class="mnote"><h4>동작 순서 (보내는 쪽 → 받는 쪽)</h4>
+        <ol>
+          <li>애플리케이션이 보낼 데이터를 만든다.</li>
+          <li>전송 계층이 포트 번호를 담은 헤더를 붙인다(TCP 또는 UDP).</li>
+          <li>인터넷 계층이 IP 주소를 담은 헤더를 붙이고, 목적지가 같은 서브넷인지 본다.</li>
+          <li>링크 계층이 다음 장비의 MAC으로 프레임을 만든다. 같은 서브넷이면 목적지의 MAC, 아니면 게이트웨이의 MAC이다.</li>
+          <li>중간의 스위치는 링크 계층까지만, 중간의 라우터는 인터넷 계층까지만 열어 보고 다음 링크로 넘긴다.</li>
+          <li>받는 쪽은 링크 → 인터넷 → 전송 → 애플리케이션 순으로 헤더를 떼며 올라간다. 각 계층은 “이것이 내 것인가”를 확인한다.</li>
+        </ol></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What (무엇)</td><td>계층마다 헤더를 붙여 내려가고, 받는 쪽에서 떼어 올라가는 구조</td></tr>
+          <tr><td>Why (왜)</td><td>각 계층이 자기 일만 하게 해서, 한 계층을 바꿔도 다른 계층을 그대로 쓰게 한다</td></tr>
+          <tr><td>How (어떻게)</td><td>애플리케이션 데이터 → TCP 헤더(포트) → IP 헤더(IP 주소) → 이더넷 헤더(MAC)와 FCS</td></tr>
+          <tr><td>Condition (조건)</td><td>목적지가 다른 서브넷이면 프레임의 목적지 MAC은 게이트웨이의 것이다. NAT가 없으면 IP 주소는 끝까지 같다</td></tr>
+          <tr><td>Failure (실패)</td><td>어느 계층에서 “내 것이 아님”이나 “받을 곳 없음”이 나오면 그 위로 올라가지 못한다. 예: TCP 80을 듣는 프로그램이 없으면 전송 계층에서 멈춘다</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈리는 것</th><th>차이</th></tr></thead>
+        <tbody>
+          <tr><td>OSI 7계층 / TCP/IP 4계층</td><td>OSI는 설명과 비교에 쓰는 7단계 참조 모델이다. TCP/IP는 인터넷이 실제로 쓰는 묶음이며, 애플리케이션 계층 하나가 OSI의 표현·응용 계층 기능을 맡는다.</td></tr>
+          <tr><td>세그먼트 / 패킷 / 프레임</td><td>세그먼트 = TCP 헤더 + 데이터. 패킷 = IP 헤더 + 세그먼트. 프레임 = 이더넷 헤더 + 패킷 + FCS.</td></tr>
+          <tr><td>MAC 주소 / IP 주소</td><td>MAC은 링크 하나 안에서 다음 장비를 가리키고 구간마다 바뀐다. IP는 출발지와 최종 목적지를 가리키고 끝까지 같다(NAT 없음).</td></tr>
+          <tr><td>ping 성공 / 서비스 정상</td><td>ping 성공은 L3까지 닿는다는 뜻이다. 포트(L4)와 애플리케이션이 정상이라는 뜻은 아니다.</td></tr>
+          <tr><td>TCP / UDP</td><td>TCP는 연결을 맺고 신뢰성, 순서 맞추기, 흐름 제어를 챙긴다. UDP는 연결 없이 보낸다.</td></tr>
+        </tbody>
+      </table>
+      <div class="mnote"><h4>두 번째 예: Server의 포트가 닫혀 있다 <span class="tag">(합성 예시)</span></h4>
+        <p>Server가 프레임을 받는다. 목적지 MAC이 자기 것이므로 이더넷 헤더를 뗀다. 목적지 IP가 자기 것이므로 IP 헤더를 뗀다. 그런데 TCP 헤더의 목적지 포트 80을 듣는 프로그램이 없다. 요청은 전송 계층에서 멈추고 PC-A에는 연결 거절이 돌아온다(모델 예상값). 이때 ping 198.51.100.20은 성공한다. ping은 포트를 쓰지 않기 때문이다. 이것이 실습 탭의 장애다.</p></div>
+      <div class="mnote"><h4>흔한 오해</h4>
+        <ul>
+          <li><strong>“ping이 되면 서버는 정상이다.”</strong> 아니다. ping은 L3까지만 보여 준다. 웹 서비스가 멈췄어도 ping은 된다.</li>
+          <li><strong>“라우터를 지나면 IP 주소가 바뀐다.”</strong> NAT가 없으면 아니다. 구간마다 바뀌는 것은 이더넷 헤더의 MAC 주소다.</li>
+          <li><strong>“TCP 헤더가 IP 헤더 바깥에 있다.”</strong> 아니다. 아래 계층의 헤더일수록 바깥에 있다. 바깥부터 이더넷, IP, TCP 순이다.</li>
+          <li><strong>“스위치도 IP 주소를 보고 보낸다.”</strong> L2 스위치는 목적지 MAC을 본다.</li>
+        </ul></div>
+      <div class="mnote"><h4>정확한 정의</h4>
+        <p>RFC(Request for Comments, IETF가 발행하는 인터넷 표준·정보 문서. IETF = Internet Engineering Task Force) 1122의 1.1.3절은 인터넷 프로토콜 묶음의 계층을 애플리케이션, 전송, 인터넷, 링크 네 개로 나눈다. 같은 절은 애플리케이션 계층이 OSI 참조 모델의 위 두 계층(표현, 응용)의 기능을 합친 것이라고 적는다. TCP는 신뢰성 있는 연결형 전송 서비스이고 UDP는 비연결형이다. 모든 인터넷 전송 프로토콜은 IP를 써서 데이터를 출발지 호스트에서 목적지 호스트로 나른다. ICMP는 IP의 일부로 본다. 링크 계층에서는 호스트가 직접 연결된 네트워크의 통신 프로토콜을 구현해야 한다.</p></div>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <p class="note">RFC 1122 1.1.3절 원문에 있는 문장이다. 굵은 표현을 먼저 익힌다.</p>
+      <dl class="terms">
+        <dt>combines the functions of the top two layers</dt>
+        <dd>위 두 계층의 기능을 합친다. <span class="en">“The application layer of the Internet suite essentially combines the functions of the top two layers -- Presentation and Application -- of the OSI reference model.”</span> (RFC 1122, 1.1.3절)</dd>
+        <dt>reliable connection-oriented transport service</dt>
+        <dd>신뢰성 있는 연결형 전송 서비스. <span class="en">“TCP is a reliable connection-oriented transport service that provides end-to-end reliability, resequencing, and flow control.”</span> (RFC 1122, 1.1.3절)</dd>
+        <dt>connectionless (“datagram”)</dt>
+        <dd>비연결형(데이터그램). 연결을 맺지 않고 하나씩 보낸다. UDP와 IP의 성질이다.</dd>
+        <dt>carry data from source host to destination host</dt>
+        <dd>출발지 호스트에서 목적지 호스트로 데이터를 나르다. <span class="en">“All Internet transport protocols use the Internet Protocol (IP) to carry data from source host to destination host.”</span> (RFC 1122, 1.1.3절)</dd>
+        <dt>directly-connected network</dt>
+        <dd>직접 연결된 네트워크. <span class="en">“To communicate on its directly-connected network, a host must implement the communication protocol used to interface to that network.”</span> (RFC 1122, 1.1.3절)</dd>
+        <dt>end-to-end</dt>
+        <dd>끝과 끝 사이. 출발지 호스트와 목적지 호스트 사이를 말한다.</dd>
+        <dt>encapsulation</dt>
+        <dd>캡슐화. 헤더를 붙여 감싸는 것. 이 절에는 나오지 않는 일반 용어다.</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h2>보충 요약: 꼭 알아야 할 것</h2>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>TCP/IP는 애플리케이션 · 전송 · 인터넷 · 링크 네 계층이다. (RFC 1122 1.1.3절)</li>
+        <li>애플리케이션 계층은 OSI의 표현 · 응용 계층 기능을 합친 것이다. (RFC 1122 1.1.3절)</li>
+        <li>TCP는 신뢰성 있는 연결형이고, UDP는 비연결형이다. (RFC 1122 1.1.3절)</li>
+        <li>모든 인터넷 전송 프로토콜은 IP로 출발지 호스트에서 목적지 호스트까지 나른다. (RFC 1122 1.1.3절)</li>
+        <li>호스트는 직접 연결된 네트워크의 링크 계층 프로토콜을 구현해야 한다. (RFC 1122 1.1.3절)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>다른 서브넷으로 갈 때 게이트웨이를 거친다는 동작은 위 절이 아니라 일반적인 호스트 동작으로 설명했다(이 레슨에서 해당 절은 읽지 않음).</li>
+        <li>NAT가 없다. 경로에서 ICMP를 막지 않는다. Server의 웹 서비스는 TCP 80이다. 출발지 포트 49152는 예시다.</li>
+      </ul>
+      <div class="cisco-box"><h3>Cisco IOS/IOS XE</h3>
+        <p>계층별로 좁힐 때 R1에서 쓰는 명령의 예다. 명령 형식과 출력은 Cisco 명령 참조로 확인 안 함.</p>
+        <ul>
+          <li><code>show ip interface brief</code>: 인터페이스가 up/up인지 본다 (L1·L2).</li>
+          <li><code>show ip route</code>: 198.51.100.0/24로 가는 경로가 있는지 본다 (L3).</li>
+          <li><code>ping 198.51.100.20</code>: Server까지 IP로 닿는지 본다 (L3).</li>
+          <li><code>telnet 198.51.100.20 80</code>: Server의 TCP 80이 연결을 받는지 본다 (L4).</li>
+        </ul>
+        <p class="note">계층 구조와 캡슐화는 장비 회사와 관계없는 표준 동작이다. 명령 이름과 출력 형식은 Cisco IOS/IOS XE의 구현이며 플랫폼과 릴리스마다 다를 수 있다.</p>
+      </div>
+      <p class="v2-line" data-ccna-v2="기초">이 내용이 받치는 v2.0 항목: 2.4 진단 순서 (계층별로 좁히기)</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <p class="note">읽은 것: RFC 1122 1.1.3절 Internet Protocol Suite. 읽지 않은 것: Cisco IOS XE 명령 참조(명령 형식과 출력), TCP 명세(RFC 9293), HTTP 명세, OSI 참조 모델 원문.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md, design-system.md, animations.md, css-techniques.md, libraries.md, types.md를 읽고 따랐다.</p>
+      <details class="refs">
+        <summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a> — 1.1.3절 Internet Protocol Suite</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>요청 한 건의 캡슐화, 단계별로 보기</h2>
+    <p class="note">합성 토폴로지. PC-A 192.0.2.10 — SW1 — R1(192.0.2.1 / 198.51.100.1) — Server 198.51.100.20. 아래 막대는 지금 프레임에 붙어 있는 헤더다. 흐린 칸은 아직 붙지 않았거나 이미 떼어 낸 것이다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 176" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">예시 토폴로지와 프레임 모양</title>
+        <desc id="topoDesc">PC-A는 SW1에, SW1은 R1에, R1은 Server에 연결된다. 아래 막대는 이더넷 헤더, IP 헤더, TCP 헤더, 데이터, FCS 칸이다. 왼쪽·오른쪽 화살표 키로 단계를 넘긴다.</desc>
+        <line id="l-pca-sw1" class="link" x1="64" y1="30" x2="94" y2="30"/>
+        <line id="l-sw1-r1" class="link" x1="156" y1="30" x2="186" y2="30"/>
+        <line id="l-r1-srv" class="link" x1="248" y1="30" x2="276" y2="30"/>
+        <rect id="n-pca" class="box" x="2" y="10" width="62" height="40" rx="6"/>
+        <text x="33" y="35" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="94" y="10" width="62" height="40" rx="6"/>
+        <text x="125" y="35" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="186" y="10" width="62" height="40" rx="6"/>
+        <text x="217" y="35" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="276" y="10" width="62" height="40" rx="6"/>
+        <text x="307" y="35" text-anchor="middle">Server</text>
+        <text class="small" x="2" y="64">192.0.2.10</text>
+        <text class="small" x="125" y="64" text-anchor="middle">L2</text>
+        <text class="small" x="217" y="64" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="217" y="77" text-anchor="middle">198.51.100.1</text>
+        <text class="small" x="338" y="64" text-anchor="end">198.51.100.20</text>
+        <g id="g-eth"><rect class="box" x="2" y="100" width="72" height="36" rx="4"/><text x="38" y="122" text-anchor="middle" class="small">이더넷</text></g>
+        <g id="g-ip"><rect class="box" x="76" y="100" width="62" height="36" rx="4"/><text x="107" y="122" text-anchor="middle" class="small">IP</text></g>
+        <g id="g-tcp"><rect class="box" x="140" y="100" width="62" height="36" rx="4"/><text x="171" y="122" text-anchor="middle" class="small">TCP</text></g>
+        <g id="g-app"><rect class="box" x="204" y="100" width="82" height="36" rx="4"/><text x="245" y="122" text-anchor="middle" class="small">요청 데이터</text></g>
+        <g id="g-fcs"><rect class="box" x="288" y="100" width="50" height="36" rx="4"/><text x="313" y="122" text-anchor="middle" class="small">FCS</text></g>
+        <text class="small" x="170" y="156" text-anchor="middle">프레임 한 개의 모양 (바깥 헤더일수록 아래 계층)</text>
+      </svg>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 8</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 붙어 있는 것:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#425da7"></i>프레임이 지나온 링크</span><span><i style="border-color:#187647"></i>지금 지나는 링크</span><span>빨간 테두리: 지금 일하는 장비 · 방금 붙이거나 읽는 헤더</span><span>노란 테두리: 요청이 멈춘 곳</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+    <h2>퀴즈: 먼저 떠올리고 답을 확인한다</h2>
+    <p class="note">문항은 위의 개념·예시와 같은 합성 토폴로지를 쓴다(PC-A 192.0.2.10 — SW1 — R1 192.0.2.1 / 198.51.100.1 — Server 198.51.100.20, PC-A의 게이트웨이 R1). 처음이면 개념 탭을 먼저 읽는다. 답을 보기 전에 확실하지 않으면 “찍었음”을 표시한다.</p>
+    <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+    <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+
+    <div data-quiz>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">1 · 가려내기</span>PC-A의 웹 브라우저가 Server에 HTTP 요청을 보낸다. HTTP 요청 내용 자체는 TCP/IP 모델의 어느 계층이 만드는가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q1" value="A">A. 전송 계층</label></li>
+          <li><label><input type="radio" name="q1" value="B">B. 애플리케이션 계층</label></li>
+          <li><label><input type="radio" name="q1" value="C">C. TCP/IP 모델의 표현 계층</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 애플리케이션 계층이다. TCP/IP의 애플리케이션 계층은 OSI의 표현 계층과 애플리케이션 계층의 기능을 합친 것이다. 전송 계층은 포트 번호를, 인터넷 계층은 IP 주소를 붙인다.</p>
+          <p>A는 요청 내용을 만들지 않는다. 포트 번호를 담은 헤더를 붙일 뿐이다. C는 TCP/IP 모델에 따로 없다. 그 기능은 애플리케이션 계층에 합쳐져 있다. 원문: RFC 1122 1.1.3절.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">2 · 흐름</span>PC-A에서 Server로 가는 요청이 내려가는 순서대로 붙는 것을 고르면?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q2" value="A">A. 이더넷 헤더 → IP 헤더 → TCP 헤더 → 애플리케이션 데이터</label></li>
+          <li><label><input type="radio" name="q2" value="B">B. 애플리케이션 데이터 → IP 헤더 → TCP 헤더 → 이더넷 헤더</label></li>
+          <li><label><input type="radio" name="q2" value="C">C. 애플리케이션 데이터 → TCP 헤더 → IP 헤더 → 이더넷 헤더와 트레일러</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> 애플리케이션 데이터 → TCP 헤더(출발지 포트, 목적지 포트 80) → IP 헤더(192.0.2.10 → 198.51.100.20) → 이더넷 헤더(PC-A MAC → R1 MAC)와 트레일러 순서다.</p>
+          <p>A는 받는 쪽 Server가 헤더를 떼어 내는 순서다. B는 TCP와 IP의 순서가 바뀌었다. 전송 계층이 인터넷 계층보다 위에 있으므로 TCP 헤더가 먼저 붙고, IP 헤더가 그 바깥을 감싼다. 트레일러는 프레임 끝의 FCS다.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">3 · 까닭</span>PC-A가 보내는 프레임의 목적지 MAC이 Server의 MAC이 아니라 R1의 MAC인 까닭은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q3" value="A">A. Server가 다른 서브넷에 있어서, 같은 링크의 게이트웨이 R1에게 먼저 보내야 하기 때문</label></li>
+          <li><label><input type="radio" name="q3" value="B">B. SW1이 지나가는 프레임의 목적지 MAC을 R1의 것으로 바꾸기 때문</label></li>
+          <li><label><input type="radio" name="q3" value="C">C. R1이 보안을 위해 Server의 MAC을 숨기기 때문</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 링크 계층은 직접 연결된 네트워크 안에서만 전달한다. Server는 다른 서브넷에 있으므로 PC-A는 같은 링크의 R1(기본 게이트웨이)에게 프레임을 보낸다. 끝까지 바뀌지 않는 것은 IP 주소다.</p>
+          <p>B는 틀렸다. 스위치는 목적지 MAC을 보고 넘길 뿐 바꾸지 않는다. PC-A가 처음부터 R1의 MAC을 넣는다. C도 틀렸다. 숨기는 것이 아니라, PC-A의 링크 계층이 직접 연결된 네트워크 밖의 장비에 프레임을 보낼 수 없기 때문이다. 원문: RFC 1122 1.1.3절 링크 계층.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">4 · 상황 판단</span>PC-A에서 <code>ping 198.51.100.20</code>은 성공하는데 웹 요청은 실패하고 연결 거절이 온다. 먼저 의심할 계층과 원인은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q4" value="A">A. 링크 계층(L2): SW1의 포트가 down이다</label></li>
+          <li><label><input type="radio" name="q4" value="B">B. 인터넷 계층(L3): R1에 Server 쪽 경로가 없다</label></li>
+          <li><label><input type="radio" name="q4" value="C">C. 전송 계층(L4): Server의 서비스 포트가 닫혀 있다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> 전송 계층(L4)이다. Server의 서비스 포트(예: TCP 80)가 닫혀 있다. ping이 성공했으므로 링크와 IP 경로는 정상이다.</p>
+          <p>A와 B가 원인이라면 ping도 실패해야 한다. 연결 거절이라는 응답이 돌아온 것도 요청이 보통 Server까지 닿았다는 표시다.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">5 · 조건 바꾸기</span>같은 상황에서 <code>ping 198.51.100.20</code>도 실패한다면 무엇이 달라지는가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q5" value="A">A. 달라지지 않는다. 그래도 L4 포트부터 본다</label></li>
+          <li><label><input type="radio" name="q5" value="B">B. L4보다 아래(L1~L3)를 먼저 본다</label></li>
+          <li><label><input type="radio" name="q5" value="C">C. 원인을 보지 않고 Server의 웹 서비스부터 다시 시작한다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 이제 L4보다 아래(L1~L3)를 먼저 본다. PC-A의 IP 설정과 게이트웨이, R1의 인터페이스와 경로, Server의 IP 설정을 차례로 확인한다. 포트 문제인지는 아래 계층이 정상인 다음에 가린다.</p>
+          <p>A는 아래 계층이 끊긴 상태에서는 포트를 확인할 수도 없다는 점을 놓친다. C는 원인을 좁히기 전에 바꾸는 것이다. 이 판단은 경로에서 ICMP를 막지 않는다는 가정을 둔다. ICMP를 막는 환경에서는 ping 실패가 곧 L3 고장은 아니다.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item>
+        <p><span class="q-kind">6 · 내 말로</span>내 말로: 요청 한 건이 실패했을 때 계층별로 좁히는 순서를 두세 문장으로 말한다.</p>
+        <button type="button">모범 답 보기</button>
+        <div data-quiz-answer hidden>
+          <p><strong>모범 답:</strong> 먼저 ping으로 L3까지 닿는지 본다. 닿으면 L4 포트와 애플리케이션을, 닿지 않으면 링크 상태, IP 설정, 게이트웨이, 경로를 아래에서부터 본다. 각 단계에서 정상인 계층은 제외하고 남은 계층만 본다.</p>
+          <p>꼭 들어갈 것: ① 아래 계층이 정상이어야 위 계층을 확인할 수 있다 ② ping은 L3까지만 보여 준다 ③ 정상인 계층을 하나씩 제외한다. 스스로 비교해 빠진 것이 있으면 위의 “개념 복습 필요”를 누른다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>같은 토폴로지에서 정상과 장애(Server의 TCP 80이 닫힘)를 비교한다. ping 결과와 웹 요청 결과로 요청이 어느 계층에서 멈췄는지 말할 수 있게 된다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10/24) — SW1 Gi1/0/1 · SW1 Gi1/0/24 — R1 Gi0/0/0(192.0.2.1) · R1 Gi0/0/1(198.51.100.1) — Server(198.51.100.20/24). PC-A의 기본 게이트웨이는 192.0.2.1, Server의 기본 게이트웨이는 198.51.100.1이다. Server의 웹 서비스는 TCP 80이다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>NAT가 없다. 경로에서 ICMP를 막지 않는다. 표의 값은 이 레슨이 만든 모델의 예상값이다. 실제 장비와 운영체제는 버전에 따라 다르다.</p></div>
+    </div>
+
+    <div data-sub="normal" hidden>
+      <div data-scenario-view="normal"></div>
+    </div>
+
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">장애 시나리오</label>
+      <select id="faultSelect">
+        <option value="port">장애 · Server의 TCP 80 닫힘 (L4)</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco IOS XE · Catalyst 9300 (SW1) / IOS XE 라우터 (R1)</h4>
+        <p>격리 실습 전용 구성 예시입니다. 운영 장비에 적용하지 마세요. 실제 인터페이스 이름은 장비에서 확인해야 합니다. 이 레슨은 IOS XE 명령 참조 원문을 읽지 않았으므로 명령 형식은 장비의 <code>?</code> 도움말로 확인합니다. 이 장애는 Server 쪽 문제라 Cisco 장비의 설정을 바꿔 고치지 않습니다.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="장비별 설정 예시">
+        <button type="button" data-cfg="r1" aria-pressed="true">R1 설정 예시</button>
+        <button type="button" data-cfg="sw1" aria-pressed="false">SW1 설정 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs">
+        <summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a> — 1.1.3절 Internet Protocol Suite (계층 구조)</li>
+          <li>Cisco IOS XE 명령 참조 — 읽지 않음. 명령 형식과 출력 확인 필요</li>
+        </ul>
+      </details>
+    </div>
+
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>검증 명령 · PC-A(호스트) · ping 198.51.100.20</h4><p>정상과 장애 모두 성공한다. L1~L3(링크, IP 설정, 게이트웨이, 경로)은 정상이라는 뜻이다. 호스트 명령은 운영체제마다 형식이 다르다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · show ip interface brief</h4><p>Gi0/0/0과 Gi0/0/1이 up/up인지 본다. 정상과 장애 모두 up/up이다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · show ip route</h4><p>192.0.2.0/24와 198.51.100.0/24가 직접 연결(connected) 경로로 보이는지 본다. 정상과 장애 모두 보인다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · telnet 198.51.100.20 80</h4><p>Server의 TCP 80이 연결을 받는지 본다. 정상: 연결이 열린다. 장애: 연결 거절. 정확한 출력 문구는 Cisco 명령 참조로 확인 안 함.</p></div>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다르다. 위 설명은 모델의 예상값이며 실제 출력 예가 아니다.</p>
+    </div>
+
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>PC-A에서 웹 요청이 실패하고 연결 거절이 온다. PC-A의 <code>ping 198.51.100.20</code>은 성공한다. R1에서 <code>telnet 198.51.100.20 80</code>을 해도 연결 거절이 온다. 멈춘 계층과 원인이 있는 곳, 확인 순서, 고치는 방향을 적는다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="관측 위치 / 예상값 / 실제값 / 원인 가설 / 복구 후 재확인"></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px">
+        <p><strong>멈춘 계층:</strong> 전송 계층(L4). ping이 성공하므로 L1~L3은 정상이다. 원인은 PC-A 쪽이 아니라 Server 쪽이다. R1에서 해도 같은 거절이 오기 때문이다.</p>
+        <p><strong>확인 순서:</strong> ① PC-A에서 ping으로 L3까지 닿는지 확인 ② R1에서 <code>telnet 198.51.100.20 80</code>으로 다른 곳에서도 거절되는지 확인 ③ Server에서 웹 서비스가 실행 중인지, TCP 80을 듣고 있는지 확인.</p>
+        <p><strong>고치는 방향:</strong> Server의 웹 서비스를 시작하거나 듣는 포트를 80으로 바로잡는다. 그 뒤 PC-A에서 웹 요청을 다시 보내 성공하는지 확인한다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: 캡슐화, 포트, 게이트웨이" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">15개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>OSI 참조 모델<span class="term-full">Open Systems Interconnection reference model</span></dt><dd>네트워크 기능을 7계층으로 나눈 참조 모델. 설명과 비교에 쓴다.</dd></div>
+      <div><dt>TCP/IP 모델</dt><dd>인터넷이 쓰는 프로토콜 묶음의 4계층 구조: 애플리케이션, 전송, 인터넷, 링크.</dd></div>
+      <div><dt>캡슐화<span class="term-full">encapsulation</span></dt><dd>보내는 쪽이 계층마다 헤더를 붙여 데이터를 감싸는 것. 받는 쪽은 아래 계층부터 헤더를 뗀다.</dd></div>
+      <div><dt>헤더<span class="term-full">header</span></dt><dd>계층마다 데이터 앞에 붙이는 제어 정보. 예: 포트 번호, IP 주소, MAC 주소.</dd></div>
+      <div><dt>세그먼트<span class="term-full">segment</span></dt><dd>TCP 헤더 + 애플리케이션 데이터.</dd></div>
+      <div><dt>패킷<span class="term-full">packet</span></dt><dd>IP 헤더 + 세그먼트.</dd></div>
+      <div><dt>프레임<span class="term-full">frame</span></dt><dd>이더넷 헤더 + 패킷 + FCS(Frame Check Sequence, 오류 검사 값).</dd></div>
+      <div><dt>포트 번호<span class="term-full">port number</span></dt><dd>한 호스트 안에서 어느 프로그램이 받을지 가리키는 번호. 웹 서비스는 보통 TCP 80이다.</dd></div>
+      <div><dt>TCP<span class="term-full">Transmission Control Protocol</span></dt><dd>연결을 맺고 신뢰성, 순서 맞추기, 흐름 제어를 챙기는 전송 프로토콜.</dd></div>
+      <div><dt>UDP<span class="term-full">User Datagram Protocol</span></dt><dd>연결 없이 데이터그램을 보내는 전송 프로토콜.</dd></div>
+      <div><dt>IP<span class="term-full">Internet Protocol</span></dt><dd>출발지 호스트에서 목적지 호스트로 데이터를 나르는 비연결형 프로토콜.</dd></div>
+      <div><dt>ICMP<span class="term-full">Internet Control Message Protocol</span></dt><dd>오류와 상태를 알리는 프로토콜. ping이 쓴다. 포트 번호가 없다.</dd></div>
+      <div><dt>MAC 주소<span class="term-full">Media Access Control address</span></dt><dd>이더넷 장치의 하드웨어 주소. 링크(구간)마다 바뀐다. 예: 0000.5e00.5310.</dd></div>
+      <div><dt>기본 게이트웨이<span class="term-full">default gateway</span></dt><dd>다른 서브넷으로 갈 때 호스트가 프레임을 먼저 보내는 라우터. 이 레슨에서는 R1.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF가 발행하는 인터넷 표준·정보 문서. 번호는 문서 식별자다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: 세션 계층은 TCP/IP 모델에서 어디로 가나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d01-am-osi-tcpip-request';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상', '핵심 회상', '핵심 회상', '상황 판단', '조건 변경 · 적용', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d01-am-osi-tcpip-request', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-pca-sw1', 'l-sw1-r1', 'l-r1-srv'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv'];
+  var LAYERS = ['g-eth', 'g-ip', 'g-tcp', 'g-app', 'g-fcs'];
+  var STEPS = [
+    { caption: '준비. PC-A(192.0.2.10)의 브라우저가 Server(198.51.100.20)의 웹 페이지를 요청하려 한다. Server는 다른 서브넷에 있고, PC-A의 기본 게이트웨이는 R1이다. “다음 단계”를 누른다.',
+      mac: '아직 없음', links: {}, nodes: {}, layers: {} },
+    { caption: '애플리케이션 계층. 브라우저가 웹 페이지 요청(HTTP)을 만든다.',
+      mac: '요청 데이터', links: {}, nodes: { 'n-pca': 'hot' }, layers: { 'g-app': 'new' } },
+    { caption: '전송 계층. TCP가 목적지 포트 80과 출발지 포트(예시: 49152)를 담은 헤더를 앞에 붙인다.',
+      mac: 'TCP(49152 → 80) + 요청 데이터', links: {}, nodes: { 'n-pca': 'hot' }, layers: { 'g-app': 'on', 'g-tcp': 'new' } },
+    { caption: '인터넷 계층. IP가 출발지 192.0.2.10, 목적지 198.51.100.20을 담은 헤더를 앞에 붙인다. 목적지가 다른 서브넷이므로 게이트웨이 R1에게 보내야 한다.',
+      mac: 'IP(192.0.2.10 → 198.51.100.20) + TCP + 데이터', links: {}, nodes: { 'n-pca': 'hot' }, layers: { 'g-app': 'on', 'g-tcp': 'on', 'g-ip': 'new' } },
+    { caption: '링크 계층. 이더넷 헤더와 끝의 FCS를 붙인다. 목적지 MAC은 Server가 아니라 R1(0000.5e00.5301)이다. 프레임이 PC-A에서 나간다.',
+      mac: '이더넷(0000.5e00.5310 → 0000.5e00.5301) + IP + TCP + 데이터 + FCS', links: { 'l-pca-sw1': 'out' }, nodes: { 'n-pca': 'hot' }, layers: { 'g-app': 'on', 'g-tcp': 'on', 'g-ip': 'on', 'g-eth': 'new', 'g-fcs': 'new' } },
+    { caption: 'SW1은 목적지 MAC 0000.5e00.5301만 보고 Gi1/0/24로 넘긴다. IP 헤더와 TCP 헤더는 열어 보지 않는다.',
+      mac: '이더넷(0000.5e00.5310 → 0000.5e00.5301) + IP + TCP + 데이터 + FCS', links: { 'l-pca-sw1': 'learn', 'l-sw1-r1': 'out' }, nodes: { 'n-sw1': 'hot' }, layers: { 'g-app': 'on', 'g-tcp': 'on', 'g-ip': 'on', 'g-eth': 'new', 'g-fcs': 'on' } },
+    { caption: 'R1은 이더넷 헤더를 떼고 목적지 IP 198.51.100.20을 본다. Server 쪽 링크에 맞는 새 이더넷 헤더를 붙여 Gi0/0/1로 보낸다. IP 주소와 포트는 그대로다(NAT 없음).',
+      mac: '이더넷(0000.5e00.5302 → 0000.5e00.5320) + IP(그대로) + TCP + 데이터 + FCS', links: { 'l-pca-sw1': 'learn', 'l-sw1-r1': 'learn', 'l-r1-srv': 'out' }, nodes: { 'n-r1': 'hot' }, layers: { 'g-app': 'on', 'g-tcp': 'on', 'g-ip': 'new', 'g-eth': 'new', 'g-fcs': 'new' } },
+    { caption: 'Server는 이더넷 헤더와 IP 헤더를 떼며 올라간다. 그런데 TCP 80을 듣는 프로그램이 없다(실습 탭의 장애). 요청은 전송 계층에서 멈추고 PC-A에는 연결 거절이 돌아간다(모델 예상값).',
+      mac: 'TCP(→ 80) + 데이터 · 전송 계층에서 멈춤', links: { 'l-pca-sw1': 'learn', 'l-sw1-r1': 'learn', 'l-r1-srv': 'learn' }, nodes: { 'n-srv': 'warn' }, layers: { 'g-app': 'on', 'g-tcp': 'warn' } }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    LAYERS.forEach(function (id) {
+      var g = document.getElementById(id), state = s.layers[id];
+      g.setAttribute('class', state ? '' : 'ghost');
+      g.querySelector('rect').setAttribute('class', 'box' + (state === 'new' ? ' hot' : state === 'warn' ? ' warn' : ''));
+    });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+  /* ---------- shorts: learner-paced cards (OSI-7-layers format), swipe right-to-left = next ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['PC-A', 'Server', 'TCP 80'], title:'ping은 되는데 웹 페이지가 안 열린다. 어느 계층의 문제일까?', body: '요청 한 건은 계층마다 헤더를 붙이며 내려간다. 어느 계층까지 정상인지 알면 원인이 좁혀진다.' },
+    { label: '요약', chips: ['붙이며 내려감', '떼며 올라감'], title:'보낼 때 붙이고, 받을 때 뗀다', body: '보내는 쪽은 위 계층에서 아래 계층으로 내려가며 헤더를 하나씩 붙인다. 받는 쪽은 아래 계층부터 헤더를 하나씩 떼며 올라간다.' },
+    { label: '구조', chips: ['데이터', 'TCP 포트', 'IP 주소', '이더넷 MAC'], title:'애플리케이션 → 전송 → 인터넷 → 링크', body: '① 요청 데이터 ② TCP 헤더: 목적지 포트 80 ③ IP 헤더: 192.0.2.10 → 198.51.100.20 ④ 이더넷 헤더: 목적지 MAC = R1, 끝에 FCS. TCP/IP의 애플리케이션 계층은 OSI의 표현·응용 계층 기능을 합친 것이다.' },
+    { label: '예시', chips: ['MAC은 구간마다', 'IP는 끝까지'], title:'R1을 지나면 MAC만 바뀐다', body: 'PC-A → R1 구간의 목적지 MAC은 R1의 것이다. R1은 이더넷 헤더를 새로 붙여 Server로 보낸다. NAT가 없으면 IP 주소와 포트는 끝까지 같다.' },
+    { label: '답과 조건', chips: ['ping 성공', '연결 거절', 'L4'], title:'ping 성공 + 연결 거절이면 L4 포트를 본다', body: 'ping은 포트를 쓰지 않으므로 L3까지만 보여 준다. 조건: 경로에서 ICMP를 막지 않아야 한다. ping도 실패하면 L1~L3부터 본다.' },
+    { label: '복습', chips: ['헤더 순서', '목적지 MAC', '좁히기'], title:'스스로 답해 본다', body: '① TCP 헤더와 IP 헤더 중 무엇이 바깥에 있나? ② PC-A가 보내는 프레임의 목적지 MAC은 누구의 것인가? ③ ping이 실패하면 어디부터 보나? 막히면 개념 탭으로 돌아간다.' }
+  ];
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  var SCENARIOS = {
+    normal: {
+      title: '정상 · Server가 TCP 80을 듣고 있음',
+      inject: 'Server의 웹 서비스가 실행 중이고 TCP 80을 듣는다. PC-A에서 웹 요청을 보낸다.',
+      result: 'DELIVERED · 웹 요청 성공', ok: true,
+      path: 'PC-A → SW1 Gi1/0/1 → SW1 Gi1/0/24 → R1 Gi0/0/0 → R1 Gi0/0/1 → Server TCP 80',
+      links: [['PC-A — SW1', '목적지 MAC = R1, 목적지 IP = 198.51.100.20, 목적지 포트 80'], ['SW1 — R1', '같은 프레임. SW1은 MAC만 보고 넘긴다'], ['R1 — Server', '새 이더넷 헤더(목적지 MAC = Server). IP와 포트는 그대로'], ['Server → PC-A', '웹 페이지 응답이 같은 길을 거꾸로 돌아온다']],
+      stop: '없음. 애플리케이션 계층까지 올라간다.',
+      layers: [['L1 · L2 링크', '정상 · 인터페이스 up/up'], ['L3 인터넷', '정상 · ping 198.51.100.20 성공'], ['L4 전송', '정상 · TCP 80 연결이 열린다'], ['애플리케이션', '정상 · 웹 페이지가 열린다']]
+    },
+    port: {
+      title: '장애 · Server의 TCP 80 닫힘 (L4)',
+      inject: 'Server의 웹 서비스가 멈춰 TCP 80을 듣는 프로그램이 없다(합성 조건). 아래 계층의 설정은 정상과 같다.',
+      result: 'REFUSED · ping은 성공, 웹 요청은 연결 거절', ok: false,
+      path: 'PC-A → SW1 → R1 → Server까지 도달\nServer의 전송 계층에서 멈추고 연결 거절이 PC-A로 돌아온다',
+      links: [['PC-A — SW1', '정상과 같은 프레임이 지난다'], ['SW1 — R1', '정상과 같다'], ['R1 — Server', '정상과 같다. 요청은 Server까지 닿는다'], ['Server → PC-A', '웹 페이지 대신 연결 거절이 돌아온다(모델 예상값. TCP 명세는 이 레슨에서 읽지 않음)']],
+      stop: 'Server의 전송 계층(L4) · 목적지 포트 80을 받을 프로그램 없음',
+      layers: [['L1 · L2 링크', '정상 · 인터페이스 up/up'], ['L3 인터넷', '정상 · ping 198.51.100.20 성공'], ['L4 전송', '실패 · TCP 80 연결 거절'], ['애플리케이션', '확인 못 함 · L4에서 멈춤']]
+    }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key];
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    target.appendChild(note('모델 결과', el('p', s.result, 'result-flag ' + (s.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('도달 경로', el('p', s.path)));
+    var linksBox = el('div'); linksBox.appendChild(table('links', ['구간', '관측 (모델 예상값)'], s.links));
+    target.appendChild(note('구간별 관측 필드', linksBox));
+    target.appendChild(note('모델 중단 지점', el('p', s.stop)));
+    var layerBox = el('div'); layerBox.appendChild(table('mac', ['계층', '확인 결과 (모델 예상값)'], s.layers));
+    target.appendChild(note('계층별 확인 표', layerBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'normal');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'port');
+
+  var CONFIGS = {
+    r1: { note: 'R1 · 두 서브넷의 게이트웨이 주소를 준다. 인터페이스 이름은 예시다. 장애(Server의 포트)는 이 설정과 관계없다.',
+      text: '! R1 (Cisco IOS XE 라우터) - 격리 실습용 예시\ninterface GigabitEthernet0/0/0\n description to SW1 Gi1/0/24 (PC-A LAN)\n ip address 192.0.2.1 255.255.255.0\n no shutdown\n!\ninterface GigabitEthernet0/0/1\n description to Server\n ip address 198.51.100.1 255.255.255.0\n no shutdown\n!\n! 확인\n! show ip interface brief\n! show ip route\n! ping 198.51.100.20\n! telnet 198.51.100.20 80' },
+    sw1: { note: 'SW1 · PC-A와 R1을 같은 VLAN의 액세스 포트로 둔다. VLAN 번호와 인터페이스 이름은 예시다.',
+      text: '! SW1 (Cisco IOS XE, Catalyst 9300) - 격리 실습용 예시\ninterface GigabitEthernet1/0/1\n description to PC-A\n switchport mode access\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/24\n description to R1 Gi0/0/0\n switchport mode access\n switchport access vlan 10\n!\n! 확인\n! show interfaces status' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('r1');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: OSI 모델과 TCP/IP 모델(요청 한 건이 계층별로 헤더를 붙이며 내려가는 과정). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "slug": "w01-d01-am-osi-tcpip-request",
+  "lesson_hash": "606629e91546dc694dc8ee70fcd2faed3c1fba07800d560fb3917d46819d14d4",
+  "reviewed_at": "2026-12-10T13:11:33+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "The application layer of the Internet suite essentially combines the functions of the top two layers -- Presentation and Application -- of the OSI reference model.",
+      "reason": "The text states exactly that the Internet application layer combines the OSI Presentation and Application layers."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "TCP is a reliable connection-oriented transport service that provides end-to-end reliability, resequencing, and flow control.",
+      "reason": "The text states TCP is reliable and connection-oriented and provides end-to-end reliability, resequencing and flow control."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "All Internet transport protocols use the Internet Protocol (IP) to carry data from source host to destination host.",
+      "reason": "The text states this directly."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "To communicate on its directly-connected network, a host must implement the communication protocol used to interface to that network.",
+      "reason": "The text states this directly and names it a link layer or media-access layer protocol."
+    }
+  ],
+  "browser_checks": "브라우저 검사 안 함 (375px, 키보드, 테마, 인쇄 검사는 Task 13에서 실행 예정)"
+}
