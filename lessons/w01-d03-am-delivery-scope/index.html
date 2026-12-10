@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유니캐스트·브로드캐스트·멀티캐스트의 수신 범위 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+/* shorts: OSI-7-layers card format (navy card, meta, chips, progress). Swipe right-to-left = next. */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+.panel pre.hexdump { overflow-x: auto; max-width: 100%; font-size: .85rem; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; padding: 10px; white-space: pre; }
+svg.diagram .hdr.ghost { opacity: .4; }
+svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>수신 범위</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d03 출근 <span class="v2-badge" data-ccna-v2="기초">CCNA v2.0 · 기초</span></p>
+    <h1 id="lesson-title">유니캐스트·브로드캐스트·멀티캐스트의 수신 범위</h1>
+    <p>유니캐스트는 목적지 주소를 가진 장치 한 대만 받는다. 브로드캐스트는 한 링크의 모든 장치가 받는다. 멀티캐스트는 한 그룹에 가입한 장치만 받는다. 255.255.255.255는 보낸 링크 안에서만 쓰이고 라우터를 넘지 않는다. 멀티캐스트 데이터그램은 TTL이 기본 1이라 보낸 네트워크 안에 머문다. 이 레슨은 PC-A가 보낸 유니캐스트, ARP 요청, 제한 브로드캐스트, 멀티캐스트가 SW1과 R1에서 어디까지 가는지 따라가고, 브로드캐스트로 찾는 발견 요청이 왜 R1 너머 Server에 닿지 않는지 가린다.</p>
+    <p class="note">IPv4 = Internet Protocol version 4(32비트 주소를 쓰는 인터넷 프로토콜), MAC = Media Access Control(매체 접근 제어, 이더넷 장치의 하드웨어 주소), ARP = Address Resolution Protocol(주소 결정 프로토콜, IPv4 주소로 MAC 주소를 찾는다), UDP = User Datagram Protocol(연결 없이 데이터그램을 보내는 전송 프로토콜), TTL = Time to Live(생존 시간, 라우터를 지날 때마다 줄어드는 IPv4 헤더 값), 데이터그램 = IP가 한 번에 보내는 단위, RFC = Request for Comments(인터넷 표준 문서 이름, 뒤의 숫자는 문서 번호).</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>질문에 대한 답: 유니캐스트·브로드캐스트·멀티캐스트는 각각 누가 받고, 어디서 멈추나</h2>
+      <div class="answer-box">
+        <p><strong>유니캐스트는 목적지 주소를 가진 장치 한 대가 받고, 라우터를 지나 다른 네트워크까지 간다. 제한 브로드캐스트(목적지 255.255.255.255)는 보낸 링크의 모든 장치가 받지만 라우터를 넘지 않는다. 멀티캐스트는 그 그룹에 가입한 장치만 받고, TTL이 1이면 보낸 네트워크를 벗어나지 않는다.</strong> 수신 범위는 두 주소가 함께 정한다. 이더넷 목적지 MAC은 이 링크에서 누가 프레임을 받는지 정하고, IP 목적지 주소는 라우터가 그 데이터그램을 넘길지 정한다.</p>
+        <p>PC-A가 같은 링크에서 다섯 종류의 데이터그램(또는 프레임)을 보낼 때, 받는 장치와 R1의 처리는 이렇다.</p>
+        <table class="kv">
+          <thead><tr><th>종류</th><th>목적지 IP</th><th>이더넷 목적지 MAC</th><th>받는 장치</th><th>R1에서</th></tr></thead>
+          <tbody>
+            <tr><td>유니캐스트</td><td>198.51.100.20 (Server)</td><td>0000.5e00.5301 (R1, 기본 게이트웨이)</td><td>Server 한 대</td><td>라우팅해 Server 쪽으로 넘긴다</td></tr>
+            <tr><td>ARP 요청</td><td>IP 헤더 없음 (찾는 주소 192.0.2.1)</td><td>ffff.ffff.ffff (브로드캐스트)</td><td>VLAN 10의 모든 장치</td><td>자기 주소를 찾는 요청이라 답한다. 이더넷 브로드캐스트라 다른 링크로 나가지 않는다</td></tr>
+            <tr><td>제한 브로드캐스트</td><td>255.255.255.255</td><td>ffff.ffff.ffff</td><td>VLAN 10의 모든 장치 (R1 Gi0/0/0 포함)</td><td>받지만 넘기지 않는다</td></tr>
+            <tr><td>지정 브로드캐스트</td><td>198.51.100.255 (Server 쪽 네트워크)</td><td>0000.5e00.5301 (R1)</td><td>R1이 허용하면 Server 쪽 링크의 모든 장치</td><td>허용하면 Server 쪽 링크에 브로드캐스트한다. 성능이나 보안 때문에 넘기지 않을 수 있다</td></tr>
+            <tr><td>멀티캐스트 (TTL 1)</td><td>233.252.0.1 (그룹)</td><td>0100.5e7c.0001 (멀티캐스트)</td><td>VLAN 10에서 그 그룹에 가입한 장치</td><td>TTL이 1이라 넘기지 않는다</td></tr>
+          </tbody>
+        </table>
+        <p><strong>브로드캐스트를 쓰는 발견(discovery) 요청이 R1 너머의 Server에 닿지 않는 것은 고장이 아니라 수신 범위의 한계다.</strong> RFC 919 7절은 255.255.255.255가 로컬 하드웨어 네트워크 안의 브로드캐스트이며 전달하면 안 된다고 적는다. R1은 이 데이터그램을 받아 자기도 목적지 중 하나로 처리하지만, Server 쪽 링크로 넘기지 않는다.</p>
+        <p class="note">VLAN = Virtual Local Area Network(가상 근거리 네트워크, 스위치 안에서 논리적으로 나눈 한 링크). Gi = GigabitEthernet 인터페이스. 이 레슨에서 “같은 링크”는 SW1의 VLAN 10이다. MAC은 Cisco 표기(점으로 네 자리씩)로 적었다. 233.252.0.1은 이 레슨이 고른 문서용 예시 그룹 주소다. 주소와 MAC은 모두 문서용 합성 값이다.</p>
+      </div>
+      <h3>왜 있나</h3>
+      <p>브로드캐스트는 상대의 주소를 모를 때 쓴다. 기본 게이트웨이의 MAC을 모르는 PC-A는 “192.0.2.1을 가진 장치는 답하라”는 ARP 요청을 링크의 모든 장치에 보낸다. RFC 919 4절은 로컬 네트워크 브로드캐스트가 게이트웨이 발견, 주소 결정 프로토콜, 이름 서버나 시간 서버 찾기의 바탕이라고 적는다.</p>
+      <p>그런데 브로드캐스트는 듣는 모든 장치에 부담을 준다. 받은 장치는 자기와 관계없는 프레임이라도 열어 보아야 한다. RFC 919 1절은 그래서 브로드캐스트를 가리지 않고 쓰지 말고, 그것이 가장 좋은 해법일 때만 쓰라고 적는다. 라우터가 255.255.255.255를 넘기지 않으므로 이 부담은 한 링크 안에 머문다.</p>
+      <p>멀티캐스트는 그 중간이다. 여러 장치에 한 번에 보내되, 그 그룹에 가입한 장치만 받는다. RFC 1112 2절은 멀티캐스트 데이터그램이 목적지 호스트 그룹의 모든 구성원에게 유니캐스트와 같은 “최선 노력(best-efforts)” 신뢰도로 전달된다고 적는다. 즉 모든 구성원에게 도착한다는 보장은 없다. 보내는 장치는 그 그룹의 구성원이 아니어도 된다.</p>
+      <h3>전체 구조</h3>
+      <figure>
+        <svg class="diagram" viewBox="0 0 340 196" role="img" aria-labelledby="flowTitle flowDesc">
+          <title id="flowTitle">목적지 주소에 따른 수신 범위</title>
+          <desc id="flowDesc">왼쪽 칸은 PC-A가 쓰는 목적지 주소 세 가지다. 가운데 칸은 VLAN 10 안에서 받는 장치, 오른쪽 칸은 R1을 지나 Server 쪽 링크까지 가는지다. 유니캐스트만 Server 쪽까지 가고, 제한 브로드캐스트와 TTL 1 멀티캐스트는 VLAN 10 안에서 멈춘다.</desc>
+          <text class="small" x="2" y="14">목적지 주소</text>
+          <text class="small" x="124" y="14">VLAN 10 안</text>
+          <text class="small" x="236" y="14">R1 너머 (Server 쪽)</text>
+          <rect class="box" x="2" y="20" width="112" height="44" rx="4"/><text x="58" y="40" text-anchor="middle">유니캐스트</text><text class="small" x="58" y="56" text-anchor="middle">198.51.100.20</text>
+          <rect class="box" x="118" y="20" width="112" height="44" rx="4"/><text x="174" y="40" text-anchor="middle">R1만 받음</text><text class="small" x="174" y="56" text-anchor="middle">목적지 MAC = R1</text>
+          <rect class="box hot" x="234" y="20" width="104" height="44" rx="4"/><text x="286" y="40" text-anchor="middle">Server가 받음</text><text class="small" x="286" y="56" text-anchor="middle">R1이 라우팅</text>
+          <rect class="box" x="2" y="80" width="112" height="44" rx="4"/><text x="58" y="100" text-anchor="middle">제한 브로드캐스트</text><text class="small" x="58" y="116" text-anchor="middle">255.255.255.255</text>
+          <rect class="box hot" x="118" y="80" width="112" height="44" rx="4"/><text x="174" y="100" text-anchor="middle">모든 장치가 받음</text><text class="small" x="174" y="116" text-anchor="middle">R1 Gi0/0/0 포함</text>
+          <rect class="box" x="234" y="80" width="104" height="44" rx="4"/><text x="286" y="100" text-anchor="middle">가지 않음</text><text class="small" x="286" y="116" text-anchor="middle">전달 금지</text>
+          <rect class="box" x="2" y="140" width="112" height="44" rx="4"/><text x="58" y="160" text-anchor="middle">멀티캐스트 TTL 1</text><text class="small" x="58" y="176" text-anchor="middle">233.252.0.1</text>
+          <rect class="box hot" x="118" y="140" width="112" height="44" rx="4"/><text x="174" y="160" text-anchor="middle">가입한 장치만</text><text class="small" x="174" y="176" text-anchor="middle">나머지는 버림</text>
+          <rect class="box" x="234" y="140" width="104" height="44" rx="4"/><text x="286" y="160" text-anchor="middle">가지 않음</text><text class="small" x="286" y="176" text-anchor="middle">TTL 1</text>
+        </svg>
+        <figcaption>빨간 테두리는 그 데이터그램을 받는 곳이다. 지정 브로드캐스트(198.51.100.255)는 그림에서 뺐다. R1이 허용하면 Server 쪽 링크 전체가 받는다(예시 탭과 심화 설명 탭).</figcaption>
+      </figure>
+      <h3>멀티캐스트의 TTL 기본값 1</h3>
+      <p>멀티캐스트 데이터그램을 다른 네트워크로 넘기는 일은 멀티캐스트 라우터가 한다. RFC 1112 2절은 TTL이 1보다 클 때만 로컬 네트워크의 멀티캐스트 라우터가 그룹 구성원이 있는 다른 네트워크로 넘길 책임을 진다고 적는다. 그리고 6절 1항은 응용 프로그램이 TTL을 정하지 않으면 기본값을 1로 두어야 한다(should)고 적는다. 까닭은 한 네트워크를 넘어 멀티캐스트하려면 보내는 쪽이 명시적으로 선택하게 하기 위해서다.</p>
+      <p class="note">224.0.0.1은 직접 연결된 네트워크의 모든 호스트(게이트웨이 포함) 그룹이다. RFC 1112 7절 2항에 따르면 멀티캐스트 라우터는 이 그룹 앞 데이터그램을 TTL과 관계없이 한 네트워크 밖으로 넘기지 않는다. 그래서 이 주소는 인터넷 전체 브로드캐스트 주소로 쓸 수 없다. 이 레슨의 R1은 멀티캐스트 라우팅을 켜지 않았다고 가정한다.</p>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>예시: PC-A가 보낸 브로드캐스트 두 개를 덤프로 읽는다 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">표준 합성 토폴로지다. PC-A(192.0.2.10/24, MAC 0000.5e00.5310)는 SW1 Gi1/0/1에 연결된다. SW1 Gi1/0/24는 R1 Gi0/0/0(192.0.2.1, MAC 0000.5e00.5301)에 연결된다. R1 Gi0/0/1(198.51.100.1, MAC 0000.5e00.5302)은 Server(198.51.100.20/24, MAC 0000.5e00.5320)에 연결된다. SW1의 두 포트는 VLAN 10에 있고, VLAN 10에는 다른 장치도 있을 수 있다. PC-A의 발견 프로그램은 UDP 포트 50000으로 요청을 보낸다고 가정한다.</p>
+      <h3>1단계: ARP 요청 프레임을 읽는다</h3>
+<pre class="hexdump" aria-label="ARP 요청 프레임의 16진수 덤프">이더넷 헤더 (14바이트)
+ ff ff ff ff ff ff   목적지 MAC (브로드캐스트)
+ 00 00 5e 00 53 10   출발지 MAC (PC-A)
+ 08 06               EtherType (ARP)
+ARP (28바이트)
+ 00 01 08 00         하드웨어 종류 (이더넷) / 프로토콜 종류 (IPv4)
+ 06 04 00 01         MAC 길이 / IP 길이 / 동작 (1 = 요청)
+ 00 00 5e 00 53 10   보내는 MAC (PC-A)
+ c0 00 02 0a         보내는 IP (192.0.2.10)
+ 00 00 00 00 00 00   찾는 MAC (아직 모름)
+ c0 00 02 01         찾는 IP (192.0.2.1)</pre>
+      <h3>2단계: 제한 브로드캐스트 데이터그램을 읽는다</h3>
+<pre class="hexdump" aria-label="제한 브로드캐스트 프레임의 16진수 덤프">이더넷 헤더 (14바이트)
+ ff ff ff ff ff ff   목적지 MAC (브로드캐스트)
+ 00 00 5e 00 53 10   출발지 MAC (PC-A)
+ 08 00               EtherType (IPv4)
+IPv4 헤더 (20바이트)
+ 45 00 00 20         버전·IHL / ToS / 전체 길이
+ 00 01 00 00         식별 / 플래그·조각 오프셋
+ 40 11 b8 c2         TTL / 프로토콜 (17 = UDP) / 체크섬
+ c0 00 02 0a         출발지 주소 (192.0.2.10)
+ ff ff ff ff         목적지 주소 (255.255.255.255)
+UDP 헤더 (8바이트 중 앞 4바이트)
+ c0 00 c3 50         출발지 포트 49152 / 목적지 포트 50000</pre>
+      <p class="note">이 레슨이 만든 합성 값이다. 실제 캡처가 아니다. 식별 1, TTL 64, 전체 길이 32바이트(UDP 데이터 4바이트)는 모델 값이고, 체크섬은 위 IPv4 헤더 20바이트로 계산했다. 패딩과 프레임 끝의 FCS(Frame Check Sequence, 프레임 오류 검사 값)는 생략했다. IHL = Internet Header Length(IPv4 헤더 길이). ToS = Type of Service(서비스 종류). 16진수 두 자리가 1바이트다.</p>
+      <h3>3단계: 두 덤프와 다른 종류를 줄마다 비교한다</h3>
+      <table class="kv">
+        <thead><tr><th>줄</th><th>값</th><th>판독</th></tr></thead>
+        <tbody>
+          <tr><td>두 덤프의 목적지 MAC</td><td>ff ff ff ff ff ff</td><td>모든 비트가 1인 이더넷 브로드캐스트. SW1은 이 프레임을 VLAN 10의 다른 모든 포트로 보낸다. R1 Gi0/0/0도 받는다</td></tr>
+          <tr><td>1단계 EtherType</td><td>08 06</td><td>안에 IP 헤더가 없는 ARP다. 라우팅할 IP 주소가 없으므로 R1은 이 프레임을 다른 링크로 넘기지 않는다</td></tr>
+          <tr><td>1단계 찾는 IP</td><td>c0 00 02 01</td><td>192.0.2.1. VLAN 10의 장치 중 이 주소를 가진 R1만 답하고, 나머지는 버린다</td></tr>
+          <tr><td>2단계 목적지 주소</td><td>ff ff ff ff</td><td>255.255.255.255. 로컬 하드웨어 네트워크 안의 브로드캐스트다. R1은 받아서 자기도 목적지로 처리하지만 Gi0/0/1로 넘기지 않는다</td></tr>
+          <tr><td>비교: 유니캐스트</td><td>목적지 MAC 00 00 5e 00 53 01 / 목적지 IP c6 33 64 14</td><td>R1 하나만 프레임을 받고, R1이 198.51.100.20으로 라우팅한다. VLAN 10의 다른 장치는 받지 않는다</td></tr>
+          <tr><td>비교: 멀티캐스트</td><td>목적지 MAC 01 00 5e 7c 00 01 / 목적지 IP e9 fc 00 01 / TTL 01</td><td>233.252.0.1의 아래 23비트를 01-00-5E-00-00-00에 넣은 MAC이다. 그룹에 가입한 장치만 받고, TTL 1이라 R1이 넘기지 않는다</td></tr>
+        </tbody>
+      </table>
+      <p class="note">멀티캐스트 MAC 계산: 233 = 0xe9, 252 = 0xfc. IP 주소의 아래 23비트는 0x7c0001이다(0xfc의 맨 위 비트는 빠진다). 이것을 01-00-5E-00-00-00의 아래 23비트에 넣으면 01-00-5E-7C-00-01이 된다. 그래서 여러 그룹 주소가 같은 MAC을 쓸 수 있다. 이 흐름은 <strong>시각화</strong> 탭에서 단계별로 볼 수 있다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li><strong>지정 브로드캐스트 198.51.100.255</strong>: 목적지가 PC-A의 네트워크가 아니므로 PC-A는 프레임을 R1의 MAC으로 보낸다(VLAN 10에서는 유니캐스트 프레임). R1이 허용하면 Server 쪽 링크에서 브로드캐스트가 된다. 255.255.255.255와 달리 한 링크에 갇히지 않는다. (RFC 919 4절, 6절)</li>
+        <li><strong>224.0.0.1(모든 호스트 그룹)</strong>: 멀티캐스트지만 직접 연결된 네트워크의 모든 호스트가 이 그룹의 구성원이다. 멀티캐스트 라우터는 TTL과 관계없이 한 네트워크 밖으로 넘기지 않는다. (RFC 1112 4절, 7절 2항)</li>
+        <li><strong>ARP 응답</strong>: 요청은 브로드캐스트지만 응답은 아니다. R1은 요청에 적힌 PC-A의 MAC으로 직접 보낸다. (RFC 826 An Example)</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명</h2>
+      <div class="mnote"><h4>동작 순서 (PC-A가 255.255.255.255로 발견 요청을 보낼 때)</h4>
+        <ol>
+          <li>PC-A의 발견 프로그램이 목적지 255.255.255.255, UDP 포트 50000으로 데이터그램을 만든다. 호스트는 브로드캐스트 주소를 목적지에 적고 보통처럼 보내면 된다. (RFC 919 5절)</li>
+          <li>PC-A는 이 데이터그램을 이더넷 브로드캐스트 프레임(목적지 MAC ff-ff-ff-ff-ff-ff)에 담아 보낸다.</li>
+          <li>SW1은 목적지 MAC이 브로드캐스트이므로 프레임을 VLAN 10의 다른 모든 포트로 보낸다. VLAN 10의 장치와 R1 Gi0/0/0이 모두 받는다.</li>
+          <li>VLAN 10의 각 장치는 목적지가 자기 주소나 자기의 브로드캐스트 주소인지 본다. 255.255.255.255이므로 모두 받아들이고, 포트 50000을 듣는 프로그램이 없으면 버린다. (RFC 919 5절)</li>
+          <li>R1은 받은 링크의 하드웨어 네트워크 앞으로 온 브로드캐스트이므로 넘기지 않고, 자기를 목적지 중 하나로 처리한다. 받은 링크에 다시 브로드캐스트하지도 않는다. (RFC 919 6절, 7절)</li>
+          <li>Server 쪽 링크(R1 Gi0/0/1 — Server)에는 이 데이터그램이 나타나지 않는다. Server는 요청을 받지 못하므로 응답도 없다.</li>
+        </ol></div>
+      <div class="mnote"><h4>라우터가 브로드캐스트를 받았을 때 (RFC 919 6절)</h4>
+        <ul>
+          <li>고리(루프)를 막는 첫째 규칙: 받은 하드웨어 네트워크에 그 데이터그램을 다시 브로드캐스트하지 않는다.</li>
+          <li>받은 하드웨어 네트워크 앞으로 온 것이면 넘기지 않는다. 다만 라우터 자신도 목적지 중 하나로 본다(예: 라우팅 테이블 갱신).</li>
+          <li>라우터가 직접 연결된 다른 하드웨어 네트워크 앞으로 온 것이면(지정 브로드캐스트) 그 네트워크에 데이터 링크 계층 브로드캐스트로 내보낸다.</li>
+          <li>그 밖의 경우에는 보통 라우팅 절차로 다음 라우터에 넘긴다.</li>
+          <li>이와 별도로, 라우터는 성능이나 보안 때문에 브로드캐스트를 넘기지 않기로 할 수 있다. (RFC 919 4절)</li>
+        </ul></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What (무엇)</td><td>목적지 주소에 따라 데이터그램을 받는 장치의 범위가 달라지는 것. 유니캐스트는 한 대, 브로드캐스트는 한 링크의 모든 장치, 멀티캐스트는 그룹 구성원</td></tr>
+          <tr><td>Why (왜)</td><td>주소를 모를 때는 모두에게 물어야 하지만(브로드캐스트), 모두에게 보내면 듣는 장치마다 부담이 생긴다. 그래서 브로드캐스트는 한 링크에 가두고, 여럿에게 보낼 일은 가입한 장치만 받는 멀티캐스트로 한다</td></tr>
+          <tr><td>How (어떻게)</td><td>이더넷 목적지 MAC이 링크 안에서 받을 장치를 정한다(한 대 / ff-ff-ff-ff-ff-ff / 01-00-5E로 시작). IP 목적지와 TTL이 라우터에서 넘길지를 정한다</td></tr>
+          <tr><td>Condition (조건)</td><td>255.255.255.255는 언제나 한 링크 안이다. 지정 브로드캐스트는 라우터가 허용할 때만 목적지 네트워크에 닿는다. 멀티캐스트는 TTL이 1보다 크고 멀티캐스트 라우터가 있을 때만 다른 네트워크로 간다</td></tr>
+          <tr><td>Failure (실패)</td><td>이 레슨의 장애: 발견 프로그램이 255.255.255.255로 Server를 찾지만, R1이 넘기지 않아 Server가 요청을 받지 못한다. 고치려면 Server로 유니캐스트하거나, R1이 그 UDP 브로드캐스트를 Server로 대신 넘기게 설정한다</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈리는 것</th><th>차이</th></tr></thead>
+        <tbody>
+          <tr><td>제한 브로드캐스트 / 지정 브로드캐스트</td><td>255.255.255.255는 보낸 링크 안에서만 쓰이고 전달하면 안 된다. 198.51.100.255처럼 네트워크 부분이 있는 주소는 그 네트워크까지 보통처럼 라우팅된 뒤 거기서 브로드캐스트된다. 단, 라우터가 넘기지 않기로 할 수 있다.</td></tr>
+          <tr><td>이더넷 브로드캐스트 / IP 브로드캐스트</td><td>이더넷 브로드캐스트(ff-ff-ff-ff-ff-ff)는 한 링크의 모든 장치가 받는 프레임이다. ARP 요청처럼 IP가 없는 프레임도 쓴다. IP 브로드캐스트는 IP 목적지 주소의 이야기다. 지정 브로드캐스트는 첫 링크에서 유니캐스트 프레임에 담겨 간다.</td></tr>
+          <tr><td>멀티캐스트 / 브로드캐스트</td><td>브로드캐스트는 링크의 모든 장치가 처리한다. 멀티캐스트는 그 그룹에 가입한 장치만 처리하고, 가입하지 않은 호스트는 오류 보고나 기록 없이 버린다.</td></tr>
+          <tr><td>멀티캐스트를 보내는 쪽 / 받는 쪽</td><td>보내는 장치는 그 그룹의 구성원이 아니어도 된다. 받으려면 그 그룹에 가입해야 한다.</td></tr>
+          <tr><td>브로드캐스트가 닿지 않음 / 경로 고장</td><td>255.255.255.255가 R1 너머에 없는 것은 정상 동작이다. 같은 Server로 유니캐스트가 닿는지 보면 둘을 가릴 수 있다.</td></tr>
+        </tbody>
+      </table>
+      <div class="mnote"><h4>두 번째 예: 지정 브로드캐스트 198.51.100.255 <span class="tag">(합성 예시)</span></h4>
+        <p>PC-A가 같은 요청을 198.51.100.255로 보낸다. 이 주소는 PC-A의 네트워크(192.0.2.0/24)에 없으므로 PC-A는 프레임을 기본 게이트웨이 R1의 MAC(0000.5e00.5301)으로 보낸다. VLAN 10의 다른 장치는 이 프레임을 받지 않는다. IP 헤더는 <code>40 11 8d 8f</code>(TTL 64, 프로토콜 17, 체크섬 8d8f), 목적지 <code>c6 33 64 ff</code>다.</p>
+        <p>R1은 Gi0/0/1에 직접 연결된 네트워크 앞으로 온 지정 브로드캐스트임을 안다. RFC 919의 모델에서는 그 네트워크에 데이터 링크 계층 브로드캐스트로 내보낸다. 그러면 Server 쪽 링크에는 목적지 MAC ff-ff-ff-ff-ff-ff, 출발지 MAC 0000.5e00.5302, TTL 63(체크섬 8e8f)인 프레임이 나타나고 Server가 받는다. 하지만 라우터는 성능이나 보안 때문에 이 전달을 하지 않기로 할 수 있다. 이 레슨의 R1은 넘기지 않는 상태로 둔다. RFC 919는 서브넷과 브로드캐스트가 얽힌 문제를 다루지 않는다고 1절에서 밝힌다. 이 레슨은 198.51.100.0/24를 한 네트워크로 본다.</p></div>
+      <div class="mnote"><h4>흔한 오해</h4>
+        <ul>
+          <li><strong>“브로드캐스트는 네트워크 전체에 간다.”</strong> 아니다. 255.255.255.255는 보낸 링크 안에서만 간다. 라우터는 이것을 넘기지 않는다.</li>
+          <li><strong>“라우터는 브로드캐스트를 아예 받지 않는다.”</strong> 아니다. R1 Gi0/0/0도 VLAN 10의 한 장치이므로 받고, 자기도 목적지로 처리한다. 다른 링크로 넘기지 않을 뿐이다.</li>
+          <li><strong>“ARP 응답도 브로드캐스트다.”</strong> 아니다. 응답하는 장치는 요청에서 PC-A의 MAC을 알았으므로 PC-A에게 직접 보낸다.</li>
+          <li><strong>“멀티캐스트는 VLAN의 모든 장치가 처리한다.”</strong> 아니다. 가입하지 않은 호스트는 받은 데이터그램을 버린다. 보통은 네트워크 카드의 멀티캐스트 필터가 먼저 거른다.</li>
+        </ul></div>
+      <div class="mnote"><h4>정확한 정의</h4>
+        <p>RFC 919 7절: 255.255.255.255는 로컬 하드웨어 네트워크의 브로드캐스트를 뜻하며 전달하면 안 된다(must not be forwarded). 예를 들어 자기 네트워크 번호를 모르는 호스트가 서버에 물을 때 쓸 수 있다. RFC 919 4절: 원격 IP 네트워크의 모든 호스트에 보내는 브로드캐스트(지정 브로드캐스트)는 목적지 네트워크에 붙은 게이트웨이까지 보통처럼 라우팅되고 거기서 브로드캐스트된다. RFC 1112 2절: IP 멀티캐스트는 하나의 IP 목적지 주소로 가리키는 0개 이상의 호스트 집합(호스트 그룹)에 데이터그램을 보내는 일이다. RFC 1112 7절 2항: 호스트는 자기가 속하지 않은 그룹 앞으로 온 데이터그램을 오류 보고나 기록 없이 버린다. 호스트는 그룹 가입 상태를 IGMP(Internet Group Management Protocol, 인터넷 그룹 관리 프로토콜)로 이웃 멀티캐스트 라우터에 알린다.</p></div>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <p class="note">RFC 919, RFC 1112, RFC 826 원문에 있는 문장이다. 굵은 표현을 먼저 익힌다.</p>
+      <dl class="terms">
+        <dt>must not be forwarded</dt>
+        <dd>전달하면 안 된다. <span class="en">“The address 255.255.255.255 denotes a broadcast on a local hardware network, which must not be forwarded.”</span> (RFC 919, 7절)</dd>
+        <dt>may choose not to forward</dt>
+        <dd>넘기지 않기로 할 수 있다. <span class="en">“For reasons of performance or security, a gateway may choose not to forward broadcasts”</span> (RFC 919, 4절)</dd>
+        <dt>indiscriminately</dt>
+        <dd>가리지 않고, 마구. <span class="en">“broadcasting should not be used indiscriminately, but rather only when it is the best solution to a problem.”</span> (RFC 919, 1절)</dd>
+        <dt>host group</dt>
+        <dd>호스트 그룹. <span class="en">“A multicast datagram is delivered to all members of its destination host group”</span> (RFC 1112, 2절)</dd>
+        <dt>need not be a member</dt>
+        <dd>구성원일 필요가 없다. <span class="en">“A host need not be a member of a group to send datagrams to it.”</span> (RFC 1112, 2절)</dd>
+        <dt>an explicit choice is required</dt>
+        <dd>명시적인 선택이 필요하다. <span class="en">“it should default to 1 for all multicast IP datagrams, so that an explicit choice is required to multicast beyond a single network.”</span> (RFC 1112, 6절 1항)</dd>
+        <dt>discarded without generating any error report</dt>
+        <dd>오류 보고 없이 버려진다. <span class="en">“Incoming datagrams destined to groups to which the host does not belong are discarded without generating any error report or log entry.”</span> (RFC 1112, 7절 2항)</dd>
+        <dt>broadcast to all stations</dt>
+        <dd>모든 스테이션에 브로드캐스트한다. <span class="en">“It then causes this packet to be broadcast to all stations on the Ethernet cable”</span> (RFC 826, Packet Generation)</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h2>보충 요약: 꼭 알아야 할 것</h2>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>255.255.255.255는 로컬 하드웨어 네트워크의 브로드캐스트이며 전달하면 안 된다. (RFC 919 7절)</li>
+        <li>지정 브로드캐스트는 목적지 네트워크에 붙은 게이트웨이까지 보통처럼 라우팅된 뒤 그 네트워크에 브로드캐스트된다. 게이트웨이는 성능이나 보안 때문에 브로드캐스트를 넘기지 않기로 할 수 있다. (RFC 919 4절, 6절)</li>
+        <li>멀티캐스트 데이터그램은 목적지 호스트 그룹의 모든 구성원에게 최선 노력으로 전달되고, 보내는 쪽은 구성원이 아니어도 된다. (RFC 1112 2절)</li>
+        <li>응용 프로그램이 정하지 않으면 멀티캐스트 TTL은 1이어야 한다(should). 한 네트워크를 넘으려면 명시적으로 선택해야 한다. (RFC 1112 6절 1항)</li>
+        <li>호스트는 자기가 속하지 않은 그룹 앞 데이터그램을 오류 보고나 기록 없이 버린다. (RFC 1112 7절 2항)</li>
+        <li>ARP 요청은 이더넷의 모든 스테이션에 브로드캐스트되고, 응답은 요청한 장치에게 직접(브로드캐스트가 아니게) 간다. (RFC 826)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>SW1의 Gi1/0/1과 Gi1/0/24는 VLAN 10에 있고, VLAN 10이 한 브로드캐스트 범위다. SW1은 멀티캐스트 프레임도 VLAN 10의 다른 모든 포트로 보낸다고 가정한다(그룹 가입을 엿보는 기능은 다루지 않는다).</li>
+        <li>R1은 지정 브로드캐스트를 넘기지 않고, 멀티캐스트 라우팅을 켜지 않았다.</li>
+        <li>발견 프로그램의 UDP 포트 50000, 그룹 주소 233.252.0.1, 덤프 값은 실제 캡처가 아니라 이 레슨이 정한 합성 값이다.</li>
+      </ul>
+      <div class="cisco-box"><h3>Cisco IOS/IOS XE</h3>
+        <p>IOS = Internetwork Operating System(Cisco 라우터·스위치의 운영체제). IOS XE는 그 계열의 하나다. 수신 범위를 R1과 SW1에서 확인하거나 바꿀 때 쓸 수 있는 명령이다. 아래 값은 이 레슨의 모델 예상값이며 Cisco 명령 참조로 확인 안 함.</p>
+        <ul>
+          <li><code>show ip interface GigabitEthernet0/0/1</code>: 출력에서 지정 브로드캐스트 전달(directed broadcast forwarding)이 꺼져 있는지 본다. 이 레슨은 꺼져 있다고 예상한다.</li>
+          <li><code>show ip arp</code>: R1이 PC-A의 ARP 요청을 받은 뒤 192.0.2.10 → 0000.5e00.5310 항목이 생겼는지 본다.</li>
+          <li><code>show mac address-table vlan 10</code>: SW1에서 PC-A와 R1의 MAC이 VLAN 10의 어느 포트에 있는지 본다. 브로드캐스트가 퍼지는 범위가 이 VLAN이다.</li>
+          <li><code>ip helper-address 198.51.100.20</code>: R1 Gi0/0/0에 넣으면 받은 UDP 브로드캐스트 일부를 Server로 유니캐스트해 대신 넘긴다. 어느 UDP 포트를 넘기는지는 따로 정해야 할 수 있다.</li>
+        </ul>
+        <p class="note">제한 브로드캐스트를 넘기지 않는 것, 멀티캐스트 TTL 기본값, 호스트 그룹 수신은 장비 회사와 관계없는 IETF 표준 동작이다. 지정 브로드캐스트 전달의 기본값, 브로드캐스트를 대신 넘기는 기능과 그 대상 포트, 명령 이름과 출력 형식은 Cisco IOS/IOS XE 구현이며 플랫폼과 릴리스마다 다를 수 있다.</p>
+      </div>
+      <p class="v2-line" data-ccna-v2="기초">이 내용이 받치는 v2.0 항목: 4.7 DAI·Storm Control 바탕(브로드캐스트가 한 VLAN 안에 퍼지는 범위와 ARP 요청이 브로드캐스트라는 점), 2.4 진단(브로드캐스트 발견 요청이 라우터 너머에 닿지 않는 까닭 가리기)</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <p class="note">읽은 것: RFC 919 1절 Introduction, 4절 Broadcast Classes, 5절 Broadcast Methods, 6절 Gateways and Broadcasts, 7절 Broadcast IP Addressing. RFC 1112 2절 Introduction, 4절 Host Group Addresses, 6절 1항 Extensions to the IP Service Interface, 6절 4항 Extensions to an Ethernet Local Network Module, 7절 2항 Extensions to the IP Module. RFC 826 Packet Generation, Packet Reception, An Example. 읽지 않은 것: Cisco IOS XE 명령 참조(명령 형식, 출력, 지정 브로드캐스트와 helper-address 기본값), IEEE 802.1Q VLAN 표준, RFC 1112 부록 IGMP 세부, 서브넷 브로드캐스트를 다루는 별도 RFC.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
+      <details class="refs">
+        <summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc919.html">RFC 919: Broadcasting Internet Datagrams</a> — 1절, 4절 Broadcast Classes, 5절, 6절 Gateways and Broadcasts, 7절 Broadcast IP Addressing</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1112.html">RFC 1112: Host Extensions for IP Multicasting</a> — 2절 Introduction, 4절 Host Group Addresses, 6절 1항, 6절 4항, 7절 2항</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc826.html">RFC 826: An Ethernet Address Resolution Protocol</a> — Packet Generation, Packet Reception, An Example</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>PC-A가 보낸 데이터그램은 어디까지 가나, 단계별로 보기</h2>
+    <p class="note">합성 토폴로지. PC-A 192.0.2.10은 SW1에 연결되고, SW1은 R1(192.0.2.1 / 198.51.100.1)에, R1은 Server 198.51.100.20에 연결된다. SW1의 포트는 VLAN 10에 있고, VLAN 10에는 다른 장치도 있을 수 있다. 위 줄은 프레임과 패킷의 목적지, 아래 줄은 그 데이터그램을 받는 범위다. 4단계는 실습 탭의 장애다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 196" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">목적지 주소에 따른 수신 범위 예시</title>
+        <desc id="topoDesc">위 줄은 PC-A, SW1, R1, Server를 잇는 토폴로지다. 가운데 줄은 PC-A가 보낸 프레임의 목적지 IP, 목적지 MAC, 종류와 TTL이다. 아래 줄은 VLAN 10 안, R1, Server 쪽 링크에서 그 데이터그램을 받는지다. 단계마다 유니캐스트, ARP 요청과 응답, 제한 브로드캐스트, 지정 브로드캐스트, 멀티캐스트가 지나는 링크와 받는 곳이 색으로 표시된다. 왼쪽·오른쪽 화살표 키로 단계를 넘긴다.</desc>
+        <line id="l-pca-sw1" class="link" x1="64" y1="30" x2="94" y2="30"/>
+        <line id="l-sw1-r1" class="link" x1="156" y1="30" x2="186" y2="30"/>
+        <line id="l-r1-srv" class="link" x1="248" y1="30" x2="276" y2="30"/>
+        <rect id="n-pca" class="box" x="2" y="10" width="62" height="40" rx="6"/>
+        <text x="33" y="35" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="94" y="10" width="62" height="40" rx="6"/>
+        <text x="125" y="35" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="186" y="10" width="62" height="40" rx="6"/>
+        <text x="217" y="35" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="276" y="10" width="62" height="40" rx="6"/>
+        <text x="307" y="35" text-anchor="middle">Server</text>
+        <text class="small" x="2" y="64">192.0.2.10</text>
+        <text class="small" x="125" y="64" text-anchor="middle">VLAN 10</text>
+        <text class="small" x="217" y="64" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="217" y="77" text-anchor="middle">198.51.100.1</text>
+        <text class="small" x="338" y="64" text-anchor="end">198.51.100.20</text>
+        <text class="small" x="2" y="92">프레임 · 패킷</text>
+        <g id="g-dip" class="hdr"><rect id="h-dip" class="box" x="2" y="96" width="110" height="34" rx="4"/>
+          <text id="t-dip" x="57" y="110" text-anchor="middle">198.51.100.20</text><text id="t-dip2" class="small" x="57" y="124" text-anchor="middle">목적지 IP · Server</text></g>
+        <g id="g-dmac" class="hdr"><rect id="h-dmac" class="box" x="116" y="96" width="110" height="34" rx="4"/>
+          <text id="t-dmac" x="171" y="110" text-anchor="middle">0000.5e00.5301</text><text id="t-dmac2" class="small" x="171" y="124" text-anchor="middle">목적지 MAC · R1</text></g>
+        <g id="g-kind" class="hdr"><rect id="h-kind" class="box" x="230" y="96" width="108" height="34" rx="4"/>
+          <text id="t-kind" x="284" y="110" text-anchor="middle">유니캐스트</text><text id="t-kind2" class="small" x="284" y="124" text-anchor="middle">UDP · TTL 64</text></g>
+        <text class="small" x="2" y="146">받는 범위</text>
+        <g id="g-vlan" class="hdr"><rect id="h-vlan" class="box" x="2" y="150" width="110" height="34" rx="4"/>
+          <text id="t-vlan" x="57" y="164" text-anchor="middle">R1만 받음</text><text id="t-vlan2" class="small" x="57" y="178" text-anchor="middle">VLAN 10 안</text></g>
+        <g id="g-r1" class="hdr"><rect id="h-r1" class="box" x="116" y="150" width="110" height="34" rx="4"/>
+          <text id="t-r1" x="171" y="164" text-anchor="middle">라우팅</text><text id="t-r12" class="small" x="171" y="178" text-anchor="middle">R1 · TTL 64 → 63</text></g>
+        <g id="g-srv" class="hdr"><rect id="h-srv" class="box" x="230" y="150" width="108" height="34" rx="4"/>
+          <text id="t-srv" x="284" y="164" text-anchor="middle">Server가 받음</text><text id="t-srv2" class="small" x="284" y="178" text-anchor="middle">Server 쪽 링크</text></g>
+      </svg>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 7</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#187647"></i>프레임이 한 장비로 가는 링크</span><span><i style="border-color:#b42336;border-top-style:dashed"></i>브로드캐스트·멀티캐스트 프레임이 퍼지는 링크</span><span><i style="border-color:#6b47a8"></i>응답이 돌아오는 링크</span><span>빨간 테두리: 받는 곳</span><span>점선 흐림: 닿지 않는 곳</span><span>노란 테두리: 장애가 난 곳</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+    <h2>퀴즈: 먼저 떠올리고 답을 확인한다</h2>
+    <p class="note">문항은 위의 개념·예시와 같은 합성 토폴로지를 쓴다(PC-A 192.0.2.10 — SW1(VLAN 10) — R1 192.0.2.1 / 198.51.100.1 — Server 198.51.100.20). 처음이면 개념 탭을 먼저 읽는다. 답을 보기 전에 확실하지 않으면 “찍었음”을 표시한다.</p>
+    <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+    <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+
+    <div data-quiz>
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">1 · 가려내기</span>PC-A(192.0.2.10)가 목적지 IP 255.255.255.255, 이더넷 목적지 MAC ff-ff-ff-ff-ff-ff인 UDP 데이터그램을 보낸다. 이 데이터그램을 받는 범위로 맞는 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q1" value="A">A. VLAN 10의 모든 장치와 R1 Gi0/0/0이 받고, Server는 받지 못한다</label></li>
+          <li><label><input type="radio" name="q1" value="B">B. VLAN 10의 장치와 Server까지 모두 받는다. R1이 브로드캐스트를 다른 링크에도 다시 보낸다</label></li>
+          <li><label><input type="radio" name="q1" value="C">C. 255.255.255.255라는 주소를 가진 장치가 없으므로 아무도 받지 않는다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> SW1의 VLAN 10에 붙은 모든 장치가 받는다. R1도 Gi0/0/0에서 받지만 Server 쪽 링크로 넘기지 않는다. 255.255.255.255는 로컬 하드웨어 네트워크 안의 브로드캐스트이고 전달하면 안 되는 주소다. 그래서 Server는 이 데이터그램을 받지 못한다.</p>
+          <p>B는 라우터가 제한 브로드캐스트를 넘긴다고 본다. 255.255.255.255는 로컬 하드웨어 네트워크 안의 브로드캐스트이고 전달하면 안 되므로 R1은 받기만 하고 Gi0/0/1로 내보내지 않는다. C는 브로드캐스트를 유니캐스트처럼 읽었다. 이 주소는 한 장치가 아니라 그 링크의 모든 장치를 가리키고, 목적지 MAC도 ff-ff-ff-ff-ff-ff라서 VLAN 10의 장치가 모두 받는다. 원문: RFC 919 7절 Broadcast IP Addressing - Proposed Standards.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">2 · 흐름</span>PC-A가 기본 게이트웨이 192.0.2.1의 MAC 주소를 몰라 ARP를 쓴다. ARP 요청 프레임과 ARP 응답 프레임의 이더넷 목적지로 맞는 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q2" value="A">A. 요청과 응답 모두 ff-ff-ff-ff-ff-ff</label></li>
+          <li><label><input type="radio" name="q2" value="B">B. 요청은 ff-ff-ff-ff-ff-ff, 응답은 PC-A의 MAC 0000.5e00.5310</label></li>
+          <li><label><input type="radio" name="q2" value="C">C. 요청은 R1의 MAC 0000.5e00.5301, 응답은 ff-ff-ff-ff-ff-ff</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 요청은 브로드캐스트, 응답은 유니캐스트다. PC-A는 누가 192.0.2.1을 가졌는지 모르므로 요청을 이더넷의 모든 스테이션에 브로드캐스트한다. 192.0.2.1을 가진 R1만 응답하고, 요청에 적힌 PC-A의 MAC으로 직접(브로드캐스트가 아니게) 보낸다.</p>
+          <p>A는 응답도 브로드캐스트라고 본다. R1은 요청의 “보내는 MAC” 칸에서 PC-A의 MAC을 이미 알았으므로 PC-A에게만 직접 보낸다. C는 순서를 거꾸로 놓았다. PC-A는 R1의 MAC을 모르기 때문에 ARP를 쓰는 것이므로, 요청을 R1의 MAC으로 보낼 수 없다. 원문: RFC 826 Packet Generation, Packet Reception, An Example.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">3 · 까닭</span>RFC 1112는 멀티캐스트 IP 데이터그램의 TTL 기본값을 1로 두어야 한다(should)고 적는다. 그 까닭으로 맞는 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q3" value="A">A. TTL이 1보다 큰 멀티캐스트 데이터그램은 규격 위반이라서</label></li>
+          <li><label><input type="radio" name="q3" value="B">B. TTL이 1이면 그룹에 가입하지 않은 호스트도 받게 하려고</label></li>
+          <li><label><input type="radio" name="q3" value="C">C. 한 네트워크를 넘어 보내는 것을 보내는 쪽이 명시적으로 고르게 하려고</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> 한 네트워크를 넘어 멀티캐스트하려면 보내는 쪽이 명시적으로 선택하게 하려고다. TTL이 1이면 멀티캐스트 라우터가 다른 네트워크로 넘기지 않으므로 데이터그램은 보낸 네트워크 안에 머문다. 더 넓게 보내려면 응용 프로그램이 TTL을 일부러 크게 정해야 한다.</p>
+          <p>A는 기본값을 한도로 읽었다. 1은 기본값일 뿐이고, 응용 프로그램은 TTL을 크게 정해 멀티캐스트 라우터가 그룹 구성원이 있는 다른 네트워크로 넘기게 할 수 있다. B는 TTL이 받는 장치를 정한다고 본다. TTL은 얼마나 멀리 가는지를 정할 뿐이다. 가입하지 않은 호스트는 TTL과 관계없이 받은 멀티캐스트 데이터그램을 오류 보고 없이 버린다. 원문: RFC 1112 6절 1항, 2절, 7절 2항.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">4 · 상황 판단</span>PC-A의 발견(discovery) 프로그램이 UDP로 255.255.255.255에 요청을 보내는데 Server(198.51.100.20)에서 응답이 없다. 캡처하면 SW1 포트와 R1 Gi0/0/0에서는 요청이 보이고, R1 Gi0/0/1과 Server 사이 링크에서는 보이지 않는다. 가장 알맞은 판단은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q4" value="A">A. 수신 범위의 한계다. R1은 255.255.255.255를 Server 쪽으로 넘기지 않는다</label></li>
+          <li><label><input type="radio" name="q4" value="B">B. SW1 고장이다. SW1이 브로드캐스트를 R1 쪽 포트로 보내지 않았다</label></li>
+          <li><label><input type="radio" name="q4" value="C">C. R1 Gi0/0/1 고장이다. 인터페이스가 멈춰 브로드캐스트를 넘기지 못했다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 고장이 아니라 수신 범위의 한계다. 255.255.255.255는 로컬 하드웨어 네트워크 안의 브로드캐스트이고 전달하면 안 되므로 R1이 Server 쪽으로 넘기지 않는다. 고치려면 발견 프로그램이 Server 주소 198.51.100.20으로 유니캐스트하게 하거나, R1이 그 UDP 브로드캐스트를 Server로 대신 넘기도록 따로 설정한다.</p>
+          <p>B는 캡처와 맞지 않는다. R1 Gi0/0/0에서 요청이 보였으므로 SW1은 브로드캐스트를 R1 쪽 포트까지 보냈다. C는 증거 없이 고장을 가정한다. Gi0/0/1이 정상이어도 R1은 제한 브로드캐스트를 넘기지 않으므로 같은 캡처가 나온다. 이 증상만으로는 Gi0/0/1의 고장을 말할 수 없다. 원문: RFC 919 7절.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">5 · 조건 바꾸기</span>앞 문항에서 목적지만 198.51.100.255(Server 쪽 네트워크의 지정 브로드캐스트)로 바꾼다. RFC 919의 모델에서, R1이 지정 브로드캐스트 전달을 허용한다면 어떻게 되는가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q5" value="A">A. 255.255.255.255와 같이 R1이 받기만 하고 넘기지 않는다</label></li>
+          <li><label><input type="radio" name="q5" value="B">B. PC-A는 프레임을 R1의 MAC으로 보내고, R1이 Server 쪽 링크에 이더넷 브로드캐스트로 내보낸다</label></li>
+          <li><label><input type="radio" name="q5" value="C">C. PC-A가 VLAN 10에 이더넷 브로드캐스트로 보내고, R1은 받은 프레임을 그대로 Server 쪽으로 다시 보낸다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> PC-A 쪽에서는 보통 패킷처럼 R1으로 라우팅되고, R1에서 Server 쪽 링크 전체에 브로드캐스트된다. 198.51.100.255는 PC-A의 네트워크에 속하지 않으므로 PC-A는 기본 게이트웨이 R1의 MAC으로 프레임을 보낸다. R1은 목적지 네트워크에 직접 붙어 있으므로 그 링크에 이더넷 브로드캐스트로 내보낸다. 다만 게이트웨이는 성능이나 보안 때문에 이 전달을 하지 않기로 할 수 있다.</p>
+          <p>A는 두 브로드캐스트를 같게 본다. 전달하면 안 되는 것은 255.255.255.255다. 지정 브로드캐스트는 목적지 네트워크에 붙은 게이트웨이까지 보통 방법으로 라우팅된다. 게이트웨이가 넘기지 않기로 할 수는 있지만, 문항은 R1이 허용한 경우다. C는 첫 구간을 잘못 읽었다. 198.51.100.255는 PC-A의 네트워크 192.0.2.0/24에 속하지 않으므로 PC-A는 다른 네트워크로 가는 패킷처럼 기본 게이트웨이 R1의 MAC으로 보낸다. 또 R1은 받은 프레임을 그대로 넘기지 않고 Server 쪽 링크에 맞는 새 프레임을 만든다. 원문: RFC 919 4절, 6절, 7절.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item>
+        <p><span class="q-kind">6 · 내 말로</span>이 토폴로지로, 유니캐스트·브로드캐스트·멀티캐스트를 각각 누가 받는지와 R1에서 무엇이 달라지는지 내 말로 설명하라.</p>
+        <button type="button">모범 답 보기</button>
+        <div data-quiz-answer hidden>
+          <p><strong>모범 답:</strong> 유니캐스트는 목적지 주소를 가진 한 장치만 받는다. PC-A가 198.51.100.20으로 보내면 R1이 라우팅해 Server만 받는다. 제한 브로드캐스트 255.255.255.255는 같은 링크(VLAN 10)의 모든 장치가 받지만 R1은 넘기지 않는다. 멀티캐스트는 그 그룹에 가입한 호스트만 받는다. 가입하지 않은 호스트는 조용히 버리고, TTL이 기본값 1이면 R1을 넘지 않는다.</p>
+          <p>꼭 들어갈 것: ① 유니캐스트는 한 장치가 받고, R1이 라우팅해 Server까지 간다 ② 255.255.255.255는 VLAN 10 전체가 받지만 R1이 넘기지 않는다 ③ 멀티캐스트는 가입한 호스트만 받고, 가입하지 않은 호스트는 조용히 버린다 ④ 멀티캐스트 TTL이 기본값 1이면 R1을 넘지 않는다. 스스로 비교해 빠진 것이 있으면 위의 “개념 복습 필요”를 누른다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>PC-A가 보낸 프레임의 목적지 MAC과 목적지 IP를 읽고, 그 프레임이 SW1과 R1에서 어디까지 가는지 정한다. 장애(브로드캐스트로 보낸 발견 요청)에서는 요청이 어디서 멈추는지와 그것이 고장인지 수신 범위의 한계인지를 덤프로 가린다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10/24, 0000.5e00.5310) — SW1 Gi1/0/1 · SW1 Gi1/0/24 — R1 Gi0/0/0(192.0.2.1, 0000.5e00.5301) · R1 Gi0/0/1(198.51.100.1, 0000.5e00.5302) — Server(198.51.100.20/24, 0000.5e00.5320). SW1의 포트는 VLAN 10에 있다. PC-A의 발견 프로그램이 UDP 포트 50000으로 Server의 서비스를 찾는다고 가정한다. 구간 1은 PC-A와 SW1 사이, 구간 2는 R1 Gi0/0/1과 Server 사이에서 캡처했다고 가정한다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>NAT(Network Address Translation, 주소 변환)가 없고 VLAN 태그가 없다. IPv4 헤더에는 옵션이 없다. PC-A는 유니캐스트와 브로드캐스트를 TTL 64로, 멀티캐스트를 기본값 TTL 1로 보낸다고 가정한다. 장애 조건: 발견 요청의 목적지가 255.255.255.255다. 덤프는 이 레슨이 계산한 합성 값이며 실제 캡처가 아니다(모델 예상값 / Cisco 문서로 확인 안 함).</p></div>
+    </div>
+
+    <div data-sub="normal" hidden>
+      <div data-scenario-view="normal"></div>
+    </div>
+
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">시나리오</label>
+      <select id="faultSelect">
+        <option value="bcast">장애 · 발견 요청을 255.255.255.255로 보냄 (R1에서 멈춤)</option>
+        <option value="directed">비교 · 198.51.100.255로 보냄 (R1이 지정 브로드캐스트를 허용한 경우)</option>
+        <option value="mcast">비교 · 224.0.0.1로 TTL 1로 보냄 (R1이 넘기지 않음)</option>
+        <option value="arp">비교 · ARP 요청과 응답 (요청만 브로드캐스트)</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco IOS XE · Catalyst 9300 (SW1) / IOS XE 라우터 (R1)</h4>
+        <p>격리 실습 전용 구성 예시입니다. 운영 장비에 적용하지 마세요. 실제 인터페이스 이름과 기능 지원은 장비에서 확인해야 합니다. 이 레슨은 IOS XE 명령 참조 원문을 읽지 않았으므로 명령 형식과 기본값은 장비의 <code>?</code> 도움말과 공식 문서로 확인합니다(Cisco 명령 참조로 확인 안 함). 제한 브로드캐스트를 넘기지 않는 것은 표준 동작이라 R1 설정으로 “풀지” 않습니다. 고치는 길은 PC-A가 Server 주소로 유니캐스트하거나, R1이 받은 요청을 Server로 대신 보내 주는 것입니다.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="장비별 설정 예시">
+        <button type="button" data-cfg="r1" aria-pressed="true">R1 설정 예시</button>
+        <button type="button" data-cfg="sw1" aria-pressed="false">SW1 설정 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs">
+        <summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc919.html">RFC 919: Broadcasting Internet Datagrams</a> — 4절 Broadcast Classes, 6절 Gateways and Broadcasts, 7절 Broadcast IP Addressing</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1112.html">RFC 1112: Host Extensions for IP Multicasting</a> — 2절, 6절 1항, 6절 4항, 7절 2항</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc826.html">RFC 826: An Ethernet Address Resolution Protocol</a> — Packet Generation, Packet Reception, An Example</li>
+          <li>Cisco IOS XE 명령 참조 — 읽지 않음. 명령 형식, 기본값, 출력 확인 필요</li>
+        </ul>
+      </details>
+    </div>
+
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>확인 · 덤프 · 목적지 두 줄</h4><p>프레임마다 이더넷 목적지 MAC(첫 6바이트)과 IPv4 목적지 주소(IPv4 헤더의 17번째부터 4바이트)를 먼저 읽는다. <code>ff ff ff ff ff ff</code> + <code>ff ff ff ff</code>이면 제한 브로드캐스트라 R1을 넘지 않는다. R1의 MAC + 원격 주소이면 R1이 라우팅한다. <code>01 00 5e</code>로 시작하는 MAC이면 멀티캐스트이고, TTL <code>01</code>이면 R1을 넘지 않는다.</p></div>
+      <div class="mnote"><h4>확인 · 캡처 위치</h4><p>같은 요청을 SW1의 다른 VLAN 10 포트, R1 Gi0/0/0, 구간 2에서 각각 찾는다. 앞의 두 곳에는 있고 구간 2에는 없으면 R1이 범위의 끝이다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · show ip interface GigabitEthernet0/0/0</h4><p>인터페이스가 up인지와 함께, 출력에 helper 주소와 지정 브로드캐스트 전달 설정이 보이는지 본다고 예상한다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · show ip traffic</h4><p>IP 통계 중 받은 브로드캐스트 수가 발견 요청마다 오르는지 본다. R1이 요청을 받기는 했다는 증거가 된다.</p></div>
+      <div class="mnote"><h4>검증 명령 · SW1 · show mac address-table</h4><p>0000.5e00.5310이 Gi1/0/1, 0000.5e00.5301이 Gi1/0/24로 배워졌는지 본다. 브로드캐스트 주소는 표에 배우지 않는다.</p></div>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다르다. 위 설명은 모델 예상값 / Cisco 문서로 확인 안 함. 명령 형식은 Cisco 명령 참조로 확인 안 함.</p>
+    </div>
+
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>PC-A의 발견 프로그램이 Server를 찾지 못한다. 구간 1 캡처의 목적지 MAC은 <code>ff ff ff ff ff ff</code>, IPv4 목적지 주소는 <code>ff ff ff ff</code>이다. 같은 요청이 R1 Gi0/0/0에서는 보이고 구간 2에서는 보이지 않는다. 멈춘 곳, 확인 순서, 바로잡는 방향을 적는다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="목적지 MAC / 목적지 IP / 요청이 보인 곳 / 멈춘 장비 / 고칠 방법"></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px">
+        <p><strong>멈춘 곳:</strong> R1. 요청의 목적지가 255.255.255.255(제한 브로드캐스트)라서 SW1은 VLAN 10의 모든 포트로 보냈고, R1 Gi0/0/0도 받았다. 그러나 이 주소는 보낸 링크 안의 브로드캐스트이고 전달하면 안 되므로 R1은 Gi0/0/1로 넘기지 않았다. 고장이 아니라 수신 범위의 한계다.</p>
+        <p><strong>확인 순서:</strong> ① 구간 1 덤프에서 목적지 MAC(ff×6)과 목적지 IP(ff ff ff ff)를 읽어 제한 브로드캐스트임을 정한다 ② SW1의 다른 VLAN 10 포트와 R1 Gi0/0/0에서 요청이 보이는지 본다 ③ 구간 2에 요청이 없는지 본다 ④ Server가 PC-A와 다른 네트워크(198.51.100.0/24)에 있음을 확인한다 ⑤ 필요하면 R1의 <code>show ip traffic</code>으로 받은 브로드캐스트 수를 본다.</p>
+        <p><strong>바로잡는 방향:</strong> R1이 제한 브로드캐스트를 넘기게 만드는 것이 아니다. PC-A가 Server 주소 198.51.100.20으로 유니캐스트하게 하거나, R1 Gi0/0/0에서 받은 요청을 Server로 대신 보내게 한다(Cisco IOS XE의 <code>ip helper-address 198.51.100.20</code>, 넘길 UDP 포트 지정이 따로 필요할 수 있음 · Cisco 명령 참조로 확인 안 함). 지정 브로드캐스트 198.51.100.255를 쓰는 방법도 있지만 게이트웨이가 넘기지 않기로 할 수 있으므로 기대지 않는다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: 브로드캐스트, 멀티캐스트, ARP" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">17개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>유니캐스트<span class="term-full">unicast</span></dt><dd>목적지 주소를 가진 장치 한 대에게 보내는 전달 방식. 다른 네트워크로 갈 때는 라우터가 라우팅해 넘긴다.</dd></div>
+      <div><dt>브로드캐스트<span class="term-full">broadcast</span></dt><dd>한 링크(한 VLAN)의 모든 장치에게 보내는 전달 방식. 이더넷 목적지 MAC은 모든 비트가 1인 ff-ff-ff-ff-ff-ff다.</dd></div>
+      <div><dt>제한 브로드캐스트<span class="term-full">limited broadcast, 255.255.255.255</span></dt><dd>보낸 로컬 하드웨어 네트워크 안의 브로드캐스트. 라우터는 받아서 처리할 수 있지만 다른 네트워크로 넘기면 안 된다.</dd></div>
+      <div><dt>지정 브로드캐스트<span class="term-full">directed broadcast</span></dt><dd>정해진 원격 네트워크의 모든 호스트에게 보내는 브로드캐스트. 이 레슨에서는 198.51.100.255다. 그 네트워크에 붙은 게이트웨이까지 라우팅된 뒤 브로드캐스트가 된다. 게이트웨이는 넘기지 않기로 할 수 있다.</dd></div>
+      <div><dt>멀티캐스트<span class="term-full">multicast</span></dt><dd>한 그룹에 가입한 장치에게만 보내는 전달 방식. IPv4에서는 224.0.0.0부터 239.255.255.255까지의 주소를 쓴다.</dd></div>
+      <div><dt>호스트 그룹<span class="term-full">host group</span></dt><dd>멀티캐스트 주소 하나로 가리키는 호스트의 모임. 호스트는 언제든 가입하고 나갈 수 있고, 가입하지 않은 호스트는 그 그룹으로 온 데이터그램을 조용히 버린다.</dd></div>
+      <div><dt>모든 호스트 그룹<span class="term-full">all-hosts group, 224.0.0.1</span></dt><dd>직접 연결된 네트워크의 모든 멀티캐스트 호스트가 속한 그룹. 멀티캐스트 라우터는 TTL과 관계없이 한 네트워크 밖으로 넘기지 않는다.</dd></div>
+      <div><dt>브로드캐스트 MAC<span class="term-full">Ethernet broadcast address</span></dt><dd>ff-ff-ff-ff-ff-ff. 스위치는 이 프레임을 받은 포트를 뺀, 같은 VLAN의 모든 포트로 보낸다.</dd></div>
+      <div><dt>멀티캐스트 MAC<span class="term-full">IPv4 multicast MAC address</span></dt><dd>IPv4 멀티캐스트 주소의 아래 23비트를 01-00-5E-00-00-00에 넣어 만든 이더넷 주소. 233.252.0.1은 01-00-5E-7C-00-01이 된다.</dd></div>
+      <div><dt>TTL<span class="term-full">Time to Live</span></dt><dd>라우터를 지날 때마다 줄어드는 IPv4 헤더 값. 멀티캐스트에서는 얼마나 멀리 갈지를 정하고, 기본값은 1이다.</dd></div>
+      <div><dt>ARP<span class="term-full">Address Resolution Protocol</span></dt><dd>같은 링크에 있는 장치의 IPv4 주소로 MAC 주소를 찾는 프로토콜. 요청은 브로드캐스트, 응답은 요청한 장치에게 보내는 유니캐스트다.</dd></div>
+      <div><dt>UDP<span class="term-full">User Datagram Protocol</span></dt><dd>연결을 만들지 않고 데이터그램을 보내는 전송 프로토콜. 브로드캐스트와 멀티캐스트는 보통 UDP로 보낸다. IPv4 프로토콜 번호는 17이다.</dd></div>
+      <div><dt>VLAN<span class="term-full">Virtual Local Area Network</span></dt><dd>스위치 안에서 나눈 논리적 LAN. 브로드캐스트는 한 VLAN 안에서만 퍼진다. 이 레슨의 SW1 포트는 모두 VLAN 10이다.</dd></div>
+      <div><dt>IGMP<span class="term-full">Internet Group Management Protocol</span></dt><dd>호스트가 근처의 멀티캐스트 라우터에게 자기가 가입한 그룹을 알리는 프로토콜. 이 레슨은 그 세부를 다루지 않는다.</dd></div>
+      <div><dt>기본 게이트웨이<span class="term-full">default gateway</span></dt><dd>호스트가 다른 네트워크로 갈 패킷을 넘기는 라우터. 이 레슨에서는 R1 192.0.2.1이다.</dd></div>
+      <div><dt>발견 요청<span class="term-full">discovery request</span></dt><dd>상대의 주소를 모를 때 브로드캐스트나 멀티캐스트로 “누구 있나요”를 묻는 요청. 보낸 범위 밖에 있는 장치는 받지 못한다.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF(Internet Engineering Task Force)가 발행하는 인터넷 표준·정보 문서. 번호는 문서 식별자다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: 라우터는 왜 브로드캐스트를 넘기지 않나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d03-am-delivery-scope';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상', '핵심 회상', '핵심 회상', '상황 판단', '조건 변경 · 적용', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d03-am-delivery-scope', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-pca-sw1', 'l-sw1-r1', 'l-r1-srv'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv'];
+  var HDRS = ['dip', 'dmac', 'kind', 'vlan', 'r1', 'srv'];
+  var TEXT_IDS = ['t-dip', 't-dip2', 't-dmac', 't-dmac2', 't-kind', 't-kind2', 't-vlan', 't-vlan2', 't-r1', 't-r12', 't-srv', 't-srv2'];
+  var STEPS = [
+    { caption: '유니캐스트. PC-A가 Server(198.51.100.20)로 UDP 데이터그램을 보낸다. 목적지가 다른 네트워크이므로 프레임의 목적지 MAC은 기본 게이트웨이 R1이다. VLAN 10에서는 R1만 이 프레임을 받고, R1이 라우팅해 Server만 받는다. “다음 단계”를 누른다.',
+      mac: '목적지 IP 198.51.100.20 · 목적지 MAC 0000.5e00.5301(R1) → 구간 2에서 0000.5e00.5320(Server)', links: { 'l-pca-sw1': 'out', 'l-sw1-r1': 'out', 'l-r1-srv': 'out' }, nodes: { 'n-srv': 'hot' }, hdrs: { srv: 'hot' },
+      t: ['198.51.100.20', '목적지 IP · Server', '0000.5e00.5301', '목적지 MAC · R1', '유니캐스트', 'UDP · TTL 64', 'R1만 받음', 'VLAN 10 안', '라우팅', 'R1 · TTL 64 → 63', 'Server가 받음', 'Server 쪽 링크'] },
+    { caption: 'ARP 요청. PC-A는 기본 게이트웨이 192.0.2.1의 MAC을 모른다. 그래서 ARP 요청을 이더넷 브로드캐스트로 보낸다. SW1은 이 프레임을 VLAN 10의 다른 모든 포트로 보내고, VLAN 10의 모든 장치가 받는다. 192.0.2.1을 가진 R1만 답한다.',
+      mac: '목적지 MAC ffff.ffff.ffff · EtherType 0806(ARP) · 찾는 IP 192.0.2.1', links: { 'l-pca-sw1': 'flood', 'l-sw1-r1': 'flood' }, nodes: { 'n-sw1': 'hot', 'n-r1': 'hot' }, hdrs: { dmac: 'hot', vlan: 'hot', srv: 'ghost' },
+      t: ['IP 헤더 없음', '찾는 IP 192.0.2.1', 'ffff.ffff.ffff', '목적지 MAC · 브로드캐스트', 'ARP 요청', 'EtherType 0806', '모두 받음', 'R1 Gi0/0/0 포함', '자기 주소라 답함', '다른 링크로 안 넘김', '나타나지 않음', 'Server 쪽 링크'] },
+    { caption: 'ARP 응답. R1은 요청에 적힌 PC-A의 MAC(0000.5e00.5310)을 알았으므로 응답을 PC-A에게 직접 보낸다. 응답은 브로드캐스트가 아니다. 보라색 링크는 응답이 돌아오는 길이다.',
+      mac: '목적지 MAC 0000.5e00.5310(PC-A) · 출발지 MAC 0000.5e00.5301(R1) · 동작 2(응답)', links: { 'l-pca-sw1': 'in', 'l-sw1-r1': 'in' }, nodes: { 'n-pca': 'hot' }, hdrs: { dmac: 'hot', srv: 'ghost' },
+      t: ['IP 헤더 없음', '보내는 IP 192.0.2.1', '0000.5e00.5310', '목적지 MAC · PC-A', 'ARP 응답', '동작 2 · 유니캐스트', 'PC-A만 받음', 'VLAN 10 안', '응답을 보냄', '요청의 MAC으로', '나타나지 않음', 'Server 쪽 링크'] },
+    { caption: '장애(실습 탭). PC-A의 발견 프로그램이 Server를 찾으려고 255.255.255.255(제한 브로드캐스트)로 UDP 요청을 보낸다. VLAN 10의 모든 장치와 R1 Gi0/0/0이 받는다. R1은 자기도 목적지로 처리하지만 이 주소는 전달하면 안 되므로 Server 쪽으로 넘기지 않는다. Server는 요청을 받지 못해 응답이 없다.',
+      mac: '목적지 IP ff ff ff ff · 목적지 MAC ffff.ffff.ffff · TTL 64 · 체크섬 b8c2 · Server 쪽 링크에 없음', links: { 'l-pca-sw1': 'flood', 'l-sw1-r1': 'flood' }, nodes: { 'n-r1': 'warn' }, hdrs: { dip: 'hot', vlan: 'hot', r1: 'warn', srv: 'ghost' },
+      t: ['255.255.255.255', '제한 브로드캐스트', 'ffff.ffff.ffff', '목적지 MAC · 브로드캐스트', 'UDP 포트 50000', 'TTL 64', '모두 받음', '듣는 프로그램 없으면 버림', '받지만 안 넘김', '전달 금지 주소', '도착 안 함', 'Server 응답 없음'] },
+    { caption: '지정 브로드캐스트. 목적지를 198.51.100.255(Server 쪽 네트워크의 브로드캐스트)로 바꾸면 PC-A는 프레임을 R1의 MAC으로 보낸다. RFC 919의 모델에서는 R1이 목적지 네트워크에 직접 붙어 있으므로 그 링크에 이더넷 브로드캐스트로 내보낸다. 다만 라우터는 성능이나 보안 때문에 넘기지 않기로 할 수 있고, 이 레슨의 R1은 넘기지 않는 상태다.',
+      mac: '목적지 IP 198.51.100.255 · 구간 1 목적지 MAC 0000.5e00.5301 · 구간 2 ffff.ffff.ffff(R1이 허용할 때)', links: { 'l-pca-sw1': 'out', 'l-sw1-r1': 'out', 'l-r1-srv': 'flood' }, nodes: { 'n-r1': 'hot' }, hdrs: { dip: 'hot', r1: 'hot', srv: 'hot' },
+      t: ['198.51.100.255', '지정 브로드캐스트', '0000.5e00.5301', '구간 1 · R1', 'UDP 포트 50000', 'TTL 64 → 63', 'R1만 받음', '유니캐스트 프레임', '허용하면 브로드캐스트', '이 레슨은 안 넘김', '허용 시 모두 받음', 'RFC 919 모델'] },
+    { caption: '멀티캐스트. PC-A가 그룹 233.252.0.1로 TTL 1인 UDP 데이터그램을 보낸다. 목적지 MAC은 그룹 주소의 아래 23비트를 넣은 0100.5e7c.0001이다. SW1은 이 프레임을 VLAN 10에 퍼뜨리고, 그룹에 가입한 장치만 받는다. 가입하지 않은 호스트는 버린다. TTL이 1이므로 R1은 다른 네트워크로 넘기지 않는다.',
+      mac: '목적지 IP e9 fc 00 01(233.252.0.1) · 목적지 MAC 0100.5e7c.0001 · TTL 01 · 체크섬 0dc5', links: { 'l-pca-sw1': 'flood', 'l-sw1-r1': 'flood' }, nodes: { 'n-sw1': 'hot' }, hdrs: { kind: 'hot', vlan: 'hot', srv: 'ghost' },
+      t: ['233.252.0.1', '목적지 IP · 그룹', '0100.5e7c.0001', '목적지 MAC · 멀티캐스트', '멀티캐스트', 'UDP · TTL 1', '가입한 장치만', '비가입 호스트는 버림', '넘기지 않음', 'TTL 1', '도착 안 함', 'Server 쪽 링크'] },
+    { caption: '정리. 이더넷 목적지 MAC이 한 링크 안에서 누가 받는지 정하고, IP 목적지와 TTL이 R1에서 넘길지를 정한다. 유니캐스트는 Server까지 가고, 제한 브로드캐스트와 TTL 1 멀티캐스트는 VLAN 10 안에서 멈춘다. 브로드캐스트로 Server를 찾지 말고 Server 주소로 유니캐스트하거나, R1에서 대신 넘기도록 설정한다.',
+      mac: '유니캐스트 → Server · 255.255.255.255 → VLAN 10 · 멀티캐스트 TTL 1 → VLAN 10의 구성원', links: { 'l-pca-sw1': 'out', 'l-sw1-r1': 'out', 'l-r1-srv': 'out' }, nodes: { 'n-pca': 'hot', 'n-srv': 'hot' }, hdrs: { vlan: 'hot', r1: 'hot', srv: 'hot' },
+      t: ['주소 종류', 'IP 목적지 · TTL', '목적지 MAC', '링크 안 범위', '고치는 방향', '유니캐스트로 보냄', '브로드캐스트', '멀티캐스트는 여기까지', '유니캐스트만 라우팅', '나머지는 멈춤', '유니캐스트로 닿음', 'Server 쪽 링크'] }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    TEXT_IDS.forEach(function (id, i) { document.getElementById(id).textContent = s.t[i]; });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+  /* ---------- shorts: learner-paced cards (OSI-7-layers format), swipe right-to-left = next ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['255.255.255.255', 'VLAN 10은 받음', 'Server는 못 받음'], title: '같은 요청인데 Server는 왜 못 받나?', body: 'PC-A가 255.255.255.255로 발견 요청을 보내면 VLAN 10의 장치와 R1은 모두 받는다. 그런데 R1 너머의 Server는 받지 못한다. 고장이 아니다. 목적지 주소마다 받는 범위가 정해져 있기 때문이다.' },
+    { label: '요약', chips: ['유니캐스트 = 한 장치', '브로드캐스트 = 링크 전체', '멀티캐스트 = 그룹'], title: '누가 받는지를 목적지 주소가 정한다', body: '유니캐스트는 목적지 주소를 가진 장치 한 대만 받는다. 브로드캐스트는 한 링크의 모든 장치가 받는다. 멀티캐스트는 그 그룹에 가입한 장치만 받는다. 255.255.255.255는 라우터를 넘지 않고, 멀티캐스트는 TTL이 기본 1이라 보낸 네트워크 안에 머문다.' },
+    { label: '구조', chips: ['목적지 MAC', '목적지 IP', '멀티캐스트 TTL'], title: '세 칸을 읽으면 범위가 보인다', body: '① 목적지 MAC: ff-ff-ff-ff-ff-ff면 링크의 모든 장치, 01-00-5E로 시작하면 IPv4 멀티캐스트, 그 밖은 한 장치. ② 목적지 IP: 255.255.255.255는 그 링크 안, 198.51.100.255 같은 지정 브로드캐스트는 그 네트워크까지 라우팅. ③ 멀티캐스트 TTL: 1이면 보낸 네트워크 안.' },
+    { label: '예시', chips: ['ARP 요청 = ff×6', 'ARP 응답 = PC-A MAC', '01-00-5E-7C-00-01'], title: 'PC-A가 보낸 네 가지 프레임', body: '유니캐스트 198.51.100.20: R1이 라우팅해 Server만 받는다. ARP 요청: VLAN 10 전체가 받고 R1만 답한다. 응답은 PC-A의 MAC으로 직접 온다. 제한 브로드캐스트: VLAN 10 전체가 받고 R1에서 멈춘다. 멀티캐스트 233.252.0.1, TTL 1: 가입한 장치만 받고 R1이 넘기지 않는다.' },
+    { label: '답과 조건', chips: ['전달 금지', '지정 브로드캐스트', 'TTL > 1'], title: '255.255.255.255는 링크를 넘지 않는다', body: '제한 브로드캐스트는 로컬 하드웨어 네트워크 안의 브로드캐스트이며 전달하면 안 된다(RFC 919 7절). 조건: 지정 브로드캐스트 198.51.100.255는 R1까지 보통처럼 라우팅되고, R1이 허용하면 Server 쪽 링크에서 브로드캐스트된다. 게이트웨이는 성능이나 보안 때문에 넘기지 않기로 할 수 있다. 멀티캐스트는 TTL이 1보다 클 때만 멀티캐스트 라우터가 다른 네트워크로 넘긴다.' },
+    { label: '복습', chips: ['범위', 'ARP', 'TTL 1'], title: '스스로 답해 본다', body: '① 255.255.255.255로 보낸 요청을 Server가 받지 못하는 까닭은? ② ARP 요청과 응답의 목적지 MAC은 각각 무엇인가? ③ 멀티캐스트 TTL 기본값 1은 무엇을 막나? 막히면 개념 탭으로 돌아간다.' }
+  ];
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  function udpDump(ttlRow, dstRow, dstNote) {
+    return 'IPv4 헤더 (20바이트)\n 45 00 00 20         버전·IHL / ToS / 전체 길이\n 00 01 00 00         식별 / 플래그·조각 오프셋\n ' + ttlRow + '         TTL / 프로토콜 (17 = UDP) / 체크섬\n c0 00 02 0a         출발지 주소 (192.0.2.10)\n ' + dstRow + '         목적지 주소 (' + dstNote + ')\nUDP 헤더 (8바이트 중 앞 4바이트)\n c0 00 c3 50         출발지 포트 49152 / 목적지 포트 50000';
+  }
+  function ethHead(label, dstMac, dstNote, srcMac, srcNote, type) {
+    return '[' + label + ']\n이더넷 헤더 (14바이트)\n ' + dstMac + '   목적지 MAC (' + dstNote + ')\n ' + srcMac + '   출발지 MAC (' + srcNote + ')\n ' + type + '\n';
+  }
+  var BC = 'ff ff ff ff ff ff', MAC_R1A = '00 00 5e 00 53 01', MAC_PCA = '00 00 5e 00 53 10', MAC_R1B = '00 00 5e 00 53 02', MAC_SRV = '00 00 5e 00 53 20';
+  var T_IP = '08 00               EtherType (IPv4)', T_ARP = '08 06               EtherType (ARP)';
+  var UCAST_DUMP = ethHead('구간 1 · PC-A → R1', MAC_R1A, 'R1 Gi0/0/0', MAC_PCA, 'PC-A', T_IP) + udpDump('40 11 8e 7a', 'c6 33 64 14', '198.51.100.20') +
+    '\n\n' + ethHead('구간 2 · R1 → Server', MAC_SRV, 'Server', MAC_R1B, 'R1 Gi0/0/1', T_IP) + udpDump('3f 11 8f 7a', 'c6 33 64 14', '198.51.100.20');
+  var BCAST_DUMP = ethHead('구간 1 · PC-A → VLAN 10 전체', BC, '브로드캐스트', MAC_PCA, 'PC-A', T_IP) + udpDump('40 11 b8 c2', 'ff ff ff ff', '255.255.255.255') +
+    '\n\n[R1 Gi0/0/0]\n 같은 프레임을 받음 · R1은 자기도 목적지로 처리한다\n\n[구간 2]\n 캡처 없음 · R1이 255.255.255.255를 넘기지 않았다';
+  var DIRECTED_DUMP = ethHead('구간 1 · PC-A → R1', MAC_R1A, 'R1 Gi0/0/0', MAC_PCA, 'PC-A', T_IP) + udpDump('40 11 8d 8f', 'c6 33 64 ff', '198.51.100.255') +
+    '\n\n' + ethHead('구간 2 · R1 → 198.51.100.0/24 전체', BC, '브로드캐스트', MAC_R1B, 'R1 Gi0/0/1', T_IP) + udpDump('3f 11 8e 8f', 'c6 33 64 ff', '198.51.100.255');
+  var MCAST_DUMP = ethHead('구간 1 · PC-A → 그룹 224.0.0.1', '01 00 5e 00 00 01', '멀티캐스트', MAC_PCA, 'PC-A', T_IP) + udpDump('01 11 17 c1', 'e0 00 00 01', '224.0.0.1') +
+    '\n\n[구간 2]\n 캡처 없음 · 224.0.0.1은 한 네트워크 밖으로 넘기지 않는다';
+  var ARP_DUMP = ethHead('구간 1 · PC-A → VLAN 10 전체 (ARP 요청)', BC, '브로드캐스트', MAC_PCA, 'PC-A', T_ARP) +
+    'ARP (28바이트)\n 00 01 08 00         하드웨어 종류 (이더넷) / 프로토콜 종류 (IPv4)\n 06 04 00 01         MAC 길이 / IP 길이 / 동작 (1 = 요청)\n 00 00 5e 00 53 10   보내는 MAC (PC-A)\n c0 00 02 0a         보내는 IP (192.0.2.10)\n 00 00 00 00 00 00   찾는 MAC (아직 모름)\n c0 00 02 01         찾는 IP (192.0.2.1)' +
+    '\n\n' + ethHead('구간 1 · R1 → PC-A (ARP 응답)', MAC_PCA, 'PC-A', MAC_R1A, 'R1 Gi0/0/0', T_ARP) +
+    'ARP (28바이트)\n 00 01 08 00         하드웨어 종류 (이더넷) / 프로토콜 종류 (IPv4)\n 06 04 00 02         MAC 길이 / IP 길이 / 동작 (2 = 응답)\n 00 00 5e 00 53 01   보내는 MAC (R1 Gi0/0/0)\n c0 00 02 01         보내는 IP (192.0.2.1)\n 00 00 5e 00 53 10   받는 MAC (PC-A)\n c0 00 02 0a         받는 IP (192.0.2.10)\n\n[구간 2]\n 캡처 없음 · ARP는 IP 헤더가 없어 라우팅되지 않는다';
+  var SCENARIOS = {
+    ucast: { title: '정상 · Server 주소로 보낸 유니캐스트 요청', inject: 'PC-A의 발견 프로그램이 Server 주소 198.51.100.20을 알고 있어 UDP 포트 50000으로 유니캐스트 요청을 보냈다. R1 앞과 뒤에서 잡은 두 덤프를 맞대 본다.', dump: UCAST_DUMP,
+      read: {
+        result: '전달됨 · Server가 받음', ok: true,
+        order: 'PC-A → SW1(Gi1/0/24로만) → R1(라우팅) → Server',
+        fields: [['구간 1 목적지 MAC', '0000.5e00.5301 = R1 Gi0/0/0 (기본 게이트웨이)'], ['구간 2 목적지 MAC', '0000.5e00.5320 = Server'], ['IPv4 목적지 주소', 'c6 33 64 14 = 198.51.100.20 · 그대로'], ['TTL · 체크섬', '40 · 8e 7a → 3f · 8f 7a']],
+        stop: '없음. Server까지 전달되었다.',
+        facts: [['받은 장치', 'R1(구간 1), Server(구간 2) · 각 구간에서 한 대'], ['VLAN 10의 다른 장치', '받지 않음 · SW1이 R1 쪽 포트로만 보냄'], ['전달 방식', '유니캐스트']]
+      } },
+    bcast: { title: '장애 · 255.255.255.255로 보낸 발견 요청', inject: 'PC-A의 발견 프로그램이 Server 주소를 모르므로 255.255.255.255, UDP 포트 50000으로 요청을 보냈다(합성 조건). 구간 1과 R1 Gi0/0/0에서는 요청이 잡혔고, 구간 2에서는 아무것도 잡히지 않았다.', dump: BCAST_DUMP,
+      read: {
+        result: 'Server에 닿지 않음 · R1이 넘기지 않음', ok: false,
+        order: 'PC-A → SW1(VLAN 10의 모든 포트) → R1 Gi0/0/0(받고 멈춤)',
+        fields: [['목적지 MAC', 'ff ff ff ff ff ff → 이더넷 브로드캐스트'], ['IPv4 목적지 주소', 'ff ff ff ff → 255.255.255.255 = 제한 브로드캐스트'], ['TTL · 체크섬', '40 · b8 c2 → TTL은 넉넉하지만 범위를 정하지 않음'], ['R1의 판단', '받아서 처리 · 다른 네트워크로 전달하면 안 됨']],
+        stop: 'R1 · 255.255.255.255는 보낸 링크 안의 브로드캐스트라 Gi0/0/1로 넘기지 않는다',
+        facts: [['받은 장치', 'VLAN 10의 모든 장치와 R1 Gi0/0/0'], ['받지 못한 장치', 'Server (다른 네트워크 198.51.100.0/24)'], ['고장 여부', '고장 아님 · 수신 범위의 한계'], ['고치는 방향', 'Server로 유니캐스트하거나 R1이 대신 보내게 함']]
+      } },
+    directed: { title: '비교 · 198.51.100.255로 보낸 지정 브로드캐스트', inject: 'PC-A가 같은 요청을 198.51.100.255로 보냈고, R1이 지정 브로드캐스트를 넘기도록 허용되어 있다고 가정한다(합성 조건). 게이트웨이는 성능이나 보안 때문에 넘기지 않기로 할 수 있으므로 실제 장비에서는 설정에 따라 다르다.', dump: DIRECTED_DUMP,
+      read: {
+        result: '전달됨 · Server 쪽 링크에서 브로드캐스트가 됨', ok: true,
+        order: 'PC-A → SW1(Gi1/0/24로만) → R1(라우팅 · 목적지 네트워크에 붙어 있음) → 198.51.100.0/24의 모든 장치',
+        fields: [['구간 1 목적지 MAC', '0000.5e00.5301 = R1 · VLAN 10에서는 유니캐스트 프레임'], ['IPv4 목적지 주소', 'c6 33 64 ff → 198.51.100.255 · 그대로'], ['구간 2 목적지 MAC', 'ff ff ff ff ff ff · R1이 브로드캐스트로 내보냄'], ['TTL · 체크섬', '40 · 8d 8f → 3f · 8e 8f']],
+        stop: '없음(허용한 경우). R1이 넘기지 않도록 되어 있으면 R1에서 멈춘다.',
+        facts: [['255.255.255.255와 다른 점', '라우터를 넘어 목적지 네트워크까지 라우팅된다'], ['VLAN 10의 다른 장치', '받지 않음'], ['R1의 선택', '성능이나 보안 때문에 넘기지 않을 수 있음']]
+      } },
+    mcast: { title: '비교 · 224.0.0.1로 TTL 1로 보낸 멀티캐스트', inject: 'PC-A가 같은 요청을 모든 호스트 그룹 224.0.0.1로 보냈다. 멀티캐스트 TTL은 기본값 1이다(합성 조건).', dump: MCAST_DUMP,
+      read: {
+        result: 'Server에 닿지 않음 · VLAN 10 안에서만 받음', ok: false,
+        order: 'PC-A → SW1(VLAN 10의 포트) → VLAN 10의 멀티캐스트 호스트',
+        fields: [['목적지 MAC', '01 00 5e 00 00 01 → 224.0.0.1의 아래 23비트를 넣은 멀티캐스트 MAC'], ['IPv4 목적지 주소', 'e0 00 00 01 → 224.0.0.1 = 모든 호스트 그룹'], ['TTL · 체크섬', '01 · 17 c1 → 한 네트워크 안'], ['R1의 판단', '224.0.0.1은 TTL과 관계없이 넘기지 않음']],
+        stop: 'VLAN 10 · 이 그룹은 한 네트워크 밖으로 넘기지 않으며 TTL도 1이다',
+        facts: [['받은 장치', 'VLAN 10의 멀티캐스트 호스트 (모든 호스트 그룹의 구성원)'], ['TTL을 키우면', '224.0.0.1은 그래도 넘지 않음 · 다른 그룹은 멀티캐스트 라우터가 넘길 수 있음'], ['SW1의 전달', '스위치 기능에 따라 다름 · 이 레슨에서는 다루지 않음']]
+      } },
+    arp: { title: '비교 · ARP 요청과 응답', inject: 'PC-A가 R1(192.0.2.1)의 MAC을 찾으려고 ARP 요청을 보내고 응답을 받았다. 두 프레임의 목적지 MAC을 비교한다.', dump: ARP_DUMP,
+      read: {
+        result: '요청은 VLAN 10 전체 · 응답은 PC-A만', ok: true,
+        order: 'PC-A → SW1(VLAN 10의 모든 포트) → R1 · R1 → SW1(Gi1/0/1로만) → PC-A',
+        fields: [['요청 목적지 MAC', 'ff ff ff ff ff ff → 브로드캐스트'], ['요청 찾는 IP', 'c0 00 02 01 → 192.0.2.1 · R1만 답함'], ['응답 목적지 MAC', '00 00 5e 00 53 10 → PC-A · 유니캐스트'], ['응답 동작', '00 02 → 응답']],
+        stop: '없음. ARP는 한 링크 안에서만 쓰이며 R1을 넘지 않는다.',
+        facts: [['R1이 PC-A의 MAC을 안 곳', '요청의 보내는 MAC 칸'], ['응답이 유니캐스트인 까닭', '요청한 장치의 MAC을 이미 알기 때문'], ['구간 2', '없음 · IP 헤더가 없어 라우팅 대상이 아님']]
+      } }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key], r = s.read;
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    var dumpBox = el('div'); dumpBox.appendChild(el('pre', s.dump, 'hexdump'));
+    dumpBox.appendChild(el('p', '합성 덤프 · 모델 예상값 / Cisco 문서로 확인 안 함. 패딩과 FCS는 생략했다.', 'note'));
+    target.appendChild(note('프레임 덤프', dumpBox));
+    target.appendChild(note('결과', el('p', r.result, 'result-flag ' + (r.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('지난 길', el('p', r.order)));
+    var fieldBox = el('div'); fieldBox.appendChild(table('links', ['필드', '값 (모델 예상값)'], r.fields));
+    target.appendChild(note('필드별 판독', fieldBox));
+    target.appendChild(note('멈춘 곳', el('p', r.stop)));
+    var factBox = el('div'); factBox.appendChild(table('mac', ['항목', '값 (모델 예상값)'], r.facts));
+    target.appendChild(note('확인 표', factBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'ucast');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'bcast');
+
+  var CONFIGS = {
+    r1: { note: 'R1 · 두 인터페이스의 주소와, 받은 UDP 브로드캐스트를 Server로 대신 보내는 설정 예시다. helper 주소가 기본으로 넘기는 UDP 포트에 50000이 없다고 보고 포트를 따로 지정했다. 지정 브로드캐스트 전달은 켜지 않는다. Cisco 명령 참조로 확인 안 함.',
+      text: '! R1 (Cisco IOS XE 라우터) - 격리 실습용 예시\ninterface GigabitEthernet0/0/0\n description to SW1 Gi1/0/24 (PC-A LAN)\n ip address 192.0.2.1 255.255.255.0\n ip helper-address 198.51.100.20\n no shutdown\n!\ninterface GigabitEthernet0/0/1\n description to Server\n ip address 198.51.100.1 255.255.255.0\n no shutdown\n!\nip forward-protocol udp 50000\n!\n! 확인\n! show ip interface GigabitEthernet0/0/0\n! show ip traffic' },
+    sw1: { note: 'SW1 · PC-A와 R1을 같은 VLAN의 액세스 포트로 둔다. 브로드캐스트는 이 VLAN 안에서만 퍼진다. VLAN 번호와 인터페이스 이름은 예시다. Cisco 명령 참조로 확인 안 함.',
+      text: '! SW1 (Cisco IOS XE, Catalyst 9300) - 격리 실습용 예시\ninterface GigabitEthernet1/0/1\n description to PC-A\n switchport mode access\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/24\n description to R1 Gi0/0/0\n switchport mode access\n switchport access vlan 10\n!\n! 확인\n! show mac address-table\n! show interfaces status' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('r1');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: 유니캐스트·브로드캐스트·멀티캐스트 수신 범위(제한 브로드캐스트, 지정 브로드캐스트, 멀티캐스트 TTL 1, ARP 요청). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

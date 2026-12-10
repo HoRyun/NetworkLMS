@@ -1,0 +1,38 @@
+{
+  "slug": "w01-d03-am-delivery-scope",
+  "lesson_hash": "599619e1c3bb3dbbe207d23fadc4f3d0233b723efa0847aa8509c7ead4e94863",
+  "reviewed_at": "2026-12-11T06:05:56+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "The address 255.255.255.255 denotes a broadcast on a local hardware network, which must not be forwarded.",
+      "reason": "The source states this directly."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "For reasons of performance or security, a gateway may choose not to forward broadcasts; especially, it may be a good idea to ban broadcasts into or out of an autonomous group of networks.",
+      "reason": "The source says a gateway may choose not to forward broadcasts for performance or security."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "A multicast datagram is delivered to all members of its destination host group with the same \"best-efforts\" reliability as regular unicast IP datagrams",
+      "reason": "The source states delivery to all group members, with best-effort reliability, which the claim does not contradict."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "Incoming datagrams destined to groups to which the host does not belong are discarded without generating any error report or log entry.",
+      "reason": "The source states this directly."
+    },
+    {
+      "id": "c5",
+      "verdict": "PASS",
+      "evidence": "this packet to be broadcast to all stations on the Ethernet cable",
+      "reason": "The source says the ARP packet is broadcast to all stations on the Ethernet cable."
+    }
+  ],
+  "browser_checks": "Playwright Chromium 375x812 (로컬 http 서버). index.html: concept·viz·quiz·shorts·lab 5개 탭과 모든 하위 탭에서 가로 스크롤 0, 퀴즈 6문항의 답이 처음에 숨겨짐(복습 카드 UI 1/6), shorts ←/→ 키 이동, 실습 장애 선택(bcast·directed·mcast·arp) 모두 가로 스크롤 0, 콘솔 오류 없음. visualization.html: 라이트·다크 테마 모두 가로 스크롤 0, ←/→ 키로 1~7단계 이동(7/7에서 다음 버튼 비활성, ←로 6/7 복귀), 4단계에서 R1의 제한 브로드캐스트 장애 표시(Server 쪽 링크는 비활성), 이전·다음 버튼, 메뉴의 테마 전환, 퀴즈 답 보기, PNG 저장(skipFonts: true, w01-d03-am-delivery-scope.png 내려받기 확인), 인쇄 미디어 에뮬레이션에서 메뉴·단계 버튼 숨김과 가로 스크롤 0, 콘솔 오류·페이지 오류 없음. 실제 인쇄 출력, shorts 카드의 터치 스와이프, 실제 휴대폰 기기는 검사 안 함."
+}
