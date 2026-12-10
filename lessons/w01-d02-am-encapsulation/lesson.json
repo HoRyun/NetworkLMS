@@ -1,0 +1,64 @@
+{
+  "slug": "w01-d02-am-encapsulation",
+  "title": "헤더 세 겹으로 보는 캡슐화",
+  "request": "schedule:w01-d02-am",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "IPv4 데이터그램을 실은 이더넷 프레임의 type 필드(EtherType) 값은 16진수 0800이다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc894.html",
+      "evidence": "The type field of the Ethernet frame must contain the value hexadecimal 0800."
+    },
+    {
+      "id": "c2",
+      "text": "이더넷 프레임의 데이터 필드에는 IP 헤더가 먼저 오고 바로 뒤에 IP 데이터가 온다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc894.html",
+      "evidence": "The data field contains the IP header followed immediately by the IP data."
+    },
+    {
+      "id": "c3",
+      "text": "IPv4 헤더의 프로토콜(Protocol) 필드는 데이터그램의 데이터 부분에 담긴 다음 단계 프로토콜을 가리킨다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc791.html",
+      "evidence": "This field indicates the next level protocol used in the data portion of the internet datagram."
+    },
+    {
+      "id": "c4",
+      "text": "TCP 헤더는 IP 헤더 뒤에 오며 TCP에 필요한 정보를 담는다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "evidence": "A TCP header follows the IP headers, supplying information specific to TCP."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "PC-A가 보낸 프레임의 이더넷 헤더에서 EtherType이 08 00이다. 이 값이 받는 장비에게 알리는 것은?",
+      "answer": "데이터 필드에 IPv4 데이터그램이 들어 있다. IP 데이터그램을 실은 이더넷 프레임의 type 필드는 0800이고, 데이터 필드에는 IP 헤더가 먼저 오고 바로 뒤에 IP 데이터가 온다. 받는 장비는 이 값을 보고 데이터 필드를 IP에 넘긴다."
+    },
+    {
+      "q": "PC-A가 Server로 보내는 첫 세그먼트에 헤더가 붙는 순서와, Server가 헤더를 읽는 순서로 맞는 것은?",
+      "answer": "TCP 세그먼트는 IP 데이터그램으로 보내지고, IP 데이터그램은 이더넷 프레임에 실린다. 그래서 안쪽 겹(TCP)부터 만들고 바깥 겹(이더넷)을 마지막에 붙인다. 받는 쪽은 맨 앞에 있는 이더넷 헤더부터 읽고 벗긴다."
+    },
+    {
+      "q": "Server의 IP는 받은 데이터그램의 데이터 부분을 TCP에 넘긴다. IP는 무엇을 보고 TCP에 넘기기로 정하는가?",
+      "answer": "IPv4 헤더의 프로토콜 필드다. 이 필드는 데이터그램의 데이터 부분에 담긴 다음 단계 프로토콜을 가리킨다. 이 레슨의 덤프에서 값은 06이다. 6이 TCP라는 것은 RFC 791이 가리키는 “Assigned Numbers” 번호 목록의 값이며 이 레슨은 그 목록을 읽지 않았다."
+    },
+    {
+      "q": "PC-A가 보낸 프레임의 TCP 헤더 첫 4바이트가 c0 00 00 50이다. 한 학습자가 “출발지 포트 80, 목적지 포트 49152”라고 적었다. 바른 판독은?",
+      "answer": "출발지 포트 49152, 목적지 포트 80이다. TCP 헤더의 첫 16비트가 출발지 포트, 다음 16비트가 목적지 포트다. c0 00 = 0xc000 = 49152, 00 50 = 0x0050 = 80이다. PC-A가 Server의 웹 서비스로 보내는 세그먼트이므로 목적지가 80인 것과도 맞다."
+    },
+    {
+      "q": "조건을 바꾼다. 이번에는 Server가 PC-A에게 응답 세그먼트를 보낸다(같은 연결, NAT 없음). 이 세그먼트의 TCP 헤더 첫 4바이트는?",
+      "answer": "00 50 c0 00이다. 응답은 Server가 보내므로 출발지 포트가 80(00 50), 목적지 포트가 49152(c0 00)다. 필드 순서는 그대로이고 들어가는 값의 자리만 맞바뀐다. 같은 까닭으로 IPv4 헤더의 출발지 주소도 198.51.100.20이 된다."
+    },
+    {
+      "q": "내 말로: 프레임, 패킷, 세그먼트 헤더가 각각 무엇을 담는지 두세 문장으로 말한다.",
+      "answer": "이더넷 프레임 헤더는 이 링크의 목적지·출발지 MAC 주소와, 안에 IPv4가 들었다는 EtherType 0800을 담는다. IPv4 패킷 헤더는 출발지·목적지 IP 주소와, 안에 TCP가 들었다는 프로토콜 필드를 담는다. TCP 세그먼트 헤더는 출발지·목적지 포트를 담아 응용 서비스를 가리며, 받는 쪽은 이 세 겹을 바깥부터 읽는다."
+    }
+  ],
+  "timeline": {
+    "requested": "2026-12-11T03:40:53+09:00",
+    "pr_opened": "",
+    "verified": "",
+    "merged": "",
+    "studied": ""
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "slug": "w01-d02-am-encapsulation",
+  "lesson_hash": "25a300529a97b10dec017a50b592e64a967079051e767653bbeed55e35382d82",
+  "reviewed_at": "2026-12-11T03:49:32+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "The type field of the Ethernet frame must contain the value hexadecimal 0800.",
+      "reason": "The source states that IP datagrams in Ethernet frames carry type hexadecimal 0800, which matches the claim."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "The data field contains the IP header followed immediately by the IP data.",
+      "reason": "The source states this directly for the Ethernet frame data field."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "This field indicates the next level protocol used in the data portion of the internet datagram.",
+      "reason": "The source describes the Protocol field (8 bits) with exactly this meaning."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "A TCP header follows the IP headers, supplying information specific to TCP.",
+      "reason": "The source states that the TCP header follows the IP headers and supplies TCP-specific information."
+    }
+  ],
+  "browser_checks": "Playwright Chromium 375x812 (로컬 http 서버). index.html: concept·viz·quiz·shorts·lab 5개 탭 모두 가로 스크롤 0, 퀴즈 6문항의 답이 처음에 숨겨짐, 콘솔 오류 없음. visualization.html: 라이트·다크 테마 모두 가로 스크롤 0, #topo에 포커스 후 ←/→ 키로 1~8단계 이동(8/8에서 다음 버튼 비활성, ←로 7/8 복귀), 이전·다음 버튼, 메뉴의 테마 전환, 퀴즈 답 보기, PNG 저장(skipFonts: true, w01-d02-am-encapsulation.png 내려받기 확인, 콘솔 오류 없음), 인쇄 미디어 에뮬레이션에서 메뉴·단계 버튼 숨김과 가로 스크롤 0, 콘솔 오류·페이지 오류 없음. 실제 인쇄 출력, shorts 카드의 터치 스와이프, 실제 휴대폰 기기는 검사 안 함."
+}

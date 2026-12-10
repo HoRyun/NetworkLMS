@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>헤더 세 겹으로 보는 캡슐화</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    /* ===== THEMES (class-based ONLY) ===== */
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.08);
+      --text: #EDEDED; --text-secondary: #9a9a9a;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.08);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      transition: background 0.3s, color 0.3s;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    h1,h2,h3 { color: var(--text); line-height: 1.3; text-wrap: balance; }
+    h1 { font-weight: 700; font-size: 1.5rem; }
+    h2 { font-weight: 700; font-size: 1.15rem; margin-bottom: 10px; }
+    h3 { font-weight: 600; font-size: 1rem; margin: 14px 0 6px; }
+    p, li, td, th, span, label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 18px 16px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* ===== PRINT ===== */
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu, .stepper-controls { display: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      details > *:not(summary) { display: block !important; }
+      [data-quiz-answer] { display: block !important; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1.5cm; }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 12px; right: 12px; z-index: 9999; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 190px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    /* ===== SKIP TO CONTENT ===== */
+    .skip-to-content {
+      position: absolute; top: -48px; left: 6px; background: var(--accent);
+      color: white; padding: 8px 12px; text-decoration: none;
+      border-radius: 4px; z-index: 10000;
+    }
+    .skip-to-content:focus { top: 6px; }
+
+    /* ===== DETAILS ===== */
+    details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+    details[open] summary { margin-bottom: 8px; }
+
+    /* ===== LESSON LAYOUT ===== */
+    main { max-width: 720px; margin: 0 auto; padding: 64px 14px 48px; display: grid; gap: 14px; }
+    header.hero p.kicker { color: var(--accent); font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
+    .answer-box { border-left: 4px solid var(--accent); }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--surface-hover); color: var(--text-secondary); border: 1px solid var(--border); }
+    ul, ol { padding-left: 1.2em; }
+    li { margin: 4px 0; }
+    p + p, p + ul, ul + p, p + ol { margin-top: 8px; }
+    .cmd-list dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; font-weight: 600; margin-top: 10px; word-break: break-all; }
+    .cmd-list dd { margin-left: 0; color: var(--text); }
+    .note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px; }
+
+    /* ===== DIAGRAMS ===== */
+    figure { margin: 6px 0 0; }
+    svg.diagram { width: 100%; height: auto; display: block; }
+    svg.diagram .box { fill: var(--surface-hover); stroke: var(--text-secondary); stroke-width: 1.2; }
+    svg.diagram .box.hot { stroke: var(--negative); stroke-width: 2.4; }
+    svg.diagram .box.warn { stroke: var(--warning); stroke-width: 2.4; }
+    svg.diagram text { fill: var(--text); font-size: 12px; font-family: 'Noto Sans KR', sans-serif; }
+    svg.diagram text.small { font-size: 10px; fill: var(--text-secondary); }
+    svg.diagram .link { stroke: var(--text-secondary); stroke-width: 2; fill: none; transition: stroke 0.3s, stroke-width 0.3s; }
+    svg.diagram .link.out { stroke: var(--positive); stroke-width: 4; }
+    svg.diagram .link.in { stroke: var(--accent-secondary); stroke-width: 4; }
+    svg.diagram .link.flood { stroke: var(--negative); stroke-width: 4; stroke-dasharray: 7 5; }
+    svg.diagram .arrow { stroke: var(--text-secondary); stroke-width: 1.5; fill: none; }
+    figcaption { font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px; }
+
+    .stepper-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .stepper-controls button, [data-quiz-item] button {
+      min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--accent); color: #fff; font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .stepper-controls button:disabled { opacity: 0.4; cursor: default; }
+    .stepper-controls button:focus-visible, [data-quiz-item] button:focus-visible, .viz-menu button:focus-visible, summary:focus-visible, #topo:focus-visible { outline: 3px solid var(--warning); outline-offset: 2px; }
+    .step-count { font-weight: 600; color: var(--text-secondary); font-size: 0.9rem; }
+    .step-caption { margin-top: 10px; min-height: 5.5em; }
+    .mac-row { margin-top: 8px; font-size: 0.85rem; padding: 8px 10px; border-radius: 6px; background: var(--surface-hover); border: 1px solid var(--border); }
+
+    /* ===== QUIZ ===== */
+    [data-quiz-item] { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+    [data-quiz-item] ol { list-style: upper-alpha; margin: 8px 0 10px; }
+    [data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 6px; background: var(--surface-hover); border-left: 4px solid var(--positive); }
+    [data-quiz-answer][hidden] { display: none; }
+    .refs a { color: var(--accent); }
+    table.kv { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 10px 0; }
+    table.kv th, table.kv td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+    table.kv th { background: var(--surface-hover); }
+    .table-wrap { overflow-x: auto; }
+    main > * { min-width: 0; }
+    svg.diagram .hdr.ghost { opacity: 0.4; }
+    svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+    pre.hexdump { overflow-x: auto; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; line-height: 1.5; background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 10px; white-space: pre; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" type="button" onclick="toggleMenu()" aria-label="메뉴" aria-expanded="false" aria-controls="vizMenuDropdown">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button type="button" onclick="cycleTheme()"><span>테마:</span> <span id="themeLabel">라이트</span></button>
+      <button type="button" onclick="downloadImage()"><span>PNG 저장</span></button>
+      <button type="button" onclick="window.print()"><span>인쇄 / PDF</span></button>
+    </div>
+  </div>
+
+  <main id="main-content">
+
+    <header class="hero card animate">
+      <p class="kicker">Network Engineer · Week 01 · 캡슐화</p>
+      <h1>헤더 세 겹으로 보는 캡슐화</h1>
+      <p style="margin-top:10px">호스트가 데이터를 보낼 때 계층마다 자기 헤더를 앞에 붙인다. TCP 헤더가 붙으면 세그먼트, 그 앞에 IPv4 헤더가 붙으면 패킷, 그 앞에 이더넷 헤더가 붙으면 프레임이다. 받는 쪽은 바깥 겹부터 읽고 벗긴다.</p>
+      <p class="note">MAC = Media Access Control(매체 접근 제어, 이더넷 장치의 하드웨어 주소). IP = Internet Protocol(인터넷 프로토콜, 호스트에서 호스트로 패킷을 나른다). IPv4 = IP 버전 4. TCP = Transmission Control Protocol(전송 제어 프로토콜, 호스트 안의 응용 서비스끼리 데이터를 주고받는다). EtherType = 이더넷 헤더의 type 필드(안에 든 프로토콜을 알리는 16비트 값). 캡슐화 = 위 계층의 데이터 앞에 아래 계층의 헤더를 붙이는 일.</p>
+    </header>
+
+    <section class="card answer-box animate delay-1" aria-labelledby="h-answer">
+      <h2 id="h-answer">질문에 대한 답: 프레임, 패킷, 세그먼트 헤더는 각각 무엇을 담는가</h2>
+      <p><strong>프레임(이더넷) 헤더는 이 링크에서 받을 장비의 MAC 주소, 보낸 장비의 MAC 주소, 안에 든 프로토콜의 종류(EtherType)를 담는다. 패킷(IPv4) 헤더는 출발지·목적지 IP 주소와 안에 든 프로토콜의 번호(프로토콜 필드)를 담는다. 세그먼트(TCP) 헤더는 출발지·목적지 포트 번호를 담는다.</strong> 겹마다 “안에 무엇이 들었나”를 알리는 값이 있어서, 받는 쪽은 바깥 겹부터 차례로 읽고 벗긴다.</p>
+      <div class="table-wrap">
+        <table class="kv">
+          <thead><tr><th>겹</th><th>주요 필드 (이 예의 값)</th><th>안쪽 겹을 가리키는 값</th></tr></thead>
+          <tbody>
+            <tr><td>프레임 헤더 (이더넷, 14바이트)</td><td>목적지 MAC 0000.5e00.5301 (R1) · 출발지 MAC 0000.5e00.5310 (PC-A)</td><td>EtherType 0800 → 안에 IPv4 데이터그램</td></tr>
+            <tr><td>패킷 헤더 (IPv4, 20바이트)</td><td>출발지 IP 192.0.2.10 · 목적지 IP 198.51.100.20 · TTL 64</td><td>프로토콜 6 → 안에 TCP 세그먼트</td></tr>
+            <tr><td>세그먼트 헤더 (TCP, 20바이트)</td><td>출발지 포트 49152 · 목적지 포트 80</td><td>목적지 포트 80 → Server의 웹 서비스 (이 예의 가정)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">TTL = Time to Live(데이터그램이 살아 있을 수 있는 한도. 0이 되면 버린다). 포트 번호 = 한 호스트 안에서 어느 응용 서비스의 데이터인지 가리는 16비트 번호. 49152는 PC-A가 임시로 고른 출발지 포트이고, 80은 Server의 웹 서비스가 듣는 포트로 가정한 값이다. 주소와 MAC은 문서용 합성 값이다. 6이 TCP를 뜻한다는 것은 RFC 791이 가리키는 “Assigned Numbers” 번호 목록의 값이다. 이 시각화는 그 목록을 읽지 않았다.</p>
+    </section>
+
+    <section class="card animate delay-2" aria-labelledby="h-why">
+      <h2 id="h-why">왜 있나</h2>
+      <p>계층마다 하는 일이 다르다. 이더넷은 한 링크 안에서 다음 장비에게 프레임을 건네고, IP는 출발지 호스트에서 목적지 호스트까지 패킷을 나르고, TCP는 호스트 안의 응용 서비스끼리 데이터를 주고받는다. 그래서 각 계층은 자기 일에 필요한 정보만 자기 헤더에 적는다. 받는 쪽은 한 겹을 읽을 때마다 다음 겹을 누구에게 넘길지 알아야 하므로, 헤더마다 안쪽 겹을 가리키는 값이 있다.</p>
+      <p>RFC(Request for Comments, IETF가 발행하는 인터넷 표준·정보 문서. IETF = Internet Engineering Task Force) 894는 IP 데이터그램을 표준 이더넷 프레임에 실어 보내고, 그때 프레임의 type 필드는 16진수 0800이어야 한다고 적는다. RFC 791은 IPv4 헤더의 프로토콜 필드가 데이터 부분에 담긴 다음 단계 프로토콜을 가리킨다고 적는다. RFC 9293은 TCP 헤더가 IP 헤더 뒤에 온다고 적는다.</p>
+    </section>
+
+    <section class="card animate delay-3" aria-labelledby="h-structure">
+      <h2 id="h-structure">전체 구조</h2>
+      <figure>
+        <svg class="diagram" viewBox="0 0 340 196" role="img" aria-labelledby="flowTitle flowDesc">
+          <title id="flowTitle">헤더가 한 겹씩 붙는 캡슐화 구조</title>
+          <desc id="flowDesc">맨 위는 응용 데이터다. TCP 헤더가 붙으면 세그먼트, 그 앞에 IPv4 헤더가 붙으면 패킷, 그 앞에 이더넷 헤더가 붙으면 프레임이 된다. 보낼 때는 위에서 아래로 붙이고, 받을 때는 바깥인 이더넷 헤더부터 벗긴다.</desc>
+          <text class="small" x="2" y="28">데이터</text>
+          <rect class="box" x="254" y="8" width="82" height="30" rx="4"/><text x="295" y="28" text-anchor="middle">데이터</text>
+          <text class="small" x="2" y="68">세그먼트</text>
+          <rect class="box hot" x="190" y="48" width="62" height="30" rx="4"/><text x="221" y="68" text-anchor="middle">TCP</text>
+          <rect class="box" x="254" y="48" width="82" height="30" rx="4"/><text x="295" y="68" text-anchor="middle">데이터</text>
+          <text class="small" x="2" y="108">패킷</text>
+          <rect class="box hot" x="126" y="88" width="62" height="30" rx="4"/><text x="157" y="108" text-anchor="middle">IPv4</text>
+          <rect class="box" x="190" y="88" width="62" height="30" rx="4"/><text x="221" y="108" text-anchor="middle">TCP</text>
+          <rect class="box" x="254" y="88" width="82" height="30" rx="4"/><text x="295" y="108" text-anchor="middle">데이터</text>
+          <text class="small" x="2" y="148">프레임</text>
+          <rect class="box hot" x="62" y="128" width="62" height="30" rx="4"/><text x="93" y="148" text-anchor="middle">이더넷</text>
+          <rect class="box" x="126" y="128" width="62" height="30" rx="4"/><text x="157" y="148" text-anchor="middle">IPv4</text>
+          <rect class="box" x="190" y="128" width="62" height="30" rx="4"/><text x="221" y="148" text-anchor="middle">TCP</text>
+          <rect class="box" x="254" y="128" width="82" height="30" rx="4"/><text x="295" y="148" text-anchor="middle">데이터</text>
+          <text class="small" x="170" y="178" text-anchor="middle">보낼 때: 위에서 아래로 헤더를 붙인다</text>
+          <text class="small" x="170" y="192" text-anchor="middle">받을 때: 바깥(이더넷)부터 읽고 벗긴다</text>
+        </svg>
+        <figcaption>빨간 테두리는 그 줄에서 새로 붙은 헤더다. 프레임 끝의 패딩과 FCS(Frame Check Sequence, 프레임 오류 검사 값)는 그림에서 뺐다.</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" aria-labelledby="h-example">
+      <h2 id="h-example">예시: PC-A의 첫 TCP 세그먼트에 헤더 붙이고 읽기 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">합성 토폴로지다. PC-A(192.0.2.10/24, MAC 0000.5e00.5310)는 SW1에 연결된다. SW1은 R1 Gi0/0/0(192.0.2.1, MAC 0000.5e00.5301)에, R1 Gi0/0/1(198.51.100.1, MAC 0000.5e00.5302)은 Server(198.51.100.20/24, MAC 0000.5e00.5320)에 연결된다. SW1의 포트는 VLAN(Virtual Local Area Network, 스위치 안에서 논리적으로 나눈 근거리 네트워크) 10에 있다. Gi = GigabitEthernet 인터페이스. PC-A는 Server의 웹 서비스(포트 80으로 가정)로 TCP 연결을 열려고 첫 세그먼트를 보낸다. 이 세그먼트는 SYN(Synchronize, 연결을 열 때 순서 번호를 맞추는 표시)만 켜고 응용 데이터는 싣지 않는다. 그림 아래 줄은 PC-A가 만드는 프레임이며 왼쪽이 바깥 겹이다. 마지막 단계는 레슨 페이지의 실습 탭에서 다루는 장애다.</p>
+      <figure>
+        <svg id="topo" class="diagram" viewBox="0 0 340 196" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+          <title id="topoTitle">캡슐화와 헤더 판독 예시</title>
+          <desc id="topoDesc">위 줄은 PC-A, SW1, R1, Server를 잇는 토폴로지다. 아래 줄은 PC-A가 만드는 프레임의 이더넷 헤더, IPv4 헤더, TCP 헤더, 패딩이다. 단계마다 새로 붙거나 읽는 헤더와 프레임이 지나는 링크가 색으로 표시된다. 왼쪽·오른쪽 화살표 키로 단계를 넘긴다.</desc>
+          <line id="l-pca-sw1" class="link" x1="64" y1="30" x2="94" y2="30"/>
+          <line id="l-sw1-r1" class="link" x1="156" y1="30" x2="186" y2="30"/>
+          <line id="l-r1-srv" class="link" x1="248" y1="30" x2="276" y2="30"/>
+          <rect id="n-pca" class="box" x="2" y="10" width="62" height="40" rx="6"/>
+          <text x="33" y="35" text-anchor="middle">PC-A</text>
+          <rect id="n-sw1" class="box" x="94" y="10" width="62" height="40" rx="6"/>
+          <text x="125" y="35" text-anchor="middle">SW1</text>
+          <rect id="n-r1" class="box" x="186" y="10" width="62" height="40" rx="6"/>
+          <text x="217" y="35" text-anchor="middle">R1</text>
+          <rect id="n-srv" class="box" x="276" y="10" width="62" height="40" rx="6"/>
+          <text x="307" y="35" text-anchor="middle">Server</text>
+          <text class="small" x="2" y="64">192.0.2.10</text>
+          <text class="small" x="217" y="64" text-anchor="middle">192.0.2.1</text>
+          <text class="small" x="217" y="77" text-anchor="middle">198.51.100.1</text>
+          <text class="small" x="338" y="64" text-anchor="end">198.51.100.20</text>
+          <text class="small" x="2" y="102">PC-A가 만드는 프레임 (왼쪽이 바깥 겹)</text>
+          <g id="g-eth" class="hdr"><rect id="h-eth" class="box" x="2" y="110" width="78" height="40" rx="4"/>
+            <text x="41" y="126" text-anchor="middle">이더넷</text><text class="small" x="41" y="142" text-anchor="middle">type 0800</text></g>
+          <g id="g-ip" class="hdr"><rect id="h-ip" class="box" x="84" y="110" width="78" height="40" rx="4"/>
+            <text x="123" y="126" text-anchor="middle">IPv4</text><text class="small" x="123" y="142" text-anchor="middle">프로토콜 6</text></g>
+          <g id="g-tcp" class="hdr"><rect id="h-tcp" class="box" x="166" y="110" width="78" height="40" rx="4"/>
+            <text x="205" y="126" text-anchor="middle">TCP</text><text class="small" x="205" y="142" text-anchor="middle">49152 → 80</text></g>
+          <g id="g-pad" class="hdr"><rect id="h-pad" class="box" x="248" y="110" width="90" height="40" rx="4"/>
+            <text x="293" y="126" text-anchor="middle">패딩</text><text class="small" x="293" y="142" text-anchor="middle">0으로 6바이트</text></g>
+          <text class="small" x="2" y="170">보낼 때: TCP → IPv4 → 이더넷 순서로 붙인다</text>
+          <text class="small" x="2" y="186">받을 때: 이더넷 → IPv4 → TCP 순서로 읽는다</text>
+        </svg>
+      </figure>
+      <div class="stepper-controls">
+        <button type="button" id="stepPrev" aria-label="이전 단계">이전</button>
+        <span class="step-count" id="stepCount" aria-live="polite">1 / 8</span>
+        <button type="button" id="stepNext" aria-label="다음 단계">다음</button>
+      </div>
+      <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+      <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+      <p class="note">선 색: 초록 = 프레임이 지나는 링크. 빨간 테두리 = 지금 붙이거나 읽는 헤더·장비. 점선 흐림 = 아직 붙지 않은 겹. 노란 테두리 = 잘못 읽은 곳.</p>
+      <h3>첫 구간 프레임의 바이트</h3>
+<pre class="hexdump" aria-label="첫 구간 프레임의 16진수 덤프">이더넷 헤더 (14바이트)
+ 00 00 5e 00 53 01   목적지 MAC
+ 00 00 5e 00 53 10   출발지 MAC
+ 08 00               EtherType
+IPv4 헤더 (20바이트)
+ 45 00 00 28         버전·IHL / ToS / 전체 길이
+ 00 01 40 00         식별 / 플래그·조각 오프셋
+ 40 06 4e 7d         TTL / 프로토콜 / 체크섬
+ c0 00 02 0a         출발지 주소
+ c6 33 64 14         목적지 주소
+TCP 헤더 (20바이트 중 앞 4바이트)
+ c0 00 00 50         출발지 포트 / 목적지 포트
+ (나머지 16바이트 생략)
+패딩 (6바이트)
+ 00 00 00 00 00 00</pre>
+      <p class="note">합성 덤프 · 모델 예상값 / Cisco 문서로 확인 안 함. 이 시각화가 계산한 값이며 실제 캡처가 아니다. IHL = Internet Header Length(IPv4 헤더 길이, 32비트 단어 수). ToS = Type of Service(서비스 종류). 식별 1, DF(Don't Fragment, 조각내지 말라는 플래그) 켜짐, TTL 64는 모델 값이다. 체크섬 4e7d는 위 IPv4 헤더 20바이트로 계산한 값이다. 프레임 끝의 FCS는 생략했다. 16진수 두 자리가 1바이트이고, 여러 바이트로 된 값은 앞 바이트가 높은 자리다(RFC 791 Appendix B). 그래서 c0 00 = 49152, 00 50 = 80이다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-not">
+      <h2 id="h-not">예가 아닌 것</h2>
+      <ul>
+        <li><strong>ARP 요청 프레임</strong>: EtherType이 0800이 아니라 ARP 값이다. 데이터 필드에는 IPv4 헤더가 아니라 ARP 패킷이 들어 있다. ARP = Address Resolution Protocol(주소 결정 프로토콜, IP 주소로 MAC 주소를 알아낸다). (RFC 826 Packet format 절)</li>
+        <li><strong>Server가 PC-A에게 보내는 응답 세그먼트</strong>: 세 겹 구조는 같지만 값의 자리가 바뀐다. 출발지 IP는 198.51.100.20, 출발지 포트는 80, 목적지 포트는 49152다. 포트 번호를 “어느 쪽 번호인가”가 아니라 “몇 번째 필드인가”로 읽어야 하는 까닭이다.</li>
+        <li><strong>패딩 6바이트</strong>: 프레임 안에 있지만 IP 패킷의 일부가 아니다. IPv4 헤더의 전체 길이에 들어가지 않는다. (RFC 894 Frame Format 절)</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-use">
+      <h2 id="h-use">쓰임: R1에서 덤프의 값 맞춰 보기</h2>
+      <p class="note">Cisco IOS/IOS XE 기준의 예다. IOS = Internetwork Operating System(Cisco 라우터·스위치의 운영체제). 명령 형식과 출력은 Cisco 명령 참조로 확인 안 함. 아래 값은 모델 예상값 / Cisco 문서로 확인 안 함. 출력 형식과 기본값은 플랫폼과 릴리스마다 다를 수 있다.</p>
+      <dl class="cmd-list">
+        <dt>R1# show ip interface brief</dt>
+        <dd>Gi0/0/0(192.0.2.1)과 Gi0/0/1(198.51.100.1)이 up/up인지 본다. 덤프의 IP 주소가 어느 인터페이스 쪽 서브넷인지 맞춰 본다.</dd>
+        <dt>R1# show ip arp</dt>
+        <dd>192.0.2.10 → 0000.5e00.5310 항목을 본다. 덤프의 출발지 MAC이 PC-A의 것인지 맞춰 본다.</dd>
+      </dl>
+      <p class="note">헤더의 필드와 순서는 장비 회사와 관계없는 표준(IEEE·IETF)이다. IEEE = Institute of Electrical and Electronics Engineers(이더넷 표준을 만드는 단체). 명령 이름과 출력 형식은 Cisco IOS/IOS XE의 구현이다. 장비에서 패킷을 캡처하는 기능은 여기서 다루지 않는다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-more">
+      <h2 id="h-more">자세히</h2>
+      <details>
+        <summary>덤프를 바깥 겹부터 읽은 값</summary>
+        <div class="table-wrap">
+          <table class="kv">
+            <thead><tr><th>바이트</th><th>필드</th><th>읽은 값</th></tr></thead>
+            <tbody>
+              <tr><td>00 00 5e 00 53 01</td><td>이더넷 목적지 MAC</td><td>0000.5e00.5301 (R1 Gi0/0/0, 다음 홉)</td></tr>
+              <tr><td>00 00 5e 00 53 10</td><td>이더넷 출발지 MAC</td><td>0000.5e00.5310 (PC-A)</td></tr>
+              <tr><td>08 00</td><td>EtherType</td><td>0800 → 안에 IPv4 데이터그램</td></tr>
+              <tr><td>45</td><td>버전 · IHL</td><td>버전 4 · 헤더 5단어 = 20바이트</td></tr>
+              <tr><td>00 28</td><td>전체 길이</td><td>40바이트 (IPv4 헤더 20 + TCP 헤더 20)</td></tr>
+              <tr><td>06</td><td>프로토콜</td><td>6 → 안에 TCP 세그먼트</td></tr>
+              <tr><td>c0 00 02 0a</td><td>출발지 주소</td><td>192.0.2.10 (PC-A)</td></tr>
+              <tr><td>c6 33 64 14</td><td>목적지 주소</td><td>198.51.100.20 (Server, 최종 목적지)</td></tr>
+              <tr><td>c0 00</td><td>TCP 출발지 포트</td><td>49152 (PC-A의 임시 포트)</td></tr>
+              <tr><td>00 50</td><td>TCP 목적지 포트</td><td>80 (Server의 웹 서비스, 가정)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">IPv4 데이터그램은 40바이트다. RFC 894에 따르면 이더넷 데이터 필드는 최소 46바이트여서 0으로 된 6바이트를 덧붙인다. 이 패딩은 IPv4 헤더의 전체 길이(40)에 들어가지 않는다.</p>
+      </details>
+      <details>
+        <summary>장애: 목적지 포트를 출발지 포트로 읽었을 때</summary>
+        <p>학습자가 TCP 첫 4바이트 c0 00 00 50을 보고 “80은 서버 포트이니 출발지 80, 목적지 49152”라고 적었다. TCP 헤더 그림에서는 출발지 포트(16비트)가 먼저, 목적지 포트(16비트)가 그다음이다(RFC 9293 3.1절 Header Format, Figure 1). 그래서 바른 판독은 출발지 49152, 목적지 80이다.</p>
+        <p>응답 세그먼트에서는 정말로 80이 출발지 포트다(첫 4바이트 00 50 c0 00). 값으로 자리를 짐작하면 요청과 응답을 헷갈린다. 필드 순서로 읽는다. 이 장애는 레슨 페이지의 실습 탭에서 직접 고쳐 본다.</p>
+      </details>
+      <details>
+        <summary>정확한 정의와 출처</summary>
+        <p>RFC 894 Frame Format 절: IP 데이터그램은 표준 이더넷 프레임으로 보내지며, 프레임의 type 필드는 16진수 0800이어야 한다. 데이터 필드에는 IP 헤더가 오고 바로 뒤에 IP 데이터가 온다. 데이터 필드가 최소 길이보다 짧으면 0으로 채운다.</p>
+        <p>RFC 791 3.1절 Internet Header Format: 프로토콜 필드(8비트)는 인터넷 데이터그램의 데이터 부분에 쓰인 다음 단계 프로토콜을 가리킨다. 헤더 그림에서 출발지 주소가 목적지 주소보다 먼저 온다. RFC 9293 3.1절 Header Format: TCP 헤더는 IP 헤더 뒤에 오며 TCP에 필요한 정보를 담는다. Figure 1에서 출발지 포트가 목적지 포트보다 먼저 온다.</p>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-quiz">
+      <h2 id="h-quiz">퀴즈</h2>
+      <p class="note">답을 보기 전에 마음속으로 “확실” 또는 “찍음”을 정한다. 찍어서 맞힌 문항도 다시 푼다.</p>
+      <div data-quiz>
+        <div data-quiz-item>
+          <p><strong>1. 가려내기</strong> PC-A가 보낸 프레임의 이더넷 헤더에서 EtherType이 08 00이다. 이 값이 받는 장비에게 알리는 것은?</p>
+          <ol><li>데이터 필드에 IPv4 데이터그램이 들어 있다</li><li>데이터 필드에 IPv4 헤더 없이 TCP 세그먼트가 바로 들어 있다</li><li>목적지가 웹 서비스(포트 80)다</li></ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: A.</strong> 데이터 필드에 IPv4 데이터그램이 들어 있다. IP 데이터그램을 실은 이더넷 프레임의 type 필드는 0800이고, 데이터 필드에는 IP 헤더가 먼저 오고 바로 뒤에 IP 데이터가 온다. 받는 장비는 이 값을 보고 데이터 필드를 IP에 넘긴다.</p>
+            <p>B는 겹을 하나 건너뛴다. TCP 세그먼트는 IPv4 데이터그램 안에 있고, 안에 TCP가 들었다는 것은 IPv4 헤더의 프로토콜 필드가 알린다. C는 TCP 헤더의 목적지 포트가 알리는 것이다. 이더넷 헤더는 포트를 모른다. 원문: RFC 894 Frame Format 절.</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>2. 흐름</strong> PC-A가 Server로 보내는 첫 세그먼트에 헤더가 붙는 순서와, Server가 헤더를 읽는 순서로 맞는 것은?</p>
+          <ol><li>붙이기: TCP → IPv4 → 이더넷. 읽기: 이더넷 → IPv4 → TCP</li><li>붙이기: 이더넷 → IPv4 → TCP. 읽기: 이더넷 → IPv4 → TCP</li><li>붙이기: TCP → IPv4 → 이더넷. 읽기: TCP → IPv4 → 이더넷</li></ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: A.</strong> TCP 세그먼트는 IP 데이터그램으로 보내지고, IP 데이터그램은 이더넷 프레임에 실린다. 그래서 안쪽 겹(TCP)부터 만들고 바깥 겹(이더넷)을 마지막에 붙인다. 받는 쪽은 맨 앞에 있는 이더넷 헤더부터 읽고 벗긴다.</p>
+            <p>B는 붙이는 순서가 거꾸로다. 이더넷 헤더는 안에 실을 IP 데이터그램이 있어야 EtherType을 정할 수 있다. C는 읽는 순서가 거꾸로다. 받은 바이트에서 맨 앞은 이더넷 헤더이고, TCP 헤더는 IP 헤더 뒤에 있다. 원문: RFC 9293 3.1절 Header Format, RFC 894 Frame Format 절.</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>3. 까닭</strong> Server의 IP는 받은 데이터그램의 데이터 부분을 TCP에 넘긴다. IP는 무엇을 보고 TCP에 넘기기로 정하는가?</p>
+          <ol><li>IPv4 헤더의 프로토콜 필드 값 6</li><li>이더넷 헤더의 EtherType 값 0800</li><li>TCP 헤더의 목적지 포트 80</li></ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: A.</strong> IPv4 헤더의 프로토콜 필드다. 이 필드는 데이터그램의 데이터 부분에 담긴 다음 단계 프로토콜을 가리킨다. 이 레슨의 덤프에서 값은 06이다. 6이 TCP라는 것은 RFC 791이 가리키는 “Assigned Numbers” 번호 목록의 값이며 이 레슨은 그 목록을 읽지 않았다.</p>
+            <p>B는 한 겹 바깥의 값이다. 0800은 안에 IPv4가 들었다는 것만 알리고, IPv4 안에 무엇이 들었는지는 알리지 않는다. C는 한 겹 안쪽의 값이다. 포트는 TCP가 응용 서비스를 가릴 때 쓰고, IP가 TCP에 넘긴 다음에야 읽힌다. 원문: RFC 791 3.1절 Internet Header Format의 Protocol 항목.</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>4. 상황 판단</strong> PC-A가 보낸 프레임의 TCP 헤더 첫 4바이트가 c0 00 00 50이다. 한 학습자가 “출발지 포트 80, 목적지 포트 49152”라고 적었다. 바른 판독은?</p>
+          <ol><li>학습자의 판독이 맞다. 80은 서버가 쓰는 포트이므로 출발지다</li><li>출발지 포트 49152, 목적지 포트 80. TCP 헤더는 출발지 포트가 먼저 온다</li><li>출발지 포트 192, 목적지 포트 20480. 각 필드의 뒤 바이트가 높은 자리다</li></ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: B.</strong> 출발지 포트 49152, 목적지 포트 80이다. TCP 헤더의 첫 16비트가 출발지 포트, 다음 16비트가 목적지 포트다. c0 00 = 0xc000 = 49152, 00 50 = 0x0050 = 80이다. PC-A가 Server의 웹 서비스로 보내는 세그먼트이므로 목적지가 80인 것과도 맞다.</p>
+            <p>A는 값으로 자리를 짐작했다. 헤더는 값이 아니라 필드 순서로 읽는다. 이 학습자는 목적지 포트를 출발지 포트로 읽었다. C는 바이트 순서를 거꾸로 읽었다. 여러 바이트 값은 앞 바이트가 높은 자리이므로 c0 00은 192가 아니다. 원문: RFC 9293 3.1절 Header Format(Figure 1), RFC 791 Appendix B Data Transmission Order.</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>5. 조건 바꾸기</strong> 조건을 바꾼다. 이번에는 Server가 PC-A에게 응답 세그먼트를 보낸다(같은 연결, NAT 없음). 이 세그먼트의 TCP 헤더 첫 4바이트는?</p>
+          <ol><li>c0 00 00 50 (요청과 같다)</li><li>00 50 c0 00</li><li>00 50 00 50</li></ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: B.</strong> 00 50 c0 00이다. 응답은 Server가 보내므로 출발지 포트가 80(00 50), 목적지 포트가 49152(c0 00)다. 필드 순서는 그대로이고 들어가는 값의 자리만 맞바뀐다. 같은 까닭으로 IPv4 헤더의 출발지 주소도 198.51.100.20이 된다.</p>
+            <p>A는 보내는 쪽이 바뀐 것을 반영하지 않았다. 그 바이트라면 Server가 자기에게서 80번으로 보낸다는 뜻이 된다. C는 두 쪽이 모두 80이라고 본다. PC-A는 출발지 포트로 49152를 골랐으므로 응답의 목적지 포트는 49152다. NAT = Network Address Translation(주소 변환). 원문: RFC 9293 3.1절 Header Format(Source Port, Destination Port 항목).</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>6. 내 말로</strong> 내 말로: 프레임, 패킷, 세그먼트 헤더가 각각 무엇을 담는지 두세 문장으로 말한다.</p>
+          <button type="button">모범 답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>모범 답:</strong> 이더넷 프레임 헤더는 이 링크의 목적지·출발지 MAC 주소와, 안에 IPv4가 들었다는 EtherType 0800을 담는다. IPv4 패킷 헤더는 출발지·목적지 IP 주소와, 안에 TCP가 들었다는 프로토콜 필드를 담는다. TCP 세그먼트 헤더는 출발지·목적지 포트를 담아 응용 서비스를 가리며, 받는 쪽은 이 세 겹을 바깥부터 읽는다.</p>
+            <p>꼭 들어갈 것: ① 이더넷 = MAC 주소와 EtherType ② IPv4 = IP 주소와 프로토콜 필드 ③ TCP = 포트 번호 ④ 바깥부터 읽는다.</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </section>
+
+    <section class="card refs" aria-labelledby="h-refs">
+      <h2 id="h-refs">읽은 것과 공식 참고 문서</h2>
+      <p class="note">읽은 것: RFC 894 Frame Format 절, RFC 791 3.1절 Internet Header Format(Protocol 항목, 헤더 그림)과 Appendix B Data Transmission Order, RFC 9293 2.2절 Key TCP Concepts와 3.1절 Header Format(Figure 1, Source Port·Destination Port 항목), RFC 826 Packet format 절. 읽지 않은 것: “Assigned Numbers” 번호 목록(프로토콜 번호 6, 포트 80의 뜻), IEEE 802.3 이더넷 표준, Cisco IOS XE 명령 참조(명령 형식과 출력).</p>
+      <p class="note">만든 방법: visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md와 references/skeleton.md를 따랐다. 설명은 into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)로 쓴 레슨 개념 탭과 같다. 외부 라이브러리: Google Fonts, html-to-image 1.11.11(jsDelivr, PNG 저장용).</p>
+      <details>
+        <summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc894.html">RFC 894: A Standard for the Transmission of IP Datagrams over Ethernet Networks</a> — Frame Format</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc791.html">RFC 791: Internet Protocol</a> — 3.1절 Internet Header Format, Appendix B Data Transmission Order</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293: Transmission Control Protocol (TCP)</a> — 2.2절 Key TCP Concepts, 3.1절 Header Format</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc826.html">RFC 826: An Ethernet Address Resolution Protocol</a> — Packet format</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    // === Menu ===
+    function toggleMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      var toggle = document.querySelector('.viz-menu-toggle');
+      if (!dropdown) return;
+      var open = dropdown.classList.toggle('open');
+      if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function closeMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      var toggle = document.querySelector('.viz-menu-toggle');
+      if (dropdown) dropdown.classList.remove('open');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.viz-menu')) closeMenu(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+    // === Theme (class-based, OS detection on first visit) ===
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem('viz-theme'); } catch (err) { savedTheme = null; }
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeLabel').textContent = t === 'dark' ? '다크' : '라이트';
+      try { localStorage.setItem('viz-theme', t); } catch (err) { /* storage unavailable */ }
+      currentTheme = t;
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    // === Download PNG ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, skipFonts: true, filter: function (n) { return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'w01-d02-am-encapsulation.png'; a.click();
+      } catch (e) { console.warn('PNG 저장 실패:', e); }
+      menu.style.display = '';
+    }
+
+    // === Quiz: reveal answer ===
+    document.querySelectorAll('[data-quiz-item]').forEach(function (item) {
+      var btn = item.querySelector('button');
+      btn.addEventListener('click', function () {
+        item.querySelector('[data-quiz-answer]').hidden = false;
+        btn.disabled = true;
+      });
+    });
+
+    /* ---------- visualization stepper ---------- */
+    var LINKS = ['l-pca-sw1', 'l-sw1-r1', 'l-r1-srv'];
+    var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv'];
+    var HDRS = ['eth', 'ip', 'tcp', 'pad'];
+    var STEPS = [
+      { caption: '준비. PC-A(192.0.2.10)가 Server(198.51.100.20)의 웹 서비스로 TCP 연결을 열려고 첫 세그먼트를 보낸다. 아직 헤더가 하나도 붙지 않았다(점선). “다음 단계”를 누른다.',
+        mac: '헤더 없음', links: {}, nodes: {}, hdrs: { eth: 'ghost', ip: 'ghost', tcp: 'ghost', pad: 'ghost' } },
+      { caption: 'PC-A의 TCP가 TCP 헤더를 만든다. 출발지 포트 49152(PC-A가 임시로 고른 번호)가 먼저, 목적지 포트 80이 그다음이다. 이것이 세그먼트다. 이 세그먼트는 SYN만 켜고 응용 데이터는 싣지 않는다.',
+        mac: 'TCP 첫 4바이트 c0 00 00 50 = 출발지 포트 49152 · 목적지 포트 80', links: {}, nodes: { 'n-pca': 'hot' }, hdrs: { eth: 'ghost', ip: 'ghost', tcp: 'hot', pad: 'ghost' } },
+      { caption: 'IP가 세그먼트 앞에 IPv4 헤더를 붙인다. 출발지 주소 192.0.2.10, 목적지 주소 198.51.100.20, 프로토콜 필드 6(안에 TCP). 이제 패킷(데이터그램)이며 전체 길이는 40바이트다.',
+        mac: 'IPv4 전체 길이 00 28 (40) · 프로토콜 06 · 주소 c0 00 02 0a → c6 33 64 14', links: {}, nodes: { 'n-pca': 'hot' }, hdrs: { eth: 'ghost', ip: 'hot', pad: 'ghost' } },
+      { caption: '맨 앞에 이더넷 헤더를 붙인다. 목적지 MAC은 다음 홉 R1, 출발지 MAC은 PC-A, EtherType은 0800(안에 IPv4)이다. 데이터 필드가 40바이트라 최소 46바이트를 채우려고 0을 6바이트 덧붙인다. 패딩은 IP 패킷의 일부가 아니다.',
+        mac: '이더넷 00 00 5e 00 53 01 / 00 00 5e 00 53 10 / 08 00 · 패딩 00 × 6', links: {}, nodes: { 'n-pca': 'hot' }, hdrs: { eth: 'hot', pad: 'hot' } },
+      { caption: '프레임이 PC-A에서 SW1을 거쳐 R1로 간다. 이 구간에서 목적지 MAC은 R1이지만 목적지 IP는 Server다.',
+        mac: '이더넷 0000.5e00.5310 → 0000.5e00.5301 · IP 192.0.2.10 → 198.51.100.20', links: { 'l-pca-sw1': 'out', 'l-sw1-r1': 'out' }, nodes: {}, hdrs: {} },
+      { caption: 'R1이 바깥 겹부터 읽는다. 목적지 MAC이 자기 것이고 EtherType이 0800이므로 데이터 필드를 IP에 넘긴다. R1이 Server 쪽 구간으로 전달하며 이더넷 헤더를 새로 붙이는 과정은 d02 퇴근에서 다룬다.',
+        mac: 'EtherType 08 00 → IPv4로 넘김', links: {}, nodes: { 'n-r1': 'hot' }, hdrs: { eth: 'hot' } },
+      { caption: 'Server가 받은 프레임을 바깥부터 벗긴다. 이 구간의 이더넷 헤더는 R1이 새로 붙인 것이다. EtherType 0800 → IP, 프로토콜 6 → TCP, 목적지 포트 80 → 웹 서비스. IP 주소와 포트 번호는 PC-A가 적은 그대로다(NAT가 없다는 가정).',
+        mac: '이더넷 0000.5e00.5302 → 0000.5e00.5320 · 프로토콜 06 · 목적지 포트 00 50 (80)', links: { 'l-r1-srv': 'out' }, nodes: { 'n-srv': 'hot' }, hdrs: { eth: 'hot', ip: 'hot', tcp: 'hot' } },
+      { caption: '장애(레슨 페이지의 실습 탭). 학습자가 덤프의 TCP 첫 4바이트 c0 00 00 50을 “출발지 80, 목적지 49152”로 읽었다. TCP 헤더는 출발지 포트가 먼저 오므로 바른 판독은 출발지 49152, 목적지 80이다. 값으로 짐작하지 않고 필드 순서로 읽는다.',
+        mac: '잘못 읽음: 출발지 80 · 목적지 49152 → 바른 판독: 출발지 49152 · 목적지 80', links: {}, nodes: {}, hdrs: { tcp: 'warn' } }
+    ];
+    var stepIndex = 0;
+    function renderStep() {
+      var s = STEPS[stepIndex];
+      LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+      NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+      HDRS.forEach(function (h) {
+        var st = s.hdrs[h] || '';
+        document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+        document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+      });
+      document.getElementById('stepCaption').textContent = s.caption;
+      document.getElementById('macState').textContent = s.mac;
+      document.getElementById('stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+      document.getElementById('stepPrev').disabled = stepIndex === 0;
+      document.getElementById('stepNext').disabled = stepIndex === STEPS.length - 1;
+    }
+    function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+    document.getElementById('stepPrev').addEventListener('click', function () { goStep(-1); });
+    document.getElementById('stepNext').addEventListener('click', function () { goStep(1); });
+    document.getElementById('topo').addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+    });
+    renderStep();
+  </script>
+</body>
+</html>
