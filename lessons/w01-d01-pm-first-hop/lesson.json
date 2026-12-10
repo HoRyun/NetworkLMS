@@ -1,0 +1,70 @@
+{
+  "slug": "w01-d01-pm-first-hop",
+  "title": "같은 서브넷과 원격 서브넷의 첫 홉 비교",
+  "request": "schedule:w01-d01-pm",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "목적지가 직접 연결된 네트워크에 있으면 호스트는 데이터그램을 목적지 호스트에 직접 보내고, 그렇지 않으면 연결된 네트워크에 있는 게이트웨이로 보낸다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "evidence": "If the destination is on a connected network, the datagram is sent directly to the destination host; otherwise, it has to be routed to a gateway on a connected network."
+    },
+    {
+      "id": "c2",
+      "text": "주소 마스크로 뽑은 목적지 IP 주소의 비트가 같은 마스크로 뽑은 출발지 IP 주소의 비트와 같으면, 목적지는 그 연결된 네트워크에 있다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "evidence": "If the IP destination address bits extracted by the address mask match the IP source address bits extracted by the same mask, then the destination is on the corresponding connected network"
+    },
+    {
+      "id": "c3",
+      "text": "경로 캐시에 어떤 목적지에 대한 정보가 없으면 호스트는 기본(default) 게이트웨이를 골라 데이터그램을 그 게이트웨이로 보낸다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "evidence": "If the route cache contains no information for a particular destination, the host chooses a \"default\" gateway and sends the datagram to it."
+    },
+    {
+      "id": "c4",
+      "text": "ARP로 주소를 알아내기 전에 라우팅이 패킷의 다음 홉 프로토콜 주소와, 그 주소를 가진 장비를 찾을 하드웨어(인터페이스)를 정한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc826.html",
+      "evidence": "routing determines the protocol address of the next hop for the packet and on which piece of hardware it expects to find the station with the immediate target protocol address."
+    },
+    {
+      "id": "c5",
+      "text": "ARP 요청 패킷은 라우팅이 정한 이더넷 케이블의 모든 장비에 브로드캐스트로 보내진다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc826.html",
+      "evidence": "It then causes this packet to be broadcast to all stations on the Ethernet cable originally determined by the routing mechanism."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "PC-A(192.0.2.10/24)가 Host-B(192.0.2.20)에 패킷을 보낸다. PC-A가 만드는 프레임의 목적지 MAC은 누구의 MAC인가?",
+      "answer": "Host-B의 MAC이다. 마스크로 뽑은 네트워크 부분이 192.0.2.0으로 같으므로 Host-B는 같은 서브넷에 있다. PC-A는 ARP로 192.0.2.20의 MAC을 알아내 직접 보낸다. 게이트웨이(R1)는 거치지 않는다."
+    },
+    {
+      "q": "PC-A(192.0.2.10/24)가 Server(198.51.100.20)로 보낼 때 같은 서브넷인지 가리는 계산과 그 결과는?",
+      "answer": "두 주소를 같은 마스크 255.255.255.0으로 AND 한다. PC-A는 192.0.2.0, Server는 198.51.100.0이 나와 서로 다르다. 그래서 Server는 원격 서브넷에 있고, PC-A는 기본 게이트웨이로 보낸다."
+    },
+    {
+      "q": "PC-A가 Server로 보낼 때 ARP 요청에 넣는 대상 IP 주소는 무엇이고, 까닭은?",
+      "answer": "기본 게이트웨이 주소 192.0.2.1이다. 원격 목적지로 가는 첫 홉은 게이트웨이이므로, PC-A가 알아야 하는 MAC은 다음 홉(R1)의 MAC이다. IP 헤더의 목적지 IP는 그대로 198.51.100.20이다."
+    },
+    {
+      "q": "PC-A의 기본 게이트웨이가 192.0.2.254로 잘못 설정되었다. Host-B로 가는 ping은 성공하고 Server로 가는 ping은 실패한다. 어디서 멈추었는가?",
+      "answer": "PC-A의 첫 홉에서 멈추었다. 192.0.2.254를 가진 장비가 없어 ARP 요청에 아무도 응답하지 않으므로, PC-A는 다음 홉의 MAC을 알아내지 못해 프레임을 보내지 못한다. Host-B는 같은 서브넷이라 게이트웨이를 쓰지 않으므로 성공한다."
+    },
+    {
+      "q": "같은 장애 상태에서 PC-A가 R1의 인터페이스 주소 192.0.2.1로 ping을 보내면 어떻게 되는가?",
+      "answer": "성공한다. 192.0.2.1은 PC-A와 같은 서브넷이므로 PC-A는 게이트웨이를 쓰지 않고 ARP로 192.0.2.1의 MAC을 알아내 직접 보낸다. 그래서 R1이 살아 있다는 것과 게이트웨이 설정이 맞다는 것은 다른 이야기다."
+    },
+    {
+      "q": "내 말로: 호스트가 첫 홉을 정하는 과정을 두세 문장으로 말한다.",
+      "answer": "호스트는 목적지 IP와 자기 IP를 같은 서브넷 마스크로 AND 해 비교한다. 같으면 목적지 자신이 다음 홉이고, 다르면 기본 게이트웨이가 다음 홉이다. 그다음 ARP로 다음 홉 IP의 MAC을 알아내 그 MAC으로 프레임을 보내며, 목적지 IP는 바꾸지 않는다."
+    }
+  ],
+  "timeline": {
+    "requested": "2026-12-10T17:33:48+09:00",
+    "pr_opened": "",
+    "verified": "",
+    "merged": "",
+    "studied": ""
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "slug": "w01-d01-pm-first-hop",
+  "lesson_hash": "cbb174fa0d2f3ee892a87f0066245353633b96587794d3debab592fc3d83b7e1",
+  "reviewed_at": "2026-12-10T23:08:14+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "If the destination is on a connected network, the datagram is sent directly to the destination host; otherwise, it has to be routed to a gateway on a connected network.",
+      "reason": "RFC 1122 section 3.3.1 states exactly this direct-versus-gateway rule."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "If the IP destination address bits extracted by the address mask match the IP source address bits extracted by the same mask, then the destination is on the corresponding connected network, and the datagram is to be transmitted directly to the destination host.",
+      "reason": "RFC 1122 section 3.3.1, Local/Remote Decision item (b), states the mask-match rule the claim describes."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "If the route cache contains no information for a particular destination, the host chooses a \"default\" gateway and sends the datagram to it.",
+      "reason": "RFC 1122 section 3.3.1, Gateway Selection item (a), states this directly."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "routing determines the protocol address of the next hop for the packet and on which piece of hardware it expects to find the station with the immediate target protocol address.",
+      "reason": "RFC 826 Packet Generation says routing determines the next-hop protocol address and the hardware before address resolution."
+    },
+    {
+      "id": "c5",
+      "verdict": "PASS",
+      "evidence": "It then causes this packet to be broadcast to all stations on the Ethernet cable originally determined by the routing mechanism.",
+      "reason": "RFC 826 says the ARP request is broadcast to all stations on the Ethernet cable that routing chose."
+    }
+  ],
+  "browser_checks": "Playwright Chromium 375x812: index.html는 tests/e2e/test_mobile.py 3개 통과(가로 스크롤 없음, 콘솔 오류 없음, 퀴즈 답 보기). visualization.html는 라이트·다크 테마에서 가로 스크롤 0, ←/→ 키 단계 이동, 테마 전환, 퀴즈 답 보기, PNG 저장(파일 내려받기 확인), 인쇄 미디어에서 메뉴·단계 버튼 숨김 확인. 로드 시 콘솔 오류 없음. PNG 저장 중 html-to-image가 Google Fonts 스타일시트의 cssRules를 읽지 못한다는 콘솔 오류 3개를 남기지만 저장은 된다. 실제 인쇄 출력과 실제 휴대폰 기기는 검사 안 함."
+}

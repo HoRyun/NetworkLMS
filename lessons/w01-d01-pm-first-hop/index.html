@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 서브넷과 원격 서브넷의 첫 홉 비교 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+/* shorts: OSI-7-layers card format (navy card, meta, chips, progress). Swipe right-to-left = next. */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>첫 홉</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d01 퇴근 <span class="v2-badge" data-ccna-v2="기초 (1.3·3.1 바탕)">CCNA v2.0 · 기초 (1.3·3.1 바탕)</span></p>
+    <h1 id="lesson-title">같은 서브넷과 원격 서브넷의 첫 홉 비교</h1>
+    <p>호스트는 패킷을 보내기 전에 목적지가 자기와 같은 서브넷에 있는지 먼저 판단한다. 같으면 목적지에게 직접 보내고, 다르면 기본 게이트웨이에게 보낸다. 이렇게 고른 첫 번째 수신 장비가 첫 홉이다. 이 레슨은 PC-A가 같은 서브넷의 Host-B와 다른 서브넷의 Server에 보낼 때 첫 홉이 어떻게 달라지는지 비교한다.</p>
+    <p class="note">IP = Internet Protocol(인터넷 프로토콜, 호스트에서 호스트로 패킷을 나른다), MAC = Media Access Control(매체 접근 제어, 이더넷 장치의 하드웨어 주소), ARP = Address Resolution Protocol(주소 결정 프로토콜, IP 주소로 MAC 주소를 알아낸다), 기본 게이트웨이 = 다른 서브넷으로 갈 때 호스트가 패킷을 먼저 넘기는 라우터 주소, 첫 홉 = 패킷이 호스트를 떠나 처음 닿는 장비.</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>질문에 대한 답: 같은 서브넷과 원격 서브넷에서 첫 홉은 어떻게 달라지는가</h2>
+      <div class="answer-box">
+        <p><strong>호스트는 자기 IP 주소와 목적지 IP 주소를 같은 서브넷 마스크로 잘라 비교한다. 같으면 목적지가 첫 홉이고, 다르면 기본 게이트웨이가 첫 홉이다.</strong> 그다음 ARP로 첫 홉의 MAC 주소를 알아내 프레임을 보낸다. 패킷의 목적지 IP 주소는 어느 경우에도 최종 목적지 그대로다.</p>
+        <p>PC-A(192.0.2.10/24)가 두 곳에 보낼 때를 나란히 놓으면 이렇다.</p>
+        <table class="kv">
+          <thead><tr><th>항목</th><th>같은 서브넷 (Host-B)</th><th>원격 서브넷 (Server)</th></tr></thead>
+          <tbody>
+            <tr><td>목적지 IP</td><td>192.0.2.20</td><td>198.51.100.20</td></tr>
+            <tr><td>마스크로 자른 값</td><td>192.0.2.0 · PC-A와 같음</td><td>198.51.100.0 · PC-A(192.0.2.0)와 다름</td></tr>
+            <tr><td>첫 홉 (다음 홉)</td><td>Host-B 자신</td><td>기본 게이트웨이 R1 (192.0.2.1)</td></tr>
+            <tr><td>ARP로 찾는 IP</td><td>192.0.2.20</td><td>192.0.2.1</td></tr>
+            <tr><td>프레임의 목적지 MAC</td><td>0000.5e00.5311 (Host-B)</td><td>0000.5e00.5301 (R1 Gi0/0/0)</td></tr>
+            <tr><td>패킷의 목적지 IP</td><td>192.0.2.20</td><td>198.51.100.20 (바뀌지 않음)</td></tr>
+          </tbody>
+        </table>
+        <p class="note">/24 = 서브넷 마스크 255.255.255.0을 줄여 쓴 것(앞 24비트가 네트워크 부분이라는 뜻). AND = 두 비트가 모두 1일 때만 1이 되는 비트 연산. 주소를 마스크와 AND 하면 네트워크 부분만 남는다. Gi0/0/0 = GigabitEthernet 0/0/0 인터페이스. MAC 주소는 문서용 합성 값이다.</p>
+      </div>
+      <h3>왜 있나</h3>
+      <p>호스트는 모든 목적지의 위치를 알지 못한다. 프레임을 직접 보낼 수 있는 곳은 자기와 같은 서브넷에 있는 장비뿐이다. 그래서 호스트는 “같은 서브넷인가”만 가리고, 바깥으로 가는 패킷은 기본 게이트웨이에게 맡긴다. 길 찾기의 나머지는 라우터가 한다.</p>
+      <p>RFC(Request for Comments, IETF가 발행하는 인터넷 표준·정보 문서. IETF = Internet Engineering Task Force) 1122의 3.3.1절 첫 문단이 이 규칙을 적는다. 목적지가 연결된 네트워크에 있으면 목적지 호스트에 직접 보내고, 아니면 연결된 네트워크에 있는 게이트웨이로 보낸다. 같은 절의 Gateway Selection 항목은 이 방식이 라우팅의 주된 짐을 게이트웨이에 지운다고 적는다.</p>
+      <h3>전체 구조</h3>
+      <figure>
+        <svg class="diagram" viewBox="0 0 340 280" role="img" aria-labelledby="flowTitle flowDesc">
+          <title id="flowTitle">호스트가 첫 홉을 고르는 순서</title>
+          <desc id="flowDesc">먼저 자기 IP와 목적지 IP를 마스크로 AND 해 비교한다. 같으면 다음 홉은 목적지, 다르면 다음 홉은 기본 게이트웨이다. 두 경우 모두 ARP로 다음 홉 IP의 MAC을 찾고, 프레임의 목적지 MAC에 그 값을 넣는다. 패킷의 목적지 IP는 최종 목적지 그대로다.</desc>
+          <rect class="box" x="30" y="8" width="280" height="30" rx="6"/><text x="170" y="28" text-anchor="middle">자기 IP와 목적지 IP를 마스크로 AND</text>
+          <path class="arrow" d="M170 38 L170 58"/>
+          <rect class="box" x="90" y="58" width="160" height="30" rx="6"/><text x="170" y="78" text-anchor="middle">두 결과가 같은가?</text>
+          <path class="arrow" d="M130 88 L76 118"/>
+          <path class="arrow" d="M210 88 L245 118"/>
+          <rect class="box" x="6" y="118" width="140" height="40" rx="6"/><text x="76" y="134" text-anchor="middle" class="small">같다</text><text x="76" y="151" text-anchor="middle">다음 홉 = 목적지</text>
+          <rect class="box" x="156" y="118" width="178" height="40" rx="6"/><text x="245" y="134" text-anchor="middle" class="small">다르다</text><text x="245" y="151" text-anchor="middle">다음 홉 = 게이트웨이</text>
+          <path class="arrow" d="M76 158 L120 178"/>
+          <path class="arrow" d="M245 158 L220 178"/>
+          <rect class="box" x="30" y="178" width="280" height="30" rx="6"/><text x="170" y="198" text-anchor="middle">ARP로 다음 홉 IP의 MAC을 찾는다</text>
+          <path class="arrow" d="M170 208 L170 228"/>
+          <rect class="box" x="30" y="228" width="280" height="30" rx="6"/><text x="170" y="248" text-anchor="middle">프레임 목적지 MAC = 다음 홉 MAC</text>
+          <text class="small" x="170" y="274" text-anchor="middle">패킷 목적지 IP = 최종 목적지 그대로</text>
+        </svg>
+        <figcaption>위에서 아래로 읽는다. 오른쪽 길의 게이트웨이는 호스트에 설정된 기본 게이트웨이다.</figcaption>
+      </figure>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>예시: PC-A가 Host-B와 Server에 보낼 때 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">표준 합성 토폴로지다. PC-A(192.0.2.10/24, MAC 0000.5e00.5310)는 SW1 Gi1/0/1에, Host-B(192.0.2.20/24, MAC 0000.5e00.5311)는 SW1 Gi1/0/2에 연결된다. SW1 Gi1/0/24는 R1 Gi0/0/0(192.0.2.1, MAC 0000.5e00.5301)에 연결된다. R1 Gi0/0/1(198.51.100.1, MAC 0000.5e00.5302)은 Server(198.51.100.20/24, MAC 0000.5e00.5320)에 연결된다. SW1의 세 포트는 모두 VLAN 10에 있다. VLAN = Virtual Local Area Network(스위치 안에서 논리적으로 나눈 근거리 네트워크). PC-A의 기본 게이트웨이는 192.0.2.1이다. 처음에는 PC-A의 ARP 캐시가 비어 있다.</p>
+      <h3>1단계: 같은 서브넷인지 가린다</h3>
+      <table class="kv">
+        <thead><tr><th>주소</th><th>255.255.255.0과 AND 한 결과</th><th>PC-A와 비교</th></tr></thead>
+        <tbody>
+          <tr><td>PC-A 192.0.2.10</td><td>192.0.2.0</td><td>기준</td></tr>
+          <tr><td>Host-B 192.0.2.20</td><td>192.0.2.0</td><td>같다 → 다음 홉 = Host-B</td></tr>
+          <tr><td>Server 198.51.100.20</td><td>198.51.100.0</td><td>다르다 → 다음 홉 = 기본 게이트웨이 192.0.2.1</td></tr>
+        </tbody>
+      </table>
+      <h3>2단계: ARP로 다음 홉의 MAC을 알아낸다</h3>
+      <p>Server로 보낼 때 PC-A가 묻는 주소는 Server가 아니라 다음 홉 192.0.2.1이다. Host-B로 보낼 때는 대상 주소가 192.0.2.20이고 나머지 모양은 같다.</p>
+      <table class="kv">
+        <thead><tr><th>필드</th><th>요청 (PC-A가 보냄)</th><th>응답 (R1이 보냄)</th></tr></thead>
+        <tbody>
+          <tr><td>ar$op</td><td>REQUEST</td><td>REPLY</td></tr>
+          <tr><td>ar$sha</td><td>0000.5e00.5310 (PC-A)</td><td>0000.5e00.5301 (R1 Gi0/0/0)</td></tr>
+          <tr><td>ar$spa</td><td>192.0.2.10</td><td>192.0.2.1</td></tr>
+          <tr><td>ar$tha</td><td>아직 모름 (특별히 정하지 않음)</td><td>0000.5e00.5310</td></tr>
+          <tr><td>ar$tpa</td><td>192.0.2.1</td><td>192.0.2.10</td></tr>
+          <tr><td>이더넷 목적지 MAC</td><td>브로드캐스트 주소(모든 비트가 1)</td><td>0000.5e00.5310 (PC-A에게만)</td></tr>
+        </tbody>
+      </table>
+      <p class="note">ar$ = RFC 826이 ARP 패킷의 필드 이름 앞에 붙이는 표시. op = 동작 코드(operation). sha = 보내는 쪽 하드웨어 주소(sender hardware address). spa = 보내는 쪽 프로토콜 주소(sender protocol address). tha = 대상 하드웨어 주소(target hardware address). tpa = 대상 프로토콜 주소(target protocol address). RFC 826 Packet Generation 절: 요청은 tha를 특별한 값으로 정하지 않고, 라우팅이 정한 이더넷의 모든 장비에 브로드캐스트한다. Packet Reception 절: 대상 프로토콜 주소가 자기인 장비만 보내는 쪽 정보를 표에 넣고, 필드를 맞바꿔 REPLY로 만든 뒤 새 대상 하드웨어 주소(요청한 장비)로 보낸다.</p>
+      <h3>3단계: 프레임을 보낸다</h3>
+      <table class="kv">
+        <thead><tr><th>필드</th><th>PC-A → Host-B</th><th>PC-A → Server (첫 구간)</th></tr></thead>
+        <tbody>
+          <tr><td>출발지 MAC</td><td>0000.5e00.5310</td><td>0000.5e00.5310</td></tr>
+          <tr><td>목적지 MAC</td><td>0000.5e00.5311 (Host-B)</td><td>0000.5e00.5301 (R1 Gi0/0/0)</td></tr>
+          <tr><td>출발지 IP</td><td>192.0.2.10</td><td>192.0.2.10</td></tr>
+          <tr><td>목적지 IP</td><td>192.0.2.20</td><td>198.51.100.20</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Server로 가는 패킷은 목적지 MAC만 R1의 것이고 목적지 IP는 Server의 것이다. R1이 Server 쪽 구간에서 이더넷 헤더를 새로 붙이는 과정은 d02 퇴근에서 다룬다. 이 흐름은 <strong>시각화</strong> 탭에서 단계별로 볼 수 있다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li><strong>PC-A가 R1의 주소 192.0.2.1로 ping</strong>: 192.0.2.1은 PC-A와 같은 서브넷이다. PC-A는 기본 게이트웨이 설정을 쓰지 않고 ARP로 192.0.2.1의 MAC을 찾아 직접 보낸다. ping = ICMP(Internet Control Message Protocol, 오류와 상태를 알리는 프로토콜)의 에코 요청을 보내 응답을 기다리는 도구.</li>
+        <li><strong>제한 브로드캐스트·멀티캐스트 목적지</strong>: 연결된 네트워크 전체로 보내는 제한 브로드캐스트 주소와 그룹으로 보내는 멀티캐스트 주소는 같은 서브넷 비교를 하지 않는다. 데이터그램을 알맞은 인터페이스의 링크 계층에 그대로 넘긴다. (RFC 1122 3.3.1절 Local/Remote Decision 항목)</li>
+        <li><strong>ARP 캐시에 이미 있는 다음 홉</strong>: 표에 IP–MAC 짝이 있으면 ARP 요청을 보내지 않고 그 MAC을 바로 쓴다. (RFC 826 Packet Generation 절)</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명</h2>
+      <div class="mnote"><h4>동작 순서 (보내는 호스트)</h4>
+        <ol>
+          <li>보낼 패킷의 목적지 IP가 정해진다.</li>
+          <li>자기 IP와 목적지 IP를 같은 마스크로 AND 해 비교한다. (RFC 1122 3.3.1절 Local/Remote Decision 항목)</li>
+          <li>같으면 목적지는 연결된 네트워크에 있다. 목적지 자신이 다음 홉이다. (같은 항목)</li>
+          <li>다르면 목적지는 게이트웨이를 통해서만 닿는다. 경로 캐시에 그 목적지 정보가 없으면 기본 게이트웨이를 골라 보내고, 경로 캐시 항목을 만든다. (RFC 1122 3.3.1절 Gateway Selection 항목)</li>
+          <li>라우팅이 정한 다음 홉 IP와 인터페이스로 ARP 모듈이 MAC을 찾는다. 표에 있으면 바로 돌려준다. (RFC 826 Packet Generation 절)</li>
+          <li>표에 없으면 ARP 요청을 그 이더넷의 모든 장비에 브로드캐스트한다. 이때 원래 패킷은 버릴 수 있다(위 계층이 다시 보낸다는 가정). (같은 절)</li>
+          <li>대상 프로토콜 주소가 자기인 장비만 REPLY를 요청한 장비의 하드웨어 주소로 보낸다. (RFC 826 Packet Reception 절)</li>
+          <li>호스트는 알아낸 MAC을 목적지 MAC에 넣어 프레임을 보낸다. 패킷의 목적지 IP는 최종 목적지 그대로다.</li>
+        </ol></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What (무엇)</td><td>호스트가 패킷을 처음 넘길 장비(첫 홉)를 고르는 판단</td></tr>
+          <tr><td>Why (왜)</td><td>호스트는 같은 서브넷의 장비에만 프레임을 직접 보낼 수 있다. 바깥으로 가는 패킷은 게이트웨이에 맡긴다</td></tr>
+          <tr><td>How (어떻게)</td><td>마스크 AND 비교 → 다음 홉 결정(목적지 또는 기본 게이트웨이) → ARP로 다음 홉 MAC → 프레임 전송</td></tr>
+          <tr><td>Condition (조건)</td><td>마스크와 기본 게이트웨이가 바르게 설정되어 있어야 한다. 제한 브로드캐스트·멀티캐스트 목적지는 이 비교를 하지 않는다</td></tr>
+          <tr><td>Failure (실패)</td><td>기본 게이트웨이 주소를 가진 장비가 없으면 ARP 응답이 오지 않는다. 원격 목적지로는 프레임이 나가지 않고, 같은 서브넷 통신은 영향이 없다</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈리는 것</th><th>차이</th></tr></thead>
+        <tbody>
+          <tr><td>다음 홉 / 최종 목적지</td><td>다음 홉은 이 링크에서 프레임을 받을 장비다. 최종 목적지는 패킷이 끝내 닿을 호스트다. 같은 서브넷이면 둘이 같고, 원격이면 다음 홉은 게이트웨이다.</td></tr>
+          <tr><td>목적지 MAC / 목적지 IP</td><td>목적지 MAC은 다음 홉의 것이다. 목적지 IP는 최종 목적지의 것이고 첫 홉에서 바뀌지 않는다.</td></tr>
+          <tr><td>ARP 대상 IP / 패킷 목적지 IP</td><td>ARP 요청의 대상(tpa)은 다음 홉 IP다. 원격 목적지라면 게이트웨이 주소 192.0.2.1이지 198.51.100.20이 아니다.</td></tr>
+          <tr><td>ARP 요청 / ARP 응답</td><td>요청은 브로드캐스트로 모든 장비에 간다. 응답은 대상 장비가 요청한 장비에게만 보낸다.</td></tr>
+          <tr><td>R1에 ping 성공 / 게이트웨이 설정 정상</td><td>192.0.2.1로 가는 ping은 같은 서브넷 통신이라 게이트웨이 설정을 쓰지 않는다. R1이 살아 있어도 게이트웨이 설정은 틀릴 수 있다.</td></tr>
+        </tbody>
+      </table>
+      <div class="mnote"><h4>두 번째 예: 기본 게이트웨이가 192.0.2.254로 잘못 들어갔다 <span class="tag">(합성 예시)</span></h4>
+        <p>이 주소를 가진 장비는 없다. PC-A가 Server로 보낼 때 AND 비교 결과는 그대로 “다르다”이므로 다음 홉은 192.0.2.254다. PC-A는 192.0.2.254의 MAC을 묻는 ARP 요청을 브로드캐스트한다. R1과 Host-B도 요청을 받지만 대상 프로토콜 주소가 자기가 아니므로 응답하지 않는다(RFC 826 Packet Reception 절). PC-A는 다음 홉의 MAC을 알아내지 못해 Server로 가는 프레임을 만들지 못한다.</p>
+        <p>Host-B와 192.0.2.1로 가는 ping은 성공한다. 둘 다 같은 서브넷이라 게이트웨이를 쓰지 않는다. RFC 1122 Local/Remote Decision 항목도 호스트가 게이트웨이가 하나도 없는 네트워크에서 제대로 동작해야 한다고 적는다. RFC 826 Packet Reception 절에 따르면 대상이 아닌 장비는 보내는 쪽이 이미 표에 있을 때만 그 항목을 고친다. 그래서 장애 상태의 R1 ARP 표에는 PC-A 항목이 새로 생기지 않는다(PC-A가 192.0.2.1에 직접 보내기 전까지). 이것이 실습 탭의 장애다.</p></div>
+      <div class="mnote"><h4>흔한 오해</h4>
+        <ul>
+          <li><strong>“원격 목적지로 보낼 때 목적지 IP를 게이트웨이 주소로 바꾼다.”</strong> 아니다. 바뀌는 것은 프레임의 목적지 MAC이다. 목적지 IP는 Server의 것 그대로다.</li>
+          <li><strong>“ARP 요청에 최종 목적지 IP를 넣는다.”</strong> 원격 목적지라면 아니다. 다음 홉(게이트웨이)의 IP를 넣는다.</li>
+          <li><strong>“R1에 ping이 되면 게이트웨이 설정도 맞다.”</strong> 아니다. 192.0.2.1은 같은 서브넷이라 ping이 게이트웨이 설정을 거치지 않는다.</li>
+          <li><strong>“같은 서브넷끼리도 라우터를 거친다.”</strong> 아니다. 같은 서브넷이면 목적지의 MAC으로 직접 보낸다.</li>
+        </ul></div>
+      <div class="mnote"><h4>정확한 정의</h4>
+        <p>RFC 1122 3.3.1절은 IP 계층이 보내는 데이터그램마다 올바른 다음 홉을 고른다고 적는다. Local/Remote Decision 항목: 주소 마스크로 뽑은 목적지 주소 비트가 같은 마스크로 뽑은 출발지 주소 비트와 같으면 목적지는 그 연결된 네트워크에 있고, 데이터그램을 목적지 호스트에 직접 보낸다. 다르면 목적지는 게이트웨이를 통해서만 닿는다. Gateway Selection 항목: 호스트는 다음 홉 게이트웨이를 기억하는 경로 캐시(route cache)를 두어야 하며, 캐시에 정보가 없으면 “기본” 게이트웨이를 골라 보내고 캐시 항목을 만든다. RFC 826 Packet Generation 절: 라우팅이 다음 홉의 프로토콜 주소와 하드웨어(인터페이스)를 정하면, ARP 모듈이 그 주소를 48비트 이더넷 주소로 바꾼다.</p></div>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <p class="note">RFC 1122 3.3.1절과 RFC 826 원문에 있는 문장이다. 굵은 표현을 먼저 익힌다.</p>
+      <dl class="terms">
+        <dt>next hop</dt>
+        <dd>다음 홉. 이 링크에서 패킷을 넘겨받을 장비. <span class="en">“The IP layer chooses the correct next hop for each datagram it sends.”</span> (RFC 1122, 3.3.1절 첫 문단)</dd>
+        <dt>connected network</dt>
+        <dd>연결된 네트워크. 호스트의 인터페이스가 직접 붙어 있는 네트워크. <span class="en">“If the destination is on a connected network, the datagram is sent directly to the destination host”</span> (RFC 1122, 3.3.1절 첫 문단)</dd>
+        <dt>extracted by the address mask</dt>
+        <dd>주소 마스크로 뽑아낸. 마스크와 AND 해 네트워크 부분만 남긴 값. <span class="en">“If the IP destination address bits extracted by the address mask match the IP source address bits extracted by the same mask, then the destination is on the corresponding connected network”</span> (RFC 1122, 3.3.1절 Local/Remote Decision 항목)</dd>
+        <dt>accessible only through a gateway</dt>
+        <dd>게이트웨이를 통해서만 닿는. <span class="en">“If not, then the destination is accessible only through a gateway.”</span> (RFC 1122, 3.3.1절 Local/Remote Decision 항목)</dd>
+        <dt>"default" gateway</dt>
+        <dd>기본 게이트웨이. 경로 캐시에 정보가 없을 때 고르는 게이트웨이. <span class="en">“If the route cache contains no information for a particular destination, the host chooses a "default" gateway and sends the datagram to it.”</span> (RFC 1122, 3.3.1절 Gateway Selection 항목)</dd>
+        <dt>immediate target protocol address</dt>
+        <dd>바로 다음 대상의 프로토콜 주소. 최종 목적지가 아니라 다음 홉의 IP 주소. <span class="en">“routing determines the protocol address of the next hop for the packet and on which piece of hardware it expects to find the station with the immediate target protocol address”</span> (RFC 826, Packet Generation 절)</dd>
+        <dt>broadcast to all stations</dt>
+        <dd>모든 장비에 브로드캐스트하다. <span class="en">“It then causes this packet to be broadcast to all stations on the Ethernet cable originally determined by the routing mechanism.”</span> (RFC 826, Packet Generation 절)</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h2>보충 요약: 꼭 알아야 할 것</h2>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>목적지가 연결된 네트워크에 있으면 직접 보내고, 아니면 연결된 네트워크의 게이트웨이로 보낸다. (RFC 1122 3.3.1절 첫 문단)</li>
+        <li>같은 네트워크인지는 마스크로 뽑은 목적지 주소 비트와 출발지 주소 비트를 비교해 정한다. (RFC 1122 3.3.1절 Local/Remote Decision 항목)</li>
+        <li>경로 캐시에 정보가 없으면 기본 게이트웨이를 골라 보낸다. (RFC 1122 3.3.1절 Gateway Selection 항목)</li>
+        <li>라우팅이 다음 홉의 프로토콜 주소와 인터페이스를 정한 뒤, ARP가 그 주소의 이더넷 주소를 찾는다. (RFC 826 Packet Generation 절)</li>
+        <li>ARP 요청은 브로드캐스트로 보내고, 응답은 대상 장비가 요청한 장비의 하드웨어 주소로 보낸다. (RFC 826 Packet Generation 절, Packet Reception 절)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>모든 서브넷은 /24다. 처음에는 PC-A의 ARP 캐시와 경로 캐시가 비어 있다. 192.0.2.254를 가진 장비는 없다.</li>
+        <li>호스트에서 IP 주소와 기본 게이트웨이를 설정하는 방법, ARP 캐시를 얼마나 오래 두는지는 운영체제마다 다르며 이 레슨에서 다루지 않는다.</li>
+        <li>게이트웨이는 R1 하나뿐이라 ICMP Redirect(게이트웨이가 더 나은 다음 홉을 알려 주는 메시지)는 일어나지 않는다. NAT(Network Address Translation, 주소 변환)가 없다. 경로에서 ICMP를 막지 않는다.</li>
+      </ul>
+      <div class="cisco-box"><h3>Cisco IOS/IOS XE</h3>
+        <p>IOS = Internetwork Operating System(Cisco 라우터·스위치의 운영체제). IOS XE는 그 계열의 하나다. R1에서 첫 홉 문제를 확인할 때 쓰는 명령이다. 아래 값은 이 레슨의 모델 예상값이며 Cisco 명령 참조로 확인 안 함.</p>
+        <ul>
+          <li><code>show ip interface brief</code>: Gi0/0/0(192.0.2.1)과 Gi0/0/1(198.51.100.1)이 up/up인지 본다. PC-A가 써야 할 게이트웨이 주소가 R1에 실제로 있는지 확인한다.</li>
+          <li><code>show ip arp</code>: R1이 알아낸 IP–MAC 짝을 본다. 정상이면 192.0.2.10 → 0000.5e00.5310 항목이 있다. 장애(PC-A의 게이트웨이 192.0.2.254)에서는 PC-A가 192.0.2.1에 직접 보내기 전까지 이 항목이 없다.</li>
+        </ul>
+        <p class="note">같은 서브넷 판단과 ARP는 장비 회사와 관계없는 표준 동작이다. 명령 이름과 출력 형식은 Cisco IOS/IOS XE의 구현이며 플랫폼과 릴리스마다 다를 수 있다. 호스트의 기본 게이트웨이는 PC-A에서 설정하므로 R1 명령으로는 직접 보이지 않는다.</p>
+      </div>
+      <p class="v2-line" data-ccna-v2="기초 (1.3·3.1 바탕)">이 내용이 받치는 v2.0 항목: 1.3 IPv4 서브넷(같은 서브넷인지 가리기), 3.1 라우팅 테이블 해석의 바탕(기본 게이트웨이로 보내는 첫 홉)</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <p class="note">읽은 것: RFC 1122 3.3.1절 Routing Outbound Datagrams(첫 문단, Local/Remote Decision 항목, Gateway Selection 항목), RFC 826 Packet Generation 절과 Packet Reception 절. 읽지 않은 것: Cisco IOS XE 명령 참조(명령 형식과 출력), 호스트 운영체제 문서, ICMP 명세.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
+      <details class="refs">
+        <summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a> — 3.3.1절 Routing Outbound Datagrams</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc826.html">RFC 826: An Ethernet Address Resolution Protocol</a> — Packet Generation, Packet Reception</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>첫 홉 고르기, 단계별로 보기</h2>
+    <p class="note">합성 토폴로지. PC-A 192.0.2.10과 Host-B 192.0.2.20은 SW1에 연결되고, SW1은 R1(192.0.2.1 / 198.51.100.1)에, R1은 Server 198.51.100.20에 연결된다. 앞 단계는 Host-B로, 뒤 단계는 Server로 보낼 때다. 마지막 단계는 실습 탭의 장애다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 170" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">첫 홉을 고르는 예시 토폴로지</title>
+        <desc id="topoDesc">PC-A와 Host-B는 SW1에, SW1은 R1에, R1은 Server에 연결된다. 단계마다 ARP 요청, ARP 응답, 프레임이 지나는 링크가 색으로 표시된다. 왼쪽·오른쪽 화살표 키로 단계를 넘긴다.</desc>
+        <line id="l-pca-sw1" class="link" x1="64" y1="30" x2="94" y2="30"/>
+        <line id="l-sw1-r1" class="link" x1="156" y1="30" x2="186" y2="30"/>
+        <line id="l-r1-srv" class="link" x1="248" y1="30" x2="276" y2="30"/>
+        <line id="l-sw1-hb" class="link" x1="125" y1="50" x2="125" y2="110"/>
+        <rect id="n-pca" class="box" x="2" y="10" width="62" height="40" rx="6"/>
+        <text x="33" y="35" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="94" y="10" width="62" height="40" rx="6"/>
+        <text x="125" y="35" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="186" y="10" width="62" height="40" rx="6"/>
+        <text x="217" y="35" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="276" y="10" width="62" height="40" rx="6"/>
+        <text x="307" y="35" text-anchor="middle">Server</text>
+        <rect id="n-hb" class="box" x="94" y="110" width="62" height="40" rx="6"/>
+        <text x="125" y="135" text-anchor="middle">Host-B</text>
+        <text class="small" x="2" y="64">192.0.2.10</text>
+        <text class="small" x="217" y="64" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="217" y="77" text-anchor="middle">198.51.100.1</text>
+        <text class="small" x="338" y="64" text-anchor="end">198.51.100.20</text>
+        <text class="small" x="162" y="134">192.0.2.20</text>
+      </svg>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 10</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#187647"></i>프레임이 나가는 링크</span><span><i style="border-color:#6b47a8"></i>ARP 응답이 돌아오는 링크</span><span><i style="border-color:#b42336;border-top-style:dashed"></i>ARP 요청 브로드캐스트</span><span>빨간 테두리: 지금 일하는 장비</span><span>노란 테두리: 멈춘 곳</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+    <h2>퀴즈: 먼저 떠올리고 답을 확인한다</h2>
+    <p class="note">문항은 위의 개념·예시와 같은 합성 토폴로지를 쓴다(PC-A 192.0.2.10, Host-B 192.0.2.20 — SW1 — R1 192.0.2.1 / 198.51.100.1 — Server 198.51.100.20, PC-A의 게이트웨이 R1 192.0.2.1). 처음이면 개념 탭을 먼저 읽는다. 답을 보기 전에 확실하지 않으면 “찍었음”을 표시한다.</p>
+    <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+    <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+
+    <div data-quiz>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">1 · 가려내기</span>PC-A(192.0.2.10/24)가 Host-B(192.0.2.20)에 패킷을 보낸다. PC-A가 만드는 프레임의 목적지 MAC은 누구의 MAC인가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q1" value="A">A. R1 Gi0/0/0의 MAC (0000.5e00.5301)</label></li>
+          <li><label><input type="radio" name="q1" value="B">B. Host-B의 MAC (0000.5e00.5311)</label></li>
+          <li><label><input type="radio" name="q1" value="C">C. 브로드캐스트 주소(모든 비트가 1)</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> Host-B의 MAC이다. 마스크로 뽑은 네트워크 부분이 192.0.2.0으로 같으므로 Host-B는 같은 서브넷에 있다. PC-A는 ARP로 192.0.2.20의 MAC을 알아내 직접 보낸다. 게이트웨이(R1)는 거치지 않는다.</p>
+          <p>A는 원격 목적지로 보낼 때의 목적지 MAC이다. C는 ARP 요청을 보낼 때의 목적지다. 데이터를 담은 프레임은 Host-B에게만 간다. 원문: RFC 1122 3.3.1절 첫 문단과 Local/Remote Decision 항목.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">2 · 흐름</span>PC-A(192.0.2.10/24)가 Server(198.51.100.20)로 보낼 때 같은 서브넷인지 가리는 계산과 그 결과는?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q2" value="A">A. 두 주소를 255.255.255.0과 AND 한다. 192.0.2.0과 198.51.100.0으로 달라 기본 게이트웨이로 보낸다</label></li>
+          <li><label><input type="radio" name="q2" value="B">B. 목적지 주소만 마스크와 AND 한다. 198.51.100.0이 라우팅 테이블에 없으므로 버린다</label></li>
+          <li><label><input type="radio" name="q2" value="C">C. 두 주소의 마지막 옥텟(.10과 .20)을 비교한다. 다르므로 기본 게이트웨이로 보낸다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 두 주소를 같은 마스크 255.255.255.0으로 AND 한다. PC-A는 192.0.2.0, Server는 198.51.100.0이 나와 서로 다르다. 그래서 Server는 원격 서브넷에 있고, PC-A는 기본 게이트웨이로 보낸다.</p>
+          <p>B는 출발지 주소와 비교하지 않는다. 호스트는 경로 캐시에 정보가 없을 때 버리지 않고 기본 게이트웨이로 보낸다. C는 호스트 부분을 비교한다. 그 기준이면 같은 서브넷의 Host-B(.20)도 원격이 된다. 옥텟 = 점으로 나눈 8비트 한 칸. 원문: RFC 1122 3.3.1절 Local/Remote Decision 항목, Gateway Selection 항목.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">3 · 까닭</span>PC-A가 Server로 보낼 때 ARP 요청에 넣는 대상 IP 주소(tpa)는 무엇인가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q3" value="A">A. 198.51.100.20 (Server)</label></li>
+          <li><label><input type="radio" name="q3" value="B">B. 198.51.100.1 (R1 Gi0/0/1)</label></li>
+          <li><label><input type="radio" name="q3" value="C">C. 192.0.2.1 (기본 게이트웨이)</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> 기본 게이트웨이 주소 192.0.2.1이다. 원격 목적지로 가는 첫 홉은 게이트웨이이므로, PC-A가 알아야 하는 MAC은 다음 홉(R1)의 MAC이다. IP 헤더의 목적지 IP는 그대로 198.51.100.20이다.</p>
+          <p>A는 최종 목적지다. ARP 요청은 PC-A의 링크에서만 브로드캐스트되므로 Server는 이 요청을 받지 못한다. B는 R1의 다른 서브넷 쪽 주소라 PC-A의 다음 홉이 아니다. 원문: RFC 826 Packet Generation 절(라우팅이 정한 다음 홉의 프로토콜 주소).</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">4 · 상황 판단</span>PC-A의 기본 게이트웨이가 192.0.2.254로 잘못 설정되었다. Host-B로 가는 ping은 성공하고 Server로 가는 ping은 실패한다. 어디서 멈추었는가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q4" value="A">A. PC-A의 첫 홉. 192.0.2.254에 대한 ARP 요청에 아무도 응답하지 않는다</label></li>
+          <li><label><input type="radio" name="q4" value="B">B. R1. R1이 198.51.100.0/24로 가는 경로를 모른다</label></li>
+          <li><label><input type="radio" name="q4" value="C">C. SW1. SW1이 PC-A의 프레임을 R1 쪽으로 넘기지 않는다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> PC-A의 첫 홉에서 멈추었다. 192.0.2.254를 가진 장비가 없어 ARP 요청에 아무도 응답하지 않으므로, PC-A는 다음 홉의 MAC을 알아내지 못해 프레임을 보내지 못한다. Host-B는 같은 서브넷이라 게이트웨이를 쓰지 않으므로 성공한다.</p>
+          <p>B는 R1에 닿는 것을 전제한다. R1의 Gi0/0/1은 198.51.100.0/24에 직접 연결되어 있고, 패킷은 R1까지 가지도 않는다. C는 같은 SW1을 지나는 Host-B ping이 성공한다는 사실과 맞지 않는다. ARP 요청 브로드캐스트도 R1까지 간다. 원문: RFC 826 Packet Reception 절(대상 주소가 자기인 장비만 응답).</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">5 · 조건 바꾸기</span>같은 장애 상태(게이트웨이 192.0.2.254)에서 PC-A가 R1의 인터페이스 주소 192.0.2.1로 ping을 보내면 어떻게 되는가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q5" value="A">A. 실패한다. 게이트웨이 설정이 틀려 PC-A 밖으로 나가지 못한다</label></li>
+          <li><label><input type="radio" name="q5" value="B">B. 성공한다. 192.0.2.1은 같은 서브넷이라 게이트웨이를 쓰지 않는다</label></li>
+          <li><label><input type="radio" name="q5" value="C">C. 성공한다. PC-A가 192.0.2.254를 거쳐 R1에 닿는다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 성공한다. 192.0.2.1은 PC-A와 같은 서브넷이므로 PC-A는 게이트웨이를 쓰지 않고 ARP로 192.0.2.1의 MAC을 알아내 직접 보낸다. 그래서 R1이 살아 있다는 것과 게이트웨이 설정이 맞다는 것은 다른 이야기다.</p>
+          <p>A는 게이트웨이 설정이 모든 통신에 쓰인다고 잘못 본다. 같은 서브넷 목적지에는 쓰이지 않는다. C는 결과는 맞지만 까닭이 틀렸다. 192.0.2.254를 가진 장비는 없다. 이 판단은 경로에서 ICMP를 막지 않는다는 가정을 둔다. 원문: RFC 1122 3.3.1절 Local/Remote Decision 항목.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item>
+        <p><span class="q-kind">6 · 내 말로</span>내 말로: 호스트가 첫 홉을 정하는 과정을 두세 문장으로 말한다.</p>
+        <button type="button">모범 답 보기</button>
+        <div data-quiz-answer hidden>
+          <p><strong>모범 답:</strong> 호스트는 목적지 IP와 자기 IP를 같은 서브넷 마스크로 AND 해 비교한다. 같으면 목적지 자신이 다음 홉이고, 다르면 기본 게이트웨이가 다음 홉이다. 그다음 ARP로 다음 홉 IP의 MAC을 알아내 그 MAC으로 프레임을 보내며, 목적지 IP는 바꾸지 않는다.</p>
+          <p>꼭 들어갈 것: ① 마스크로 두 주소를 비교한다 ② 다르면 다음 홉은 기본 게이트웨이다 ③ ARP는 다음 홉의 MAC을 찾고 목적지 IP는 그대로다. 스스로 비교해 빠진 것이 있으면 위의 “개념 복습 필요”를 누른다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>같은 토폴로지에서 정상과 장애(PC-A의 기본 게이트웨이가 192.0.2.254로 잘못 들어감)를 비교한다. 같은 서브넷 ping과 원격 ping의 결과로 첫 홉에서 멈췄다는 것을 말할 수 있게 된다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10/24) — SW1 Gi1/0/1 · Host-B(192.0.2.20/24) — SW1 Gi1/0/2 · SW1 Gi1/0/24 — R1 Gi0/0/0(192.0.2.1) · R1 Gi0/0/1(198.51.100.1) — Server(198.51.100.20/24). SW1의 세 포트는 VLAN 10에 있다. 정상일 때 PC-A의 기본 게이트웨이는 192.0.2.1, Server의 기본 게이트웨이는 198.51.100.1이다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>NAT가 없다. 경로에서 ICMP를 막지 않는다. 192.0.2.254를 가진 장비는 없다. 처음에는 ARP 캐시가 비어 있다. 표의 값은 이 레슨이 만든 모델의 예상값이다. 실제 장비와 운영체제는 버전에 따라 다르다.</p></div>
+    </div>
+
+    <div data-sub="normal" hidden>
+      <div data-scenario-view="normal"></div>
+    </div>
+
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">장애 시나리오</label>
+      <select id="faultSelect">
+        <option value="gw">장애 · PC-A의 기본 게이트웨이 192.0.2.254</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco IOS XE · Catalyst 9300 (SW1) / IOS XE 라우터 (R1)</h4>
+        <p>격리 실습 전용 구성 예시입니다. 운영 장비에 적용하지 마세요. 실제 인터페이스 이름과 기능 지원은 장비에서 확인해야 합니다. 이 레슨은 IOS XE 명령 참조 원문을 읽지 않았으므로 명령 형식은 장비의 <code>?</code> 도움말로 확인합니다. 이 장애는 PC-A의 설정 문제라 Cisco 장비의 설정을 바꿔 고치지 않습니다.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="장비별 설정 예시">
+        <button type="button" data-cfg="r1" aria-pressed="true">R1 설정 예시</button>
+        <button type="button" data-cfg="sw1" aria-pressed="false">SW1 설정 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs">
+        <summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a> — 3.3.1절 Routing Outbound Datagrams</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc826.html">RFC 826: An Ethernet Address Resolution Protocol</a> — Packet Generation, Packet Reception</li>
+          <li>Cisco IOS XE 명령 참조 — 읽지 않음. 명령 형식과 출력 확인 필요</li>
+        </ul>
+      </details>
+    </div>
+
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>검증 명령 · PC-A(호스트) · ping 192.0.2.20 / ping 192.0.2.1 / ping 198.51.100.20</h4><p>정상: 셋 모두 성공한다. 장애: Host-B(192.0.2.20)와 R1(192.0.2.1)은 성공하고 Server(198.51.100.20)만 실패한다. 같은 서브넷 목적지는 게이트웨이를 쓰지 않기 때문이다. 호스트 명령은 운영체제마다 형식이 다르다.</p></div>
+      <div class="mnote"><h4>검증 · PC-A(호스트) · IP 설정 보기</h4><p>PC-A의 IP 주소, 마스크, 기본 게이트웨이를 본다. 정상: 게이트웨이 192.0.2.1. 장애: 게이트웨이 192.0.2.254. 보는 방법은 운영체제마다 다르다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · show ip interface brief</h4><p>Gi0/0/0(192.0.2.1)과 Gi0/0/1(198.51.100.1)이 up/up인지 본다. 정상과 장애 모두 up/up이다. PC-A가 써야 할 게이트웨이 주소는 192.0.2.1이라는 것도 여기서 확인한다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · show ip arp</h4><p>정상: 192.0.2.10 → 0000.5e00.5310 항목이 Gi0/0/0에 있다. 장애: PC-A의 Server ping만 보냈다면 이 항목이 없다. PC-A가 192.0.2.1에 ping을 보내면 항목이 생기므로, 이 명령은 ping 192.0.2.1보다 먼저 본다.</p></div>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다르다. 위 설명은 모델의 예상값이며 실제 출력 예가 아니다.</p>
+    </div>
+
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>PC-A에서 <code>ping 192.0.2.20</code>과 <code>ping 192.0.2.1</code>은 성공하고 <code>ping 198.51.100.20</code>만 실패한다. R1의 인터페이스는 모두 up/up이다. 멈춘 곳, 확인 순서, 고치는 방향을 적는다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="관측 위치 / 예상값 / 실제값 / 원인 가설 / 복구 후 재확인"></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px">
+        <p><strong>멈춘 곳:</strong> PC-A의 첫 홉. 같은 서브넷 목적지는 모두 성공하므로 링크와 PC-A의 IP 주소·마스크는 정상이다. 원격 목적지만 실패하므로 게이트웨이로 보내는 단계가 의심된다.</p>
+        <p><strong>확인 순서:</strong> ① PC-A에서 같은 서브넷(192.0.2.20, 192.0.2.1)과 원격(198.51.100.20) ping을 나눠 본다 ② PC-A의 기본 게이트웨이 설정을 본다 ③ R1에서 <code>show ip interface brief</code>로 게이트웨이 주소 192.0.2.1이 있고 up/up인지 확인한다.</p>
+        <p><strong>고치는 방향:</strong> PC-A의 기본 게이트웨이를 192.0.2.1로 바로잡는다. 그 뒤 PC-A에서 <code>ping 198.51.100.20</code>을 다시 보내 성공하는지 확인한다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: 게이트웨이, ARP, 마스크" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">15개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>첫 홉<span class="term-full">first hop</span></dt><dd>패킷이 호스트를 떠나 처음 닿는 장비. 같은 서브넷이면 목적지 자신, 원격이면 기본 게이트웨이.</dd></div>
+      <div><dt>다음 홉<span class="term-full">next hop</span></dt><dd>이 링크에서 패킷을 넘겨받을 장비. 프레임의 목적지 MAC은 다음 홉의 것이다.</dd></div>
+      <div><dt>서브넷 마스크<span class="term-full">subnet mask</span></dt><dd>IP 주소에서 네트워크 부분을 가리는 값. /24 = 255.255.255.0.</dd></div>
+      <div><dt>AND 연산</dt><dd>두 비트가 모두 1일 때만 1이 되는 비트 연산. 주소를 마스크와 AND 하면 네트워크 부분만 남는다.</dd></div>
+      <div><dt>연결된 네트워크<span class="term-full">connected network</span></dt><dd>호스트의 인터페이스가 직접 붙어 있는 네트워크. 여기의 장비에는 프레임을 직접 보낸다.</dd></div>
+      <div><dt>기본 게이트웨이<span class="term-full">default gateway</span></dt><dd>다른 서브넷으로 갈 때 호스트가 패킷을 먼저 넘기는 라우터 주소. 이 레슨에서는 R1의 192.0.2.1.</dd></div>
+      <div><dt>ARP<span class="term-full">Address Resolution Protocol</span></dt><dd>다음 홉의 IP 주소로 MAC 주소를 알아내는 프로토콜. 요청은 브로드캐스트, 응답은 요청한 장비에게만 간다.</dd></div>
+      <div><dt>ARP 캐시<span class="term-full">ARP cache</span></dt><dd>알아낸 IP–MAC 짝을 담아 두는 표. 짝이 있으면 ARP 요청을 다시 보내지 않는다.</dd></div>
+      <div><dt>브로드캐스트<span class="term-full">broadcast</span></dt><dd>같은 링크(VLAN)의 모든 장비에 보내는 것. 이더넷 목적지 MAC은 모든 비트가 1인 주소.</dd></div>
+      <div><dt>유니캐스트<span class="term-full">unicast</span></dt><dd>장비 하나에게만 보내는 것. ARP 응답과 데이터 프레임이 그렇다.</dd></div>
+      <div><dt>MAC 주소<span class="term-full">Media Access Control address</span></dt><dd>이더넷 장치의 하드웨어 주소. 예: 0000.5e00.5310.</dd></div>
+      <div><dt>IP<span class="term-full">Internet Protocol</span></dt><dd>출발지 호스트에서 목적지 호스트로 데이터를 나르는 프로토콜. 첫 홉에서 목적지 IP는 바뀌지 않는다.</dd></div>
+      <div><dt>ICMP<span class="term-full">Internet Control Message Protocol</span></dt><dd>오류와 상태를 알리는 프로토콜. ping이 쓴다.</dd></div>
+      <div><dt>VLAN<span class="term-full">Virtual Local Area Network</span></dt><dd>스위치 안에서 논리적으로 나눈 근거리 네트워크. 브로드캐스트는 같은 VLAN 안에서만 퍼진다.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF가 발행하는 인터넷 표준·정보 문서. 번호는 문서 식별자다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: 같은 서브넷인데도 게이트웨이를 거치나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d01-pm-first-hop';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상', '핵심 회상', '핵심 회상', '상황 판단', '조건 변경 · 적용', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d01-pm-first-hop', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-pca-sw1', 'l-sw1-r1', 'l-r1-srv', 'l-sw1-hb'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv', 'n-hb'];
+  var FLOOD = { 'l-pca-sw1': 'flood', 'l-sw1-r1': 'flood', 'l-sw1-hb': 'flood' };
+  var STEPS = [
+    { caption: '준비. PC-A(192.0.2.10/24)가 같은 서브넷의 Host-B(192.0.2.20)와 다른 서브넷의 Server(198.51.100.20)에 차례로 보낸다. PC-A의 기본 게이트웨이는 R1(192.0.2.1)이고 ARP 캐시는 비어 있다. “다음 단계”를 누른다.',
+      mac: '아직 없음', links: {}, nodes: {} },
+    { caption: 'Host-B로 보낼 때. PC-A는 자기 주소와 192.0.2.20을 255.255.255.0과 AND 한다. 둘 다 192.0.2.0으로 같으므로 다음 홉은 Host-B 자신이다.',
+      mac: '다음 홉 = 192.0.2.20 (같은 서브넷)', links: {}, nodes: { 'n-pca': 'hot' } },
+    { caption: 'PC-A는 192.0.2.20의 MAC을 묻는 ARP 요청을 브로드캐스트한다. SW1은 이 프레임을 VLAN 10의 다른 포트로 모두 넘기므로 Host-B와 R1이 받는다.',
+      mac: 'ARP 요청: tpa = 192.0.2.20 · 목적지 MAC = 브로드캐스트 주소', links: FLOOD, nodes: { 'n-pca': 'hot' } },
+    { caption: '대상 주소가 자기인 Host-B만 응답한다. 응답은 PC-A에게만 간다. R1은 대상이 아니므로 응답하지 않는다.',
+      mac: 'ARP 응답: 192.0.2.20 = 0000.5e00.5311', links: { 'l-sw1-hb': 'in', 'l-pca-sw1': 'in' }, nodes: { 'n-hb': 'hot' } },
+    { caption: 'PC-A는 Host-B의 MAC으로 프레임을 만들어 보낸다. 게이트웨이(R1)는 거치지 않는다.',
+      mac: '이더넷 0000.5e00.5310 → 0000.5e00.5311 · IP 192.0.2.10 → 192.0.2.20', links: { 'l-pca-sw1': 'out', 'l-sw1-hb': 'out' }, nodes: { 'n-pca': 'hot' } },
+    { caption: 'Server로 보낼 때. 192.0.2.10은 192.0.2.0, 198.51.100.20은 198.51.100.0이 나와 서로 다르다. 다음 홉은 기본 게이트웨이 192.0.2.1이다.',
+      mac: '다음 홉 = 192.0.2.1 (원격 서브넷)', links: {}, nodes: { 'n-pca': 'hot' } },
+    { caption: 'PC-A는 Server가 아니라 다음 홉 192.0.2.1의 MAC을 묻는 ARP 요청을 브로드캐스트한다. Server는 다른 링크에 있어 이 요청을 받지 못한다.',
+      mac: 'ARP 요청: tpa = 192.0.2.1 · 목적지 MAC = 브로드캐스트 주소', links: FLOOD, nodes: { 'n-pca': 'hot' } },
+    { caption: 'R1이 Gi0/0/0의 MAC으로 응답한다. Host-B는 대상이 아니므로 응답하지 않는다.',
+      mac: 'ARP 응답: 192.0.2.1 = 0000.5e00.5301', links: { 'l-sw1-r1': 'in', 'l-pca-sw1': 'in' }, nodes: { 'n-r1': 'hot' } },
+    { caption: 'PC-A는 R1의 MAC으로 프레임을 보낸다. 목적지 IP는 Server 그대로다. R1이 Server 쪽 구간에서 하는 일은 d02 퇴근에서 다룬다.',
+      mac: '이더넷 0000.5e00.5310 → 0000.5e00.5301 · IP 192.0.2.10 → 198.51.100.20', links: { 'l-pca-sw1': 'out', 'l-sw1-r1': 'out' }, nodes: { 'n-pca': 'hot' } },
+    { caption: '장애(실습 탭). 게이트웨이가 192.0.2.254로 잘못 들어가면 PC-A는 192.0.2.254의 MAC을 묻는다. 그 주소를 가진 장비가 없어 아무도 응답하지 않는다. Server로 가는 프레임은 PC-A에서 나가지 못한다.',
+      mac: 'ARP 요청: tpa = 192.0.2.254 · 응답 없음 · 첫 홉에서 멈춤', links: FLOOD, nodes: { 'n-pca': 'warn' } }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+  /* ---------- shorts: learner-paced cards (OSI-7-layers format), swipe right-to-left = next ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['PC-A', 'Host-B', 'Server'], title:'Host-B는 되는데 Server만 안 된다. 왜일까?', body: '같은 PC에서 보내도 목적지가 같은 서브넷인지에 따라 처음 받는 장비(첫 홉)가 달라진다. 첫 홉을 알면 어디서 멈췄는지 좁혀진다.' },
+    { label: '요약', chips: ['같으면 직접', '다르면 게이트웨이'], title:'마스크로 비교해 첫 홉을 고른다', body: '호스트는 자기 IP와 목적지 IP를 같은 마스크로 AND 한다. 같으면 목적지에 직접 보내고, 다르면 기본 게이트웨이에 보낸다.' },
+    { label: '구조', chips: ['AND 비교', '다음 홉', 'ARP', '프레임'], title:'비교 → 다음 홉 → ARP → 프레임', body: '① 마스크로 두 주소 비교 ② 다음 홉 결정(목적지 또는 기본 게이트웨이) ③ ARP로 다음 홉 IP의 MAC 찾기 ④ 그 MAC으로 프레임 전송. 목적지 IP는 바꾸지 않는다.' },
+    { label: '예시', chips: ['192.0.2.0', '198.51.100.0'], title:'Host-B는 직접, Server는 R1로', body: 'Host-B 192.0.2.20 → 192.0.2.0으로 같으므로 목적지 MAC = Host-B. Server 198.51.100.20 → 198.51.100.0으로 다르므로 ARP로 192.0.2.1을 묻고 목적지 MAC = R1.' },
+    { label: '답과 조건', chips: ['게이트웨이 .254', '같은 서브넷 성공'], title:'원격만 실패하면 첫 홉을 본다', body: '게이트웨이 주소를 가진 장비가 없으면 ARP 응답이 오지 않아 원격 목적지로 나가지 못한다. 같은 서브넷 통신은 게이트웨이를 쓰지 않아 성공한다. 조건: 경로에서 ICMP를 막지 않아야 한다.' },
+    { label: '복습', chips: ['비교', 'ARP 대상', '목적지 IP'], title:'스스로 답해 본다', body: '① 같은 서브넷인지 무엇으로 가리나? ② Server로 보낼 때 ARP로 묻는 IP는? ③ 첫 홉에서 목적지 IP는 바뀌나? 막히면 개념 탭으로 돌아간다.' }
+  ];
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  var SCENARIOS = {
+    normal: {
+      title: '정상 · PC-A의 기본 게이트웨이 192.0.2.1',
+      inject: 'PC-A의 기본 게이트웨이가 R1 Gi0/0/0의 주소 192.0.2.1이다. PC-A에서 Host-B와 Server로 ping을 보낸다.',
+      result: 'DELIVERED · Host-B ping 성공, Server ping 성공', ok: true,
+      path: 'Host-B: PC-A → SW1 Gi1/0/1 → SW1 Gi1/0/2 → Host-B\nServer: PC-A → SW1 Gi1/0/1 → SW1 Gi1/0/24 → R1 Gi0/0/0 → R1 Gi0/0/1 → Server',
+      links: [['PC-A → 모두 (ARP)', 'ARP 요청 tpa = 192.0.2.1, 목적지 MAC = 브로드캐스트 주소'], ['R1 → PC-A (ARP)', 'ARP 응답 192.0.2.1 = 0000.5e00.5301'], ['PC-A — SW1 — R1', '목적지 MAC = 0000.5e00.5301, 목적지 IP = 198.51.100.20'], ['R1 — Server', '요청이 Server까지 닿고 응답이 돌아온다']],
+      stop: '없음. Server까지 간다.',
+      facts: [['PC-A의 다음 홉 (Server로 보낼 때)', '192.0.2.1'], ['PC-A ARP 캐시', '192.0.2.20 → 0000.5e00.5311, 192.0.2.1 → 0000.5e00.5301'], ['R1 show ip arp', '192.0.2.10 → 0000.5e00.5310 항목 있음 (Gi0/0/0)'], ['R1 show ip interface brief', 'Gi0/0/0, Gi0/0/1 모두 up/up']]
+    },
+    gw: {
+      title: '장애 · PC-A의 기본 게이트웨이 192.0.2.254',
+      inject: 'PC-A의 기본 게이트웨이를 192.0.2.254로 잘못 넣는다(합성 조건). 이 주소를 가진 장비는 없다. 나머지 설정은 정상과 같다.',
+      result: 'FAILED · Host-B ping 성공, Server ping 실패', ok: false,
+      path: 'Host-B: 정상과 같은 길로 도달\nServer: PC-A에서 멈춤 · ARP 요청만 SW1을 거쳐 퍼지고 응답이 없다',
+      links: [['PC-A → 모두 (ARP)', 'ARP 요청 tpa = 192.0.2.254, 목적지 MAC = 브로드캐스트 주소'], ['R1, Host-B', '요청을 받지만 대상이 자기가 아니므로 응답하지 않는다'], ['PC-A — SW1 — R1', 'Server로 가는 데이터 프레임이 나가지 않는다'], ['R1 — Server', '아무것도 지나지 않는다']],
+      stop: 'PC-A의 첫 홉 · 다음 홉 192.0.2.254의 MAC을 알아내지 못함',
+      facts: [['PC-A의 다음 홉 (Server로 보낼 때)', '192.0.2.254 (장비 없음)'], ['PC-A ARP 캐시', '192.0.2.20 → 0000.5e00.5311 · 192.0.2.254 항목 없음'], ['R1 show ip arp', '192.0.2.10 항목 없음 (PC-A가 192.0.2.1에 직접 보내기 전까지)'], ['R1 show ip interface brief', 'Gi0/0/0, Gi0/0/1 모두 up/up (정상과 같음)']]
+    }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key];
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    target.appendChild(note('모델 결과', el('p', s.result, 'result-flag ' + (s.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('도달 경로', el('p', s.path)));
+    var linksBox = el('div'); linksBox.appendChild(table('links', ['구간', '관측 (모델 예상값)'], s.links));
+    target.appendChild(note('구간별 관측 필드', linksBox));
+    target.appendChild(note('모델 중단 지점', el('p', s.stop)));
+    var factBox = el('div'); factBox.appendChild(table('mac', ['항목', '값 (모델 예상값)'], s.facts));
+    target.appendChild(note('확인 표', factBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'normal');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'gw');
+
+  var CONFIGS = {
+    r1: { note: 'R1 · PC-A 쪽 서브넷의 게이트웨이 주소 192.0.2.1을 준다. 인터페이스 이름은 예시다. 장애(PC-A의 게이트웨이 설정)는 이 설정으로 고치지 않는다.',
+      text: '! R1 (Cisco IOS XE 라우터) - 격리 실습용 예시\ninterface GigabitEthernet0/0/0\n description to SW1 Gi1/0/24 (PC-A LAN)\n ip address 192.0.2.1 255.255.255.0\n no shutdown\n!\ninterface GigabitEthernet0/0/1\n description to Server\n ip address 198.51.100.1 255.255.255.0\n no shutdown\n!\n! 확인\n! show ip interface brief\n! show ip arp' },
+    sw1: { note: 'SW1 · PC-A, Host-B, R1을 같은 VLAN의 액세스 포트로 둔다. VLAN 번호와 인터페이스 이름은 예시다.',
+      text: '! SW1 (Cisco IOS XE, Catalyst 9300) - 격리 실습용 예시\ninterface GigabitEthernet1/0/1\n description to PC-A\n switchport mode access\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/2\n description to Host-B\n switchport mode access\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/24\n description to R1 Gi0/0/0\n switchport mode access\n switchport access vlan 10\n!\n! 확인\n! show interfaces status' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('r1');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: 같은 서브넷과 원격 서브넷의 첫 홉(기본 게이트웨이, ARP). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
