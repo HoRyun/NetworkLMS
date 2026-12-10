@@ -1,0 +1,38 @@
+{
+  "slug": "w01-d02-pm-header-rewrite",
+  "lesson_hash": "8c99f70af57c58a97420b2e221f0f93d6013477660bfaed9da153550799d4736",
+  "reviewed_at": "2026-12-11T05:16:35+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "When a router forwards a packet, it MUST reduce the TTL by at least one.",
+      "reason": "Section five three one states this directly, matching the claim."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "If the TTL is reduced to zero (or less), the packet MUST be discarded, and if the destination is not a multicast address the router MUST send an ICMP Time Exceeded message, Code 0 (TTL Exceeded in Transit) message to the source.",
+      "reason": "The text states discard on zero or less, and the Time Exceeded code 0 message to the source when the destination is not multicast."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "Since some header fields change (e.g., time to live), this is recomputed and verified at each point that the internet header is processed.",
+      "reason": "The text says the header checksum is recomputed and verified wherever the header is processed because fields such as TTL change."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "The datagram arrives at a gateway host wrapped in the local network header, the local network interface strips off this header, and turns the datagram over to the internet module.",
+      "reason": "The source states this sequence, matching the claim."
+    },
+    {
+      "id": "c5",
+      "verdict": "PASS",
+      "evidence": "ICMP Time Exceeded messages are required because the traceroute diagnostic tool depends on them.",
+      "reason": "The text states the messages are required because traceroute depends on them, which supports the claim."
+    }
+  ],
+  "browser_checks": "Playwright Chromium 375x812 (로컬 http 서버). index.html: concept·viz·quiz·shorts·lab 5개 탭과 모든 하위 탭에서 가로 스크롤 0, 퀴즈 6문항의 답이 처음에 숨겨짐(복습 카드 UI 1/6), shorts ←/→ 키 이동, 실습 장애 선택(ttl1·ttl2·self·mac) 모두 가로 스크롤 0, 콘솔 오류 없음. visualization.html: 라이트·다크 테마 모두 가로 스크롤 0, ←/→ 키로 1~8단계 이동(8/8에서 다음 버튼 비활성, ←로 7/8 복귀), 7단계에서 R1의 TTL 1 장애 표시, 이전·다음 버튼, 메뉴의 테마 전환, 퀴즈 답 보기, PNG 저장(skipFonts: true, w01-d02-pm-header-rewrite.png 내려받기 확인), 인쇄 미디어 에뮬레이션에서 메뉴·단계 버튼 숨김과 가로 스크롤 0, 콘솔 오류·페이지 오류 없음. 실제 인쇄 출력, shorts 카드의 터치 스와이프, 실제 휴대폰 기기는 검사 안 함."
+}

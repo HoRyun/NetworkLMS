@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라우터 전후에서 바뀌는 헤더 판독 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+/* shorts: OSI-7-layers card format (navy card, meta, chips, progress). Swipe right-to-left = next. */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+.panel pre.hexdump { overflow-x: auto; max-width: 100%; font-size: .85rem; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; padding: 10px; white-space: pre; }
+svg.diagram .hdr.ghost { opacity: .4; }
+svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>라우터 전후 헤더</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d02 퇴근 <span class="v2-badge" data-ccna-v2="기초 (3.1 바탕)">CCNA v2.0 · 기초 (3.1 바탕)</span></p>
+    <h1 id="lesson-title">라우터 전후에서 바뀌는 헤더 판독</h1>
+    <p>라우터는 받은 프레임의 이더넷 헤더를 벗기고, IPv4 헤더의 TTL을 1 줄이고, 헤더 체크섬을 다시 계산한 뒤, 나가는 링크에 맞는 새 이더넷 헤더를 붙여 보낸다. 출발지와 목적지 IP 주소, TCP 포트는 그대로 간다. 그래서 다른 서브넷으로 가는 프레임의 목적지 MAC은 끝 목적지가 아니라 기본 게이트웨이의 MAC이다. 이 레슨은 R1 앞과 뒤에서 잡은 두 덤프를 맞대어 어떤 필드가 바뀌고 어떤 필드가 그대로인지 가린다.</p>
+    <p class="note">TTL = Time to Live(생존 시간, 라우터를 지날 때마다 줄어드는 IPv4 헤더 값), 헤더 체크섬 = IPv4 헤더만 검사하는 16비트 값, ICMP = Internet Control Message Protocol(인터넷 제어 메시지 프로토콜, 오류와 진단을 알린다), MAC = Media Access Control(매체 접근 제어, 이더넷 장치의 하드웨어 주소), ARP = Address Resolution Protocol(주소 결정 프로토콜, IPv4 주소로 MAC 주소를 찾는다), 홉 = 라우터 하나를 지나는 한 구간, RFC = Request for Comments(인터넷 표준 문서 이름, 뒤의 숫자는 문서 번호).</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>질문에 대한 답: 라우터를 지나면 어떤 필드가 바뀌고 어떤 필드가 그대로인가</h2>
+      <div class="answer-box">
+        <p><strong>R1을 지나면 이더넷 헤더는 통째로 새로 만들어져 목적지 MAC과 출발지 MAC이 바뀐다. IPv4 헤더에서는 TTL이 1 줄고, 그래서 헤더 체크섬을 다시 계산한다. 출발지·목적지 IP 주소, 프로토콜 번호, TCP 포트, 데이터는 그대로다(NAT가 없을 때).</strong> 라우터는 들어온 링크의 이더넷 헤더를 벗기고, IP 헤더에서 꼭 고쳐야 할 값만 고친 뒤, 나갈 링크에 맞는 이더넷 헤더로 다시 감싼다.</p>
+        <p>PC-A가 Server로 보낸 같은 패킷을 R1 앞(구간 1)과 R1 뒤(구간 2)에서 잡아 비교하면 이렇다.</p>
+        <table class="kv">
+          <thead><tr><th>필드</th><th>구간 1 (PC-A → R1)</th><th>구간 2 (R1 → Server)</th><th>결과</th></tr></thead>
+          <tbody>
+            <tr><td>이더넷 목적지 MAC</td><td>0000.5e00.5301 (R1 Gi0/0/0)</td><td>0000.5e00.5320 (Server)</td><td>바뀜</td></tr>
+            <tr><td>이더넷 출발지 MAC</td><td>0000.5e00.5310 (PC-A)</td><td>0000.5e00.5302 (R1 Gi0/0/1)</td><td>바뀜</td></tr>
+            <tr><td>IPv4 TTL</td><td>64</td><td>63</td><td>1 줄어듦</td></tr>
+            <tr><td>IPv4 헤더 체크섬</td><td>4e7d</td><td>4f7d</td><td>다시 계산</td></tr>
+            <tr><td>출발지 IP · 목적지 IP</td><td>192.0.2.10 → 198.51.100.20</td><td>192.0.2.10 → 198.51.100.20</td><td>그대로</td></tr>
+            <tr><td>프로토콜 · TCP 포트 · 데이터</td><td>6 · 49152 → 80</td><td>6 · 49152 → 80</td><td>그대로</td></tr>
+          </tbody>
+        </table>
+        <p><strong>목적지가 다른 서브넷에 있으면, 첫 구간의 목적지 MAC은 Server가 아니라 기본 게이트웨이(R1 Gi0/0/0)의 MAC이다.</strong> 끝 목적지는 처음부터 끝까지 IP 헤더의 목적지 IP가 가리킨다. 목적지 MAC은 “이 링크에서 다음에 받을 장비”일 뿐이다. RFC 791 2.2절은 목적지가 다른 네트워크에 있을 때 로컬 네트워크 주소가 게이트웨이의 주소가 된다고 적는다.</p>
+        <p class="note">TTL = Time to Live(생존 시간, 데이터그램이 인터넷에 머물 수 있는 한도). 헤더 체크섬 = IPv4 헤더만 덮는 16비트 오류 검사 값. 4e7d, 4f7d는 이 레슨이 위 헤더 20바이트로 직접 계산한 16진수 값이다. 주소와 MAC은 문서용 합성 값이다. NAT = Network Address Translation(주소 변환). NAT가 있으면 IP 주소나 포트도 바뀐다. 이 레슨은 NAT가 없다고 가정한다.</p>
+      </div>
+      <h3>왜 있나</h3>
+      <p>MAC 주소는 한 링크 안에서만 뜻이 있다. 그래서 라우터는 링크를 건널 때마다 그 링크에 맞는 이더넷 헤더를 새로 만든다. RFC 791 2.2절은 데이터그램이 로컬 네트워크 헤더에 싸여 게이트웨이(라우터)에 도착하고, 로컬 네트워크 인터페이스가 이 헤더를 벗긴 뒤 데이터그램을 인터넷 모듈(IP)에 넘긴다고 적는다. 내보낼 때는 나가는 인터페이스가 새 로컬 네트워크 헤더를 만들어 붙인다.</p>
+      <p>TTL은 길을 잃은 패킷이 영원히 돌지 않게 한다. 경로가 고리(루프)를 이루면 패킷이 라우터 사이를 계속 돌 수 있다. 라우터마다 TTL을 줄이고 0이 되면 버리므로, 패킷은 정해진 수의 라우터만 지날 수 있다. RFC 1812 5.3.1절은 이 때문에 TTL이 사실상 홉 수 한도라고 적는다. RFC(Request for Comments, IETF가 발행하는 인터넷 표준·정보 문서) 1812는 IPv4 라우터가 지켜야 할 요구사항을 모은 문서다. 홉 = 패킷이 라우터 하나를 지나는 한 단계.</p>
+      <p>체크섬은 헤더만 덮는다. TTL이 바뀌면 헤더가 바뀌므로 체크섬도 맞춰야 한다. RFC 791 3.1절은 TTL처럼 바뀌는 헤더 필드가 있으므로, 인터넷 헤더를 처리하는 지점마다 체크섬을 다시 계산하고 검사한다고 적는다.</p>
+      <h3>전체 구조</h3>
+      <figure>
+        <svg class="diagram" viewBox="0 0 340 196" role="img" aria-labelledby="flowTitle flowDesc">
+          <title id="flowTitle">라우터가 프레임을 벗기고, 고치고, 새로 감싸는 구조</title>
+          <desc id="flowDesc">위 줄은 R1이 구간 1에서 받은 프레임이다. 가운데 줄은 이더넷 헤더를 벗긴 IPv4 데이터그램이며 TTL과 체크섬을 고친다. 아래 줄은 구간 2용 이더넷 헤더를 새로 붙인 프레임이다. 출발지·목적지 IP와 TCP 부분은 세 줄에서 같다.</desc>
+          <text class="small" x="2" y="14">① 받은 프레임 (구간 1)</text>
+          <rect class="box" x="2" y="20" width="112" height="30" rx="4"/><text x="58" y="40" text-anchor="middle">이더넷 5310→5301</text>
+          <rect class="box" x="118" y="20" width="96" height="30" rx="4"/><text x="166" y="40" text-anchor="middle">TTL 64 · 4e7d</text>
+          <rect class="box" x="218" y="20" width="120" height="30" rx="4"/><text x="278" y="40" text-anchor="middle">IP 주소 · TCP</text>
+          <text class="small" x="2" y="76">② 벗기고 고친다 (R1 안)</text>
+          <rect class="box hot" x="118" y="82" width="96" height="30" rx="4"/><text x="166" y="102" text-anchor="middle">TTL 63 · 4f7d</text>
+          <rect class="box" x="218" y="82" width="120" height="30" rx="4"/><text x="278" y="102" text-anchor="middle">IP 주소 · TCP</text>
+          <text class="small" x="2" y="138">③ 새로 감싼다 (구간 2)</text>
+          <rect class="box hot" x="2" y="144" width="112" height="30" rx="4"/><text x="58" y="164" text-anchor="middle">이더넷 5302→5320</text>
+          <rect class="box" x="118" y="144" width="96" height="30" rx="4"/><text x="166" y="164" text-anchor="middle">TTL 63 · 4f7d</text>
+          <rect class="box" x="218" y="144" width="120" height="30" rx="4"/><text x="278" y="164" text-anchor="middle">IP 주소 · TCP</text>
+          <text class="small" x="170" y="192" text-anchor="middle">오른쪽 칸(IP 주소 · TCP)은 세 줄 모두 같다</text>
+        </svg>
+        <figcaption>빨간 테두리는 R1이 새로 만들거나 고친 부분이다. MAC은 뒤 네 자리만 적었다(5310 = 0000.5e00.5310). FCS(Frame Check Sequence, 프레임 오류 검사 값)도 링크마다 새로 계산되지만 그림에서 뺐다.</figcaption>
+      </figure>
+      <h3>TTL과 traceroute</h3>
+      <p>TTL이 0이 되어 패킷을 버린 라우터는 출발지에게 ICMP Time Exceeded(시간 초과) 메시지를 보낸다. ICMP = Internet Control Message Protocol(인터넷 제어 메시지 프로토콜, 오류와 진단 정보를 알린다). 이 메시지의 출발지 IP는 그 라우터의 주소다. traceroute는 이 성질을 쓴다. TTL을 1로 보내면 첫 라우터가, 2로 보내면 둘째 라우터가 Time Exceeded를 돌려준다. 돌아온 메시지의 출발지 IP를 차례로 적으면 경로의 라우터 목록이 된다. RFC 1812 5.3.1절은 traceroute 진단 도구가 ICMP Time Exceeded 메시지에 의존하기 때문에 이 메시지가 필요하다고 적는다.</p>
+      <p class="note">Cisco IOS의 traceroute는 목적지의 쓰이지 않는 포트로 UDP(User Datagram Protocol, 연결 없이 보내는 전송 프로토콜) 데이터그램을 TTL 1로 세 개, 그다음 TTL 2로 세 개 보내는 식으로 진행한다. 목적지에 닿으면 Time Exceeded 대신 ICMP Port Unreachable(포트 도달 불가)이 돌아와 끝난다. (Cisco 문서 “Understand Ping and Traceroute Commands”) 운영체제마다 탐색 패킷의 종류는 다를 수 있다. 이 내용이 받치는 v2.0 항목 2.4(진단)는 traceroute 결과를 읽는 일이다.</p>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>예시: R1 앞과 뒤에서 잡은 같은 패킷 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">표준 합성 토폴로지다. PC-A(192.0.2.10/24, MAC 0000.5e00.5310)는 SW1 Gi1/0/1에 연결된다. SW1 Gi1/0/24는 R1 Gi0/0/0(192.0.2.1, MAC 0000.5e00.5301)에 연결된다. R1 Gi0/0/1(198.51.100.1, MAC 0000.5e00.5302)은 Server(198.51.100.20/24, MAC 0000.5e00.5320)에 연결된다. SW1의 두 포트는 VLAN(Virtual Local Area Network, 스위치 안에서 논리적으로 나눈 근거리 네트워크) 10에 있다. Gi = GigabitEthernet 인터페이스. PC-A는 Server의 웹 서비스(포트 80으로 가정)로 첫 TCP 세그먼트를 TTL 64로 보낸다. R1은 Server의 MAC을 이미 ARP(Address Resolution Protocol, IP 주소로 MAC 주소를 알아내는 프로토콜)로 알고 있다고 가정한다.</p>
+      <h3>1단계: 구간 1(PC-A → R1)의 덤프를 읽는다</h3>
+<pre class="hexdump" aria-label="구간 1 프레임의 16진수 덤프">이더넷 헤더 (14바이트)
+ 00 00 5e 00 53 01   목적지 MAC (R1 Gi0/0/0)
+ 00 00 5e 00 53 10   출발지 MAC (PC-A)
+ 08 00               EtherType
+IPv4 헤더 (20바이트)
+ 45 00 00 28         버전·IHL / ToS / 전체 길이
+ 00 01 40 00         식별 / 플래그·조각 오프셋
+ 40 06 4e 7d         TTL / 프로토콜 / 체크섬
+ c0 00 02 0a         출발지 주소
+ c6 33 64 14         목적지 주소
+TCP 헤더 (20바이트 중 앞 4바이트)
+ c0 00 00 50         출발지 포트 / 목적지 포트</pre>
+      <h3>2단계: 구간 2(R1 → Server)의 덤프를 읽는다</h3>
+<pre class="hexdump" aria-label="구간 2 프레임의 16진수 덤프">이더넷 헤더 (14바이트)
+ 00 00 5e 00 53 20   목적지 MAC (Server)
+ 00 00 5e 00 53 02   출발지 MAC (R1 Gi0/0/1)
+ 08 00               EtherType
+IPv4 헤더 (20바이트)
+ 45 00 00 28         버전·IHL / ToS / 전체 길이
+ 00 01 40 00         식별 / 플래그·조각 오프셋
+ 3f 06 4f 7d         TTL / 프로토콜 / 체크섬
+ c0 00 02 0a         출발지 주소
+ c6 33 64 14         목적지 주소
+TCP 헤더 (20바이트 중 앞 4바이트)
+ c0 00 00 50         출발지 포트 / 목적지 포트</pre>
+      <p class="note">이 레슨이 계산한 합성 값이다. 실제 캡처가 아니다. 식별 1, DF(Don't Fragment, 조각내지 말라는 플래그) 켜짐, TTL 64는 모델 값이다. 체크섬은 각 덤프의 IPv4 헤더 20바이트로 계산했다. 패딩 6바이트와 프레임 끝의 FCS는 두 덤프 모두 생략했다. IHL = Internet Header Length(IPv4 헤더 길이). ToS = Type of Service(서비스 종류). 16진수 두 자리가 1바이트다.</p>
+      <h3>3단계: 두 덤프를 줄마다 비교한다</h3>
+      <table class="kv">
+        <thead><tr><th>줄</th><th>구간 1 → 구간 2</th><th>판독</th></tr></thead>
+        <tbody>
+          <tr><td>목적지 MAC</td><td>00 00 5e 00 53 01 → 00 00 5e 00 53 20</td><td>바뀜. 이 링크에서 받을 장비가 R1에서 Server로 바뀌었다</td></tr>
+          <tr><td>출발지 MAC</td><td>00 00 5e 00 53 10 → 00 00 5e 00 53 02</td><td>바뀜. 이 링크에서 보낸 장비가 PC-A에서 R1 Gi0/0/1로 바뀌었다</td></tr>
+          <tr><td>EtherType</td><td>08 00 → 08 00</td><td>같음. 두 링크 모두 안에 IPv4가 들었다</td></tr>
+          <tr><td>TTL</td><td>40 → 3f</td><td>0x40 = 64, 0x3f = 63. R1이 전달하며 1 줄였다</td></tr>
+          <tr><td>헤더 체크섬</td><td>4e 7d → 4f 7d</td><td>TTL이 바뀌어 R1이 다시 계산했다</td></tr>
+          <tr><td>출발지·목적지 주소</td><td>c0 00 02 0a / c6 33 64 14 → 같음</td><td>192.0.2.10 → 198.51.100.20 그대로</td></tr>
+          <tr><td>TCP 포트</td><td>c0 00 00 50 → 같음</td><td>49152 → 80 그대로</td></tr>
+        </tbody>
+      </table>
+      <p class="note">체크섬이 0x0100만큼 커진 까닭: TTL은 체크섬 계산에서 16비트 단어 “TTL·프로토콜”의 앞 바이트다. TTL이 1 줄면 이 단어가 0x0100 줄고, 1의 보수 합의 보수인 체크섬은 0x0100 늘어난다(4e7d → 4f7d). 이 흐름은 <strong>시각화</strong> 탭에서 단계별로 볼 수 있다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li><strong>R1 자신에게 온 TTL 1 패킷</strong>: 목적지 IP가 192.0.2.1(R1 Gi0/0/0)이면 R1은 전달하지 않고 받는다. 라우터는 전달할 때만 TTL을 검사하고, TTL이 0이나 1로 왔다는 까닭만으로 자기에게 온 패킷을 버리면 안 된다. 자기에게 온 패킷의 IP 헤더는 고치지 않는다. (RFC 1812 4장 2절 2항 9목, 5.2.1절)</li>
+        <li><strong>NAT가 있는 라우터</strong>: 주소 변환을 하면 출발지 IP나 포트도 바뀐다. 이 레슨의 “그대로”는 NAT가 없을 때의 말이다.</li>
+        <li><strong>스위치 SW1을 지날 때</strong>: SW1은 프레임을 MAC 주소로 전달할 뿐 이더넷 헤더를 새로 만들지 않고 TTL도 건드리지 않는다. 구간 1의 프레임은 PC-A에서 R1까지 같다.</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명</h2>
+      <div class="mnote"><h4>동작 순서 (R1이 프레임 하나를 전달할 때)</h4>
+        <ol>
+          <li>Gi0/0/0의 이더넷 인터페이스가 프레임을 받고 이더넷 헤더를 벗겨 데이터그램을 IP에 넘긴다. (RFC 791 2.2절)</li>
+          <li>IP 헤더가 올바른지 먼저 검사한다. 헤더 내용으로 무엇을 하기 전에 해야 한다. (RFC 1812 5.2.1절 (1), 5.2.1절 일반 절차 (2))</li>
+          <li>목적지 IP를 보고 자기에게 온 것인지, 전달할 것인지 가린다. TTL 검사와 감소는 이 판단 뒤에 한다. (RFC 1812 5.2.1절 (3))</li>
+          <li>라우팅 테이블에서 다음 홉과 나갈 인터페이스(Gi0/0/1)를 정한다. (RFC 1812 5.2.1절 유니캐스트 절차 (5))</li>
+          <li>TTL을 적어도 1 줄이고 검사한다. 0 이하가 되면 버리고, 목적지가 멀티캐스트가 아니면 출발지에게 ICMP Time Exceeded(코드 0)를 보낸다. (RFC 1812 5.3.1절, 유니캐스트 절차 (7))</li>
+          <li>TTL이 바뀌었으므로 헤더 체크섬을 다시 계산한다. (RFC 791 3.1절 Header Checksum 항목)</li>
+          <li>다음 홉의 링크 계층 주소(이더넷이면 MAC)를 정하고, 데이터그램을 나갈 링크의 프레임으로 감싸 Gi0/0/1로 보낸다. (RFC 1812 5.2.1절 유니캐스트 절차 (10), (11))</li>
+        </ol></div>
+      <div class="mnote"><h4>TTL이 0이 되었을 때 R1이 만드는 ICMP 메시지</h4>
+        <ul>
+          <li>종류(type) 11, 코드 0(time to live exceeded in transit). 목적지 IP는 원래 데이터그램의 출발지다. (RFC 792 Time Exceeded Message)</li>
+          <li>출발지 IP는 메시지가 나가는 물리 인터페이스의 주소 중 하나다. PC-A로 돌아가므로 Gi0/0/0의 192.0.2.1이다. (RFC 1812 4장 3절 2항 4목)</li>
+          <li>ICMP 메시지의 TTL은 R1이 새로 정한다. 문제를 일으킨 패킷의 TTL을 가져다 쓰지 않는다. (RFC 1812 4장 3절 2항 2목)</li>
+          <li>본문에는 원래 데이터그램을 576바이트를 넘지 않는 한 되도록 많이 담는 것이 권고다. 담은 IP 헤더에서 TTL 감소를 되돌릴 필요는 없다. 그래서 담긴 TTL은 구현에 따라 1일 수도 0일 수도 있다. (RFC 1812 4장 3절 2항 3목)</li>
+        </ul></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What (무엇)</td><td>라우터가 패킷을 전달하며 이더넷 헤더를 새로 만들고, IP 헤더의 TTL을 줄이고 체크섬을 다시 계산하는 일</td></tr>
+          <tr><td>Why (왜)</td><td>MAC은 링크 안에서만 뜻이 있고, TTL은 루프에 빠진 패킷을 끝내며, 체크섬은 바뀐 헤더와 맞아야 한다</td></tr>
+          <tr><td>How (어떻게)</td><td>벗긴다(이더넷) → 검사한다(헤더, 자기에게 온 것인지) → 고친다(TTL, 체크섬) → 새로 감싼다(다음 홉 MAC)</td></tr>
+          <tr><td>Condition (조건)</td><td>패킷을 전달할 때만 TTL을 줄인다. NAT, 조각내기, IP 옵션이 없을 때 IP 주소와 그 밖의 헤더 값은 그대로다</td></tr>
+          <tr><td>Failure (실패)</td><td>TTL이 0이 되면 패킷을 버리고 ICMP Time Exceeded를 보낸다. 이 레슨의 장애: PC-A가 TTL 1로 보낸 패킷이 R1에서 멈춘다</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈리는 것</th><th>차이</th></tr></thead>
+        <tbody>
+          <tr><td>목적지 MAC / 목적지 IP</td><td>목적지 MAC은 링크마다 바뀌는 “다음에 받을 장비”다. 목적지 IP는 끝 목적지이고 NAT가 없으면 바뀌지 않는다.</td></tr>
+          <tr><td>IPv4 헤더 체크섬 / FCS</td><td>IPv4 헤더 체크섬은 IP 헤더만 덮고 라우터가 다시 계산한다. FCS는 이더넷 프레임 끝에 있고 링크마다 새로 계산된다. TCP 체크섬은 또 다른 값이다.</td></tr>
+          <tr><td>Time Exceeded / Destination Unreachable</td><td>Time Exceeded(type 11)는 TTL이 다 되었다는 뜻이다. Destination Unreachable(type 3)은 목적지나 포트에 닿을 수 없다는 뜻이다. traceroute 끝에서 오는 Port Unreachable은 type 3이다.</td></tr>
+          <tr><td>전달 / 로컬 전달</td><td>전달은 다른 곳으로 내보내는 일이고 이때만 TTL을 줄인다. 로컬 전달은 라우터 자신이 받는 일이며 헤더를 고치지 않는다.</td></tr>
+          <tr><td>라우터 / 스위치</td><td>라우터는 이더넷 헤더를 새로 만들고 TTL을 줄인다. 스위치는 같은 프레임을 MAC 주소로 넘길 뿐이다.</td></tr>
+        </tbody>
+      </table>
+      <div class="mnote"><h4>두 번째 예: TTL 2로 보낸 패킷 <span class="tag">(합성 예시)</span></h4>
+        <p>PC-A가 같은 패킷을 TTL 2로 보낸다. 구간 1의 IP 헤더는 <code>02 06 8c 7d</code>(TTL 2, 프로토콜 6, 체크섬 8c7d)다. R1은 TTL을 2에서 1로 줄이고 체크섬을 8d7d로 다시 계산해 Server로 전달한다. 구간 2의 IP 헤더는 <code>01 06 8d 7d</code>다.</p>
+        <p>Server는 TTL 1인 패킷을 받는다. 호스트는 TTL이 2보다 작다는 까닭만으로 받은 데이터그램을 버리면 안 된다(RFC 1122 3장 2절 1항 7목). 그래서 패킷은 정상으로 도착하고 Time Exceeded는 생기지 않는다. TTL 1과 TTL 2의 차이는 “라우터를 몇 개 지날 수 있나”다. 이 네트워크에서 Server까지는 라우터가 R1 하나이므로 TTL 2면 충분하다.</p></div>
+      <div class="mnote"><h4>흔한 오해</h4>
+        <ul>
+          <li><strong>“라우터를 지나면 출발지 IP가 라우터 주소로 바뀐다.”</strong> 아니다. NAT가 없으면 출발지 IP는 PC-A 그대로다. 바뀌는 것은 출발지 MAC이다.</li>
+          <li><strong>“첫 구간의 목적지 MAC은 Server의 MAC이다.”</strong> 아니다. 다른 서브넷으로 가면 첫 구간의 목적지 MAC은 기본 게이트웨이 R1의 MAC이다.</li>
+          <li><strong>“TTL 1인 패킷은 라우터가 받자마자 버린다.”</strong> 아니다. 라우터는 전달할 때만 TTL을 검사한다. 라우터 자신에게 온 TTL 1 패킷은 받는다.</li>
+          <li><strong>“IPv4 헤더 체크섬은 데이터까지 덮는다.”</strong> 아니다. 헤더만 덮는다. 그래서 TTL만 바뀌어도 다시 계산하고, 데이터가 바뀌지 않는 한 TCP 체크섬은 라우터가 고치지 않는다(NAT가 없을 때).</li>
+        </ul></div>
+      <div class="mnote"><h4>정확한 정의</h4>
+        <p>RFC 1812 5.3.1절: 라우터는 패킷을 전달할 때 TTL을 적어도 1 줄여야 한다. TTL이 0 이하가 되면 패킷을 버려야 하고, 목적지가 멀티캐스트 주소가 아니면 출발지에게 ICMP Time Exceeded, 코드 0(TTL Exceeded in Transit) 메시지를 보내야 한다. RFC 791 3.1절 Time to Live 항목: TTL은 데이터그램이 인터넷에 머물 수 있는 최대 시간이며, 값이 0이면 데이터그램을 없애야 한다. Header Checksum 항목: 헤더만 덮는 체크섬이며, 일부 헤더 필드(예: TTL)가 바뀌므로 인터넷 헤더를 처리하는 지점마다 다시 계산하고 검사한다.</p></div>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <p class="note">RFC 1812, RFC 791, RFC 792 원문에 있는 문장이다. 굵은 표현을 먼저 익힌다.</p>
+      <dl class="terms">
+        <dt>reduce the TTL by at least one</dt>
+        <dd>TTL을 적어도 1 줄인다. <span class="en">“When a router forwards a packet, it MUST reduce the TTL by at least one.”</span> (RFC 1812, 5.3.1절)</dd>
+        <dt>discarded</dt>
+        <dd>버려진. <span class="en">“If the TTL is reduced to zero (or less), the packet MUST be discarded”</span> (RFC 1812, 5.3.1절)</dd>
+        <dt>hop count limit</dt>
+        <dd>홉 수 한도. <span class="en">“the TTL is effectively a hop count limit on how far a datagram can propagate through the Internet.”</span> (RFC 1812, 5.3.1절)</dd>
+        <dt>depends on</dt>
+        <dd>~에 의존한다. <span class="en">“ICMP Time Exceeded messages are required because the traceroute diagnostic tool depends on them.”</span> (RFC 1812, 5.3.1절)</dd>
+        <dt>recomputed and verified</dt>
+        <dd>다시 계산되고 검사된다. <span class="en">“Since some header fields change (e.g., time to live), this is recomputed and verified at each point that the internet header is processed.”</span> (RFC 791, 3.1절 Header Checksum 항목)</dd>
+        <dt>strips off this header</dt>
+        <dd>이 헤더를 벗긴다. <span class="en">“the local network interface strips off this header, and turns the datagram over to the internet module.”</span> (RFC 791, 2.2절)</dd>
+        <dt>in transit</dt>
+        <dd>가는 도중에. ICMP Time Exceeded 코드 0의 이름이다. <span class="en">“0 = time to live exceeded in transit”</span> (RFC 792, Time Exceeded Message)</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h2>보충 요약: 꼭 알아야 할 것</h2>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>데이터그램은 로컬 네트워크 헤더에 싸여 라우터에 오고, 라우터는 이 헤더를 벗긴 뒤 IP로 처리하고, 나갈 링크의 헤더를 새로 붙인다. (RFC 791 2.2절, RFC 1812 5.2.1절)</li>
+        <li>라우터는 패킷을 전달할 때 TTL을 적어도 1 줄인다. 0 이하가 되면 버리고, 목적지가 멀티캐스트가 아니면 출발지에게 ICMP Time Exceeded 코드 0을 보낸다. (RFC 1812 5.3.1절)</li>
+        <li>IPv4 헤더 체크섬은 헤더만 덮고, TTL처럼 바뀌는 필드 때문에 헤더를 처리하는 지점마다 다시 계산하고 검사한다. (RFC 791 3.1절)</li>
+        <li>라우터는 전달할 때만 TTL을 검사한다. 자기에게 온 패킷은 TTL이 0이나 1이어도 받으려고 해야 한다. (RFC 1812 4장 2절 2항 9목)</li>
+        <li>traceroute 진단 도구가 ICMP Time Exceeded 메시지에 의존하므로 라우터는 이 메시지를 보내야 한다. (RFC 1812 5.3.1절)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>NAT가 없다. IP 옵션이 없고(IPv4 헤더 20바이트), 조각내기가 없다. 두 링크 모두 이더넷이고 VLAN 태그가 없다.</li>
+        <li>R1은 Server의 MAC을, PC-A는 R1 Gi0/0/0의 MAC을 이미 알고 있다(ARP 완료). 패킷을 1초 넘게 잡아 두지 않으므로 TTL은 정확히 1 준다.</li>
+        <li>덤프 값과 ICMP 메시지의 TTL 255, 식별 2는 실제 캡처가 아니라 이 레슨이 정한 합성 값이다.</li>
+      </ul>
+      <div class="cisco-box"><h3>Cisco IOS/IOS XE</h3>
+        <p>IOS = Internetwork Operating System(Cisco 라우터·스위치의 운영체제). IOS XE는 그 계열의 하나다. 헤더 변화와 TTL을 R1과 PC-A 쪽에서 확인할 때 쓸 수 있는 명령이다. 아래 값은 이 레슨의 모델 예상값이며 Cisco 명령 참조로 확인 안 함.</p>
+        <ul>
+          <li><code>show ip interface brief</code>: Gi0/0/0(192.0.2.1)과 Gi0/0/1(198.51.100.1)이 up/up인지 본다. 구간 1과 구간 2가 어느 인터페이스인지 맞춘다.</li>
+          <li><code>show ip arp</code>: 198.51.100.20 → 0000.5e00.5320 항목을 본다. 구간 2 목적지 MAC의 출처다.</li>
+          <li><code>show ip traffic</code>: ICMP 보낸 메시지 수에서 time exceeded 항목이 늘었는지 본다.</li>
+          <li><code>traceroute 198.51.100.20</code>: R1에서 실행하면 Server가 바로 이웃이라 한 줄로 끝날 것으로 예상한다. PC-A 쪽에서 실행한 traceroute라면 첫 줄이 192.0.2.1이다.</li>
+        </ul>
+        <p class="note">TTL, 체크섬, ICMP Time Exceeded는 장비 회사와 관계없는 IETF 표준 동작이다. 명령 이름, 출력 형식, ICMP 메시지의 TTL 초깃값, ICMP 오류를 보내는 속도 제한은 Cisco IOS/IOS XE 구현이며 플랫폼과 릴리스마다 다를 수 있다.</p>
+      </div>
+      <p class="v2-line" data-ccna-v2="기초 (3.1 바탕)">이 내용이 받치는 v2.0 항목: 3.1 라우팅 테이블 해석의 바탕(라우터가 다음 홉으로 전달할 때 헤더에서 바뀌는 것), 2.4 진단(traceroute가 TTL과 ICMP Time Exceeded로 경로를 찾는 원리)</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <p class="note">읽은 것: RFC 1812 5.3.1절 Time to Live, 5.2.1절 Forwarding Algorithm, 4장 2절 2항 9목 Time to Live, 4장 3절 2항 2목 ICMP Message TTL, 4장 3절 2항 3목 Original Message Header, 4장 3절 2항 4목 ICMP Message Source Address. RFC 791 2.2절 Model of Operation, 3.1절 Internet Header Format(Time to Live, Header Checksum 항목). RFC 792 Time Exceeded Message. RFC 1122 3장 2절 1항 7목 Time-to-Live. Cisco 문서 “Understand Ping and Traceroute Commands”의 traceroute 설명. 읽지 않은 것: Cisco IOS XE 명령 참조(명령 형식과 출력), IEEE 802.3 이더넷 표준, traceroute를 정의한 별도 RFC.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
+      <details class="refs">
+        <summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1812.html">RFC 1812: Requirements for IP Version 4 Routers</a> — 5.3.1절 Time to Live, 5.2.1절 Forwarding Algorithm, 4장 2절 2항 9목, 4장 3절 2항 2목·3목·4목</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc791.html">RFC 791: Internet Protocol</a> — 2.2절 Model of Operation, 3.1절 Internet Header Format</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792: Internet Control Message Protocol</a> — Time Exceeded Message</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts — Communication Layers</a> — 3장 2절 1항 7목 Time-to-Live</li>
+          <li><a href="https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-releases-121-mainline/12778-ping-traceroute.html">Cisco: Understand Ping and Traceroute Commands</a> — traceroute 동작 설명</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>R1 앞과 뒤의 헤더, 단계별로 비교하기</h2>
+    <p class="note">합성 토폴로지. PC-A 192.0.2.10은 SW1에 연결되고, SW1은 R1(192.0.2.1 / 198.51.100.1)에, R1은 Server 198.51.100.20에 연결된다. PC-A가 Server의 웹 서비스(포트 80으로 가정)로 TCP 세그먼트를 TTL 64로 보낸다. 아래 두 줄은 구간 1(PC-A → R1)과 구간 2(R1 → Server)의 헤더다. MAC은 뒤 네 자리만 적었다. 7단계는 실습 탭의 장애다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 196" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">라우터 전후 헤더 변화 예시</title>
+        <desc id="topoDesc">위 줄은 PC-A, SW1, R1, Server를 잇는 토폴로지다. 아래 두 줄은 R1 앞 구간과 R1 뒤 구간의 이더넷 MAC, TTL과 체크섬, IP 주소와 포트다. 단계마다 R1이 벗기거나 고치거나 새로 만든 칸과 프레임이 지나는 링크가 색으로 표시된다. 왼쪽·오른쪽 화살표 키로 단계를 넘긴다.</desc>
+        <line id="l-pca-sw1" class="link" x1="64" y1="30" x2="94" y2="30"/>
+        <line id="l-sw1-r1" class="link" x1="156" y1="30" x2="186" y2="30"/>
+        <line id="l-r1-srv" class="link" x1="248" y1="30" x2="276" y2="30"/>
+        <rect id="n-pca" class="box" x="2" y="10" width="62" height="40" rx="6"/>
+        <text x="33" y="35" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="94" y="10" width="62" height="40" rx="6"/>
+        <text x="125" y="35" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="186" y="10" width="62" height="40" rx="6"/>
+        <text x="217" y="35" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="276" y="10" width="62" height="40" rx="6"/>
+        <text x="307" y="35" text-anchor="middle">Server</text>
+        <text class="small" x="2" y="64">192.0.2.10</text>
+        <text class="small" x="217" y="64" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="217" y="77" text-anchor="middle">198.51.100.1</text>
+        <text class="small" x="338" y="64" text-anchor="end">198.51.100.20</text>
+        <text class="small" x="2" y="92">구간 1 · PC-A → R1</text>
+        <g id="g-mac1" class="hdr"><rect id="h-mac1" class="box" x="2" y="96" width="128" height="34" rx="4"/>
+          <text x="66" y="110" text-anchor="middle">MAC 5310 → 5301</text><text class="small" x="66" y="124" text-anchor="middle">목적지 = R1</text></g>
+        <g id="g-ttl1" class="hdr"><rect id="h-ttl1" class="box" x="134" y="96" width="90" height="34" rx="4"/>
+          <text id="t-ttl1" x="179" y="110" text-anchor="middle">TTL 64</text><text id="t-ck1" class="small" x="179" y="124" text-anchor="middle">체크섬 4e7d</text></g>
+        <g id="g-ip1" class="hdr"><rect id="h-ip1" class="box" x="228" y="96" width="110" height="34" rx="4"/>
+          <text x="283" y="110" text-anchor="middle">IP · 포트</text><text class="small" x="283" y="124" text-anchor="middle">.10 → .20 · 49152 → 80</text></g>
+        <text class="small" x="2" y="146">구간 2 · R1 → Server</text>
+        <g id="g-mac2" class="hdr"><rect id="h-mac2" class="box" x="2" y="150" width="128" height="34" rx="4"/>
+          <text x="66" y="164" text-anchor="middle">MAC 5302 → 5320</text><text class="small" x="66" y="178" text-anchor="middle">목적지 = Server</text></g>
+        <g id="g-ttl2" class="hdr"><rect id="h-ttl2" class="box" x="134" y="150" width="90" height="34" rx="4"/>
+          <text id="t-ttl2" x="179" y="164" text-anchor="middle">TTL 63</text><text id="t-ck2" class="small" x="179" y="178" text-anchor="middle">체크섬 4f7d</text></g>
+        <g id="g-ip2" class="hdr"><rect id="h-ip2" class="box" x="228" y="150" width="110" height="34" rx="4"/>
+          <text x="283" y="164" text-anchor="middle">IP · 포트</text><text class="small" x="283" y="178" text-anchor="middle">.10 → .20 · 49152 → 80</text></g>
+      </svg>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 8</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#187647"></i>프레임이 지나는 링크</span><span><i style="border-color:#6b47a8"></i>ICMP 메시지가 돌아오는 링크</span><span>빨간 테두리: 지금 벗기거나 고치거나 새로 만든 칸·장비</span><span>점선 흐림: 아직 없거나 벗겨진 칸</span><span>노란 테두리: 장애가 난 곳</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+    <h2>퀴즈: 먼저 떠올리고 답을 확인한다</h2>
+    <p class="note">문항은 위의 개념·예시와 같은 합성 토폴로지와 덤프를 쓴다(PC-A 192.0.2.10 — SW1 — R1 192.0.2.1 / 198.51.100.1 — Server 198.51.100.20, NAT 없음, PC-A가 TTL 64로 보낸다는 것은 가정). 처음이면 개념 탭을 먼저 읽는다. 답을 보기 전에 확실하지 않으면 “찍었음”을 표시한다.</p>
+    <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+    <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+
+    <div data-quiz>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">1 · 가려내기</span>PC-A(192.0.2.10)가 Server(198.51.100.20)로 보낸 패킷이 R1을 지나 Server 쪽 링크로 나간다(NAT 없음). R1이 나가는 프레임에서 새 값으로 바꾸는 것만 모은 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q1" value="A">A. 출발지·목적지 IP와 TTL</label></li>
+          <li><label><input type="radio" name="q1" value="B">B. 목적지·출발지 MAC, TTL, IP 헤더 체크섬</label></li>
+          <li><label><input type="radio" name="q1" value="C">C. 목적지 MAC 하나뿐</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 이더넷 목적지 MAC과 출발지 MAC, IP 헤더의 TTL, IP 헤더 체크섬이다. R1은 들어온 이더넷 헤더를 벗기고 나갈 링크용 헤더를 새로 붙인다. 전달할 때 TTL을 1 줄이고, TTL이 바뀌었으므로 헤더 체크섬을 다시 계산한다. 출발지·목적지 IP, 프로토콜 번호, TCP 포트, 데이터는 그대로다.</p>
+          <p>A는 IP 주소가 바뀐다고 본다. NAT(Network Address Translation, 주소 변환)가 없으면 라우터는 출발지·목적지 IP를 바꾸지 않는다. C는 바뀌는 값을 너무 적게 본다. 출발지 MAC도 R1 Gi0/0/1의 MAC으로 바뀌고, TTL과 헤더 체크섬도 바뀐다. 원문: RFC 791 2.2절 Model of Operation, RFC 1812 5.3.1절 Time to Live.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">2 · 흐름</span>R1이 Gi0/0/0으로 받은 프레임을 Gi0/0/1로 내보내기까지의 순서로 맞는 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q2" value="A">A. 이더넷 헤더를 벗긴다 → 나갈 곳을 정하고 TTL을 줄인 뒤 체크섬을 다시 계산한다 → 새 이더넷 헤더를 붙여 보낸다</label></li>
+          <li><label><input type="radio" name="q2" value="B">B. 이더넷 헤더를 그대로 둔 채 TTL을 줄인다 → 목적지 MAC 한 칸만 Server MAC으로 바꿔 보낸다</label></li>
+          <li><label><input type="radio" name="q2" value="C">C. 이더넷 헤더를 벗긴다 → 새 이더넷 헤더를 붙여 보낸다 → 보낸 뒤에 TTL을 줄인다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 들어온 이더넷 헤더를 벗겨 IP 데이터그램을 꺼낸다 → 목적지 IP로 나갈 인터페이스와 다음 홉을 정하고 TTL을 1 줄인 뒤 헤더 체크섬을 다시 계산한다 → 나갈 링크용 이더넷 헤더(목적지 MAC = 다음 홉 MAC, 출발지 MAC = R1 Gi0/0/1 MAC)를 새로 붙여 보낸다.</p>
+          <p>B는 두 곳이 틀렸다. IP 헤더는 이더넷 헤더를 벗긴 뒤에 처리하고, 나가는 이더넷 헤더는 출발지 MAC까지 포함해 통째로 새로 만든다. C는 순서가 틀렸다. TTL 감소는 패킷을 내보내기 전, 다음 홉을 정한 뒤에 한다. 보낸 뒤에는 그 패킷의 헤더를 고칠 수 없다. 원문: RFC 791 2.2절 Model of Operation, RFC 1812 5.2.1절 Forwarding Algorithm.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">3 · 까닭</span>R1은 IPv4 헤더 체크섬을 왜 매번 다시 계산하는가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q3" value="A">A. 이더넷 MAC 주소가 바뀌어서</label></li>
+          <li><label><input type="radio" name="q3" value="B">B. 체크섬이 TCP 데이터까지 덮어서</label></li>
+          <li><label><input type="radio" name="q3" value="C">C. TTL처럼 헤더 안의 값이 바뀌어서</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> TTL처럼 헤더 안의 값이 홉마다 바뀌기 때문이다. IPv4 헤더 체크섬은 헤더만 덮으므로 헤더 값이 하나라도 바뀌면 체크섬도 새로 맞춰야 한다. 그래서 헤더를 처리하는 지점마다 다시 계산하고 검사한다.</p>
+          <p>A는 다른 겹의 값이다. MAC 주소는 IP 헤더 밖에 있어 IP 헤더 체크섬이 덮지 않는다. 프레임 오류는 이더넷 FCS(Frame Check Sequence, 프레임 검사 순서)가 검사한다. B는 범위가 틀렸다. IPv4 헤더 체크섬은 헤더만 덮고 데이터는 덮지 않는다. 원문: RFC 791 3.1절 Internet Header Format의 Header Checksum.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">4 · 상황 판단</span>PC-A와 SW1 사이 링크에서 잡은 프레임의 목적지 MAC이 0000.5e00.5301(R1 Gi0/0/0)이고 목적지 IP는 198.51.100.20(Server)이다. 한 학습자가 “목적지 MAC이 Server MAC이 아니니 PC-A가 잘못 보냈다”고 말한다. 맞는 판단은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q4" value="A">A. 잘못이다. 목적지 MAC은 처음부터 Server MAC이어야 한다</label></li>
+          <li><label><input type="radio" name="q4" value="B">B. 정상이다. 다른 서브넷으로 가는 프레임은 기본 게이트웨이 R1의 MAC으로 보낸다</label></li>
+          <li><label><input type="radio" name="q4" value="C">C. 잘못이다. 목적지 IP를 R1 주소 192.0.2.1로 바꿔야 한다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 정상이다. 목적지가 다른 서브넷에 있으면 PC-A는 프레임을 기본 게이트웨이(다음 홉)인 R1에게 보낸다. 그래서 이 링크의 목적지 MAC은 R1 Gi0/0/0 MAC이고, 끝 목적지는 IP 헤더의 목적지 IP가 계속 가리킨다. Server MAC은 R1 다음 링크의 프레임에서야 목적지 MAC으로 나온다.</p>
+          <p>A는 MAC 주소가 끝에서 끝까지 간다고 본다. MAC 주소는 한 링크 안에서만 쓰며, PC-A는 다른 링크에 있는 Server의 MAC을 ARP(Address Resolution Protocol, 주소 결정 프로토콜)로 알아낼 수 없다. C는 끝 목적지를 지운다. 목적지 IP를 192.0.2.1로 바꾸면 패킷은 R1 자신에게 가는 것이 되어 Server로 전달되지 않는다. 원문: RFC 791 2.2절 Model of Operation.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">5 · 조건 바꾸기</span>조건을 바꾼다. PC-A가 같은 패킷을 TTL 64가 아니라 TTL 1로 Server에 보낸다. R1에서 일어나는 일로 맞는 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q5" value="A">A. TTL이 0이 되어 버리고, 192.0.2.10으로 ICMP Time Exceeded를 보낸다</label></li>
+          <li><label><input type="radio" name="q5" value="B">B. TTL 0으로 Server에 전달하고, Server가 ICMP Time Exceeded를 보낸다</label></li>
+          <li><label><input type="radio" name="q5" value="C">C. TTL이 1이므로 받자마자 아무 알림 없이 버린다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> R1은 전달하려고 TTL을 1에서 0으로 줄이고, 0이 되었으므로 패킷을 버린다. 목적지가 멀티캐스트가 아니므로 출발지 192.0.2.10으로 ICMP Time Exceeded(type 11, code 0)를 보낸다. 이 ICMP 메시지의 출발지 IP는 메시지가 나가는 인터페이스의 주소 192.0.2.1이다. 패킷은 Server에 닿지 않는다.</p>
+          <p>B는 라우터가 TTL 0인 패킷을 내보낸다고 본다. 라우터는 TTL 0인 패킷을 만들거나 전달하면 안 되며, 0이 되면 그 자리에서 버린다. C는 두 곳이 틀렸다. TTL은 받을 때가 아니라 전달할 때 검사하고, 목적지가 멀티캐스트가 아니면 라우터는 Time Exceeded를 반드시 보낸다. 원문: RFC 1812 5.3.1절 Time to Live, 4장 2절 2항 9목 Time to Live.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item>
+        <p><span class="q-kind">6 · 내 말로</span>라우터 하나를 지날 때 바뀌는 헤더 값과 그대로인 값을 나누고, 그 차이가 traceroute에 어떻게 쓰이는지 두세 문장으로 말한다.</p>
+        <button type="button">모범 답 보기</button>
+        <div data-quiz-answer hidden>
+          <p><strong>모범 답:</strong> 라우터를 지나면 이더넷 헤더는 새 링크용으로 다시 만들어져 목적지·출발지 MAC이 바뀌고, IP 헤더에서는 TTL이 1 줄고 헤더 체크섬이 다시 계산된다. 출발지·목적지 IP와 TCP 포트, 데이터는 NAT가 없으면 그대로다. traceroute는 TTL을 1, 2, 3으로 올려 보내 TTL이 0이 되는 라우터마다 ICMP Time Exceeded를 받아 경로의 라우터를 하나씩 알아낸다.</p>
+          <p>꼭 들어갈 것: ① 목적지·출발지 MAC이 둘 다 바뀐다 ② TTL이 1 줄고 헤더 체크섬을 다시 계산한다 ③ IP 주소·포트·데이터는 그대로다(NAT 없음) ④ traceroute는 TTL을 늘려 가며 Time Exceeded를 받는다. 스스로 비교해 빠진 것이 있으면 위의 “개념 복습 필요”를 누른다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>R1 앞(구간 1)과 R1 뒤(구간 2)에서 잡은 덤프를 나란히 놓고 바뀐 필드와 그대로인 필드를 가려낸다. 장애(TTL 1로 보낸 패킷)에서는 패킷이 어디서 멈추고 무엇이 돌아오는지 덤프로 확인한다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10/24, 0000.5e00.5310) — SW1 Gi1/0/1 · SW1 Gi1/0/24 — R1 Gi0/0/0(192.0.2.1, 0000.5e00.5301) · R1 Gi0/0/1(198.51.100.1, 0000.5e00.5302) — Server(198.51.100.20/24, 0000.5e00.5320). SW1의 두 포트는 VLAN 10에 있다. PC-A가 Server의 웹 서비스(포트 80으로 가정)로 TCP 세그먼트를 보낸다. 구간 1은 PC-A와 SW1 사이에서, 구간 2는 R1 Gi0/0/1과 Server 사이에서 캡처했다고 가정한다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>NAT가 없고 VLAN 태그가 없다. IPv4와 TCP 헤더에는 옵션이 없다. PC-A는 보통 TTL 64로 보낸다고 가정한다(실제 시작값은 운영체제마다 다르다). 장애 조건: PC-A가 같은 패킷을 TTL 1로 보낸다. 덤프는 이 레슨이 계산한 합성 값이며 실제 캡처가 아니다(모델 예상값 / Cisco 문서로 확인 안 함).</p></div>
+    </div>
+
+    <div data-sub="normal" hidden>
+      <div data-scenario-view="normal"></div>
+    </div>
+
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">시나리오</label>
+      <select id="faultSelect">
+        <option value="ttl1">장애 · TTL 1로 보냄 (R1에서 버림 · ICMP Time Exceeded)</option>
+        <option value="ttl2">비교 · TTL 2로 보냄 (TTL 1로 Server에 도착)</option>
+        <option value="self">비교 · R1 자신(192.0.2.1)에게 TTL 1로 보냄</option>
+        <option value="mac">비교 · 구간 1에서 Server MAC을 찾음 (판독 오류)</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco IOS XE · Catalyst 9300 (SW1) / IOS XE 라우터 (R1)</h4>
+        <p>격리 실습 전용 구성 예시입니다. 운영 장비에 적용하지 마세요. 실제 인터페이스 이름과 기능 지원은 장비에서 확인해야 합니다. 이 레슨은 IOS XE 명령 참조 원문을 읽지 않았으므로 명령 형식은 장비의 <code>?</code> 도움말로 확인합니다(Cisco 명령 참조로 확인 안 함). 이 장애는 PC-A가 보낸 TTL 값 때문이라 R1 설정을 바꿔 고치지 않습니다. 아래 설정은 덤프 속 MAC과 IP가 어느 인터페이스의 것인지 맞춰 보는 데 씁니다.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="장비별 설정 예시">
+        <button type="button" data-cfg="r1" aria-pressed="true">R1 설정 예시</button>
+        <button type="button" data-cfg="sw1" aria-pressed="false">SW1 설정 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs">
+        <summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1812.html">RFC 1812: Requirements for IP Version 4 Routers</a> — 5.3.1절 Time to Live, 5.2.1절 Forwarding Algorithm, 4장 3절 2항 3목·4목</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc791.html">RFC 791: Internet Protocol</a> — 2.2절 Model of Operation, 3.1절 Internet Header Format</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792: Internet Control Message Protocol</a> — Time Exceeded Message</li>
+          <li><a href="https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-releases-121-mainline/12778-ping-traceroute.html">Cisco: Understand Ping and Traceroute Commands</a> — traceroute 동작</li>
+          <li>Cisco IOS XE 명령 참조 — 읽지 않음. 명령 형식과 출력 확인 필요</li>
+        </ul>
+      </details>
+    </div>
+
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>확인 · 덤프 · 구간 1과 구간 2 비교</h4><p>두 덤프를 한 줄씩 맞대 본다. 이더넷 목적지·출발지 MAC 12바이트가 모두 다르고, IPv4 헤더에서는 TTL(40 → 3f)과 헤더 체크섬(4e 7d → 4f 7d)만 다르다. 출발지·목적지 주소, 프로토콜 06, TCP 포트는 같다.</p></div>
+      <div class="mnote"><h4>확인 · 덤프 · 장애에서 돌아온 프레임</h4><p>TTL 1 장애에서는 구간 2 덤프가 없다. 대신 구간 1에서 R1이 PC-A로 보낸 프레임이 잡힌다. IPv4 프로토콜 01(ICMP), 출발지 192.0.2.1, ICMP 유형 0b(11)·코드 00이면 R1이 TTL 때문에 버렸다는 뜻이다. ICMP 데이터에는 버려진 패킷의 IP 헤더가 들어 있어 어느 패킷이 버려졌는지 알 수 있다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · show ip traffic</h4><p>ICMP 통계 중 보낸 Time Exceeded 수가 장애 패킷마다 오르는지 본다. 정상 시나리오에서는 오르지 않는다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · debug ip icmp</h4><p>격리 실습에서만 켠다. R1이 192.0.2.10으로 Time Exceeded를 보낼 때마다 로그가 한 줄 남는다고 예상한다. 확인 뒤 <code>undebug all</code>로 끈다.</p></div>
+      <div class="mnote"><h4>검증 명령 · R1 · show ip arp</h4><p>구간 2의 목적지 MAC 0000.5e00.5320이 198.51.100.20의 항목으로 있는지 본다. R1은 이 값으로 새 이더넷 헤더를 만든다.</p></div>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다르다. 위 설명은 모델 예상값 / Cisco 문서로 확인 안 함. 명령 형식은 Cisco 명령 참조로 확인 안 함.</p>
+    </div>
+
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>PC-A에서 Server로 보낸 패킷이 Server에 닿지 않는다. 구간 1 캡처에서 보낸 패킷의 IPv4 헤더 9번째 바이트(TTL)는 <code>01</code>이고, 곧이어 출발지 192.0.2.1, 프로토콜 01, ICMP 첫 바이트 <code>0b 00</code>인 패킷이 PC-A로 돌아왔다. 멈춘 곳, 확인 순서, 바로잡는 방향을 적는다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="멈춘 장비 / 받은 TTL / 줄인 TTL / 돌아온 메시지 / 고칠 값"></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px">
+        <p><strong>멈춘 곳:</strong> R1. 다른 네트워크로 전달하려고 TTL을 1에서 0으로 줄였고, 0이 되었으므로 패킷을 버렸다. 목적지가 멀티캐스트가 아니므로 출발지 192.0.2.10에 ICMP Time Exceeded(유형 11, 코드 0)를 보냈다. 구간 2로는 아무것도 나가지 않았다.</p>
+        <p><strong>확인 순서:</strong> ① 구간 1 덤프에서 보낸 패킷의 TTL(01)을 읽는다 ② 돌아온 패킷의 프로토콜 01과 ICMP 유형·코드(0b 00)를 읽는다 ③ 돌아온 패킷의 출발지(192.0.2.1)로 어느 라우터가 버렸는지 정한다 ④ ICMP 데이터 안의 원래 IP 헤더가 보낸 패킷과 같은지 본다 ⑤ 필요하면 R1의 <code>show ip traffic</code>로 Time Exceeded 수를 본다.</p>
+        <p><strong>바로잡는 방향:</strong> R1이 아니라 PC-A의 송신 TTL을 고친다. Server까지 라우터가 하나이므로 TTL이 2 이상이면 닿고, 보통은 운영체제 기본값(이 레슨의 가정은 64)을 쓴다. TTL 1은 같은 링크 안의 장비에게만 닿는다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: TTL, 체크섬, 다음 홉" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">16개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>TTL<span class="term-full">Time to Live</span></dt><dd>IPv4 헤더의 8비트 필드. 라우터가 패킷을 전달할 때마다 적어도 1 줄인다. 사실상 패킷이 지날 수 있는 홉 수의 한도다.</dd></div>
+      <div><dt>ICMP<span class="term-full">Internet Control Message Protocol</span></dt><dd>IP 처리 중의 오류와 진단 정보를 알리는 프로토콜. IPv4 헤더의 프로토콜 번호는 1이다.</dd></div>
+      <div><dt>Time Exceeded<span class="term-full">ICMP Time Exceeded message</span></dt><dd>ICMP 유형 11. 코드 0은 “전달 중 TTL이 다 됨”이다. 라우터가 TTL 0이 된 패킷을 버릴 때 출발지로 보낸다.</dd></div>
+      <div><dt>헤더 체크섬<span class="term-full">IPv4 header checksum</span></dt><dd>IPv4 헤더만 검사하는 16비트 값. 데이터는 검사하지 않는다. TTL이 바뀌므로 라우터가 헤더를 처리할 때마다 다시 계산한다.</dd></div>
+      <div><dt>홉<span class="term-full">hop</span></dt><dd>패킷이 라우터 하나를 지나 다음 장비로 가는 한 구간. 스위치는 홉으로 세지 않는다.</dd></div>
+      <div><dt>다음 홉<span class="term-full">next hop</span></dt><dd>라우터가 패킷을 넘길 다음 장비. 목적지가 직접 연결된 네트워크에 있으면 목적지 자신이다.</dd></div>
+      <div><dt>기본 게이트웨이<span class="term-full">default gateway</span></dt><dd>호스트가 다른 네트워크로 보낼 패킷을 넘기는 라우터. 이 레슨에서는 R1 192.0.2.1이다.</dd></div>
+      <div><dt>MAC 주소<span class="term-full">Media Access Control address</span></dt><dd>이더넷 인터페이스의 48비트 주소. 한 링크 안에서만 쓰므로 라우터를 지날 때마다 새로 적힌다.</dd></div>
+      <div><dt>ARP<span class="term-full">Address Resolution Protocol</span></dt><dd>같은 링크에 있는 장비의 IPv4 주소로 MAC 주소를 알아내는 프로토콜. R1은 ARP로 Server의 MAC을 알아낸다.</dd></div>
+      <div><dt>이더넷 헤더<span class="term-full">Ethernet header</span></dt><dd>목적지 MAC, 출발지 MAC, EtherType으로 된 14바이트. 라우터는 받은 헤더를 벗기고 출구에서 새로 만든다.</dd></div>
+      <div><dt>IPv4<span class="term-full">Internet Protocol version 4</span></dt><dd>32비트 주소를 쓰는 IP. 출발지·목적지 주소는 라우터를 지나도 바뀌지 않는다(NAT가 없을 때).</dd></div>
+      <div><dt>전달<span class="term-full">forwarding</span></dt><dd>라우터가 자기 앞이 아닌 패킷을 다음 홉으로 넘기는 일. TTL 감소는 전달할 때만 한다.</dd></div>
+      <div><dt>traceroute<span class="term-full">route tracing tool</span></dt><dd>TTL을 1, 2, 3…으로 늘린 탐색 패킷을 보내고 돌아오는 ICMP Time Exceeded의 출발지로 경로의 라우터를 찾는 진단 도구.</dd></div>
+      <div><dt>로컬 전달<span class="term-full">local delivery</span></dt><dd>목적지가 라우터 자신인 패킷을 라우터 안에서 처리하는 일. 이때는 TTL을 검사하지 않는다.</dd></div>
+      <div><dt>NAT<span class="term-full">Network Address Translation</span></dt><dd>IP 주소(와 포트)를 바꿔 쓰는 기능. 이 레슨은 NAT가 없다고 가정한다. NAT가 있으면 주소도 바뀐다.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF(Internet Engineering Task Force)가 발행하는 인터넷 표준·정보 문서. 번호는 문서 식별자다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: 라우터는 왜 출발지 IP를 바꾸지 않나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d02-pm-header-rewrite';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상', '핵심 회상', '핵심 회상', '상황 판단', '조건 변경 · 적용', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d02-pm-header-rewrite', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-pca-sw1', 'l-sw1-r1', 'l-r1-srv'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv'];
+  var HDRS = ['mac1', 'ttl1', 'ip1', 'mac2', 'ttl2', 'ip2'];
+  var DEFAULT_TEXT = { 't-ttl1': 'TTL 64', 't-ck1': '체크섬 4e7d', 't-ttl2': 'TTL 63', 't-ck2': '체크섬 4f7d' };
+  var STEPS = [
+    { caption: '준비. PC-A(192.0.2.10)가 Server(198.51.100.20)의 웹 서비스로 TCP 세그먼트를 보낸다. IP 패킷의 TTL은 64로 시작한다. 구간 2의 헤더는 아직 없다(점선). “다음 단계”를 누른다.',
+      mac: '구간 1만 있음 · TTL 64 · 헤더 체크섬 4e7d', links: {}, nodes: { 'n-pca': 'hot' }, hdrs: { mac2: 'ghost', ttl2: 'ghost', ip2: 'ghost' } },
+    { caption: '구간 1. 목적지가 다른 네트워크이므로 PC-A는 프레임의 목적지 MAC에 기본 게이트웨이 R1의 MAC을 적는다. 목적지 IP는 처음부터 끝까지 Server다. 프레임은 SW1을 지나 R1에 닿는다.',
+      mac: '이더넷 0000.5e00.5310 → 0000.5e00.5301(R1) · IP 192.0.2.10 → 198.51.100.20', links: { 'l-pca-sw1': 'out', 'l-sw1-r1': 'out' }, nodes: {}, hdrs: { mac1: 'hot', mac2: 'ghost', ttl2: 'ghost', ip2: 'ghost' } },
+    { caption: 'R1이 받은 프레임의 이더넷 헤더를 벗기고 IP 헤더를 검사한다. 목적지 198.51.100.20은 R1 자신의 주소가 아니므로 라우팅 테이블에서 다음 홉을 찾는다. Server는 Gi0/0/1에 직접 연결된 네트워크에 있다.',
+      mac: '이더넷 헤더 벗김 · 목적지 IP가 R1이 아님 → 출구 Gi0/0/1', links: {}, nodes: { 'n-r1': 'hot' }, hdrs: { mac1: 'ghost', mac2: 'ghost', ttl2: 'ghost', ip2: 'ghost' } },
+    { caption: 'R1이 전달하기 전에 TTL을 1 줄인다(64 → 63). TTL이 바뀌었으므로 IP 헤더 체크섬을 다시 계산한다(4e7d → 4f7d). 출발지·목적지 IP와 포트는 바꾸지 않는다(NAT가 없다는 가정).',
+      mac: 'TTL 40 → 3f · 헤더 체크섬 4e 7d → 4f 7d', links: {}, nodes: { 'n-r1': 'hot' }, hdrs: { mac1: 'ghost', mac2: 'ghost', ttl2: 'hot', ip2: '' } },
+    { caption: 'R1이 새 이더넷 헤더를 붙인다. 출발지 MAC은 R1의 출구 인터페이스 Gi0/0/1, 목적지 MAC은 ARP(Address Resolution Protocol, 주소 결정 프로토콜)로 알아낸 Server의 MAC이다. 구간 1의 MAC 두 개는 하나도 남지 않는다.',
+      mac: '이더넷 0000.5e00.5302 → 0000.5e00.5320(Server)', links: { 'l-r1-srv': 'out' }, nodes: { 'n-r1': 'hot' }, hdrs: { mac1: 'ghost', mac2: 'hot' } },
+    { caption: 'Server가 프레임을 받는다. 두 줄을 비교하면 MAC 두 개, TTL, 헤더 체크섬이 바뀌었고 IP 주소, 프로토콜, 포트, 데이터는 그대로다.',
+      mac: '바뀜: MAC ×2, TTL, 체크섬 · 그대로: IP 주소, 포트, 데이터', links: { 'l-r1-srv': 'out' }, nodes: { 'n-srv': 'hot' }, hdrs: { ip1: 'hot', ip2: 'hot' } },
+    { caption: '장애(실습 탭). PC-A가 TTL 1로 보냈다. R1이 전달하려고 TTL을 줄이면 0이 되므로 패킷을 버린다. 목적지가 멀티캐스트가 아니므로 R1은 출발지 192.0.2.10에 ICMP(Internet Control Message Protocol) Time Exceeded(유형 11, 코드 0)를 보낸다. 보라색 링크는 ICMP가 돌아오는 길이다.',
+      mac: '받은 TTL 01(체크섬 8d7d) → 0 → 버림 · ICMP 11/0: 192.0.2.1 → 192.0.2.10', links: { 'l-pca-sw1': 'in', 'l-sw1-r1': 'in' }, nodes: { 'n-r1': 'warn' }, hdrs: { mac2: 'ghost', ttl2: 'warn', ip2: 'ghost' },
+      text: { 't-ttl1': 'TTL 1', 't-ck1': '체크섬 8d7d', 't-ttl2': 'TTL 0 → 버림', 't-ck2': '전달 안 함' } },
+    { caption: 'traceroute는 이 동작을 이용한다. 첫 탐색 패킷은 TTL 1이라 R1이 Time Exceeded를 돌려주고, 그 출발지 192.0.2.1이 첫 줄에 찍힌다. 두 번째 탐색 패킷은 TTL 2로 R1을 지나 TTL 1로 Server에 닿는다. Cisco IOS의 traceroute는 UDP(User Datagram Protocol) 탐색 패킷을 쓰므로 Server가 Port Unreachable로 답하면 끝난다. 탐색 패킷의 종류는 운영체제마다 다르다.',
+      mac: '1번 줄 192.0.2.1(Time Exceeded) · 2번 줄 198.51.100.20(Port Unreachable)', links: { 'l-pca-sw1': 'out', 'l-sw1-r1': 'out', 'l-r1-srv': 'out' }, nodes: { 'n-r1': 'hot', 'n-srv': 'hot' }, hdrs: { ttl1: 'hot', ttl2: 'hot' },
+      text: { 't-ttl1': 'TTL 2', 't-ck1': '두 번째 탐색', 't-ttl2': 'TTL 1', 't-ck2': 'Server에 도착' } }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    Object.keys(DEFAULT_TEXT).forEach(function (id) {
+      document.getElementById(id).textContent = (s.text && s.text[id]) || DEFAULT_TEXT[id];
+    });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+  /* ---------- shorts: learner-paced cards (OSI-7-layers format), swipe right-to-left = next ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['목적지 MAC = R1', '목적지 IP = Server'], title: '목적지 MAC은 R1인데 목적지 IP는 Server?', body: 'PC-A가 보낸 프레임을 캡처하면 목적지 MAC은 R1, 목적지 IP는 Server다. 둘이 다른 장비를 가리키는 것은 잘못이 아니다. 라우터를 하나 지날 때마다 헤더의 어떤 값은 바뀌고 어떤 값은 그대로다.' },
+    { label: '요약', chips: ['MAC 바뀜', 'TTL −1', '체크섬 다시 계산', 'IP 그대로'], title: '바뀌는 것 넷, 그대로인 것', body: '라우터를 지나면 출발지·목적지 MAC이 바뀌고, TTL(Time to Live, 생존 시간)이 1 줄고, 그래서 IP 헤더 체크섬을 다시 계산한다. 출발지·목적지 IP, 포트, 데이터는 그대로다(NAT가 없을 때).' },
+    { label: '구조', chips: ['벗긴다', '고친다', '새로 감싼다'], title: '라우터는 벗기고, 고치고, 새로 감싼다', body: '① 받은 프레임의 이더넷 헤더를 벗긴다 ② IP 헤더를 검사하고 다음 홉을 찾는다 ③ TTL을 줄이고 체크섬을 다시 계산한다 ④ 출구 인터페이스 MAC과 다음 홉 MAC으로 새 이더넷 헤더를 붙인다.' },
+    { label: '예시', chips: ['64 → 63', '4e7d → 4f7d', '5301 → 5320'], title: 'PC-A → R1 → Server', body: '구간 1: MAC 5310 → 5301(R1), TTL 64, 체크섬 4e7d. 구간 2: MAC 5302 → 5320(Server), TTL 63, 체크섬 4f7d. 두 구간 모두 192.0.2.10 → 198.51.100.20, 포트 49152 → 80.' },
+    { label: '답과 조건', chips: ['TTL 0 → 버림', 'ICMP 11/0', 'traceroute'], title: 'TTL이 0이 되면 버리고 알린다', body: '전달하려고 줄인 TTL이 0이 되면 라우터는 패킷을 버리고 출발지에 ICMP Time Exceeded(유형 11, 코드 0)를 보낸다. traceroute는 이 메시지로 경로를 찾는다. 조건: 라우터 자신에게 온 패킷(로컬 전달)은 TTL을 검사하지 않고, 멀티캐스트 목적지에는 이 ICMP를 보내지 않는다.' },
+    { label: '복습', chips: ['MAC', 'TTL', '체크섬'], title: '스스로 답해 본다', body: '① 구간 1의 목적지 MAC은 누구의 것인가? ② 라우터가 체크섬을 다시 계산하는 까닭은? ③ TTL 1로 보낸 패킷은 어디서 멈추고 무엇이 돌아오나? 막히면 개념 탭으로 돌아간다.' }
+  ];
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  function ipv4Dump(ttlRow, dstRow) {
+    return 'IPv4 헤더 (20바이트)\n 45 00 00 28         버전·IHL / ToS / 전체 길이\n 00 01 40 00         식별 / 플래그·조각 오프셋\n ' + ttlRow + '         TTL / 프로토콜 / 체크섬\n c0 00 02 0a         출발지 주소\n ' + dstRow + '         목적지 주소\nTCP 헤더 (20바이트 중 앞 4바이트)\n c0 00 00 50         출발지 포트 / 목적지 포트\n (나머지 16바이트 생략)\n패딩 (6바이트)\n 00 00 00 00 00 00';
+  }
+  function frameDump(label, dstMac, srcMac, ttlRow, dstRow) {
+    return '[' + label + ']\n이더넷 헤더 (14바이트)\n ' + dstMac + '   목적지 MAC\n ' + srcMac + '   출발지 MAC\n 08 00               EtherType\n' + ipv4Dump(ttlRow, dstRow);
+  }
+  var MAC_R1A = '00 00 5e 00 53 01', MAC_PCA = '00 00 5e 00 53 10', MAC_R1B = '00 00 5e 00 53 02', MAC_SRV = '00 00 5e 00 53 20';
+  var SRV_IP = 'c6 33 64 14', R1_IP = 'c0 00 02 01';
+  var NORMAL_DUMP = frameDump('구간 1 · PC-A → R1', MAC_R1A, MAC_PCA, '40 06 4e 7d', SRV_IP) + '\n\n' + frameDump('구간 2 · R1 → Server', MAC_SRV, MAC_R1B, '3f 06 4f 7d', SRV_IP);
+  var TTL1_DUMP = frameDump('구간 1 · PC-A → R1', MAC_R1A, MAC_PCA, '01 06 8d 7d', SRV_IP) + '\n\n[구간 1 · R1 → PC-A (돌아온 프레임)]\n이더넷 헤더 (14바이트)\n 00 00 5e 00 53 10   목적지 MAC\n 00 00 5e 00 53 01   출발지 MAC\n 08 00               EtherType\nIPv4 헤더 (20바이트)\n 45 00 00 44         버전·IHL / ToS / 전체 길이(68)\n 00 02 00 00         식별 / 플래그·조각 오프셋\n ff 01 37 ab         TTL / 프로토콜(ICMP) / 체크섬\n c0 00 02 01         출발지 주소\n c0 00 02 0a         목적지 주소\nICMP (8바이트 + 원래 패킷 40바이트)\n 0b 00 .. ..         유형 11 / 코드 0 / 체크섬(생략)\n 00 00 00 00         미사용\n 45 00 00 28 …       원래 IP 헤더와 TCP 헤더(이하 생략)\n\n[구간 2]\n 캡처 없음 · R1이 전달하지 않았다';
+  var TTL2_DUMP = frameDump('구간 1 · PC-A → R1', MAC_R1A, MAC_PCA, '02 06 8c 7d', SRV_IP) + '\n\n' + frameDump('구간 2 · R1 → Server', MAC_SRV, MAC_R1B, '01 06 8d 7d', SRV_IP);
+  var SELF_DUMP = frameDump('구간 1 · PC-A → R1', MAC_R1A, MAC_PCA, '01 06 f5 c3', R1_IP) + '\n\n[구간 2]\n 캡처 없음 · R1 자신에게 온 패킷이라 전달하지 않는다';
+  var NORMAL_READ = {
+    result: '전달됨 · Server가 받음', ok: true,
+    order: 'PC-A → SW1 → R1(벗기고 · TTL과 체크섬 고치고 · 새로 감쌈) → Server',
+    fields: [['이더넷 목적지 MAC', '0000.5e00.5301(R1) → 0000.5e00.5320(Server) · 바뀜'], ['이더넷 출발지 MAC', '0000.5e00.5310(PC-A) → 0000.5e00.5302(R1 Gi0/0/1) · 바뀜'], ['IPv4 TTL', '40(64) → 3f(63) · 1 줄어듦'], ['IPv4 헤더 체크섬', '4e 7d → 4f 7d · 다시 계산됨'], ['IPv4 출발지 → 목적지 주소', '192.0.2.10 → 198.51.100.20 · 그대로'], ['프로토콜 · TCP 포트', '06 · 49152 → 80 · 그대로']],
+    stop: '없음. Server까지 전달되었다.',
+    facts: [['구간 1 목적지 MAC의 주인', 'R1 Gi0/0/0 (기본 게이트웨이)'], ['구간 2 목적지 MAC의 주인', 'Server (R1이 ARP로 알아냄)'], ['바뀐 필드 수', 'MAC 2개 · TTL · 헤더 체크섬'], ['NAT', '없음 · IP 주소와 포트 그대로']]
+  };
+  var SCENARIOS = {
+    normal: { title: '정상 · TTL 64로 보낸 패킷의 구간 1과 구간 2', inject: 'PC-A가 Server로 TTL 64인 패킷을 보냈다. R1 앞과 뒤에서 잡은 두 덤프를 맞대 본다.', dump: NORMAL_DUMP, read: NORMAL_READ },
+    ttl1: { title: '장애 · TTL 1로 보낸 패킷', inject: 'PC-A가 같은 패킷을 TTL 1로 보냈다(합성 조건). 구간 1에서 보낸 프레임과 돌아온 프레임을 잡았고, 구간 2에서는 아무것도 잡히지 않았다.', dump: TTL1_DUMP,
+      read: {
+        result: '버려짐 · R1이 ICMP Time Exceeded를 보냄', ok: false,
+        order: 'PC-A → SW1 → R1(TTL 1 → 0, 버림) · R1 → SW1 → PC-A(ICMP)',
+        fields: [['보낸 패킷의 TTL', '01 · 체크섬 8d 7d'], ['R1이 줄인 TTL', '0 · 전달하지 않고 버림'], ['돌아온 IPv4 출발지 → 목적지', 'c0 00 02 01 → c0 00 02 0a = 192.0.2.1 → 192.0.2.10'], ['돌아온 IPv4 프로토콜', '01 → ICMP'], ['ICMP 유형 · 코드', '0b 00 → Time Exceeded · 전달 중 TTL이 다 됨'], ['ICMP 데이터', '버려진 패킷의 IP 헤더와 그 뒤 바이트']],
+        stop: 'R1 · 전달하려고 TTL을 줄이자 0이 되어 버렸다',
+        facts: [['버린 장비', 'R1 (ICMP 출발지 192.0.2.1 = 나가는 인터페이스 주소)'], ['알림을 받은 장비', 'PC-A 192.0.2.10 (원래 패킷의 출발지)'], ['구간 2 프레임', '없음'], ['ICMP 안 원래 TTL', '01 또는 00 · R1이 줄인 값을 되돌릴지는 구현마다 다름']]
+      } },
+    ttl2: { title: '비교 · TTL 2로 보낸 패킷', inject: 'PC-A가 같은 패킷을 TTL 2로 보냈다(합성 조건). R1이 TTL을 1로 줄여 전달한다.', dump: TTL2_DUMP,
+      read: {
+        result: '전달됨 · Server가 TTL 1로 받음', ok: true,
+        order: 'PC-A → SW1 → R1(TTL 2 → 1) → Server',
+        fields: [['구간 1 TTL · 체크섬', '02 · 8c 7d'], ['구간 2 TTL · 체크섬', '01 · 8d 7d'], ['이더넷 MAC', '정상과 같이 바뀜'], ['IP 주소 · 포트', '그대로']],
+        stop: '없음. 목적지 호스트는 TTL이 2보다 작다는 까닭으로 받은 패킷을 버리면 안 된다.',
+        facts: [['R1을 지난 뒤 TTL', '1'], ['Server의 처리', '받는다 (TTL은 전달할 때만 줄인다)'], ['traceroute에서', '이 탐색이 Server까지 닿는 두 번째 줄']]
+      } },
+    self: { title: '비교 · R1 자신에게 TTL 1로 보낸 패킷', inject: 'PC-A가 TTL 1인 패킷을 목적지 192.0.2.1(R1 Gi0/0/0)로 보냈다(합성 조건).', dump: SELF_DUMP,
+      read: {
+        result: 'R1이 받음 · TTL 검사 없음', ok: true,
+        order: 'PC-A → SW1 → R1(로컬 전달)',
+        fields: [['IPv4 목적지 주소', 'c0 00 02 01 → 192.0.2.1 = R1 자신'], ['TTL · 체크섬', '01 · f5 c3'], ['R1의 판단', '전달이 아니라 자기 앞 패킷 → TTL을 줄이지 않음']],
+        stop: '없음. 라우터는 전달할 때만 TTL을 검사하고, 자기에게 온 패킷을 TTL 0이나 1이라는 까닭으로 버리면 안 된다.',
+        facts: [['ICMP Time Exceeded', '보내지 않음'], ['그 뒤 처리', 'R1의 위 계층으로 넘김 (포트 80 서비스가 있는지는 이 레슨 범위 밖)']]
+      } },
+    mac: { title: '비교 · 구간 1에서 Server MAC을 찾은 판독 오류', inject: '정상 패킷의 구간 1 덤프를 학습자가 읽었다(합성 조건). “목적지가 Server인데 목적지 MAC이 0000.5e00.5320이 아니니 잘못 보냈다”고 적었다.', dump: NORMAL_DUMP,
+      read: {
+        result: '판독 틀림 · 네트워크는 정상', ok: false,
+        order: '구간 1 이더넷 목적지 MAC을 끝 목적지로 읽었다',
+        fields: [['구간 1 목적지 MAC', '0000.5e00.5301 = R1 Gi0/0/0 (기본 게이트웨이) · 정상'], ['구간 1 목적지 IP', '198.51.100.20 = Server · 끝 목적지'], ['Server MAC이 나오는 곳', '구간 2의 목적지 MAC']],
+        stop: '판독 메모 · MAC 주소를 한 링크 안의 주소가 아니라 끝에서 끝까지 가는 주소로 보았다',
+        facts: [['바른 판독', '다른 서브넷으로 가는 프레임의 목적지 MAC은 다음 홉 R1'], ['끝 목적지를 알려 주는 필드', 'IPv4 목적지 주소']]
+      } }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key], r = s.read;
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    var dumpBox = el('div'); dumpBox.appendChild(el('pre', s.dump, 'hexdump'));
+    dumpBox.appendChild(el('p', '합성 덤프 · 모델 예상값 / Cisco 문서로 확인 안 함. FCS는 생략했다.', 'note'));
+    target.appendChild(note('프레임 덤프', dumpBox));
+    target.appendChild(note('결과', el('p', r.result, 'result-flag ' + (r.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('지난 길', el('p', r.order)));
+    var fieldBox = el('div'); fieldBox.appendChild(table('links', ['필드', '값 (모델 예상값)'], r.fields));
+    target.appendChild(note('필드별 변화', fieldBox));
+    target.appendChild(note('멈춘 곳', el('p', r.stop)));
+    var factBox = el('div'); factBox.appendChild(table('mac', ['항목', '값 (모델 예상값)'], r.facts));
+    target.appendChild(note('확인 표', factBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'normal');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'ttl1');
+
+  var CONFIGS = {
+    r1: { note: 'R1 · 구간 1과 구간 2의 MAC과 IP가 어느 인터페이스의 것인지 맞춰 볼 때 쓴다. 인터페이스 이름은 예시다. TTL 1 장애는 이 설정으로 고치지 않는다. Cisco 명령 참조로 확인 안 함.',
+      text: '! R1 (Cisco IOS XE 라우터) - 격리 실습용 예시\ninterface GigabitEthernet0/0/0\n description to SW1 Gi1/0/24 (PC-A LAN)\n ip address 192.0.2.1 255.255.255.0\n no shutdown\n!\ninterface GigabitEthernet0/0/1\n description to Server\n ip address 198.51.100.1 255.255.255.0\n no shutdown\n!\n! 확인\n! show ip interface brief\n! show ip arp\n! show ip traffic' },
+    sw1: { note: 'SW1 · PC-A와 R1을 같은 VLAN의 액세스 포트로 둔다. SW1은 라우터가 아니므로 TTL과 MAC을 바꾸지 않는다. VLAN 번호와 인터페이스 이름은 예시다. Cisco 명령 참조로 확인 안 함.',
+      text: '! SW1 (Cisco IOS XE, Catalyst 9300) - 격리 실습용 예시\ninterface GigabitEthernet1/0/1\n description to PC-A\n switchport mode access\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/24\n description to R1 Gi0/0/0\n switchport mode access\n switchport access vlan 10\n!\n! 확인\n! show interfaces status' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('r1');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: 라우터 전후 헤더 변화(MAC 재작성, TTL 감소, 헤더 체크섬 재계산, ICMP Time Exceeded). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
