@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장애 대응을 위한 관측 지점과 증거 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+.panel pre.hexdump { overflow-x: auto; max-width: 100%; font-size: .85rem; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; padding: 10px; white-space: pre; }
+svg.diagram .hdr.ghost { opacity: .4; }
+svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>관측 지점</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d04 퇴근 <span class="v2-badge" data-ccna-v2="2.4 · 1.1">CCNA v2.0 · 2.4 · 1.1</span></p>
+    <h1 id="lesson-title">장애 대응을 위한 관측 지점과 증거</h1>
+    <p>장애를 볼 때 패킷 캡처는 강한 증거다. 그러나 캡처는 정한 지점에서, 정한 방향의 트래픽만 보여 준다. 스위치의 포트 복사(SPAN)가 한 포트의 수신만 복사하면, 같은 포트로 나가는 응답은 캡처에 없다. 응답이 실제로 없는 것이 아니라 보지 않는 곳에 있는 것이다. 이 레슨은 요청과 응답이 각 포트를 어느 방향으로 지나는지 그려서 관측 지점을 고르는 방법을 본다. 그리고 캡처로 보기 어려운 물리 문제는 인터페이스의 오류 카운터(input errors, CRC)와 링크 상태 로그로 확인한다.</p>
+    <p class="note">SPAN = Switched Port Analyzer(스위치 포트 분석기, 한 포트의 트래픽을 다른 포트로 복사하는 Cisco 기능), 수신(rx)·송신(tx) = 포트로 들어오는 방향·포트에서 나가는 방향, CRC = Cyclic Redundancy Check(순환 중복 검사, 데이터가 바뀌었는지 찾는 계산), FCS = Frame Check Sequence(프레임 검사 순서, 프레임 끝에 붙는 검사 값), MIB = Management Information Base(관리 정보 베이스, 장비가 내보내는 관리 값의 정의), SNMP = Simple Network Management Protocol(간이 망 관리 프로토콜), RMON = Remote Network Monitoring(원격 망 감시), SMON = RMON MIB Extensions for Switched Networks(스위치 망을 위한 RMON MIB 확장), IF-MIB = Interfaces Group MIB(인터페이스 그룹 MIB), MAC = Media Access Control(이더넷 하드웨어 주소), IP = Internet Protocol(인터넷 프로토콜), ICMP = Internet Control Message Protocol(인터넷 제어 메시지 프로토콜, ping이 쓰는 프로토콜), RFC = Request for Comments(IETF가 발행하는 표준·정보 문서, 번호는 문서 식별자), IETF = Internet Engineering Task Force(인터넷 표준화 단체), IOS XE = Cisco 스위치·라우터 운영체제, Gi = GigabitEthernet(기가비트 이더넷 포트 이름).</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept" role="group" aria-label="개념 구성">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>어디에서 보고, 무엇을 증거로 삼는가</h2>
+      <div class="answer-box">
+        <p><strong>관측 지점은 정한 포트와 정한 방향의 트래픽만 보여 준다. 요청과 응답이 각 포트를 어느 방향으로 지나는지 먼저 그리고, 두 방향이 모두 보이는 지점을 고른다. 물리 문제는 캡처보다 오류 카운터와 링크 로그로 본다.</strong></p>
+        <table class="kv">
+          <thead><tr><th>증거</th><th>보여 주는 것</th><th>보는 곳</th><th>근거</th></tr></thead>
+          <tbody>
+            <tr><td>포트 복사 캡처</td><td>소스 포트를 지나는 트래픽의 사본. 정한 방향(수신, 송신, 둘 다)만</td><td>SW1 Gi1/0/48에 붙은 Capture-PC</td><td>표준 MIB 정의: RFC 2613. Cisco SPAN 구현: Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함</td></tr>
+            <tr><td>input errors</td><td>오류가 있어 상위 계층으로 넘기지 못한 수신 패킷 수</td><td><code>show interfaces</code></td><td>표준 카운터 ifInErrors: RFC 2863. Cisco 표시와의 대응: Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함</td></tr>
+            <tr><td>CRC</td><td>FCS 검사를 통과하지 못한 수신 프레임 수</td><td><code>show interfaces</code></td><td>표준 카운터 dot3StatsFCSErrors: RFC 3635. Cisco 표시와의 대응: Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함</td></tr>
+            <tr><td>링크 up/down 로그</td><td>포트의 링크 상태가 바뀐 시각</td><td><code>show logging</code></td><td>Cisco Catalyst IOS XE 기준 · Cisco 명령 참조로 확인 안 함</td></tr>
+          </tbody>
+        </table>
+        <p class="note">RFC 2613과 RFC 2863, RFC 3635는 SNMP로 읽는 관리 값(MIB)의 표준 정의다. Cisco 장비가 <code>show</code> 명령에 보여 주는 이름과 값이 이 표준 값과 같은 것인지는 이 레슨이 Cisco 문서로 확인하지 않았다.</p>
+      </div>
+      <h3>왜 관측 지점이 중요한가</h3>
+      <p>캡처에 응답이 없으면 “Server가 응답하지 않는다”고 판단하기 쉽다. 그러나 캡처는 고른 포트와 방향만 본다. 응답이 보지 않는 방향으로 지나가면 캡처에는 없다. 그래서 캡처를 증거로 쓰기 전에 그 캡처가 무엇을 볼 수 있었는지 먼저 확인한다.</p>
+      <h3>관측 지점 고르는 순서</h3>
+      <ol>
+        <li>요청의 길을 그린다. PC-A의 요청은 SW1의 Gi1/0/1로 들어오고(수신) Gi1/0/24로 나간다(송신).</li>
+        <li>응답의 길을 그린다. Server의 응답은 SW1의 Gi1/0/24로 들어오고(수신) Gi1/0/1로 나간다(송신).</li>
+        <li>두 길이 모두 지나는 포트와 방향을 고른다. Gi1/0/1을 고르면 수신과 송신을 둘 다 복사해야 요청과 응답이 모두 보인다. 포트 복사의 방향은 표준 MIB에서 수신만, 송신만, 둘 다의 세 값으로 정의된다. (RFC 2613)</li>
+        <li>물리 문제가 의심되면 캡처 대신 그 포트의 오류 카운터를 시간 간격을 두고 두 번 보고, 링크 상태 로그를 본다.</li>
+      </ol>
+      <p class="note">앞 레슨 <a href="../w01-d04-am-forwarding-decision/">스위치·라우터·방화벽의 전달 판단</a>에서 “요청은 가는데 응답이 오지 않는” 장애를 장치별 판단으로 좁혔다. 이 레슨은 그 판단을 무엇으로 증명할지에 집중한다.</p>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>PC-A의 ping을 SW1에서 캡처 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">토폴로지: PC-A(192.0.2.10, 0000.5e00.5310)는 SW1의 Gi1/0/1에 붙어 있다. SW1의 Gi1/0/24는 R1의 Gi0/0/0(192.0.2.1, 0000.5e00.5301)에 연결된다. R1의 Gi0/0/1(198.51.100.1)은 Server(198.51.100.20)로 이어진다. Capture-PC는 SW1의 Gi1/0/48에 붙어 있고, 이 포트가 포트 복사의 목적지다.</p>
+      <h3>요청과 응답이 SW1의 포트를 지나는 방향</h3>
+      <table class="kv">
+        <thead><tr><th>트래픽</th><th>Gi1/0/1 (PC-A 쪽)</th><th>Gi1/0/24 (R1 쪽)</th></tr></thead>
+        <tbody>
+          <tr><td>요청 192.0.2.10 → 198.51.100.20</td><td>수신(rx)</td><td>송신(tx)</td></tr>
+          <tr><td>응답 198.51.100.20 → 192.0.2.10</td><td>송신(tx)</td><td>수신(rx)</td></tr>
+        </tbody>
+      </table>
+      <h3>소스 설정에 따라 Capture-PC에 보이는 것</h3>
+      <table class="kv">
+        <thead><tr><th>소스 포트와 방향</th><th>요청</th><th>응답</th></tr></thead>
+        <tbody>
+          <tr><td>Gi1/0/1 수신만</td><td>보임</td><td>안 보임</td></tr>
+          <tr><td>Gi1/0/1 송신만</td><td>안 보임</td><td>보임</td></tr>
+          <tr><td>Gi1/0/1 둘 다</td><td>보임</td><td>보임</td></tr>
+          <tr><td>Gi1/0/24 수신만</td><td>안 보임</td><td>보임</td></tr>
+        </tbody>
+      </table>
+      <h3>두 캡처의 비교</h3>
+      <pre class="hexdump" aria-label="소스 방향에 따른 합성 캡처 두 개">캡처 1 · 소스 Gi1/0/1 수신만
+ 1  192.0.2.10 → 198.51.100.20  ICMP echo request
+ 2  192.0.2.10 → 198.51.100.20  ICMP echo request
+캡처 2 · 소스 Gi1/0/1 둘 다
+ 1  192.0.2.10 → 198.51.100.20  ICMP echo request
+ 2  198.51.100.20 → 192.0.2.10  ICMP echo reply</pre>
+      <p class="note">이 레슨이 만든 합성 값이다. 실제 캡처가 아니다. 두 경우 모두 PC-A의 ping은 성공한다. 캡처 1에 응답이 없는 까닭은 관측 방향이다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li>PC-A의 ping도 실패하고 캡처에도 응답이 없는 경우: 관측 지점만의 문제라고 단정할 수 없다. 경로나 Server를 함께 본다.</li>
+        <li>캡처에 요청과 응답이 모두 보이는데 Gi1/0/24의 CRC가 계속 느는 경우: 캡처 설정은 맞다. 물리 연결을 따로 본다.</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명</h2>
+      <div class="mnote"><h4>포트 복사의 방향 (표준)</h4><p>RFC 2613(SMON MIB)은 스위치에서 RMON 통계를 쓰려고 여러 제조사가 포트 복사 기능을 구현했다고 적고, 이 기능을 SNMP로 다루는 표준 MIB를 정의한다. 방향 값은 수신만(copyRxOnly), 송신만(copyTxOnly), 둘 다(copyBoth)다. 수신만이면 소스 포트로 받은 트래픽만 목적지 포트로 복사된다. 이 MIB 객체의 기본값은 둘 다(copyBoth)로 정의되어 있다. 이 기본값은 MIB의 정의이며 Cisco 명령의 기본값이 아니다.</p></div>
+      <div class="mnote"><h4>Cisco SPAN (구현)</h4><p>Cisco Catalyst IOS XE 기준으로 SPAN은 <code>monitor session</code> 명령으로 소스 포트, 방향(rx, tx, both), 목적지 포트를 정한다. 명령 형태와 방향을 적지 않을 때의 기본값은 Cisco 문서로 확인 안 함. 목적지 포트가 평소 트래픽을 전달하는지도 Cisco 문서로 확인 안 함.</p></div>
+      <div class="mnote"><h4>복사가 빠질 수 있는 경우</h4><p>RFC 2613은 포트 복사가 장비에 혼잡을 만들 수 있다고 적는다. 빠른 포트를 느린 포트로 복사하거나 여러 포트를 한 포트로 복사할 때 더 그렇다. 그래서 캡처에 일부 패킷이 없을 때 목적지 포트의 용량도 의심한다.</p></div>
+      <div class="mnote"><h4>input errors와 CRC (표준 의미)</h4><p>RFC 2863의 ifInErrors는 패킷 단위 인터페이스에서 오류 때문에 상위 계층 프로토콜로 넘길 수 없었던 수신 패킷의 수다. RFC 3635의 dot3StatsFCSErrors는 길이는 옥텟(8비트)의 정수배이지만 FCS 검사를 통과하지 못한 수신 프레임의 수다. 이더넷 인터페이스에서 RFC 3635는 ifInErrors를 FCS 오류를 포함한 몇 가지 수신 오류의 합으로 정한다. 그래서 FCS 오류가 늘면 수신 오류 합계도 함께 는다.</p><p>Cisco Catalyst IOS XE 기준으로 <code>show interfaces</code>의 input errors와 CRC가 이 표준 값과 같은 것을 세는지는 Cisco 문서로 확인 안 함.</p></div>
+      <div class="mnote"><h4>FCS와 CRC</h4><p>보내는 쪽은 프레임 내용으로 검사 값을 계산해 프레임 끝(FCS)에 붙인다. 받는 쪽은 같은 계산을 다시 하고 값이 다르면 프레임이 전송 중에 바뀌었다고 보고 버린다. 이더넷이 이 검사에 CRC 계산을 쓴다는 것은 IEEE 802.3의 내용이며 이 레슨이 원문으로 확인하지 않았다. 케이블, 커넥터, 광모듈의 문제가 이런 오류의 흔한 원인이라는 것은 일반적인 점검 순서이며 이 레슨이 원문으로 확인하지 않았다.</p></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What</td><td>장애의 증거를 어디에서 어떤 방법으로 모을지 정한다.</td></tr>
+          <tr><td>Why</td><td>보지 않은 곳의 트래픽을 “없다”고 잘못 판단하지 않기 위해서다.</td></tr>
+          <tr><td>How</td><td>요청과 응답의 포트·방향을 그리고 관측 지점을 고른다. 물리 문제는 오류 카운터와 링크 로그로 본다.</td></tr>
+          <tr><td>Condition</td><td>포트 복사는 정한 소스 포트와 방향만 복사한다. 카운터는 누적값이므로 두 번 비교해 늘었는지 본다.</td></tr>
+          <tr><td>Failure</td><td>소스 방향이 수신만이면 같은 포트로 나가는 응답이 캡처에 없다. 목적지 포트가 넘치면 일부 사본이 빠질 수 있다.</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈림</th><th>구분</th></tr></thead>
+        <tbody>
+          <tr><td>캡처에 응답이 없으니 Server가 응답하지 않았다</td><td>아니다. 관측 방향이 응답을 보지 않을 수 있다. ping 결과와 소스 방향을 먼저 본다.</td></tr>
+          <tr><td>포트 복사는 원래 트래픽의 길을 바꾼다</td><td>아니다. 포트 복사는 트래픽을 다른 포트로 복제한다. 원래 트래픽은 그대로 간다.</td></tr>
+          <tr><td>input errors와 CRC는 같은 값이다</td><td>표준에서 CRC에 해당하는 FCS 오류는 수신 오류 합계의 한 부분이다. 합계에는 다른 수신 오류도 들어간다.</td></tr>
+          <tr><td>CRC 값이 크면 지금 문제가 있다</td><td>카운터는 누적값이다. 시간 간격을 두고 두 번 보아 늘고 있는지 확인한다.</td></tr>
+        </tbody>
+      </table>
+      <h3>정확한 정의</h3>
+      <p>관측 지점은 장애의 증거를 모으려고 트래픽이나 상태를 보는 위치와 방향이다. 포트 복사는 스위치의 소스 포트를 지나는 트래픽 중 정한 방향의 것을 목적지 포트로 복제한다. 오류 카운터는 인터페이스가 받은 프레임 중 검사를 통과하지 못하거나 상위 계층으로 넘기지 못한 것의 누적 수다.</p>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <p class="note">영어 짧은 구절은 RFC 2613, RFC 2863, RFC 3635에서 읽은 것이다.</p>
+      <dl class="terms">
+        <dt>port copy</dt><dd>스위치 포트의 트래픽을 다른 포트로 복제하는 기능. <span class="en">“port copy feature”</span> (RFC 2613, 섹션 2·3·2)</dd>
+        <dt>replicated</dt><dd>복제된. 원래 트래픽은 두고 사본을 만든다. <span class="en">“replicated from switch port to switch port”</span> (RFC 2613, 섹션 2·3·2)</dd>
+        <dt>copyRxOnly / copyTxOnly / copyBoth</dt><dd>복사 방향: 수신만, 송신만, 둘 다. (RFC 2613, 섹션 5, portCopyDirection)</dd>
+        <dt>inbound packets that contained errors</dt><dd>오류가 있는 수신 패킷. ifInErrors가 세는 것. <span class="en">“inbound packets that contained errors”</span> (RFC 2863, 섹션 6)</dd>
+        <dt>do not pass the FCS check</dt><dd>FCS 검사를 통과하지 못하다. dot3StatsFCSErrors가 세는 것. <span class="en">“do not pass the FCS check”</span> (RFC 3635, 섹션 4)</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>여러 제조사가 스위치 포트의 트래픽을 다른 포트로 복제하는 포트 복사 기능을 구현했다. (RFC 2613, 섹션 2·3·2)</li>
+        <li>포트 복사 방향이 수신만이면 소스 포트로 받은 트래픽만 목적지 포트로 복사된다. 송신만과 둘 다도 정의되어 있다. (RFC 2613, 섹션 5)</li>
+        <li>ifInErrors는 오류 때문에 상위 계층 프로토콜로 넘기지 못한 수신 패킷의 수다. (RFC 2863, 섹션 6)</li>
+        <li>dot3StatsFCSErrors는 FCS 검사를 통과하지 못한 수신 프레임의 수다. (RFC 3635, 섹션 4)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>PC-A는 SW1의 Gi1/0/1에, SW1의 Gi1/0/24는 R1에, R1은 Server에 연결된다. Capture-PC는 SW1의 Gi1/0/48(포트 복사 목적지)에 붙는다.</li>
+        <li>장애 실습에서 소스는 Gi1/0/1의 수신만이다.</li>
+        <li>모든 주소, MAC, 카운터 값과 로그는 이 레슨이 만든 합성 값이다.</li>
+      </ul>
+      <div class="cisco-box">
+        <h3>Cisco Catalyst IOS XE</h3>
+        <p>아래 명령은 Cisco Catalyst IOS XE 장비에서 쓰는 형태로 보이지만, 이 레슨은 Cisco 명령 참조로 확인 안 함. 출력은 모델 예상값 / Cisco 문서로 확인 안 함.</p>
+        <ul>
+          <li><code>monitor session 1 source interface Gi1/0/1 rx</code>: SPAN 소스와 방향(rx, tx, both)을 정한다. 방향을 적지 않을 때의 기본값은 Cisco 문서로 확인 안 함.</li>
+          <li><code>monitor session 1 destination interface Gi1/0/48</code>: SPAN 목적지 포트를 정한다. Cisco 문서로 확인 안 함.</li>
+          <li><code>show monitor session 1</code>: 소스 포트, 방향, 목적지 포트를 확인한다. Cisco 명령 참조로 확인 안 함.</li>
+          <li><code>show interfaces Gi1/0/24</code>: input errors와 CRC 카운터를 본다. 표준 카운터와의 대응은 Cisco 문서로 확인 안 함.</li>
+          <li><code>show logging</code>: 링크 상태가 down이나 up으로 바뀐 메시지를 본다. 메시지 형식은 Cisco 명령 참조로 확인 안 함.</li>
+        </ul>
+        <p class="note">표준 동작과 카운터의 의미는 IETF 문서에 있고, 명령 이름, 기본값, 출력 형식은 Cisco 구현이며 플랫폼과 릴리스에 따라 다를 수 있다.</p>
+      </div>
+      <p class="v2-line" data-ccna-v2="2.4 · 1.1">v2.0 출제 항목: 2.4 진단(show 명령, 로그, ping, 확장 ping, traceroute, 패킷 캡처), 1.1 인터페이스·케이블 문제(구리·광, 신호, 핀배열). 이 레슨은 그중 패킷 캡처의 관측 방향, show 명령의 오류 카운터와 링크 로그를 다룬다. 케이블 종류와 핀배열은 다루지 않는다.</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <p class="note">읽은 것: RFC 2613의 포트 복사 절(섹션 2·3·2)과 portCopyDirection 정의(섹션 5), RFC 2863의 ifInErrors 정의(섹션 6), RFC 3635의 dot3StatsFCSErrors 정의(섹션 4)와 ifInErrors 대응(섹션 3·2·10). 원문을 읽지 못한 것: Cisco Catalyst 9300 SPAN 설정 가이드와 Cisco 인터페이스 문제 해결 문서는 원문을 직접 받지 못하고 요약만 보았으므로 이 레슨의 근거로 쓰지 않았다. IEEE 802.3 원문도 읽지 않았다.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
+      <details class="refs"><summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc2613.html">RFC 2613: Remote Network Monitoring MIB Extensions for Switched Networks Version 1.0</a> — 섹션 2·3·2 Copy Port, 섹션 5 Definitions (portCopyDirection)</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc2863.html">RFC 2863: The Interfaces Group MIB</a> — 섹션 6 Interfaces Group Definitions (ifInErrors)</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc3635.html">RFC 3635: Definitions of Managed Objects for the Ethernet-like Interface Types</a> — 섹션 3·2·10 Specific Interface MIB Objects, 섹션 4 Definitions (dot3StatsFCSErrors)</li>
+          <li><a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/nmgmt/b_179_nmgmt_9300_cg/configuring_span_and_rspan.html">Cisco: Network Management Configuration Guide, Cisco IOS XE 17.9 (Catalyst 9300) — Configuring SPAN and RSPAN</a> (원문을 열지 못함 · 이 레슨이 내용을 확인하지 않음)</li>
+          <li><a href="https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6500-series-switches/12027-53.html">Cisco: Troubleshoot Switch Port and Interface Problems</a> (원문을 열지 못함 · 이 레슨이 내용을 확인하지 않음)</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>관측 지점에서 무엇이 보이고 무엇이 안 보이는가</h2>
+    <p class="note">단계 버튼이나 ←/→ 키로 다섯 단계를 본다. 초록 실선은 요청, 보라 실선은 응답, 빨간 점선은 오류가 나는 링크, 노란 테두리는 문제가 드러나는 곳이다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 190" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">SW1의 포트 복사와 Capture-PC</title>
+        <desc id="topoDesc">왼쪽부터 PC-A, SW1, R1, Server가 한 줄로 이어진다. SW1 아래에 Capture-PC가 Gi1/0/48로 붙어 있다. 아래 두 칸은 지금 단계에서 소스 포트를 지나는 트래픽과 복사 여부다.</desc>
+        <line id="l-a" class="link" x1="66" y1="38" x2="92" y2="38"/>
+        <line id="l-b" class="link" x1="156" y1="38" x2="182" y2="38"/>
+        <line id="l-c" class="link" x1="246" y1="38" x2="272" y2="38"/>
+        <line id="l-cap" class="link" x1="124" y1="56" x2="124" y2="96"/>
+        <rect id="n-pca" class="box" x="2" y="20" width="64" height="36" rx="6"/>
+        <text x="34" y="42" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="92" y="20" width="64" height="36" rx="6"/>
+        <text x="124" y="42" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="182" y="20" width="64" height="36" rx="6"/>
+        <text x="214" y="42" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="272" y="20" width="66" height="36" rx="6"/>
+        <text x="305" y="42" text-anchor="middle">Server</text>
+        <rect id="n-cap" class="box" x="80" y="96" width="88" height="30" rx="6"/>
+        <text x="124" y="115" text-anchor="middle">Capture-PC</text>
+        <text class="small" x="79" y="14" text-anchor="middle">Gi1/0/1</text>
+        <text class="small" x="169" y="14" text-anchor="middle">Gi1/0/24</text>
+        <text class="small" x="130" y="80">Gi1/0/48</text>
+        <text class="small" x="34" y="72" text-anchor="middle">192.0.2.10</text>
+        <text class="small" x="214" y="72" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="338" y="72" text-anchor="end">198.51.100.20</text>
+        <g id="g-look" class="hdr"><rect id="h-look" class="box" x="2" y="140" width="166" height="40" rx="4"/>
+          <text id="t-look" x="85" y="158" text-anchor="middle"></text><text id="t-look2" class="small" x="85" y="173" text-anchor="middle"></text></g>
+        <g id="g-decide" class="hdr"><rect id="h-decide" class="box" x="172" y="140" width="166" height="40" rx="4"/>
+          <text id="t-decide" x="255" y="158" text-anchor="middle"></text><text id="t-decide2" class="small" x="255" y="173" text-anchor="middle"></text></g>
+      </svg>
+      <figcaption>SW1의 포트 복사 소스는 Gi1/0/1, 목적지는 Gi1/0/48(Capture-PC)이다. 장애 단계에서 소스 방향은 수신(rx)만이다. 모든 값은 합성 값이다.</figcaption>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 5</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#187647"></i> 요청</span> <span><i style="border-color:#6b47a8"></i> 응답</span> <span>빨간 점선: 오류가 나는 링크</span> <span>빨간 테두리: 지금 보는 곳</span> <span>노란 테두리: 문제가 드러나는 곳</span> <span>점선 흐림: 이 단계에서 보지 않는 칸</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+      <h2>퀴즈</h2>
+      <p class="note">여섯 문제다. 먼저 스스로 답을 정하고 “답 보기”를 누른다.</p>
+      <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+      <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+      <div data-quiz>
+        <div data-quiz-item data-answer="A">
+          <p><span class="q-kind">1 · 핵심 회상</span>SW1의 포트 복사(SPAN) 소스가 Gi1/0/1의 수신(rx)만이다. PC-A가 Server로 요청을 보내고 응답이 PC-A로 돌아온다. Capture-PC에 복사되는 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q1" value="A">A. 요청만 복사된다.</label></li>
+            <li><label><input type="radio" name="q1" value="B">B. 응답만 복사된다.</label></li>
+            <li><label><input type="radio" name="q1" value="C">C. 요청과 응답이 모두 복사된다.</label></li>
+            <li><label><input type="radio" name="q1" value="D">D. 아무것도 복사되지 않는다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: A.</strong> PC-A가 보낸 요청은 Gi1/0/1로 들어오므로(수신) 복사된다. 응답은 Gi1/0/1에서 나가므로(송신) 수신만 복사하는 설정에서는 복사되지 않는다. RFC 2613은 수신만이면 소스 포트로 받은 트래픽만 복사된다고 정의한다.</p>
+            <p>B는 응답이 Gi1/0/1의 송신 방향이므로 틀리다. C는 둘 다 복사하는 설정일 때의 결과이므로 틀리다. D는 요청이 수신 방향으로 지나가므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="C">
+          <p><span class="q-kind">2 · 조건 변경</span>조건을 바꿔 SPAN 소스를 Gi1/0/24(R1 쪽)의 수신(rx)만으로 둔다. 같은 ping에서 Capture-PC에 무엇이 보이는가?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q2" value="A">A. 요청만 보인다.</label></li>
+            <li><label><input type="radio" name="q2" value="B">B. 요청과 응답이 모두 보인다.</label></li>
+            <li><label><input type="radio" name="q2" value="C">C. 응답만 보인다.</label></li>
+            <li><label><input type="radio" name="q2" value="D">D. 아무것도 보이지 않는다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: C.</strong> R1에서 오는 응답은 Gi1/0/24로 들어오므로(수신) 보인다. PC-A가 보낸 요청은 Gi1/0/24에서 나가므로(송신) 보이지 않는다.</p>
+            <p>A는 요청이 Gi1/0/24의 송신 방향이므로 틀리다. B는 둘 다 복사하는 설정이어야 하므로 틀리다. D는 응답이 수신 방향으로 지나가므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">3 · 까닭</span>Cisco Catalyst IOS XE 장비의 <code>show interfaces</code>에서 CRC 카운터가 계속 는다. 이 값이 뜻하는 것과 먼저 볼 곳으로 가장 알맞은 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q3" value="A">A. SPAN 세션 설정이 틀렸다. 소스 방향부터 본다.</label></li>
+            <li><label><input type="radio" name="q3" value="B">B. 받은 프레임이 FCS 검사를 통과하지 못한다. 케이블, 커넥터, 광모듈 같은 물리 연결부터 본다.</label></li>
+            <li><label><input type="radio" name="q3" value="C">C. 라우터 경로표에 경로가 없다. 경로표부터 본다.</label></li>
+            <li><label><input type="radio" name="q3" value="D">D. 보낸 프레임이 너무 많다. 송신 쪽 설정부터 본다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> 표준 카운터 dot3StatsFCSErrors는 FCS 검사를 통과하지 못한 수신 프레임의 수다(RFC 3635). 받은 프레임이 전송 중에 바뀌었다는 뜻이므로 물리 연결부터 본다. Cisco의 CRC 카운터가 이 표준 값과 같은지는 Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함.</p>
+            <p>A는 SPAN 설정이 수신 프레임의 검사 결과를 바꾸지 않으므로 틀리다. C는 경로표가 3계층 판단이고 FCS 검사는 프레임 수신 단계이므로 틀리다. D는 CRC가 수신 쪽 카운터이므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="D">
+          <p><span class="q-kind">4 · 상황 판단</span>PC-A의 ping은 성공한다. 그런데 Capture-PC의 캡처에는 요청만 있고 응답이 없다. 가장 먼저 의심할 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q4" value="A">A. Server가 응답을 보내지 않는다.</label></li>
+            <li><label><input type="radio" name="q4" value="B">B. R1의 경로표에 PC-A 쪽 경로가 없다.</label></li>
+            <li><label><input type="radio" name="q4" value="C">C. Gi1/0/24의 케이블이 불량이다.</label></li>
+            <li><label><input type="radio" name="q4" value="D">D. SPAN 소스가 Gi1/0/1의 수신만이라 응답이 복사되지 않는다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: D.</strong> ping이 성공했으므로 응답은 PC-A에 도착했다. 캡처에만 응답이 없으면 관측 지점이 응답 방향을 보지 않는 것이다. Gi1/0/1에서 응답은 송신 방향이다.</p>
+            <p>A와 B는 ping이 성공했으므로 틀리다. C는 케이블 불량이면 ping도 실패하거나 오류 카운터가 늘어야 하는데 그런 단서가 없으므로 먼저 의심할 것이 아니다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">5 · 상황 판단</span>SW1 Gi1/0/24의 input errors와 CRC가 두 번 볼 때마다 늘고, <code>show logging</code>에 Gi1/0/24의 링크 down과 up 메시지가 반복된다. 먼저 할 일은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q5" value="A">A. SPAN 소스 방향을 both로 바꾼다.</label></li>
+            <li><label><input type="radio" name="q5" value="B">B. Gi1/0/24와 R1 사이의 케이블, 커넥터, 광모듈을 점검한다.</label></li>
+            <li><label><input type="radio" name="q5" value="C">C. R1의 경로표를 다시 만든다.</label></li>
+            <li><label><input type="radio" name="q5" value="D">D. PC-A의 IP 주소를 바꾼다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> 늘고 있는 오류 카운터와 반복되는 링크 상태 변화가 같은 포트의 물리 연결을 가리킨다. 카운터와 로그의 표시 형식은 Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함.</p>
+            <p>A는 캡처 범위만 바꾸고 오류의 원인을 고치지 않으므로 틀리다. C는 경로 문제의 단서가 없으므로 틀리다. D는 오류가 Gi1/0/24에서 나고 PC-A와 관계없으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item>
+          <p><span class="q-kind">6 · 내 말로</span>장애 대응에서 관측 지점을 어떻게 고르고, 물리 문제는 무엇으로 확인하는지 설명해 보자.</p>
+          <button type="button">모범 답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>모범 답:</strong> 관측 지점은 정한 포트와 방향의 트래픽만 보여 준다. 그래서 요청과 응답이 각각 어느 포트를 어느 방향으로 지나는지 먼저 그리고, 두 방향이 모두 보이는 지점을 고른다. 캡처에 없다고 트래픽이 없다고 단정하지 않는다. 물리 문제는 캡처보다 인터페이스의 오류 카운터(input errors, CRC)를 두 번 비교하고 링크 상태 로그를 본다.</p>
+            <p>꼭 들어갈 것: 관측 방향(수신·송신·둘 다), 요청과 응답의 포트 방향, 오류 카운터와 링크 로그.</p>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab" role="group" aria-label="실습 구성">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>ping은 성공하는데 캡처에 응답이 없는 상황에서, 원인이 관측 지점의 방향인지 가려낸다. 그리고 물리 문제는 오류 카운터와 링크 로그로 확인하는 방법을 비교한다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10) - SW1(Cisco Catalyst 9300, IOS XE) Gi1/0/1 … Gi1/0/24 - R1 - Server(198.51.100.20). Capture-PC는 SW1의 Gi1/0/48에 붙어 있고 이 포트가 SPAN 목적지다. 주소는 192.0.2.0/24와 198.51.100.0/24의 합성 값이다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>SPAN 명령과 출력 형식은 Cisco Catalyst IOS XE 기준이며 Cisco 문서로 확인 안 함. 장치마다 무엇을 보고 전달하는지는 앞 레슨 <a href="../w01-d04-am-forwarding-decision/">스위치·라우터·방화벽의 전달 판단</a>에서 본다.</p></div>
+    </div>
+    <div data-sub="normal" hidden><div data-scenario-view="normal"></div></div>
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">시나리오 (장애 1개와 비교 1개)</label>
+      <select id="faultSelect">
+        <option value="wrongside">장애: SPAN 소스가 Gi1/0/1 수신(rx)만이라 응답이 안 보임</option>
+        <option value="crc">비교: Gi1/0/24의 CRC·input errors 증가와 링크 down/up 로그</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco Catalyst IOS XE · Catalyst 9300 (SW1)</h4><p>격리된 실습 환경에서만 쓴다. 명령 형태는 Cisco 명령 참조로 확인 안 함. 방향을 적지 않을 때의 기본값도 Cisco 문서로 확인 안 함.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="설정 예시">
+        <button type="button" data-cfg="span" aria-pressed="true">장애 설정</button>
+        <button type="button" data-cfg="fix" aria-pressed="false">고친 설정</button>
+        <button type="button" data-cfg="chk" aria-pressed="false">확인 명령 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs"><summary>공식 출처</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc2613.html">RFC 2613</a> — 섹션 2·3·2 (포트 복사), 섹션 5 (portCopyDirection)</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc2863.html">RFC 2863</a> — 섹션 6 (ifInErrors)</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc3635.html">RFC 3635</a> — 섹션 4 (dot3StatsFCSErrors)</li>
+        </ul>
+      </details>
+    </div>
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>1. SPAN 세션 보기</h4><p><code>show monitor session 1</code>로 소스 포트, 방향, 목적지 포트를 본다. 모델 예상값으로는 소스 Gi1/0/1, 방향 rx, 목적지 Gi1/0/48이다.</p></div>
+      <div class="mnote"><h4>2. 캡처에서 짝 맞추기</h4><p>요청 하나마다 응답 하나가 있는지 본다. 요청만 있고 ping은 성공하면 관측 방향을 먼저 의심한다.</p></div>
+      <div class="mnote"><h4>3. 오류 카운터 두 번 보기</h4><p><code>show interfaces Gi1/0/24</code>를 시간 간격을 두고 두 번 실행해 input errors와 CRC가 늘었는지 본다. 카운터는 누적값이므로 한 번 본 값만으로는 지금 오류가 나는지 알 수 없다. 표준 카운터와의 대응은 Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함.</p></div>
+      <div class="mnote"><h4>4. 링크 로그 보기</h4><p><code>show logging</code>에서 같은 포트의 링크 down과 up 메시지가 반복되는지 본다. 메시지 형식은 Cisco 명령 참조로 확인 안 함.</p></div>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다를 수 있다.</p>
+    </div>
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>ping은 성공하는데 캡처에 응답이 없다. 무엇부터 확인하겠는가? 아래에 적고 모범 답안을 확인한다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="예: ping이 성공했으니 SPAN 소스의 방향부터 본다."></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px"><p>ping이 성공했으면 응답은 PC-A에 도착했다. 캡처가 응답 방향을 보지 않는 것이므로 <code>show monitor session 1</code>로 소스 방향을 본다. 수신만이면 방향을 둘 다로 바꾸거나 응답이 들어오는 Gi1/0/24의 수신을 소스에 더한다. 반대로 오류 카운터가 늘고 링크 로그가 반복되면 캡처가 아니라 물리 연결을 본다.</p></div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: 관측 지점, SPAN, CRC" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">11개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>관측 지점<span class="term-full">observation point</span></dt><dd>장애의 증거를 모으려고 트래픽이나 상태를 보는 위치와 방향.</dd></div>
+      <div><dt>포트 복사<span class="term-full">port copy</span></dt><dd>스위치 포트의 트래픽을 다른 포트로 복제하는 기능. RFC 2613이 관리 MIB를 정의한다.</dd></div>
+      <div><dt>SPAN<span class="term-full">Switched Port Analyzer</span></dt><dd>Cisco의 포트 복사 기능. 소스 포트, 방향, 목적지 포트를 정한다. Cisco Catalyst IOS XE 기준.</dd></div>
+      <div><dt>소스 포트<span class="term-full">source port</span></dt><dd>포트 복사에서 트래픽을 복사해 오는 포트.</dd></div>
+      <div><dt>목적지 포트<span class="term-full">destination port</span></dt><dd>포트 복사에서 사본을 내보내는 포트. 캡처 장비를 여기에 붙인다.</dd></div>
+      <div><dt>수신(rx)과 송신(tx)<span class="term-full">receive / transmit</span></dt><dd>포트로 들어오는 방향과 포트에서 나가는 방향. 복사 방향은 수신만, 송신만, 둘 다 중 하나다.</dd></div>
+      <div><dt>input errors<span class="term-full">ifInErrors</span></dt><dd>오류 때문에 상위 계층으로 넘기지 못한 수신 패킷 수(RFC 2863). Cisco 표시와의 대응은 Cisco 문서로 확인 안 함.</dd></div>
+      <div><dt>CRC<span class="term-full">Cyclic Redundancy Check</span></dt><dd>데이터가 바뀌었는지 찾는 계산. Cisco <code>show interfaces</code>의 CRC 카운터는 표준의 FCS 오류에 해당하는 것으로 보이나 Cisco 문서로 확인 안 함.</dd></div>
+      <div><dt>FCS<span class="term-full">Frame Check Sequence</span></dt><dd>프레임 끝에 붙는 검사 값. 받는 쪽이 다시 계산해 맞지 않으면 FCS 오류로 센다(RFC 3635).</dd></div>
+      <div><dt>MIB<span class="term-full">Management Information Base</span></dt><dd>장비가 SNMP로 내보내는 관리 값의 정의 모음.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF가 발행하는 표준·정보 문서. 번호는 문서 식별자다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: SPAN 목적지 포트에서 평소 트래픽도 오가나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d04-pm-observation-points';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상', '조건 변경 · 적용', '까닭', '상황 판단', '상황 판단', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d04-pm-observation-points', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-a', 'l-b', 'l-c', 'l-cap'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv', 'n-cap'];
+  var HDRS = ['look', 'decide'];
+  var TEXT_IDS = ['t-look', 't-look2', 't-decide', 't-decide2'];
+  var STEPS = [
+    { caption: '① 요청. PC-A의 echo 요청(192.0.2.10 → 198.51.100.20)이 SW1의 Gi1/0/1로 들어온다. Gi1/0/1 기준으로 이 프레임은 수신(rx)이다. 포트 복사 소스가 Gi1/0/1 수신이므로 SW1은 사본을 Gi1/0/48의 Capture-PC로 보낸다. (복사 방향의 뜻: RFC 2613 · SPAN 동작은 Cisco Catalyst IOS XE 기준, Cisco 문서로 확인 안 함)',
+      mac: 'SPAN 소스 Gi1/0/1 수신(rx) · 요청: Gi1/0/1 수신 → 복사됨',
+      links: { 'l-a': 'out', 'l-cap': 'out' }, nodes: { 'n-pca': 'hot', 'n-sw1': 'hot', 'n-cap': 'hot' }, hdrs: { look: 'hot', decide: 'hot' },
+      t: ['Gi1/0/1 수신(rx)', '요청 192.0.2.10 → 198.51.100.20', 'Capture-PC로 복사', '소스 방향 rx와 일치'] },
+    { caption: '② 원본. 복사는 사본을 하나 더 만드는 일이다. 원본 요청은 그대로 Gi1/0/24로 나가 R1을 거쳐 Server에 닿는다. 관측 지점을 둔다고 전달 경로가 바뀌지 않는다.',
+      mac: '원본: Gi1/0/1 → Gi1/0/24 → R1 → Server · 사본: Gi1/0/48',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'out' }, nodes: { 'n-r1': 'hot', 'n-srv': 'hot' }, hdrs: { look: 'hot', decide: 'ghost' },
+      t: ['원본은 계속 감', 'SW1 → R1 → Server', '복사는 사본', '원본 전달은 그대로'] },
+    { caption: '③ 장애. Server의 echo 응답(198.51.100.20 → 192.0.2.10)은 Gi1/0/24로 들어와 Gi1/0/1로 나간다. Gi1/0/1 기준으로 이 프레임은 송신(tx)이다. 소스 방향이 수신(rx)만이라 응답은 복사되지 않는다. PC-A의 ping은 성공하지만 캡처에는 응답이 없다.',
+      mac: 'SPAN 소스 Gi1/0/1 수신(rx) · 응답: Gi1/0/1 송신(tx) → 복사 안 됨',
+      links: { 'l-c': 'in', 'l-b': 'in', 'l-a': 'in' }, nodes: { 'n-sw1': 'hot', 'n-cap': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['Gi1/0/1 송신(tx)', '응답 198.51.100.20 → 192.0.2.10', '복사 안 됨', '소스 방향이 rx만'] },
+    { caption: '④ 고침. 소스 방향을 양방향(both)으로 바꾸면 Gi1/0/1의 수신과 송신이 모두 복사된다. 이제 요청과 응답이 모두 캡처에 보인다. (RFC 2613의 copyBoth · Cisco Catalyst IOS XE의 설정 문법은 Cisco 문서로 확인 안 함)',
+      mac: 'SPAN 소스 Gi1/0/1 양방향(both) · 요청과 응답 모두 복사',
+      links: { 'l-a': 'in', 'l-cap': 'out' }, nodes: { 'n-sw1': 'hot', 'n-cap': 'hot' }, hdrs: { look: 'hot', decide: 'hot' },
+      t: ['Gi1/0/1 수신과 송신', '요청과 응답 모두', 'Capture-PC로 복사', '방향 both'] },
+    { caption: '⑤ 물리 증거. 캡처로 볼 수 없는 문제도 있다. FCS 검사에 실패한 프레임은 위 계층으로 전달되지 않고 카운터만 는다. SW1 Gi1/0/24에서 show interfaces의 input errors와 CRC가 볼 때마다 늘고 show logging에 링크 down/up이 반복되면 그 링크의 물리 구간을 본다. (ifInErrors: RFC 2863, FCS 오류: RFC 3635 · 카운터 이름과 로그 형식은 Cisco Catalyst IOS XE 기준, Cisco 문서로 확인 안 함)',
+      mac: 'SW1 Gi1/0/24 · input errors·CRC 증가 · 링크 down/up 로그 반복 (모델 예상값)',
+      links: { 'l-b': 'flood' }, nodes: { 'n-sw1': 'warn', 'n-r1': 'warn' }, hdrs: { look: 'warn', decide: 'warn' },
+      t: ['Gi1/0/24 카운터', 'input errors · CRC 증가', 'show logging', '링크 down/up 반복'] }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    TEXT_IDS.forEach(function (id, i) { document.getElementById(id).textContent = s.t[i]; });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+
+  /* ---------- shorts ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['ping 성공', '캡처에 응답 없음', '관측 지점'], title: '응답이 정말 없을까?', body: 'PC-A의 ping은 성공한다. 그런데 Capture-PC의 캡처에는 응답이 없다. 응답이 정말 없는 것일까, 아니면 보는 자리가 틀린 것일까?' },
+    { label: '요약', chips: ['포트', '방향', '증거'], title: '관측 지점은 고른 포트와 방향만 본다', body: 'SW1의 포트 복사(SPAN)는 고른 소스 포트의 고른 방향만 Capture-PC로 복사한다. 캡처에 없다고 트래픽이 없는 것은 아니다. 물리 문제는 캡처가 아니라 인터페이스 카운터와 로그로 본다.' },
+    { label: '구조', chips: ['rx · tx · both', 'input errors · CRC', 'show logging'], title: '세 가지 증거', body: '포트 복사 방향은 수신(rx), 송신(tx), 양방향(both) 중 하나다(RFC 2613). 인터페이스 카운터는 받은 프레임 중 오류가 난 수를 센다(RFC 2863, RFC 3635). 로그는 링크가 언제 down/up 했는지 남긴다. 카운터 이름과 로그 형식은 Cisco Catalyst IOS XE 기준이며 Cisco 문서로 확인 안 함.' },
+    { label: '예시', chips: ['Gi1/0/1 rx', '요청만 복사', '응답은 tx'], title: 'Gi1/0/1 수신은 요청만 잡는다', body: '요청은 Gi1/0/1로 들어오므로 수신(rx)이다. 응답은 Gi1/0/1에서 나가므로 송신(tx)이다. 소스 방향이 수신만이면 캡처에는 요청만 남는다.' },
+    { label: '답과 조건', chips: ['방향 확인', '카운터 증가', '물리 구간'], title: '증상에 따라 먼저 볼 곳이 다르다', body: 'ping은 되는데 캡처에 응답이 없으면 SPAN 소스 방향부터 본다. input errors와 CRC가 계속 늘고 링크 down/up 로그가 반복되면 그 링크의 물리 구간부터 본다. (Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함)' },
+    { label: '복습', chips: ['어디서', '어느 방향', '무슨 증거'], title: '세 가지를 말해 보자', body: '관측 지점은 어디인가? 고른 소스 포트. 무엇이 복사되는가? 고른 방향(rx, tx, both)의 트래픽만. 물리 문제의 증거는? 늘어나는 input errors·CRC와 링크 down/up 로그.' }
+  ];
+
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  var SCENARIOS = {
+    ok: { title: '정상: 소스 방향이 양방향(both)',
+      inject: 'SW1의 포트 복사 소스가 Gi1/0/1 양방향(both), 목적지가 Gi1/0/48이다. PC-A가 Server(198.51.100.20)로 ping을 한 번 보낸다.',
+      dump: '[Capture-PC 캡처 요약 · Gi1/0/48]\n1  192.0.2.10 → 198.51.100.20  ICMP echo request  (Gi1/0/1 rx)\n2  198.51.100.20 → 192.0.2.10  ICMP echo reply    (Gi1/0/1 tx)',
+      read: { result: '요청과 응답이 모두 캡처에 보임', ok: true,
+        order: 'PC-A → SW1 → R1 → Server → R1 → SW1 → PC-A · 사본: SW1 → Capture-PC',
+        fields: [['소스 포트와 방향', 'Gi1/0/1 · 양방향(both)'], ['캡처된 요청', '있음 (수신)'], ['캡처된 응답', '있음 (송신)']],
+        stop: '없음.',
+        facts: [['ping', '성공'], ['캡처', '요청과 응답'], ['원인', '없음']] } },
+    wrongside: { title: '장애: 관측 지점이 SW1의 틀린 쪽(방향)을 본다',
+      inject: 'SW1의 포트 복사 소스가 Gi1/0/1 수신(rx)만이다. 응답은 Gi1/0/1에서 나가므로(송신) 복사되지 않는다. PC-A가 ping을 두 번 보낸다.',
+      dump: '[Capture-PC 캡처 요약 · Gi1/0/48]\n1  192.0.2.10 → 198.51.100.20  ICMP echo request  (Gi1/0/1 rx)\n2  192.0.2.10 → 198.51.100.20  ICMP echo request  (Gi1/0/1 rx)\n   (echo reply 없음)\n[PC-A]\nping 198.51.100.20 → 응답 2개 받음',
+      read: { result: 'ping은 성공 · 캡처에는 요청만 보임', ok: false,
+        order: '원본: PC-A → SW1 → R1 → Server → R1 → SW1 → PC-A · 사본: 요청만 SW1 → Capture-PC',
+        fields: [['소스 포트와 방향', 'Gi1/0/1 · 수신(rx)만'], ['캡처된 요청', '있음 (수신)'], ['캡처된 응답', '없음 · Gi1/0/1 송신(tx)이라 복사 안 됨'], ['PC-A의 ping', '성공 · 응답은 실제로 왔다']],
+        stop: 'SPAN 소스 방향. 응답은 실제로 돌아왔다. 관측 지점이 응답 방향을 보지 않을 뿐이다. 방향을 양방향(both)으로 바꾸거나 Gi1/0/24 수신(rx)을 소스에 더한다.',
+        facts: [['ping', '성공'], ['캡처', '요청만'], ['원인', 'SPAN 소스 방향이 수신(rx)만'], ['SPAN 동작', 'Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함']] } },
+    crc: { title: '비교: Gi1/0/24의 CRC·input errors 증가와 링크 down/up 로그',
+      inject: 'SW1 Gi1/0/24와 R1 사이 링크에 물리 문제가 있다는 합성 장애다. 포트 복사 설정은 정상(both)이다. ping이 가끔 실패하고, 캡처에도 요청과 응답이 띄엄띄엄 보인다.',
+      dump: 'SW1# show interfaces GigabitEthernet1/0/24  (발췌, 모델 예상값)\n  1523 input errors, 1498 CRC\n  (몇 분 뒤 다시 보면 두 값이 더 늘어 있다)\nSW1# show logging  (발췌, 모델 예상값)\n  %LINK-3-UPDOWN: Interface GigabitEthernet1/0/24, changed state to down\n  %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0/24, changed state to down\n  %LINK-3-UPDOWN: Interface GigabitEthernet1/0/24, changed state to up\n  %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0/24, changed state to up',
+      read: { result: 'ping이 가끔 실패 · Gi1/0/24 오류 카운터 증가 · 링크 down/up 반복', ok: false,
+        order: 'PC-A → SW1 → (Gi1/0/24 링크에서 일부 프레임이 오류로 버려짐) → R1',
+        fields: [['input errors', '늘어남 · 받은 프레임 중 오류 때문에 위 계층으로 전달하지 못한 수'], ['CRC', '늘어남 · FCS 검사에 실패한 프레임 수'], ['show logging', 'Gi1/0/24 down/up 반복']],
+        stop: 'SW1 Gi1/0/24와 R1 사이의 물리 링크. 캡처 방향 문제가 아니다. 그 링크의 케이블과 양쪽 포트를 점검한다.',
+        facts: [['캡처 방향', '정상(both)'], ['카운터 뜻', 'RFC 2863 ifInErrors, RFC 3635 FCS 오류에 대응 · Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함'], ['로그 형식', 'Cisco Catalyst IOS XE 기준 · Cisco 문서로 확인 안 함']] } }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key], r = s.read;
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    var dumpBox = el('div'); dumpBox.appendChild(el('pre', s.dump, 'hexdump'));
+    dumpBox.appendChild(el('p', '합성 기록 · 모델 예상값 / Cisco 문서로 확인 안 함. 실제 캡처가 아니다.', 'note'));
+    target.appendChild(note('관측 기록', dumpBox));
+    target.appendChild(note('결과', el('p', r.result, 'result-flag ' + (r.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('지난 길', el('p', r.order)));
+    var fieldBox = el('div'); fieldBox.appendChild(table('links', ['항목', '관측값 (모델 예상값)'], r.fields));
+    target.appendChild(note('관측 판독', fieldBox));
+    target.appendChild(note('멈춘 곳', el('p', r.stop)));
+    var factBox = el('div'); factBox.appendChild(table('mac', ['항목', '값 (모델 예상값)'], r.facts));
+    target.appendChild(note('확인 표', factBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'ok');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'wrongside');
+
+  var CONFIGS = {
+    span: { note: 'SW1 · 장애 상태의 포트 복사 설정 예시. 소스 방향이 수신(rx)만이다. Cisco Catalyst IOS XE 기준 · 명령 문법은 Cisco 명령 참조로 확인 안 함.',
+      text: '! SW1 (Cisco Catalyst IOS XE) - 격리 실습용 예시 · 장애 상태\nmonitor session 1 source interface GigabitEthernet1/0/1 rx\nmonitor session 1 destination interface GigabitEthernet1/0/48' },
+    fix: { note: 'SW1 · 고치는 방법 두 가지. 방법 2는 R1에서 오는 다른 트래픽까지 함께 복사한다. Cisco Catalyst IOS XE 기준 · Cisco 명령 참조로 확인 안 함.',
+      text: '! SW1 (Cisco Catalyst IOS XE) - 격리 실습용 예시 · 고친 상태\n! 방법 1: 소스 방향을 양방향(both)으로\nno monitor session 1\nmonitor session 1 source interface GigabitEthernet1/0/1 both\nmonitor session 1 destination interface GigabitEthernet1/0/48\n!\n! 방법 2: 응답이 들어오는 Gi1/0/24 수신(rx)을 소스에 더함\n! (R1에서 오는 다른 트래픽도 함께 복사된다)\nmonitor session 1 source interface GigabitEthernet1/0/24 rx' },
+    chk: { note: '확인 명령 예시 · 아래 출력 설명은 모델 예상값 / Cisco 문서로 확인 안 함. Cisco 명령 참조로 확인 안 함.',
+      text: 'SW1# show monitor session 1\n  (소스 Gi1/0/1의 방향과 목적지 Gi1/0/48이 보인다 - 모델 예상값)\nSW1# show interfaces GigabitEthernet1/0/24\n  (input errors와 CRC 값을 적어 두고 몇 분 뒤 다시 본다. 늘었는지가 증거다 - 모델 예상값)\nSW1# show logging\n  (Gi1/0/24의 링크 down/up 메시지와 시각을 본다 - 모델 예상값)' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('span');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: 장애 대응의 관측 지점과 증거(SPAN 포트 복사 방향, show interfaces 오류 카운터, show logging 링크 로그). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco Catalyst IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

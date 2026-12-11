@@ -1,0 +1,35 @@
+{
+  "slug": "w01-d04-pm-observation-points",
+  "lesson_hash": "14247c7c38af3c913440d29fad2fc1974be9e4a02872ba4c5adc1aa5343ab3f8",
+  "reviewed_at": "2026-12-11T19:03:02+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "In order to make the switching devices support RMON statistics, many vendors have implemented a port copy feature, allowing traffic to be replicated from switch port to switch port.",
+      "reason": "Section two point three point two of the source states directly that many vendors implemented a port copy feature that replicates traffic from one switch port to another."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "If this object has the value 'copyRxOnly(1)', then only traffic received on the indicated source port will be copied to the indicated destination port.",
+      "reason": "The DESCRIPTION of portCopyDirection states directly that with copyRxOnly only traffic received on the source port is copied to the destination port."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "For packet-oriented interfaces, the number of inbound packets that contained errors preventing them from being deliverable to a higher-layer protocol.",
+      "reason": "The DESCRIPTION of ifInErrors in the source states this directly for packet-oriented interfaces."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "A count of frames received on a particular interface that are an integral number of octets in length but do not pass the FCS check.",
+      "reason": "The DESCRIPTION of dot3StatsFCSErrors in the source states this directly."
+    }
+  ],
+  "browser_checks": [
+    "Browser pane (Chromium) at 375x812 against a local static server, index.html: all 5 tabs switch with one panel visible each and scrollWidth 375 (no horizontal scroll); tab-button ArrowRight/ArrowLeft keydown moves concept to viz and back; 6 concept subtabs at scrollWidth 375; viz stepper next 1/5 to 5/5 and #topo ArrowLeft/ArrowRight; 6 quiz answers hidden before and shown after their buttons; shorts next 1/6 to 6/6 (stops at 6), card ArrowLeft/ArrowRight and prev button; lab 6 subtabs, fault select wrongside/crc re-render, 3 config buttons, lab answer reveal; no uncaught errors and no console errors. Page has no dark theme (Academy light style).",
+    "visualization.html at 375x812: cycleTheme light/dark/light with body background and heading color changing and scrollWidth 375 in both themes; stepper next 1/5 to 5/5 (stops at 5), prev, #topo ArrowLeft/ArrowRight; 3 quiz answers hidden before and shown after; downloadImage() PNG export completed without throwing and started a download; print button present; no uncaught errors and no console errors. Print preview was not run (only the print button and an @media print rule were confirmed), and Tab-key focus order was not checked."
+  ]
+}
