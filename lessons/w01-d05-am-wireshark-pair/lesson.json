@@ -1,0 +1,64 @@
+{
+  "slug": "w01-d05-am-wireshark-pair",
+  "title": "Wireshark에서 요청과 응답 한 쌍 찾기",
+  "request": "schedule:w01-d05-am",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Echo를 보낸 쪽은 Identifier와 Sequence Number를 써서 Echo 응답을 Echo 요청에 맞출 수 있다. RFC 792는 '쓸 수 있다'고 적었고 반드시 써야 한다고 적지 않았다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "evidence": "The identifier and sequence number may be used by the echo sender to aid in matching the replies with the echo requests."
+    },
+    {
+      "id": "c2",
+      "text": "Echo 응답을 보내는 쪽은 Echo 요청의 Identifier와 Sequence Number를 같은 값으로 Echo 응답에 돌려준다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "evidence": "The echoer returns these same values in the echo reply."
+    },
+    {
+      "id": "c3",
+      "text": "Echo 응답을 만들 때는 출발지와 목적지 주소를 뒤집고, Type을 0으로 바꾸고, 체크섬을 다시 계산한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "evidence": "To form an echo reply message, the source and destination addresses are simply reversed, the type code changed to 0, and the checksum recomputed."
+    },
+    {
+      "id": "c4",
+      "text": "Echo 메시지로 받은 데이터는 Echo 응답 메시지로 돌려줘야 한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "evidence": "The data received in the echo message must be returned in the echo reply message."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "PC-A(192.0.2.10)가 Server(198.51.100.20)로 Echo 요청(Type 8, Identifier 4660, Sequence Number 7)을 보냈다. 이 요청에 대한 정상 응답의 값으로 알맞은 것은?",
+      "answer": "A. Type 0, Identifier 4660, Sequence Number 7, 198.51.100.20 → 192.0.2.10. 응답은 주소를 뒤집고 Type을 0으로 바꾸며 요청의 Identifier와 Sequence Number를 같은 값으로 돌려준다(RFC 792)."
+    },
+    {
+      "q": "조건을 바꿔 PC-A가 Identifier 4660으로 요청을 Sequence Number 1, 2, 3 순서로 보냈다. 캡처에는 응답이 Sequence Number 2와 3만 있다. 짝이 없는 것은?",
+      "answer": "B. Sequence Number 1의 요청. 같은 값을 가진 응답이 캡처에 없다. 응답 2는 요청 2의 짝이고 응답 3은 요청 3의 짝이다."
+    },
+    {
+      "q": "같은 두 호스트 사이의 캡처에서 주소만 보지 않고 Identifier와 Sequence Number까지 보는 까닭으로 가장 알맞은 것은?",
+      "answer": "C. 같은 두 호스트 사이에도 요청이 여러 개 있어서, 응답을 요청에 맞추려면 요청마다 다른 값이 필요하기 때문이다. 보낸 쪽은 Identifier와 Sequence Number를 써서 응답을 요청에 맞출 수 있다(RFC 792)."
+    },
+    {
+      "q": "PC-A에서 ping 두 개가 동시에 돌고 있다. 하나는 Identifier 4660, 다른 하나는 Identifier 9001이다. 캡처에 Identifier 4660, Sequence Number 1의 요청과 Identifier 9001, Sequence Number 1의 응답이 있다. 이 응답을 4660 요청의 짝이라고 해도 되는가?",
+      "answer": "D. 안 된다. Identifier가 다르므로 다른 ping의 응답으로 보고, 4660 요청의 짝을 따로 찾는다. 짝은 Identifier와 Sequence Number가 모두 같아야 한다."
+    },
+    {
+      "q": "캡처에서 Identifier 4660, Sequence Number 5인 요청과 응답을 찾았다. 주소는 뒤집혀 있고 Identifier와 Sequence Number가 같다. 그런데 응답의 데이터가 요청의 데이터와 다르다. 가장 알맞은 판단은?",
+      "answer": "B. 이 쌍은 정상이라고 보지 않고 데이터가 왜 다른지 더 본다. RFC 792는 받은 데이터를 응답에 돌려줘야 한다고 적는다. 원인은 이 캡처만으로 알 수 없다."
+    },
+    {
+      "q": "Wireshark 캡처에서 Echo 요청과 응답 한 쌍을 어떻게 찾고, 순서만 보고 짝을 지으면 왜 틀리는지 설명해 보자.",
+      "answer": "요청(Type 8)의 Identifier와 Sequence Number를 적고, 같은 값을 가지며 출발지와 목적지가 뒤집힌 응답(Type 0)을 찾는다. 데이터도 같은지 본다. 순서로 짝을 지으면 응답이 하나 빠졌을 때 한 칸씩 어긋나서 다른 Sequence Number를 가진 쌍이 만들어진다. 같은 값의 응답이 없는 요청이 짝이 없는 요청이다."
+    }
+  ],
+  "timeline": {
+    "requested": "2026-12-11T19:11:12+09:00",
+    "pr_opened": "",
+    "verified": "",
+    "merged": "",
+    "studied": ""
+  }
+}

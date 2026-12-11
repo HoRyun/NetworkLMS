@@ -1,0 +1,32 @@
+{
+  "slug": "w01-d05-am-wireshark-pair",
+  "lesson_hash": "db8d7b6017416a458b9a031eba3c44dab263b86773161a979bd09b380d780a2a",
+  "reviewed_at": "2026-12-11T19:20:40+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "The identifier and sequence number may be used by the echo sender to aid in matching the replies with the echo requests.",
+      "reason": "Source says 'may be used' (optional) for matching replies to requests, as the claim states."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "The echoer returns these same values in the echo reply.",
+      "reason": "The echoer returns the same identifier and sequence number values in the reply."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "To form an echo reply message, the source and destination addresses are simply reversed, the type code changed to 0, and the checksum recomputed.",
+      "reason": "Source states address reversal, type changed to 0, and checksum recomputed."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "The data received in the echo message must be returned in the echo reply message.",
+      "reason": "Source directly states the echo data must be returned in the reply."
+    }
+  ],
+  "browser_checks": []
+}

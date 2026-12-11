@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireshark에서 요청과 응답 한 쌍 찾기 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+.panel pre.hexdump { overflow-x: auto; max-width: 100%; font-size: .85rem; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; padding: 10px; white-space: pre; }
+svg.diagram .hdr.ghost { opacity: .4; }
+svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>요청·응답 짝 찾기</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d05 출근 <span class="v2-badge" data-ccna-v2="2.4">CCNA v2.0 · 2.4</span></p>
+    <h1 id="lesson-title">Wireshark에서 요청과 응답 한 쌍 찾기</h1>
+    <p>ping 한 번은 Echo 요청(Echo Request) 하나와 Echo 응답(Echo Reply) 하나로 이루어진다. 캡처에는 요청과 응답이 여러 개 섞여 있으므로 어느 응답이 어느 요청의 짝인지 가려야 한다. 요청에는 식별자(Identifier)와 순서 번호(Sequence Number)가 들어 있고, 응답은 같은 값을 돌려준다. 그래서 둘이 같은 요청과 응답을 한 쌍으로 묶는다. 이 레슨은 Wireshark로 캡처를 읽으면서 짝을 찾는 방법과, 순서만 보고 짝을 지으면 어떻게 틀리는지를 본다.</p>
+    <p class="note">ICMP = Internet Control Message Protocol(인터넷 제어 메시지 프로토콜, ping이 쓰는 프로토콜), IP = Internet Protocol(인터넷 프로토콜), RFC = Request for Comments(IETF가 발행하는 표준·정보 문서, 번호는 문서 식별자), IETF = Internet Engineering Task Force(인터넷 표준화 단체), SPAN = Switched Port Analyzer(스위치 포트 분석기, 한 포트의 트래픽을 다른 포트로 복사하는 Cisco 기능), IOS XE = Cisco 스위치·라우터 운영체제, Gi = GigabitEthernet(기가비트 이더넷 포트 이름).</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept" role="group" aria-label="개념 구성">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>응답은 요청의 값을 돌려준다</h2>
+      <div class="answer-box">
+        <p><strong>Echo 요청과 응답의 짝은 Identifier와 Sequence Number가 같은 것이다. 응답은 요청의 출발지와 목적지 주소를 뒤집고, Type을 0으로 바꾸고, 같은 Identifier·Sequence Number·데이터를 돌려준다. 캡처에서는 순서가 아니라 이 값으로 짝을 짓는다.</strong></p>
+        <table class="kv">
+          <thead><tr><th>필드</th><th>Echo 요청</th><th>Echo 응답</th></tr></thead>
+          <tbody>
+            <tr><td>Type</td><td>8</td><td>0</td></tr>
+            <tr><td>Code</td><td>0</td><td>0</td></tr>
+            <tr><td>Checksum</td><td>요청에서 계산</td><td>다시 계산</td></tr>
+            <tr><td>Identifier</td><td>보내는 쪽이 정함</td><td>요청과 같은 값</td></tr>
+            <tr><td>Sequence Number</td><td>보내는 쪽이 정함</td><td>요청과 같은 값</td></tr>
+            <tr><td>Data</td><td>보내는 쪽이 정함</td><td>요청의 데이터를 그대로</td></tr>
+            <tr><td>IP 출발지 → 목적지</td><td>192.0.2.10 → 198.51.100.20</td><td>198.51.100.20 → 192.0.2.10</td></tr>
+          </tbody>
+        </table>
+        <p class="note">필드의 뜻과 응답이 값을 돌려주는 동작은 RFC 792의 Echo 절에 있다. Wireshark의 화면 구성과 표시 필터 이름은 이 레슨이 Wireshark 문서로 확인하지 않았다. 그래서 Wireshark는 도구로만 쓰고 근거로 삼지 않는다.</p>
+      </div>
+      <h3>왜 짝 맞추기가 필요한가</h3>
+      <p>같은 두 호스트 사이에도 요청이 여러 개 오간다. ping은 순서 번호를 하나씩 올리며 요청을 연달아 보낸다. 응답이 늦거나 사라지면 응답의 개수와 요청의 개수가 달라진다. 이때 “첫 응답은 첫 요청의 것”이라고 순서로 짝을 지으면 한 칸씩 어긋난 짝이 만들어진다. 짝을 틀리게 지으면 “응답이 왔다”와 “응답이 없다”를 거꾸로 판단한다.</p>
+      <h3>짝 찾는 순서</h3>
+      <ol>
+        <li>요청 하나를 고른다. Type 8이고 출발지가 PC-A(192.0.2.10)인 프레임이다.</li>
+        <li>그 요청의 Identifier와 Sequence Number를 적는다.</li>
+        <li>같은 Identifier와 Sequence Number를 가진 Type 0 프레임을 찾는다. 응답의 출발지와 목적지는 요청과 반대여야 한다.</li>
+        <li>데이터가 요청의 데이터와 같은지 본다. 같으면 한 쌍이다. 같은 값의 응답이 없으면 그 요청은 짝이 없는 요청이다.</li>
+        <li>짝이 없는 요청이 나오면 응답이 정말 없는지, 캡처가 응답을 보지 않는지를 가른다. 관측 방향은 앞 레슨 <a href="../w01-d04-pm-observation-points/">장애 대응을 위한 관측 지점과 증거</a>에서 본다.</li>
+      </ol>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>PC-A의 ping 세 번을 캡처 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">토폴로지: PC-A(192.0.2.10)는 SW1을 거쳐 R1(192.0.2.1, 198.51.100.1)에 닿고 R1은 Server(198.51.100.20)로 이어진다. 캡처는 PC-A와 SW1 사이 포트의 양방향을 본다(관측 지점은 앞 레슨 참고). Identifier와 Sequence Number 값은 이 레슨이 만든 합성 값이다.</p>
+      <h3>정상일 때의 짝</h3>
+      <pre class="hexdump" aria-label="정상 합성 캡처 한 쌍">번호  출발지 → 목적지                  종류   Identifier  Sequence
+ 1   192.0.2.10 → 198.51.100.20       요청   4660        1
+ 2   198.51.100.20 → 192.0.2.10       응답   4660        1</pre>
+      <p>1번과 2번은 Identifier 4660과 Sequence Number 1이 같다. 출발지와 목적지는 서로 뒤집혀 있다. 이것이 한 쌍이다.</p>
+      <h3>응답 하나가 빠진 캡처</h3>
+      <pre class="hexdump" aria-label="응답이 하나 빠진 합성 캡처">번호  출발지 → 목적지                  종류   Identifier  Sequence
+ 1   192.0.2.10 → 198.51.100.20       요청   4660        1
+ 2   192.0.2.10 → 198.51.100.20       요청   4660        2
+ 3   192.0.2.10 → 198.51.100.20       요청   4660        3
+ 4   198.51.100.20 → 192.0.2.10       응답   4660        2
+ 5   198.51.100.20 → 192.0.2.10       응답   4660        3</pre>
+      <table class="kv">
+        <thead><tr><th>짝을 짓는 방법</th><th>결과</th></tr></thead>
+        <tbody>
+          <tr><td>순서로 (첫 응답과 첫 요청)</td><td>4번 응답(Sequence 2)을 1번 요청(Sequence 1)에 붙인다. 값이 다르므로 잘못된 짝이다.</td></tr>
+          <tr><td>Identifier와 Sequence로</td><td>1번 요청은 짝이 없다. 2번 요청과 4번 응답, 3번 요청과 5번 응답이 한 쌍이다.</td></tr>
+        </tbody>
+      </table>
+      <p class="note">이 레슨이 만든 합성 값이다. 실제 캡처가 아니다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li>Identifier는 같지만 Sequence Number가 다른 두 프레임: 한 쌍이 아니다. 같은 ping 세션의 서로 다른 요청이다.</li>
+        <li>Sequence Number는 같지만 Identifier가 다른 두 프레임: 한 쌍이라고 단정할 수 없다. 서로 다른 ping 세션일 수 있다.</li>
+        <li>출발지와 목적지가 뒤집히지 않은 Type 0 프레임: 요청의 응답으로 볼 수 없다.</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명</h2>
+      <div class="mnote"><h4>응답을 만드는 방법 (표준)</h4><p>RFC 792는 Echo 응답을 만들 때 출발지와 목적지 주소를 뒤집고, Type을 0으로 바꾸고, 체크섬을 다시 계산한다고 적는다. 그리고 Echo 응답을 보내는 쪽은 Identifier와 Sequence Number를 응답에 같은 값으로 돌려준다. 받은 Echo 메시지의 데이터도 Echo 응답에 그대로 돌려줘야 한다고 적는다.</p></div>
+      <div class="mnote"><h4>짝을 맞추는 데 쓰는 값 (표준)</h4><p>RFC 792는 Echo를 보낸 쪽이 응답을 요청에 맞추는 데 Identifier와 Sequence Number를 쓸 수 있다고 적는다. “쓸 수 있다”는 말이다. 보내는 쪽이 이 값을 어떻게 정하는지는 이 레슨이 RFC 792 외의 문서로 확인하지 않았다. 예를 들어 Identifier를 TCP나 UDP의 포트처럼 한 세션을 가리키는 값으로 쓰고 Sequence Number를 요청마다 올리는 방법을 RFC 792가 예로 든다.</p></div>
+      <div class="mnote"><h4>Wireshark (도구)</h4><p>Wireshark는 캡처에서 ICMP 필드를 읽어 보여 주는 도구다. ICMP Type, Identifier, Sequence Number를 필터로 걸 수 있는 표시 필터 이름이 있다(icmp.type, icmp.ident, icmp.seq 형태). 이 이름과 화면 모양은 이 레슨이 Wireshark 문서로 확인 안 함. 표시되는 숫자의 표기(10진수, 16진수, 바이트 순서)도 Wireshark 버전에 따라 다를 수 있으므로 같은 표기끼리 비교한다.</p></div>
+      <div class="mnote"><h4>Cisco 구현</h4><p>Cisco IOS XE 장비에서 ping을 보내면 요청의 Identifier와 Sequence Number를 어떻게 정하는지, <code>debug ip icmp</code>가 무엇을 보여 주는지는 Cisco 문서로 확인 안 함.</p></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What</td><td>캡처에서 Echo 요청 하나와 그 응답 하나를 한 쌍으로 묶는다.</td></tr>
+          <tr><td>Why</td><td>짝을 틀리게 지으면 응답이 왔는지 없는지를 거꾸로 판단한다.</td></tr>
+          <tr><td>How</td><td>요청의 Identifier와 Sequence Number를 적고, 같은 값과 뒤집힌 주소를 가진 Type 0 프레임을 찾는다. 데이터도 비교한다.</td></tr>
+          <tr><td>Condition</td><td>같은 Identifier와 Sequence Number, 뒤집힌 출발지·목적지, 같은 데이터를 한꺼번에 만족해야 한 쌍이다.</td></tr>
+          <tr><td>Failure</td><td>순서로 짝을 지으면 응답이 하나 빠질 때부터 모든 짝이 한 칸씩 어긋난다. 여러 ping 세션이 섞이면 Sequence Number만으로도 틀린다.</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈림</th><th>구분</th></tr></thead>
+        <tbody>
+          <tr><td>응답은 요청 바로 다음 프레임이다</td><td>아니다. 네트워크에서 응답은 늦거나 순서가 바뀌거나 없을 수 있다. 값으로 짝을 짓는다.</td></tr>
+          <tr><td>Identifier가 같으면 같은 요청이다</td><td>아니다. Identifier는 세션을 가리키는 값으로 쓸 수 있고, 요청은 Sequence Number가 다르다.</td></tr>
+          <tr><td>짝이 없는 요청은 Server가 응답하지 않았다</td><td>그렇게 단정할 수 없다. 응답이 캡처가 보지 않는 곳으로 지나갈 수도 있다(앞 레슨).</td></tr>
+          <tr><td>Echo 응답은 새 데이터를 담는다</td><td>아니다. 받은 데이터를 그대로 돌려준다.</td></tr>
+        </tbody>
+      </table>
+      <h3>정확한 정의</h3>
+      <p>Echo 요청은 ICMP Type 8 메시지이고 Echo 응답은 Type 0 메시지다. 짝은 같은 Identifier와 같은 Sequence Number를 가지며 주소가 서로 뒤집혀 있는 요청과 응답이다.</p>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <p class="note">영어 짧은 구절은 RFC 792의 Echo 절에서 읽은 것이다.</p>
+      <dl class="terms">
+        <dt>echo reply</dt><dd>Echo 요청에 대한 응답. <span class="en">“To form an echo reply message”</span> (RFC 792, Echo 절)</dd>
+        <dt>identifier</dt><dd>식별자. 응답을 요청에 맞추는 데 쓸 수 있는 값. <span class="en">“the identifier and sequence number”</span> (RFC 792, Echo 절)</dd>
+        <dt>sequence number</dt><dd>순서 번호. 요청마다 올려 보낼 수 있는 값. (RFC 792, Echo 절)</dd>
+        <dt>matching the replies with the echo requests</dt><dd>응답을 Echo 요청과 맞추기. <span class="en">“matching the replies with the echo requests”</span> (RFC 792, Echo 절)</dd>
+        <dt>reversed</dt><dd>뒤집힌. 출발지와 목적지 주소가 서로 바뀐다. <span class="en">“addresses are simply reversed”</span> (RFC 792, Echo 절)</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>Echo 응답을 만들 때 출발지와 목적지 주소를 뒤집고, Type을 0으로 바꾸고, 체크섬을 다시 계산한다. (RFC 792, Echo 절)</li>
+        <li>Echo 응답을 보내는 쪽은 Identifier와 Sequence Number를 같은 값으로 응답에 돌려준다. (RFC 792, Echo 절)</li>
+        <li>Echo를 보낸 쪽은 응답을 요청에 맞추는 데 Identifier와 Sequence Number를 쓸 수 있다. (RFC 792, Echo 절)</li>
+        <li>받은 Echo 메시지의 데이터는 Echo 응답에 돌려줘야 한다. (RFC 792, Echo 절)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>PC-A(192.0.2.10)는 SW1을 거쳐 R1에 연결되고 R1의 198.51.100.1이 Server(198.51.100.20)로 이어진다.</li>
+        <li>캡처는 PC-A와 SW1 사이의 포트에서 양방향을 본다. 요청과 응답이 모두 캡처에 들어온다고 가정한다.</li>
+        <li>모든 주소, Identifier, Sequence Number, 캡처 내용은 이 레슨이 만든 합성 값이다.</li>
+      </ul>
+      <div class="cisco-box">
+        <h3>Cisco IOS XE</h3>
+        <p>아래 명령은 Cisco IOS XE 장비에서 쓰는 형태로 보이지만, 이 레슨은 Cisco 명령 참조로 확인 안 함. 출력은 모델 예상값 / Cisco 문서로 확인 안 함.</p>
+        <ul>
+          <li><code>ping 198.51.100.20 repeat 3</code>: 요청을 세 번 보낸다. 옵션 형식은 Cisco 명령 참조로 확인 안 함.</li>
+          <li><code>debug ip icmp</code>: 장비가 보내고 받는 ICMP 메시지를 로그로 본다. 출력 형식은 Cisco 문서로 확인 안 함. 실습 환경에서만 켠다.</li>
+          <li><code>undebug all</code>: 켜 둔 디버그를 끈다. Cisco 명령 참조로 확인 안 함.</li>
+          <li><code>show monitor session 1</code>: 캡처용 SPAN 세션의 소스와 방향을 본다. Cisco 명령 참조로 확인 안 함.</li>
+        </ul>
+        <p class="note">Echo의 필드와 응답 동작은 IETF 문서에 있고, 명령 이름과 출력 형식은 Cisco 구현이며 플랫폼과 릴리스에 따라 다를 수 있다.</p>
+      </div>
+      <p class="v2-line" data-ccna-v2="2.4">v2.0 출제 항목: 2.4 진단(show 명령, 로그, ping, 확장 ping, traceroute, 패킷 캡처). 이 레슨은 그중 패킷 캡처에서 ping의 요청과 응답을 한 쌍으로 묶는 방법을 다룬다. traceroute와 확장 ping은 다루지 않는다.</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <p class="note">읽은 것: RFC 792의 Echo 또는 Echo Reply 메시지 절(Type, Code, Identifier, Sequence Number, 응답 만드는 방법). 원문을 읽지 못한 것: Wireshark 문서와 Cisco 문서는 이 레슨이 읽지 않았으므로 근거로 쓰지 않았다. Wireshark는 캡처를 읽는 도구로만 쓴다.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
+      <details class="refs"><summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792: Internet Control Message Protocol</a> — Echo or Echo Reply Message 절 (Type 8과 0, Identifier, Sequence Number, 응답 만드는 방법)</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>요청 세 개와 응답 두 개에서 짝 찾기</h2>
+    <p class="note">단계 버튼이나 ←/→ 키로 다섯 단계를 본다. 초록 실선은 요청, 보라 실선은 응답, 빨간 점선은 짝이 없는 곳, 노란 테두리는 문제가 드러나는 곳이다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 190" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">Echo 요청과 응답의 짝</title>
+        <desc id="topoDesc">왼쪽부터 PC-A, SW1, R1, Server가 한 줄로 이어진다. SW1 아래에 Capture-PC가 붙어 있다. 아래 두 칸은 지금 단계에서 요청 쪽과 응답 쪽의 Identifier와 Sequence Number다.</desc>
+        <line id="l-a" class="link" x1="66" y1="38" x2="92" y2="38"/>
+        <line id="l-b" class="link" x1="156" y1="38" x2="182" y2="38"/>
+        <line id="l-c" class="link" x1="246" y1="38" x2="272" y2="38"/>
+        <line id="l-cap" class="link" x1="124" y1="56" x2="124" y2="96"/>
+        <rect id="n-pca" class="box" x="2" y="20" width="64" height="36" rx="6"/>
+        <text x="34" y="42" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="92" y="20" width="64" height="36" rx="6"/>
+        <text x="124" y="42" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="182" y="20" width="64" height="36" rx="6"/>
+        <text x="214" y="42" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="272" y="20" width="66" height="36" rx="6"/>
+        <text x="305" y="42" text-anchor="middle">Server</text>
+        <rect id="n-cap" class="box" x="80" y="96" width="88" height="30" rx="6"/>
+        <text x="124" y="115" text-anchor="middle">Capture-PC</text>
+        <text class="small" x="34" y="72" text-anchor="middle">192.0.2.10</text>
+        <text class="small" x="214" y="72" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="338" y="72" text-anchor="end">198.51.100.20</text>
+        <g id="g-look" class="hdr"><rect id="h-look" class="box" x="2" y="140" width="166" height="40" rx="4"/>
+          <text id="t-look" x="85" y="158" text-anchor="middle"></text><text id="t-look2" class="small" x="85" y="173" text-anchor="middle"></text></g>
+        <g id="g-decide" class="hdr"><rect id="h-decide" class="box" x="172" y="140" width="166" height="40" rx="4"/>
+          <text id="t-decide" x="255" y="158" text-anchor="middle"></text><text id="t-decide2" class="small" x="255" y="173" text-anchor="middle"></text></g>
+      </svg>
+      <figcaption>왼쪽 칸은 요청 쪽, 오른쪽 칸은 응답 쪽이다. Identifier는 4660으로 같고 Sequence Number가 다르다. 모든 값은 합성 값이다.</figcaption>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 5</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#187647"></i> 요청</span> <span><i style="border-color:#6b47a8"></i> 응답</span> <span>빨간 점선: 짝이 없는 곳</span> <span>빨간 테두리: 지금 보는 곳</span> <span>노란 테두리: 문제가 드러나는 곳</span> <span>점선 흐림: 이 단계에서 보지 않는 칸</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+      <h2>퀴즈</h2>
+      <p class="note">여섯 문제다. 먼저 스스로 답을 정하고 “답 보기”를 누른다.</p>
+      <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+      <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+      <div data-quiz>
+        <div data-quiz-item data-answer="A">
+          <p><span class="q-kind">1 · 핵심 회상</span>PC-A(192.0.2.10)가 Server(198.51.100.20)로 Echo 요청(Type 8, Identifier 4660, Sequence Number 7)을 보냈다. 이 요청에 대한 정상 응답의 값으로 알맞은 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q1" value="A">A. Type 0, Identifier 4660, Sequence Number 7, 198.51.100.20 → 192.0.2.10</label></li>
+            <li><label><input type="radio" name="q1" value="B">B. Type 8, Identifier 4660, Sequence Number 7, 198.51.100.20 → 192.0.2.10</label></li>
+            <li><label><input type="radio" name="q1" value="C">C. Type 0, Identifier 4660, Sequence Number 8, 198.51.100.20 → 192.0.2.10</label></li>
+            <li><label><input type="radio" name="q1" value="D">D. Type 0, Identifier 4660, Sequence Number 7, 192.0.2.10 → 198.51.100.20</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: A.</strong> Echo 응답은 주소를 뒤집고 Type을 0으로 바꾸며 요청의 Identifier와 Sequence Number를 같은 값으로 돌려준다(RFC 792).</p>
+            <p>B는 Type 8이 요청의 값이므로 틀리다. C는 Sequence Number가 7이 아니라 8이므로 틀리다. D는 출발지와 목적지가 뒤집히지 않았으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">2 · 조건 변경</span>조건을 바꿔 PC-A가 Identifier 4660으로 요청을 Sequence Number 1, 2, 3 순서로 보냈다. 캡처에는 응답이 Sequence Number 2와 3만 있다. 짝이 없는 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q2" value="A">A. Sequence Number 3의 요청</label></li>
+            <li><label><input type="radio" name="q2" value="B">B. Sequence Number 1의 요청</label></li>
+            <li><label><input type="radio" name="q2" value="C">C. Sequence Number 2의 요청</label></li>
+            <li><label><input type="radio" name="q2" value="D">D. 짝이 없는 요청은 없다. 응답 2개를 요청 1, 2에 순서대로 붙인다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> Sequence Number 1과 같은 값을 가진 응답이 캡처에 없다. 응답 2는 요청 2의 짝이고 응답 3은 요청 3의 짝이다.</p>
+            <p>A는 응답 3이 있으므로 틀리다. C는 응답 2가 있으므로 틀리다. D는 순서로 붙이면 응답 2가 요청 1에 붙어 값이 맞지 않으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="C">
+          <p><span class="q-kind">3 · 까닭</span>같은 두 호스트 사이의 캡처에서 주소만 보지 않고 Identifier와 Sequence Number까지 보는 까닭으로 가장 알맞은 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q3" value="A">A. 주소는 Echo 응답에서 바뀌지 않기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="B">B. Wireshark가 주소만으로는 ICMP를 읽지 못하기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="C">C. 같은 두 호스트 사이에도 요청이 여러 개 있어서, 응답을 요청에 맞추려면 요청마다 다른 값이 필요하기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="D">D. Identifier는 라우터가 경로를 고르는 데 쓰기 때문이다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: C.</strong> 보낸 쪽은 Identifier와 Sequence Number를 써서 응답을 요청에 맞출 수 있다(RFC 792). 같은 주소 사이에 요청이 여러 개이면 주소만으로는 어느 요청의 응답인지 알 수 없다.</p>
+            <p>A는 응답에서 주소가 뒤집히므로 틀리다. B는 Wireshark가 읽는 능력과 무관한 설명이므로 틀리다. D는 경로 선택은 IP 주소로 하고 Identifier는 Echo 메시지 안의 값이므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="D">
+          <p><span class="q-kind">4 · 상황 판단</span>PC-A에서 ping 두 개가 동시에 돌고 있다. 하나는 Identifier 4660, 다른 하나는 Identifier 9001이다. 캡처에 Identifier 4660, Sequence Number 1의 요청과 Identifier 9001, Sequence Number 1의 응답이 있다. 이 응답을 4660 요청의 짝이라고 해도 되는가?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q4" value="A">A. 된다. Sequence Number가 1로 같기 때문이다.</label></li>
+            <li><label><input type="radio" name="q4" value="B">B. 된다. 출발지와 목적지가 뒤집혀 있기 때문이다.</label></li>
+            <li><label><input type="radio" name="q4" value="C">C. 된다. 둘 다 같은 PC-A의 ping이기 때문이다.</label></li>
+            <li><label><input type="radio" name="q4" value="D">D. 안 된다. Identifier가 다르므로 다른 ping의 응답으로 보고, 4660 요청의 짝을 따로 찾는다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: D.</strong> 짝은 Identifier와 Sequence Number가 모두 같아야 한다. 이 응답은 Identifier가 다르다. 주소가 뒤집혀 있다는 것만으로는 짝이라고 할 수 없다.</p>
+            <p>A는 Identifier가 다르므로 틀리다. B는 같은 호스트 사이의 모든 응답이 뒤집힌 주소를 가지므로 틀리다. C는 같은 호스트의 서로 다른 세션이므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">5 · 상황 판단</span>캡처에서 Identifier 4660, Sequence Number 5인 요청과 응답을 찾았다. 주소는 뒤집혀 있고 Identifier와 Sequence Number가 같다. 그런데 응답의 데이터가 요청의 데이터와 다르다. 가장 알맞은 판단은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q5" value="A">A. 문제없다. 값이 같으면 데이터는 상관없다.</label></li>
+            <li><label><input type="radio" name="q5" value="B">B. 이 쌍은 정상이라고 보지 않고 데이터가 왜 다른지 더 본다. RFC 792는 받은 데이터를 응답에 돌려줘야 한다고 적는다.</label></li>
+            <li><label><input type="radio" name="q5" value="C">C. Sequence Number를 6으로 바꿔서 다시 짝을 짓는다.</label></li>
+            <li><label><input type="radio" name="q5" value="D">D. 응답이 늦은 것이다. 기다리면 같아진다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> 응답은 받은 Echo 메시지의 데이터를 돌려줘야 한다(RFC 792). 데이터가 다르면 값이 같아도 정상 짝으로 단정하지 않고 원인을 더 본다. 원인은 이 캡처만으로 알 수 없다.</p>
+            <p>A는 데이터도 돌려주는 값이므로 틀리다. C는 값을 임의로 바꿔 짝을 만드는 일이므로 틀리다. D는 이미 도착한 응답의 데이터가 시간이 지나도 바뀌지 않으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item>
+          <p><span class="q-kind">6 · 내 말로</span>Wireshark 캡처에서 Echo 요청과 응답 한 쌍을 어떻게 찾고, 순서만 보고 짝을 지으면 왜 틀리는지 설명해 보자.</p>
+          <button type="button">모범 답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>모범 답:</strong> 요청(Type 8)의 Identifier와 Sequence Number를 적고, 같은 값을 가지며 출발지와 목적지가 뒤집힌 응답(Type 0)을 찾는다. 데이터도 같은지 본다. 순서로 짝을 지으면 응답이 하나 빠졌을 때 응답이 요청 쪽으로 한 칸씩 어긋나서 다른 Sequence Number를 가진 쌍이 만들어진다. 같은 값의 응답이 없는 요청이 짝이 없는 요청이다.</p>
+            <p>꼭 들어갈 것: Identifier와 Sequence Number가 같음, 주소가 뒤집힘, 순서로 짝을 지으면 어긋남.</p>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab" role="group" aria-label="실습 구성">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>캡처에서 Echo 응답을 엉뚱한 요청에 붙이는 실수를 찾아낸다. Identifier와 Sequence Number가 맞지 않는 쌍으로 그 실수가 드러나는 것을 확인하고, 값으로 짝을 다시 짓는다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10) - SW1(Cisco Catalyst 9300, IOS XE) - R1(192.0.2.1, 198.51.100.1) - Server(198.51.100.20). Capture-PC가 PC-A 쪽 포트의 양방향을 본다. 주소는 192.0.2.0/24와 198.51.100.0/24의 합성 값이다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>명령과 출력 형식은 Cisco IOS XE 기준이며 Cisco 문서로 확인 안 함. 관측 방향을 정하는 법은 앞 레슨 <a href="../w01-d04-pm-observation-points/">장애 대응을 위한 관측 지점과 증거</a>에서 본다.</p></div>
+    </div>
+    <div data-sub="normal" hidden><div data-scenario-view="normal"></div></div>
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">시나리오 (장애 1개와 비교 1개)</label>
+      <select id="faultSelect">
+        <option value="wrongpair">장애: 응답 Sequence 2를 요청 Sequence 1에 붙임</option>
+        <option value="twosessions">비교: Identifier가 다른 두 ping의 응답을 섞음</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco IOS XE (R1, SW1) · Wireshark 필터</h4><p>격리된 실습 환경에서만 쓴다. 명령 형태는 Cisco 명령 참조로 확인 안 함. Wireshark 표시 필터 이름은 Wireshark 문서로 확인 안 함.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="설정 예시">
+        <button type="button" data-cfg="span" aria-pressed="true">캡처 지점 설정</button>
+        <button type="button" data-cfg="flt" aria-pressed="false">Wireshark 필터</button>
+        <button type="button" data-cfg="chk" aria-pressed="false">확인 명령 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs"><summary>공식 출처</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792</a> — Echo or Echo Reply Message 절</li>
+        </ul>
+      </details>
+    </div>
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>1. 요청마다 값 적기</h4><p>Type 8 프레임마다 Identifier와 Sequence Number를 표로 적는다. 합성 값으로는 Identifier 4660에 Sequence Number 1, 2, 3이다.</p></div>
+      <div class="mnote"><h4>2. 응답에서 같은 값 찾기</h4><p>Type 0 프레임마다 Identifier와 Sequence Number를 적고, 요청의 값과 하나씩 맞춘다. 주소가 뒤집혀 있는지도 본다.</p></div>
+      <div class="mnote"><h4>3. 짝이 없는 요청 가리기</h4><p>같은 값의 응답이 없는 요청이 짝이 없는 요청이다. 합성 값으로는 Sequence Number 1이다.</p></div>
+      <div class="mnote"><h4>4. 데이터 비교</h4><p>짝으로 정한 요청과 응답의 데이터가 같은지 본다. 다르면 정상 짝이라고 단정하지 않는다.</p></div>
+      <div class="mnote"><h4>5. 장치에서 교차 확인</h4><p>R1에서 <code>ping 198.51.100.20 repeat 3</code>을 보내고 <code>debug ip icmp</code>의 로그와 비교한다. 출력 형식은 Cisco 문서로 확인 안 함.</p></div>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다를 수 있다.</p>
+    </div>
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>요청이 세 개인데 응답이 두 개다. 첫 응답을 첫 요청에 붙여도 되는지 아래에 적고 모범 답안을 확인한다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="예: 값을 비교해 보니 Sequence Number가 달랐다."></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px"><p>붙이면 안 된다. 첫 응답의 Sequence Number가 2이고 첫 요청이 1이므로 값이 다르다. Identifier와 Sequence Number가 같은 것끼리 짝을 짓고, 같은 값의 응답이 없는 Sequence Number 1의 요청은 짝이 없는 요청으로 둔다. 그다음 응답이 정말 없는지, 캡처가 보지 않는 방향이 있는지를 확인한다.</p></div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: Identifier, Sequence, 짝" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">10개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>Echo 요청<span class="term-full">Echo Request</span></dt><dd>ping이 보내는 ICMP 메시지. Type 8이다(RFC 792).</dd></div>
+      <div><dt>Echo 응답<span class="term-full">Echo Reply</span></dt><dd>Echo 요청에 대한 ICMP 응답. Type 0이다(RFC 792).</dd></div>
+      <div><dt>Identifier<span class="term-full">식별자</span></dt><dd>Echo 메시지의 필드. 보낸 쪽이 응답을 요청에 맞추는 데 쓸 수 있다. 응답이 같은 값을 돌려준다.</dd></div>
+      <div><dt>Sequence Number<span class="term-full">순서 번호</span></dt><dd>Echo 메시지의 필드. 요청마다 올려 보낼 수 있고 응답이 같은 값을 돌려준다.</dd></div>
+      <div><dt>짝<span class="term-full">request-reply pair</span></dt><dd>Identifier와 Sequence Number가 같고 주소가 뒤집힌 요청과 응답 한 쌍.</dd></div>
+      <div><dt>짝이 없는 요청<span class="term-full">unmatched request</span></dt><dd>같은 값의 응답이 캡처에 없는 요청.</dd></div>
+      <div><dt>표시 필터<span class="term-full">display filter</span></dt><dd>Wireshark에서 캡처된 프레임 중 보여 줄 것만 고르는 조건.</dd></div>
+      <div><dt>ICMP<span class="term-full">Internet Control Message Protocol</span></dt><dd>IP 위에서 오류와 진단 메시지를 나르는 프로토콜. ping이 쓴다.</dd></div>
+      <div><dt>SPAN<span class="term-full">Switched Port Analyzer</span></dt><dd>Cisco의 포트 복사 기능. 캡처 장비에 사본을 보낸다. Cisco IOS XE 기준.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF가 발행하는 표준·정보 문서. 번호는 문서 식별자다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: 응답이 요청보다 먼저 캡처에 보일 수 있나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d05-am-wireshark-pair';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상', '조건 변경 · 적용', '까닭', '상황 판단', '상황 판단', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d05-am-wireshark-pair', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-a', 'l-b', 'l-c', 'l-cap'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv', 'n-cap'];
+  var HDRS = ['look', 'decide'];
+  var TEXT_IDS = ['t-look', 't-look2', 't-decide', 't-decide2'];
+  var STEPS = [
+    { caption: '① 요청 세 개. PC-A(192.0.2.10)가 Server(198.51.100.20)로 Echo 요청을 세 번 보낸다. 세 요청의 Identifier는 4660으로 같고 Sequence Number는 1, 2, 3이다. 아직 응답은 없다. (합성 값)',
+      mac: '요청: Identifier 4660 · Sequence Number 1, 2, 3',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'out' }, nodes: { 'n-pca': 'hot', 'n-srv': 'hot' }, hdrs: { look: 'hot', decide: 'ghost' },
+      t: ['요청 Id 4660', 'Seq 1, 2, 3', '응답 아직 없음', 'Type 8만 보냄'] },
+    { caption: '② 캡처. Capture-PC에는 요청 세 개와 응답 두 개가 보인다. 응답의 Sequence Number는 2와 3이다. Sequence Number 1의 응답은 캡처에 없다.',
+      mac: '요청 Seq 1, 2, 3 · 응답 Seq 2, 3 (Identifier 4660)',
+      links: { 'l-c': 'in', 'l-b': 'in', 'l-a': 'in', 'l-cap': 'out' }, nodes: { 'n-sw1': 'hot', 'n-cap': 'hot' }, hdrs: { look: 'hot', decide: 'hot' },
+      t: ['요청 Seq 1, 2, 3', 'Type 8 · 3개', '응답 Seq 2, 3', 'Type 0 · 2개'] },
+    { caption: '③ 장애. 순서로 짝을 지으면 첫 응답(Sequence Number 2)이 첫 요청(Sequence Number 1)에 붙는다. 값이 다른데도 한 쌍이 되어, 모든 짝이 한 칸씩 어긋난다.',
+      mac: '잘못된 짝: 요청 Seq 1 ↔ 응답 Seq 2 (값이 다름)',
+      links: { 'l-cap': 'out' }, nodes: { 'n-cap': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['순서의 첫 요청 Seq 1', '첫 응답과 붙임', '첫 응답 Seq 2', 'Seq 1과 다름'] },
+    { caption: '④ 고침. Identifier와 Sequence Number가 같은 것끼리 짝을 짓는다. 요청 2와 응답 2, 요청 3과 응답 3이 한 쌍이다. 주소가 서로 뒤집혀 있는지도 본다. (RFC 792: 응답은 요청의 값을 돌려준다)',
+      mac: '짝: 요청 Seq 2 ↔ 응답 Seq 2 · 요청 Seq 3 ↔ 응답 Seq 3',
+      links: { 'l-cap': 'out' }, nodes: { 'n-cap': 'hot' }, hdrs: { look: 'hot', decide: 'hot' },
+      t: ['요청 Seq 2, 3', '같은 값을 찾음', '응답 Seq 2, 3', 'Id·Seq 일치'] },
+    { caption: '⑤ 남은 요청. Sequence Number 1의 요청은 짝이 없다. 응답이 정말 없는지, 캡처가 그 응답을 보지 않는지를 가려야 한다. 관측 방향은 앞 레슨에서 본다. 짝으로 정한 쌍은 데이터도 같은지 본다.',
+      mac: '짝이 없는 요청: Seq 1 · 다음 확인: 관측 방향, 데이터 비교',
+      links: { 'l-a': 'flood' }, nodes: { 'n-sw1': 'warn', 'n-pca': 'warn' }, hdrs: { look: 'warn', decide: 'ghost' },
+      t: ['짝 없는 요청 Seq 1', '같은 값의 응답 없음', '다음에 볼 것', '방향 · 데이터'] }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    TEXT_IDS.forEach(function (id, i) { document.getElementById(id).textContent = s.t[i]; });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+
+  /* ---------- shorts ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['요청 3개', '응답 2개', '짝 맞추기'], title: '어느 응답이 어느 요청의 것일까?', body: 'ping을 세 번 보냈는데 캡처에는 응답이 두 개뿐이다. 첫 응답을 첫 요청에 붙이면 될까?' },
+    { label: '요약', chips: ['Identifier', 'Sequence Number', '값으로 짝'], title: '짝은 값이 같은 것끼리', body: 'Echo 응답은 요청의 Identifier와 Sequence Number를 같은 값으로 돌려준다. 그래서 캡처에서는 순서가 아니라 이 값으로 요청과 응답을 한 쌍으로 묶는다.' },
+    { label: '구조', chips: ['Type 8 → 0', '주소 뒤집힘', '데이터 그대로'], title: '응답이 바꾸는 것과 그대로인 것', body: '응답은 출발지와 목적지를 뒤집고 Type을 0으로 바꾼다. Identifier, Sequence Number, 데이터는 요청의 것을 돌려준다(RFC 792). Wireshark 화면과 필터 이름은 Wireshark 문서로 확인 안 함.' },
+    { label: '예시', chips: ['요청 Seq 1, 2, 3', '응답 Seq 2, 3', 'Seq 1은 짝 없음'], title: '순서로 붙이면 한 칸 어긋난다', body: '요청은 Sequence Number 1, 2, 3이고 응답은 2, 3이다. 순서로 붙이면 응답 2가 요청 1에 붙는다. 값으로 붙이면 2와 2, 3과 3이 짝이고 요청 1은 짝이 없다.' },
+    { label: '답과 조건', chips: ['Id 같음', 'Seq 같음', '주소 뒤집힘'], title: '세 가지가 모두 맞아야 한 쌍', body: 'Identifier와 Sequence Number가 같고 주소가 뒤집혀 있어야 한다. 데이터도 같은지 본다. Identifier가 다르면 다른 ping의 응답이다. 짝이 없는 요청은 응답이 없는 것인지, 캡처가 보지 않는 것인지 따로 가린다.' },
+    { label: '복습', chips: ['무엇으로', '왜 순서가 아닌가', '짝 없는 요청'], title: '세 가지를 말해 보자', body: '무엇으로 짝을 짓는가? Identifier와 Sequence Number. 순서로 짓지 않는 까닭은? 응답이 빠지면 한 칸씩 어긋난다. 짝이 없는 요청은? 같은 값의 응답이 캡처에 없는 요청.' }
+  ];
+
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  var SCENARIOS = {
+    ok: { title: '정상: Identifier와 Sequence Number가 같은 한 쌍',
+      inject: 'PC-A(192.0.2.10)가 Server(198.51.100.20)로 ping을 한 번 보낸다. 캡처 지점은 PC-A 쪽 포트의 양방향이다.',
+      dump: '[Capture-PC 캡처 요약 · 합성 요약, 실제 Wireshark 출력 형식 아님]\n1  192.0.2.10 → 198.51.100.20  요청(Type 8)  Identifier 4660  Sequence 1\n2  198.51.100.20 → 192.0.2.10  응답(Type 0)  Identifier 4660  Sequence 1',
+      read: { result: '요청 1번과 응답 2번이 한 쌍', ok: true,
+        order: 'PC-A → SW1 → R1 → Server → R1 → SW1 → PC-A',
+        fields: [['Identifier', '요청 4660 · 응답 4660 · 같음'], ['Sequence Number', '요청 1 · 응답 1 · 같음'], ['주소', '요청 192.0.2.10 → 198.51.100.20 · 응답은 반대 방향 · 뒤집힘']],
+        stop: '없음.',
+        facts: [['짝', '있음'], ['짝이 없는 요청', '없음'], ['판단 근거', 'Identifier와 Sequence Number가 같음']] } },
+    wrongpair: { title: '장애: 응답 Sequence 2를 요청 Sequence 1에 붙임',
+      inject: 'PC-A가 요청을 Sequence Number 1, 2, 3으로 보냈다. 캡처에는 응답이 Sequence Number 2와 3만 있다. 학습자가 첫 응답을 첫 요청에 붙였다.',
+      dump: '[Capture-PC 캡처 요약 · 합성 요약, 실제 Wireshark 출력 형식 아님]\n1  192.0.2.10 → 198.51.100.20  요청(Type 8)  Identifier 4660  Sequence 1\n2  192.0.2.10 → 198.51.100.20  요청(Type 8)  Identifier 4660  Sequence 2\n3  192.0.2.10 → 198.51.100.20  요청(Type 8)  Identifier 4660  Sequence 3\n4  198.51.100.20 → 192.0.2.10  응답(Type 0)  Identifier 4660  Sequence 2\n5  198.51.100.20 → 192.0.2.10  응답(Type 0)  Identifier 4660  Sequence 3\n[학습자가 만든 짝] 1↔4, 2↔5',
+      read: { result: '짝이 어긋남 · 요청 1과 응답 4는 Sequence Number가 다름', ok: false,
+        order: '요청 세 개는 지나갔고 응답 Sequence 1은 캡처에 없음',
+        fields: [['요청 1 ↔ 응답 4', 'Sequence 1 ↔ 2 · 다름 · 잘못된 짝'], ['요청 2 ↔ 응답 5', 'Sequence 2 ↔ 3 · 다름 · 잘못된 짝'], ['값으로 다시 짓기', '요청 2 ↔ 응답 4, 요청 3 ↔ 응답 5'], ['짝이 없는 요청', 'Sequence 1']],
+        stop: '짝을 짓는 방법. 순서로 붙여서 짝이 한 칸씩 어긋났다. Identifier와 Sequence Number가 같은 것끼리 다시 묶는다. 그다음 Sequence 1의 응답이 정말 없는지 관측 방향과 경로를 확인한다.',
+        facts: [['잘못된 방법', '순서로 붙이기'], ['바른 방법', 'Identifier와 Sequence Number 비교'], ['짝이 없는 요청', 'Sequence 1 · 응답이 없는지는 따로 확인']] } },
+    twosessions: { title: '비교: Identifier가 다른 두 ping의 응답을 섞음',
+      inject: 'PC-A에서 ping 두 개가 동시에 돈다. 하나는 Identifier 4660, 다른 하나는 Identifier 9001이다. 둘 다 Sequence Number 1에서 시작한다. 학습자가 Identifier를 보지 않고 Sequence Number만으로 짝을 지었다.',
+      dump: '[Capture-PC 캡처 요약 · 합성 요약, 실제 Wireshark 출력 형식 아님]\n1  192.0.2.10 → 198.51.100.20  요청(Type 8)  Identifier 4660  Sequence 1\n2  192.0.2.10 → 198.51.100.20  요청(Type 8)  Identifier 9001  Sequence 1\n3  198.51.100.20 → 192.0.2.10  응답(Type 0)  Identifier 9001  Sequence 1\n4  198.51.100.20 → 192.0.2.10  응답(Type 0)  Identifier 4660  Sequence 1\n[학습자가 만든 짝] 1↔3, 2↔4',
+      read: { result: 'Sequence Number만 보면 어긋남 · Identifier가 다른 쌍', ok: false,
+        order: '두 ping의 요청과 응답이 섞여서 도착함',
+        fields: [['요청 1 ↔ 응답 3', 'Identifier 4660 ↔ 9001 · 다름 · 잘못된 짝'], ['요청 2 ↔ 응답 4', 'Identifier 9001 ↔ 4660 · 다름 · 잘못된 짝'], ['값으로 다시 짓기', '요청 1 ↔ 응답 4, 요청 2 ↔ 응답 3']],
+        stop: 'Identifier를 보지 않은 것. 두 ping은 Sequence Number가 같을 수 있다. Identifier와 Sequence Number를 둘 다 맞춰야 한다.',
+        facts: [['틀린 단서', 'Sequence Number만 같음'], ['바른 단서', 'Identifier와 Sequence Number 둘 다 같음'], ['Identifier 값', '합성 값 · 실제 장비 값이 아님']] } }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key], r = s.read;
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    var dumpBox = el('div'); dumpBox.appendChild(el('pre', s.dump, 'hexdump'));
+    dumpBox.appendChild(el('p', '합성 기록. 실제 캡처가 아니다. Wireshark 화면 구성은 Wireshark 문서로 확인 안 함.', 'note'));
+    target.appendChild(note('관측 기록', dumpBox));
+    target.appendChild(note('결과', el('p', r.result, 'result-flag ' + (r.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('지난 길', el('p', r.order)));
+    var fieldBox = el('div'); fieldBox.appendChild(table('links', ['항목', '관측값 (합성 값)'], r.fields));
+    target.appendChild(note('관측 판독', fieldBox));
+    target.appendChild(note('멈춘 곳', el('p', r.stop)));
+    var factBox = el('div'); factBox.appendChild(table('mac', ['항목', '값 (합성 값)'], r.facts));
+    target.appendChild(note('확인 표', factBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'ok');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'wrongpair');
+
+  var CONFIGS = {
+    span: { note: 'SW1 · 캡처 지점 설정 예시. 소스 방향을 양방향(both)으로 둔다. Cisco Catalyst IOS XE 기준 · 명령 문법은 Cisco 명령 참조로 확인 안 함.',
+      text: '! SW1 (Cisco Catalyst IOS XE) - 격리 실습용 예시\nmonitor session 1 source interface GigabitEthernet1/0/1 both\nmonitor session 1 destination interface GigabitEthernet1/0/48' },
+    flt: { note: 'Wireshark 표시 필터 예시. 필터 이름과 동작은 Wireshark 문서로 확인 안 함. 값은 합성 값이다.',
+      text: 'icmp.type == 8 || icmp.type == 0\nicmp.ident == 4660\nicmp.ident == 4660 && icmp.seq == 2\n\n# 순서: 요청과 응답만 → Identifier로 한 ping만 → Sequence로 한 쌍만' },
+    chk: { note: '확인 명령 예시 · 아래 출력 설명은 모델 예상값 / Cisco 문서로 확인 안 함. Cisco 명령 참조로 확인 안 함.',
+      text: 'R1# ping 198.51.100.20 repeat 3\n  (요청 세 개를 보낸다 - 모델 예상값)\nR1# debug ip icmp\n  (장비가 보내고 받는 ICMP 로그를 본다. 출력 형식은 Cisco 문서로 확인 안 함. 실습 환경에서만)\nR1# undebug all\n  (디버그를 끈다)\nSW1# show monitor session 1\n  (소스 Gi1/0/1의 방향과 목적지 Gi1/0/48이 보인다 - 모델 예상값)' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('span');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: Wireshark 캡처에서 ICMP Echo 요청과 응답 한 쌍 찾기(Identifier, Sequence Number, 데이터). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
