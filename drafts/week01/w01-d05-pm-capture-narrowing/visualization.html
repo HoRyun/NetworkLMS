@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<!-- DRAFT (cloud session, 2026-12-11): sources not fetched, claims not reviewed. See DRAFT-NOTES.md. Remove this line in P9. -->
+<html lang="ko" class="theme-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>응답이 보이지 않을 때 캡처로 장애 좁히기</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    /* ===== THEMES (class-based ONLY) ===== */
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.08);
+      --text: #EDEDED; --text-secondary: #9a9a9a;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.08);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      transition: background 0.3s, color 0.3s;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    h1,h2,h3 { color: var(--text); line-height: 1.3; text-wrap: balance; }
+    h1 { font-weight: 700; font-size: 1.5rem; }
+    h2 { font-weight: 700; font-size: 1.15rem; margin-bottom: 10px; }
+    h3 { font-weight: 600; font-size: 1rem; margin: 14px 0 6px; }
+    p, li, td, th, span, label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 18px 16px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 375px) { body { overflow-x: hidden; } }
+
+    /* ===== PRINT ===== */
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu, .stepper-controls { display: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      details > *:not(summary) { display: block !important; }
+      [data-quiz-answer] { display: block !important; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1.5cm; }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 12px; right: 12px; z-index: 9999; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 190px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    /* ===== SKIP TO CONTENT ===== */
+    .skip-to-content {
+      position: absolute; top: -48px; left: 6px; background: var(--accent);
+      color: white; padding: 8px 12px; text-decoration: none;
+      border-radius: 4px; z-index: 10000;
+    }
+    .skip-to-content:focus { top: 6px; }
+
+    /* ===== DETAILS ===== */
+    details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+    details[open] summary { margin-bottom: 8px; }
+
+    /* ===== LESSON LAYOUT ===== */
+    main { max-width: 720px; margin: 0 auto; padding: 64px 14px 48px; display: grid; gap: 14px; }
+    header.hero p.kicker { color: var(--accent); font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
+    .answer-box { border-left: 4px solid var(--accent); }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--surface-hover); color: var(--text-secondary); border: 1px solid var(--border); }
+    ul, ol { padding-left: 1.2em; }
+    li { margin: 4px 0; }
+    p + p, p + ul, ul + p, p + ol { margin-top: 8px; }
+    .cmd-list dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; font-weight: 600; margin-top: 10px; word-break: break-all; }
+    .cmd-list dd { margin-left: 0; color: var(--text); }
+    .note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px; }
+
+    /* ===== DIAGRAMS ===== */
+    figure { margin: 6px 0 0; }
+    svg.diagram { width: 100%; height: auto; display: block; }
+    svg.diagram .box { fill: var(--surface-hover); stroke: var(--text-secondary); stroke-width: 1.2; }
+    svg.diagram .box.hot { stroke: var(--negative); stroke-width: 2.4; }
+    svg.diagram .box.warn { stroke: var(--warning); stroke-width: 2.4; }
+    svg.diagram text { fill: var(--text); font-size: 12px; font-family: 'Noto Sans KR', sans-serif; }
+    svg.diagram text.small { font-size: 10px; fill: var(--text-secondary); }
+    svg.diagram .link { stroke: var(--text-secondary); stroke-width: 2; fill: none; transition: stroke 0.3s, stroke-width 0.3s; }
+    svg.diagram .link.out { stroke: var(--positive); stroke-width: 4; }
+    svg.diagram .link.in { stroke: var(--accent-secondary); stroke-width: 4; }
+    svg.diagram .link.flood { stroke: var(--negative); stroke-width: 4; stroke-dasharray: 7 5; }
+    svg.diagram .arrow { stroke: var(--text-secondary); stroke-width: 1.5; fill: none; }
+    figcaption { font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px; }
+
+    .stepper-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .stepper-controls button, [data-quiz-item] button {
+      min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--accent); color: #fff; font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .stepper-controls button:disabled { opacity: 0.4; cursor: default; }
+    .stepper-controls button:focus-visible, [data-quiz-item] button:focus-visible, .viz-menu button:focus-visible, summary:focus-visible, #topo:focus-visible { outline: 3px solid var(--warning); outline-offset: 2px; }
+    .step-count { font-weight: 600; color: var(--text-secondary); font-size: 0.9rem; }
+    .step-caption { margin-top: 10px; min-height: 5.5em; }
+    .mac-row { margin-top: 8px; font-size: 0.85rem; padding: 8px 10px; border-radius: 6px; background: var(--surface-hover); border: 1px solid var(--border); }
+
+    /* ===== QUIZ ===== */
+    [data-quiz-item] { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+    [data-quiz-item] ol { list-style: upper-alpha; margin: 8px 0 10px; }
+    [data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 6px; background: var(--surface-hover); border-left: 4px solid var(--positive); }
+    [data-quiz-answer][hidden] { display: none; }
+    .refs a { color: var(--accent); }
+    table.kv { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 10px 0; }
+    table.kv th, table.kv td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+    table.kv th { background: var(--surface-hover); }
+    .table-wrap { overflow-x: auto; }
+    main > * { min-width: 0; }
+    svg.diagram .hdr.ghost { opacity: 0.4; }
+    svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+    pre.hexdump { overflow-x: auto; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; line-height: 1.5; background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 10px; white-space: pre; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" type="button" onclick="toggleMenu()" aria-label="메뉴" aria-expanded="false" aria-controls="vizMenuDropdown">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button type="button" onclick="cycleTheme()"><span>테마:</span> <span id="themeLabel">라이트</span></button>
+      <button type="button" onclick="downloadImage()"><span>PNG 저장</span></button>
+      <button type="button" onclick="window.print()"><span>인쇄 / PDF</span></button>
+    </div>
+  </div>
+
+  <main id="main-content">
+
+    <header class="hero card animate">
+      <p class="kicker">Network Engineer · Week 01 · 캡처로 장애 좁히기 · <span>2.4</span></p>
+      <h1>응답이 보이지 않을 때 캡처로 장애 좁히기</h1>
+      <p style="margin-top:10px">PC-A의 ping이 실패하고 traceroute는 R1 다음에서 멈춘다. 이 페이지는 다섯 단계로 R1의 앞과 뒤에 둔 두 캡처를 비교해서 요청이 사라진 곳을 R1로 좁히는 과정을 따라간다.</p>
+      <p class="note">ICMP = Internet Control Message Protocol(인터넷 제어 메시지 프로토콜). TTL = Time to Live(생존 시간, 라우터를 지날 때마다 줄어드는 값). RFC = Request for Comments(IETF = Internet Engineering Task Force가 내는 기술 문서). SPAN = Switched Port Analyzer(포트 복사 기능). EPC = Embedded Packet Capture(장비 내장 캡처). 모든 주소와 값은 문서용 합성 값이다.</p>
+      <p class="note">v2.0 출제 항목: 2.4 진단(show 명령, 로그, ping, 확장 ping, traceroute, 패킷 캡처). 이 페이지는 traceroute와 패킷 캡처로 사라진 구간을 좁히는 법만 다룬다.</p>
+    </header>
+
+    <section class="card answer-box animate delay-1" aria-labelledby="h-answer">
+      <h2 id="h-answer">질문에 대한 답: 패킷은 어디서 사라졌나</h2>
+      <p><strong>의심 장비의 앞과 뒤에서 같은 요청을 찾는다. 앞에는 있고 뒤에는 없는 곳이 사라진 구간이다. 응답도 같은 방식으로 본다.</strong></p>
+      <div class="table-wrap">
+        <table class="kv">
+          <thead><tr><th>캡처 A (R1 앞)</th><th>캡처 B (R1 뒤)</th><th>좁혀진 구간</th></tr></thead>
+          <tbody>
+            <tr><td>요청 있음</td><td>요청 없음</td><td>R1 (Server 쪽으로 나가지 못함)</td></tr>
+            <tr><td>요청 있음</td><td>요청 있음, 응답 없음</td><td>Server 쪽</td></tr>
+            <tr><td>요청 있음, 응답 없음</td><td>요청 있음, 응답 있음</td><td>R1의 돌아오는 방향</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">이 판단표는 이 페이지가 만든 절차다. 두 캡처 지점이 양방향을 본다고 가정한다.</p>
+    </section>
+
+    <section class="card animate delay-2" aria-labelledby="h-why">
+      <h2 id="h-why">왜 있나</h2>
+      <p>ping 실패는 결과 하나만 알려 준다. traceroute의 빈 홉도 “응답이 없었다”만 알려 준다. 라우터는 TTL이 0인 데이터그램을 버리고 Time Exceeded로 출발지에 알릴 수 있지만, 알리지 않을 수도 있다(RFC 792).</p>
+      <p>그래서 사라진 곳은 증거로 정한다. 의심 장비의 앞과 뒤에서 같은 요청이 보이는지 보면, 그 장비를 지났는지 아닌지가 남는다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-example">
+      <h2 id="h-example">예시: 요청이 R1을 넘지 못한 경우 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">합성 토폴로지다. PC-A(192.0.2.10)는 SW1에 붙는다. SW1은 R1(192.0.2.1)에 이어지고 R1은 Server(198.51.100.20)로 이어진다. 캡처 A는 SW1의 포트 복사, 캡처 B는 R1의 Server 쪽 인터페이스 캡처다. 4단계의 장애는 레슨 페이지의 실습 탭에서 다시 본다.</p>
+      <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 190" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">두 캡처 지점으로 사라진 구간 찾기</title>
+        <desc id="topoDesc">왼쪽부터 PC-A, SW1, R1, Server가 한 줄로 이어진다. SW1 아래에 캡처 A, R1과 Server 사이 링크 아래에 캡처 B가 붙어 있다. 아래 두 칸은 지금 단계에서 캡처 A와 캡처 B가 본 것이다.</desc>
+        <line id="l-a" class="link" x1="66" y1="38" x2="92" y2="38"/>
+        <line id="l-b" class="link" x1="156" y1="38" x2="182" y2="38"/>
+        <line id="l-c" class="link" x1="246" y1="38" x2="272" y2="38"/>
+        <line id="l-cap" class="link" x1="124" y1="56" x2="124" y2="96"/>
+        <line id="l-capb" class="link" x1="259" y1="38" x2="259" y2="96"/>
+        <rect id="n-pca" class="box" x="2" y="20" width="64" height="36" rx="6"/>
+        <text x="34" y="42" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="92" y="20" width="64" height="36" rx="6"/>
+        <text x="124" y="42" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="182" y="20" width="64" height="36" rx="6"/>
+        <text x="214" y="42" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="272" y="20" width="66" height="36" rx="6"/>
+        <text x="305" y="42" text-anchor="middle">Server</text>
+        <rect id="n-cap" class="box" x="80" y="96" width="88" height="30" rx="6"/>
+        <text x="124" y="115" text-anchor="middle">캡처 A</text>
+        <rect id="n-capb" class="box" x="215" y="96" width="88" height="30" rx="6"/>
+        <text x="259" y="115" text-anchor="middle">캡처 B</text>
+        <text class="small" x="34" y="72" text-anchor="middle">192.0.2.10</text>
+        <text class="small" x="214" y="72" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="338" y="14" text-anchor="end">198.51.100.20</text>
+        <g id="g-look" class="hdr"><rect id="h-look" class="box" x="2" y="140" width="166" height="40" rx="4"/>
+          <text id="t-look" x="85" y="158" text-anchor="middle"></text><text id="t-look2" class="small" x="85" y="173" text-anchor="middle"></text></g>
+        <g id="g-decide" class="hdr"><rect id="h-decide" class="box" x="172" y="140" width="166" height="40" rx="4"/>
+          <text id="t-decide" x="255" y="158" text-anchor="middle"></text><text id="t-decide2" class="small" x="255" y="173" text-anchor="middle"></text></g>
+      </svg>
+      <figcaption>왼쪽 칸은 캡처 A(R1 앞), 오른쪽 칸은 캡처 B(R1 뒤)가 본 것이다. 모든 값은 합성 값이다.</figcaption>
+    </figure>
+      <div class="stepper-controls">
+        <button type="button" id="stepPrev" aria-label="이전 단계">이전 단계</button>
+        <span class="step-count" id="stepCount" aria-live="polite">1 / 5</span>
+        <button type="button" id="stepNext" aria-label="다음 단계">다음 단계</button>
+      </div>
+      <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+      <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+      <p class="note">선 색: 초록 = 요청이 지나는 길. 빨간 점선 = 패킷이 사라진 곳. 빨간 테두리 = 지금 보는 곳. 노란 테두리 = 문제가 드러나는 곳. 점선으로 흐린 칸 = 이 단계에서 보지 않는 칸. 그림을 누른 뒤 왼쪽·오른쪽 화살표 키로도 단계를 넘긴다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-not">
+      <h2 id="h-not">예가 아닌 것</h2>
+      <ul>
+        <li><strong>traceroute가 멈춘 다음 장비를 곧바로 고장으로 보는 경우</strong>: 빈 홉은 응답이 없었다는 것만 알려 준다. 알림은 안 올 수도 있다.</li>
+        <li><strong>캡처를 한 곳에만 두는 경우</strong>: “여기까지 왔다”만 안다. 어디서 사라졌는지는 앞과 뒤를 비교해야 안다.</li>
+        <li><strong>요청만 보고 끝내는 경우</strong>: 요청은 Server에 닿았고 응답이 돌아오다 사라질 수도 있다.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-use">
+      <h2 id="h-use">쓰임: 두 지점에서 캡처하고 확인하기</h2>
+      <p>traceroute로 응답이 온 마지막 라우터를 적고, 그 라우터의 앞과 뒤에서 캡처한다. 같은 Identifier와 Sequence Number의 요청과 응답을 방향별로 비교한다.</p>
+      <p class="note">Cisco IOS XE 기준의 예다. 아래 명령의 형식과 출력은 Cisco 명령 참조로 확인 안 함. 설명의 값은 모델 예상값 / Cisco 문서로 확인 안 함.</p>
+      <dl class="cmd-list">
+        <dt>R1# traceroute 198.51.100.20</dt>
+        <dd>응답이 온 홉과 빈 홉을 본다. 모델 예상값 / Cisco 명령 참조로 확인 안 함.</dd>
+        <dt>R1# monitor capture CAPB interface GigabitEthernet0/0/1 both</dt>
+        <dd>R1의 Server 쪽 인터페이스를 양방향으로 캡처하도록 정한다. Cisco 명령 참조로 확인 안 함.</dd>
+        <dt>R1# show monitor capture CAPB buffer brief</dt>
+        <dd>캡처 B에 같은 요청이 있는지 본다. 출력 형식은 Cisco 문서로 확인 안 함.</dd>
+      </dl>
+      <p class="note">ICMP 알림의 뜻은 IETF 문서에 있다. 명령 이름과 출력 형식은 구현과 릴리스마다 다를 수 있다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-quiz">
+      <h2 id="h-quiz">퀴즈</h2>
+      <p class="note">답을 보기 전에 마음속으로 “확실” 또는 “찍음”을 정한다.</p>
+      <div data-quiz>
+        <div data-quiz-item>
+          <p><strong>1. 핵심 회상</strong> 캡처 A(R1 앞)에는 요청이 있고 캡처 B(R1 뒤)에는 같은 요청이 없다. 사라진 구간은?</p>
+          <ol>
+            <li>PC-A와 SW1 사이</li>
+            <li>R1</li>
+            <li>Server</li>
+            <li>알 수 없다</li>
+          </ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: B.</strong> 요청이 R1 앞에는 있고 뒤에는 없으므로 R1을 지나지 못했다.</p>
+            <p>A는 캡처 A에 요청이 있으므로 틀리다. C는 요청이 Server에 닿지 않았으므로 틀리다. D는 두 지점의 비교로 구간이 정해지므로 틀리다.</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>2. 상황 판단</strong> traceroute 2홉이 비어 있다. 바로 말할 수 있는 것은?</p>
+          <ol>
+            <li>2홉 장비가 꺼졌다.</li>
+            <li>2홉에서 응답이 오지 않았다.</li>
+            <li>R1이 요청을 버렸다.</li>
+            <li>경로에는 문제가 없다.</li>
+          </ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: B.</strong> 빈 홉은 응답이 없었다는 것만 알려 준다. Time Exceeded와 Destination Unreachable은 보낼 수 있는 알림이다(RFC 792).</p>
+            <p>A와 C는 캡처 없이 단정하므로 틀리다. D는 응답이 없는 까닭을 모르므로 틀리다.</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>3. 조건 변경</strong> 캡처 B에 요청과 응답이 모두 있고 캡처 A에는 요청만 있다. 사라진 구간은?</p>
+          <ol>
+            <li>Server</li>
+            <li>PC-A</li>
+            <li>R1의 돌아오는 방향</li>
+            <li>SW1의 SPAN</li>
+          </ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: C.</strong> 응답이 R1 뒤에는 있고 앞에는 없다. 요청에 쓴 비교를 응답 방향에도 쓴다.</p>
+            <p>A는 Server가 응답을 보냈으므로 틀리다. B는 요청이 출발했으므로 틀리다. D는 캡처 A가 요청을 보므로 SPAN이 동작한다는 근거가 있어 먼저 의심할 곳이 아니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card refs" aria-labelledby="h-refs">
+      <h2 id="h-refs">읽은 것과 공식 참고 문서</h2>
+      <!-- DRAFT-TODO: rewrite after P1 actually fetches the sources. -->
+      <p class="note">읽은 것: RFC 792의 Time Exceeded 절과 Destination Unreachable 절, RFC 1122의 3.2.2절. 원문을 읽지 못한 것: Cisco IOS XE의 ping, traceroute, EPC 명령 참조. 이 페이지의 근거로 쓰지 않았다.</p>
+      <p class="note">만든 방법: visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md와 references/skeleton.md를 따랐다. 설명은 into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)로 쓴 레슨 개념 탭과 같다. 외부 라이브러리: Google Fonts, html-to-image 1.11.11(jsDelivr, PNG 저장용).</p>
+      <details>
+        <summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792: Internet Control Message Protocol</a> — Time Exceeded Message, Destination Unreachable Message</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a> — 3.2.2절</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+  <script>
+        // === Menu ===
+    function toggleMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      var toggle = document.querySelector('.viz-menu-toggle');
+      if (!dropdown) return;
+      var open = dropdown.classList.toggle('open');
+      if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function closeMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      var toggle = document.querySelector('.viz-menu-toggle');
+      if (dropdown) dropdown.classList.remove('open');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.viz-menu')) closeMenu(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+    // === Theme (class-based, OS detection on first visit) ===
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem('viz-theme'); } catch (err) { savedTheme = null; }
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeLabel').textContent = t === 'dark' ? '다크' : '라이트';
+      try { localStorage.setItem('viz-theme', t); } catch (err) { /* storage unavailable */ }
+      currentTheme = t;
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    // === Download PNG ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, skipFonts: true, filter: function (n) { return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'w01-d05-pm-capture-narrowing.png'; a.click();
+      } catch (e) { console.warn('PNG 저장 실패:', e); }
+      menu.style.display = '';
+    }
+
+    // === Quiz: reveal answer ===
+    document.querySelectorAll('[data-quiz-item]').forEach(function (item) {
+      var btn = item.querySelector('button');
+      btn.addEventListener('click', function () {
+        item.querySelector('[data-quiz-answer]').hidden = false;
+        btn.disabled = true;
+      });
+    });
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-a', 'l-b', 'l-c', 'l-cap', 'l-capb'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv', 'n-cap', 'n-capb'];
+  var HDRS = ['look', 'decide'];
+  var TEXT_IDS = ['t-look', 't-look2', 't-decide', 't-decide2'];
+  var STEPS = [
+    { caption: '① 증상. PC-A(192.0.2.10)가 Server(198.51.100.20)로 ping을 보내지만 응답이 없다. 어디서 사라졌는지는 아직 모른다. (합성 값)',
+      mac: 'ping 결과: 응답 없음 · 사라진 곳: 모름',
+      links: { 'l-a': 'out' }, nodes: { 'n-pca': 'hot' }, hdrs: { look: 'ghost', decide: 'ghost' },
+      t: ['캡처 A', '아직 안 봄', '캡처 B', '아직 안 봄'] },
+    { caption: '② traceroute. 1홉 R1(192.0.2.1)은 응답한다. TTL 1의 시험 패킷이 R1에서 버려지고 R1이 Time Exceeded로 알렸다. 2홉부터는 비어 있다. 알림은 보낼 수 있는 것이므로 빈 홉만으로는 단정하지 않는다. (RFC 792)',
+      mac: '1홉 192.0.2.1 응답 · 2홉 빈칸 · 좁혀진 곳: R1 뒤 어딘가',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood' }, nodes: { 'n-r1': 'hot' }, hdrs: { look: 'ghost', decide: 'ghost' },
+      t: ['캡처 A', '아직 안 봄', '캡처 B', '아직 안 봄'] },
+    { caption: '③ 캡처 A. R1 앞의 캡처 A에 요청(Identifier 4660, Sequence Number 1, 2)이 보인다. 응답은 없다. 요청은 R1까지 왔다.',
+      mac: '캡처 A: 요청 Id 4660 Seq 1, 2 · 응답 없음',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-cap': 'out' }, nodes: { 'n-cap': 'hot' }, hdrs: { look: 'hot', decide: 'ghost' },
+      t: ['요청 Id 4660', 'Seq 1, 2 있음', '캡처 B', '아직 안 봄'] },
+    { caption: '④ 캡처 B. R1 뒤의 캡처 B에는 Identifier 4660의 프레임이 없다. 요청이 R1 앞에는 있고 뒤에는 없다.',
+      mac: '캡처 B: Id 4660 요청 없음 · 응답 없음',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood', 'l-capb': 'out' }, nodes: { 'n-capb': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['요청 Id 4660', 'Seq 1, 2 있음', '요청 없음', 'Id 4660 프레임 0개'] },
+    { caption: '⑤ 결론. 요청은 R1을 넘지 못했다. 사라진 구간은 R1 안 또는 R1의 Server 쪽 출력이다. Server는 요청을 받지 못했으므로 먼저 의심하지 않는다. 다음은 R1에서 show 명령으로 인터페이스와 경로를 본다.',
+      mac: '사라진 구간: R1 · 다음 확인: R1의 인터페이스와 경로',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood' }, nodes: { 'n-r1': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['앞: 요청 있음', 'R1에 들어옴', '뒤: 요청 없음', 'R1에서 사라짐'] }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    TEXT_IDS.forEach(function (id, i) { document.getElementById(id).textContent = s.t[i]; });
+    document.getElementById('stepCaption').textContent = s.caption;
+    document.getElementById('macState').textContent = s.mac;
+    document.getElementById('stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    document.getElementById('stepPrev').disabled = stepIndex === 0;
+    document.getElementById('stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  document.getElementById('stepPrev').addEventListener('click', function () { goStep(-1); });
+  document.getElementById('stepNext').addEventListener('click', function () { goStep(1); });
+  document.getElementById('topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+  </script>
+</body>
+</html>

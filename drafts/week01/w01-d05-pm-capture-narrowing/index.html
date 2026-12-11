@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<!-- DRAFT (cloud session, 2026-12-11): sources not fetched, claims not reviewed. See DRAFT-NOTES.md. Remove this line in P9. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>응답이 보이지 않을 때 캡처로 장애 좁히기 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+.panel pre.hexdump { overflow-x: auto; max-width: 100%; font-size: .85rem; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; padding: 10px; white-space: pre; }
+svg.diagram .hdr.ghost { opacity: .4; }
+svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>캡처로 장애 좁히기</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d05 퇴근 <span class="v2-badge" data-ccna-v2="2.4">CCNA v2.0 · 2.4</span></p>
+    <h1 id="lesson-title">응답이 보이지 않을 때 캡처로 장애 좁히기</h1>
+    <p>PC-A에서 Server로 ping을 보냈는데 응답이 없다. “어딘가에서 막혔다”만으로는 고칠 곳을 정할 수 없다. 장애 좁히기는 요청이 어디까지 갔고 응답이 어디까지 왔는지를 구간마다 확인해서, 패킷이 사라진 곳을 한 장비나 한 링크로 줄이는 일이다. 이 레슨은 R1의 앞(PC-A 쪽)과 뒤(Server 쪽)에 캡처 지점을 하나씩 두고, traceroute 결과와 함께 읽어서 사라진 곳을 가리키는 방법을 본다.</p>
+    <p class="note">ICMP = Internet Control Message Protocol(인터넷 제어 메시지 프로토콜, ping과 오류 알림이 쓰는 프로토콜), IP = Internet Protocol(인터넷 프로토콜), TTL = Time to Live(생존 시간, 라우터를 하나 지날 때마다 1씩 줄어드는 IP 헤더 값), RFC = Request for Comments(IETF가 발행하는 표준·정보 문서, 번호는 문서 식별자), IETF = Internet Engineering Task Force(인터넷 표준화 단체), SPAN = Switched Port Analyzer(스위치 포트 분석기, 한 포트의 트래픽을 다른 포트로 복사하는 Cisco 기능), EPC = Embedded Packet Capture(내장 패킷 캡처, 장비가 자기 인터페이스의 패킷을 직접 캡처하는 Cisco 기능), IOS XE = Cisco 스위치·라우터 운영체제, Gi = GigabitEthernet(기가비트 이더넷 포트 이름).</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept" role="group" aria-label="개념 구성">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>요청과 응답이 어디까지 갔는지 구간마다 본다</h2>
+      <div class="answer-box">
+        <p><strong>응답이 없을 때는 장애가 난 장비를 추측하지 않고, 의심 구간의 양쪽에 캡처 지점을 둔다. 앞 지점에는 보이고 뒤 지점에는 안 보이는 곳이 패킷이 사라진 구간이다. 요청과 응답을 따로 본다.</strong></p>
+        <table class="kv">
+          <thead><tr><th>캡처 A (R1 앞, PC-A 쪽)</th><th>캡처 B (R1 뒤, Server 쪽)</th><th>좁혀진 구간</th></tr></thead>
+          <tbody>
+            <tr><td>요청 없음</td><td>요청 없음</td><td>PC-A 또는 PC-A와 SW1 사이. 요청이 출발하지 않았거나 캡처 A가 보지 않는다.</td></tr>
+            <tr><td>요청 있음</td><td>요청 없음</td><td>R1. 요청이 R1에 들어왔지만 Server 쪽으로 나가지 않았다.</td></tr>
+            <tr><td>요청 있음</td><td>요청 있음, 응답 없음</td><td>Server 쪽. Server가 응답하지 않았거나 이 링크로 응답을 보내지 않았다.</td></tr>
+            <tr><td>요청 있음, 응답 없음</td><td>요청 있음, 응답 있음</td><td>R1의 돌아오는 방향. 응답이 R1에 들어왔지만 PC-A 쪽으로 나가지 않았다.</td></tr>
+            <tr><td>요청 있음, 응답 있음</td><td>요청 있음, 응답 있음</td><td>네트워크는 응답을 돌려보냈다. PC-A가 응답을 받고도 성공으로 보지 않는 까닭을 PC-A에서 본다.</td></tr>
+          </tbody>
+        </table>
+        <p class="note">이 표는 이 레슨이 만든 판단 순서다. 표준 문서의 표가 아니다. 캡처 지점이 요청과 응답을 모두 본다는 가정이 깨지면 판단도 깨진다(관측 방향은 앞 레슨 <a href="../w01-d04-pm-observation-points/">장애 대응을 위한 관측 지점과 증거</a>). 짝을 짓는 방법은 <a href="../w01-d05-am-wireshark-pair/">Wireshark에서 요청과 응답 한 쌍 찾기</a>에서 본다.</p>
+      </div>
+      <h3>왜 구간을 나누는가</h3>
+      <p>ping 실패는 결과 하나만 알려 준다. 요청이 가는 길에서 사라졌는지, Server가 응답하지 않았는지, 응답이 돌아오는 길에서 사라졌는지는 알려 주지 않는다. 의심 장비의 앞과 뒤에서 같은 요청을 찾으면 그 장비를 지났는지 아닌지가 증거로 남는다. 증거 없이 장비를 고치면 멀쩡한 곳을 바꾸고 장애는 그대로 남는다.</p>
+      <h3>traceroute가 더해 주는 것</h3>
+      <p>traceroute는 TTL을 1, 2, 3으로 늘리며 시험 패킷을 보낸다. 라우터는 TTL이 0이 된 데이터그램을 버리고, 출발지에 Time Exceeded 메시지로 알릴 수 있다. 그래서 응답이 온 마지막 라우터까지는 시험 패킷이 갔다는 것을 안다. 그 뒤에서 응답이 없으면 “그 뒤 어딘가”까지만 좁혀진다. 정확한 장비와 방향은 캡처로 가린다. 시험 패킷의 종류(UDP 또는 ICMP)는 구현마다 다르며, Cisco 장비의 동작은 Cisco 명령 참조로 확인 안 함.</p>
+      <h3>좁히는 순서</h3>
+      <ol>
+        <li>PC-A에서 ping을 다시 보내 실패가 계속되는지 본다. 한 번의 실패로 판단하지 않는다.</li>
+        <li>PC-A에서 traceroute로 응답이 온 마지막 라우터를 적는다. 합성 예에서는 R1(192.0.2.1)까지 보이고 그 뒤가 비어 있다.</li>
+        <li>캡처 A(SW1의 SPAN, R1 앞)에서 요청과 응답을 찾는다.</li>
+        <li>캡처 B(R1의 Server 쪽 인터페이스, R1 뒤)에서 같은 요청과 응답을 찾는다. 요청 짝은 Identifier와 Sequence Number로 맞춘다.</li>
+        <li>앞에는 있고 뒤에는 없는 곳을 사라진 구간으로 적는다. 그다음 그 장비에서 <code>show</code> 명령으로 원인을 본다.</li>
+      </ol>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>요청이 R1을 넘지 못한 경우 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">토폴로지: PC-A(192.0.2.10)는 SW1을 거쳐 R1(192.0.2.1, 198.51.100.1)에 닿고 R1은 Server(198.51.100.20)로 이어진다. 캡처 A는 SW1의 SPAN으로 PC-A 포트의 양방향을 본다. 캡처 B는 R1의 Server 쪽 인터페이스에서 EPC로 양방향을 본다. 모든 값은 이 레슨이 만든 합성 값이다.</p>
+      <h3>PC-A의 traceroute</h3>
+      <pre class="hexdump" aria-label="합성 traceroute 결과">홉  응답한 곳          결과
+ 1  192.0.2.1 (R1)   응답 있음
+ 2  *                 응답 없음
+ 3  *                 응답 없음</pre>
+      <p>R1까지는 시험 패킷이 갔다. 그 뒤는 비어 있다. 여기까지는 “R1 뒤 어딘가”까지만 안다.</p>
+      <h3>두 캡처 비교</h3>
+      <pre class="hexdump" aria-label="합성 캡처 비교">지점      출발지 → 목적지                 종류  Identifier  Sequence
+캡처 A    192.0.2.10 → 198.51.100.20      요청  4660        1
+캡처 A    192.0.2.10 → 198.51.100.20      요청  4660        2
+캡처 B    (Identifier 4660 프레임 없음)</pre>
+      <table class="kv">
+        <thead><tr><th>질문</th><th>답</th></tr></thead>
+        <tbody>
+          <tr><td>요청이 R1에 들어왔는가</td><td>그렇다. 캡처 A에 요청 두 개가 있다.</td></tr>
+          <tr><td>요청이 R1에서 Server 쪽으로 나갔는가</td><td>아니다. 캡처 B에 같은 Identifier의 프레임이 없다.</td></tr>
+          <tr><td>사라진 구간</td><td>R1 안 또는 R1의 Server 쪽 출력. 다음 확인 장비는 R1이다.</td></tr>
+        </tbody>
+      </table>
+      <p class="note">이 레슨이 만든 합성 값이다. 실제 캡처가 아니다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li>캡처 A 하나만 보고 “R1이 문제”라고 하는 것: 뒤쪽 지점이 없으면 R1을 지났는지 알 수 없다.</li>
+        <li>traceroute의 빈 홉만 보고 “Server가 꺼졌다”고 하는 것: 오류 알림은 보내지 않을 수도 있다. 빈 홉은 “응답이 없었다”일 뿐이다.</li>
+        <li>요청만 보고 응답 방향을 보지 않는 것: 요청은 지나갔고 응답이 돌아오다 사라질 수도 있다.</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명</h2>
+      <!-- DRAFT-TODO: every (RFC ...) statement below needs a PASSed claim. Candidates are in DRAFT-NOTES.md. -->
+      <div class="mnote"><h4>TTL이 0이 되면 (표준)</h4><p>RFC 792는 데이터그램을 처리하는 게이트웨이가 TTL 값이 0인 것을 찾으면 그 데이터그램을 버려야 한다고 적는다. 그리고 게이트웨이는 Time Exceeded 메시지로 출발지 호스트에 알릴 수도 있다고 적는다. “알릴 수도 있다”이므로 알림이 없다고 해서 그 라우터가 없다고 단정할 수 없다.</p></div>
+      <div class="mnote"><h4>목적지에 닿을 수 없을 때 (표준)</h4><p>RFC 792는 게이트웨이의 라우팅 정보로 보아 목적지 네트워크에 닿을 수 없으면 게이트웨이가 출발지 호스트에 Destination Unreachable 메시지를 보낼 수 있다고 적는다. 이 알림도 “보낼 수 있다”이다. 그래서 알림이 왔으면 단서가 되지만, 알림이 없다고 해서 경로가 정상이라고 볼 수 없다.</p></div>
+      <div class="mnote"><h4>오류에 대한 오류는 없다 (표준)</h4><p>RFC 1122의 3.2.2절은 ICMP 오류 메시지를 받은 결과로 ICMP 오류 메시지를 보내서는 안 된다고 적는다. 오류 알림이 사라져도 그에 대한 알림은 오지 않는다.</p></div>
+      <div class="mnote"><h4>Echo는 호스트의 기본 기능 (표준)</h4><p>RFC 1122는 모든 호스트가 Echo 요청을 받아 그에 맞는 Echo 응답을 보내는 기능을 구현해야 한다고 적는다. 그래서 캡처 B에 요청이 있는데 응답이 없으면 Server 쪽을 먼저 의심한다. 단, Server의 설정(예: 방화벽)이 응답을 막을 수 있는지는 이 레슨이 확인하지 않았다.</p></div>
+      <div class="mnote"><h4>Cisco 구현</h4><p>Cisco IOS XE 라우터의 EPC 명령 형태, traceroute가 보내는 시험 패킷의 종류, 출력의 기호(예: 별표)의 뜻은 Cisco 명령 참조로 확인 안 함.</p></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What</td><td>의심 구간의 앞과 뒤에서 같은 요청과 응답을 찾아 패킷이 사라진 구간을 정한다.</td></tr>
+          <tr><td>Why</td><td>ping 실패와 traceroute의 빈 홉은 사라진 곳을 정확히 가리키지 않는다. 증거 없이 고치면 엉뚱한 곳을 바꾼다.</td></tr>
+          <tr><td>How</td><td>traceroute로 응답이 온 마지막 라우터를 적고, 그 라우터의 앞과 뒤에 캡처 지점을 둔다. 요청과 응답을 방향별로 비교한다.</td></tr>
+          <tr><td>Condition</td><td>두 캡처 지점이 요청과 응답을 모두 볼 수 있어야 한다. 같은 요청인지는 Identifier와 Sequence Number로 확인한다.</td></tr>
+          <tr><td>Failure</td><td>캡처 지점이 한 방향만 보면 “없음”이 거짓으로 나온다. 다른 ping이 섞이면 다른 요청을 같은 요청으로 본다.</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈림</th><th>구분</th></tr></thead>
+        <tbody>
+          <tr><td>traceroute가 멈춘 다음 장비가 고장이다</td><td>그렇게 단정할 수 없다. 응답이 없다는 것만 알고, 요청이 사라졌는지 알림이 사라졌는지는 모른다.</td></tr>
+          <tr><td>오류 알림이 없으면 경로는 정상이다</td><td>아니다. Time Exceeded와 Destination Unreachable은 보낼 수 있는 알림이다. 안 올 수도 있다.</td></tr>
+          <tr><td>캡처 한 곳이면 충분하다</td><td>아니다. 한 곳은 “여기까지 왔다”만 알려 준다. 어디서 사라졌는지는 앞과 뒤를 비교해야 안다.</td></tr>
+          <tr><td>요청이 Server에 닿았으면 네트워크는 정상이다</td><td>아직 모른다. 응답이 돌아오는 길에서 사라질 수 있다. 응답 방향도 같은 방식으로 본다.</td></tr>
+        </tbody>
+      </table>
+      <h3>정확한 정의</h3>
+      <p>장애 좁히기는 경로를 구간으로 나누고, 각 구간의 앞과 뒤에서 같은 패킷이 보이는지 확인해서 패킷이 사라진 구간을 한 장비나 한 링크로 줄이는 진단 절차다.</p>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <!-- DRAFT-TODO: quote only phrases that appear verbatim in the fetched RFC text. -->
+      <p class="note">영어 짧은 구절은 RFC 792의 Time Exceeded 절과 Destination Unreachable 절, RFC 1122의 3.2.2절에서 읽은 것이다.</p>
+      <dl class="terms">
+        <dt>time exceeded</dt><dd>시간 초과. TTL이 0이 되어 데이터그램을 버렸다는 알림. <span class="en">“via the time exceeded message”</span> (RFC 792, Time Exceeded 절)</dd>
+        <dt>discard</dt><dd>버리다. 라우터가 데이터그램을 더 보내지 않는다. <span class="en">“it must discard the datagram”</span> (RFC 792)</dd>
+        <dt>destination unreachable</dt><dd>목적지에 닿을 수 없음. (RFC 792, Destination Unreachable 절)</dd>
+        <dt>notify the source host</dt><dd>출발지 호스트에 알리다. (RFC 792)</dd>
+        <dt>isolate</dt><dd>장애 구간을 떼어 내 좁히다. 진단 문서에서 흔히 쓰는 말이다.</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>TTL이 0인 데이터그램을 찾은 게이트웨이는 그 데이터그램을 버려야 하고, Time Exceeded 메시지로 출발지에 알릴 수 있다. (RFC 792, Time Exceeded 절)</li>
+        <li>목적지 네트워크에 닿을 수 없으면 게이트웨이는 출발지에 Destination Unreachable 메시지를 보낼 수 있다. (RFC 792, Destination Unreachable 절)</li>
+        <li>ICMP 오류 메시지를 받은 결과로 ICMP 오류 메시지를 보내서는 안 된다. (RFC 1122, 3.2.2절)</li>
+        <li>모든 호스트는 Echo 요청을 받아 Echo 응답을 보내는 기능을 구현해야 한다. (RFC 1122, 3.2.2절의 Echo 항목)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>PC-A(192.0.2.10)는 SW1을 거쳐 R1에 연결되고 R1의 198.51.100.1이 Server(198.51.100.20)로 이어진다.</li>
+        <li>캡처 A는 SW1의 SPAN으로 PC-A 포트의 양방향을 본다. 캡처 B는 R1의 Server 쪽 인터페이스에서 EPC로 양방향을 본다.</li>
+        <li>캡처 판단표와 좁히는 순서는 이 레슨이 만든 절차다. 표준 문서가 정한 절차가 아니다.</li>
+        <li>모든 주소, Identifier, Sequence Number, 캡처와 traceroute 내용은 이 레슨이 만든 합성 값이다.</li>
+      </ul>
+      <div class="cisco-box">
+        <h3>Cisco IOS XE</h3>
+        <p>아래 명령은 Cisco IOS XE 장비에서 쓰는 형태로 보이지만, 이 레슨은 Cisco 명령 참조로 확인 안 함. 출력은 모델 예상값 / Cisco 문서로 확인 안 함.</p>
+        <ul>
+          <li><code>traceroute 198.51.100.20</code>: 응답이 온 마지막 홉을 본다. Cisco 명령 참조로 확인 안 함.</li>
+          <li><code>monitor capture CAPB interface GigabitEthernet0/0/1 both</code>: R1의 Server 쪽 인터페이스를 양방향으로 캡처하도록 정한다. Cisco 명령 참조로 확인 안 함.</li>
+          <li><code>show monitor capture CAPB buffer brief</code>: 캡처한 패킷을 짧게 본다. 출력 형식은 Cisco 문서로 확인 안 함.</li>
+          <li><code>show ip interface brief</code>: 인터페이스의 주소와 상태를 본다. Cisco 명령 참조로 확인 안 함.</li>
+        </ul>
+        <p class="note">ICMP 알림의 뜻은 IETF 문서에 있고, 명령 이름과 출력 형식은 Cisco 구현이며 플랫폼과 릴리스에 따라 다를 수 있다.</p>
+      </div>
+      <p class="v2-line" data-ccna-v2="2.4">v2.0 출제 항목: 2.4 진단(show 명령, 로그, ping, 확장 ping, traceroute, 패킷 캡처). 이 레슨은 그중 traceroute와 패킷 캡처를 함께 써서 응답이 없는 구간을 좁히는 방법을 다룬다. 확장 ping은 다음 레슨에서 다룬다.</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <!-- DRAFT-TODO: rewrite "읽은 것" after P1 actually fetches the sources. -->
+      <p class="note">읽은 것: RFC 792의 Time Exceeded 절과 Destination Unreachable 절, RFC 1122의 3.2.2절(ICMP 오류를 보내지 않는 경우, Echo). 원문을 읽지 못한 것: Cisco IOS XE의 ping, traceroute, EPC 명령 참조. 그래서 Cisco 명령과 출력은 확인 안 함으로 표시했다.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
+      <details class="refs"><summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792: Internet Control Message Protocol</a> — Time Exceeded Message 절, Destination Unreachable Message 절</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a> — 3.2.2절 Internet Control Message Protocol</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>R1의 앞과 뒤에서 같은 요청 찾기</h2>
+    <p class="note">단계 버튼이나 ←/→ 키로 다섯 단계를 본다. 초록 실선은 요청, 보라 실선은 응답, 빨간 점선은 패킷이 사라진 곳, 노란 테두리는 문제가 드러나는 곳이다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 190" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">두 캡처 지점으로 사라진 구간 찾기</title>
+        <desc id="topoDesc">왼쪽부터 PC-A, SW1, R1, Server가 한 줄로 이어진다. SW1 아래에 캡처 A, R1과 Server 사이 링크 아래에 캡처 B가 붙어 있다. 아래 두 칸은 지금 단계에서 캡처 A와 캡처 B가 본 것이다.</desc>
+        <line id="l-a" class="link" x1="66" y1="38" x2="92" y2="38"/>
+        <line id="l-b" class="link" x1="156" y1="38" x2="182" y2="38"/>
+        <line id="l-c" class="link" x1="246" y1="38" x2="272" y2="38"/>
+        <line id="l-cap" class="link" x1="124" y1="56" x2="124" y2="96"/>
+        <line id="l-capb" class="link" x1="259" y1="38" x2="259" y2="96"/>
+        <rect id="n-pca" class="box" x="2" y="20" width="64" height="36" rx="6"/>
+        <text x="34" y="42" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="92" y="20" width="64" height="36" rx="6"/>
+        <text x="124" y="42" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="182" y="20" width="64" height="36" rx="6"/>
+        <text x="214" y="42" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="272" y="20" width="66" height="36" rx="6"/>
+        <text x="305" y="42" text-anchor="middle">Server</text>
+        <rect id="n-cap" class="box" x="80" y="96" width="88" height="30" rx="6"/>
+        <text x="124" y="115" text-anchor="middle">캡처 A</text>
+        <rect id="n-capb" class="box" x="215" y="96" width="88" height="30" rx="6"/>
+        <text x="259" y="115" text-anchor="middle">캡처 B</text>
+        <text class="small" x="34" y="72" text-anchor="middle">192.0.2.10</text>
+        <text class="small" x="214" y="72" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="338" y="14" text-anchor="end">198.51.100.20</text>
+        <g id="g-look" class="hdr"><rect id="h-look" class="box" x="2" y="140" width="166" height="40" rx="4"/>
+          <text id="t-look" x="85" y="158" text-anchor="middle"></text><text id="t-look2" class="small" x="85" y="173" text-anchor="middle"></text></g>
+        <g id="g-decide" class="hdr"><rect id="h-decide" class="box" x="172" y="140" width="166" height="40" rx="4"/>
+          <text id="t-decide" x="255" y="158" text-anchor="middle"></text><text id="t-decide2" class="small" x="255" y="173" text-anchor="middle"></text></g>
+      </svg>
+      <figcaption>왼쪽 칸은 캡처 A(R1 앞), 오른쪽 칸은 캡처 B(R1 뒤)가 본 것이다. 모든 값은 합성 값이다.</figcaption>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 5</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#187647"></i> 요청</span> <span><i style="border-color:#6b47a8"></i> 응답</span> <span>빨간 점선: 패킷이 사라진 곳</span> <span>빨간 테두리: 지금 보는 곳</span> <span>노란 테두리: 문제가 드러나는 곳</span> <span>점선 흐림: 이 단계에서 보지 않는 칸</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+      <h2>퀴즈</h2>
+      <p class="note">여섯 문제다. 먼저 스스로 답을 정하고 “답 보기”를 누른다.</p>
+      <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+      <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+      <div data-quiz>
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">1 · 핵심 회상</span>PC-A(192.0.2.10)가 Server(198.51.100.20)로 ping을 보냈다. 캡처 A(R1 앞)에는 요청이 있고, 캡처 B(R1 뒤)에는 같은 요청이 없다. 패킷이 사라진 구간으로 알맞은 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q1" value="A">A. PC-A와 SW1 사이</label></li>
+            <li><label><input type="radio" name="q1" value="B">B. R1 안 또는 R1의 Server 쪽 출력</label></li>
+            <li><label><input type="radio" name="q1" value="C">C. Server</label></li>
+            <li><label><input type="radio" name="q1" value="D">D. 응답이 돌아오는 길</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> 요청이 R1 앞에는 있고 R1 뒤에는 없으므로 R1을 지나지 못했다. 다음 확인 장비는 R1이다.</p>
+            <p>A는 캡처 A에 요청이 있으므로 틀리다. C는 요청이 Server 쪽 링크에 닿지 않았으므로 틀리다. D는 요청이 아직 Server에 가지 않아 응답이 생길 수 없으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="C">
+          <p><span class="q-kind">2 · 조건 변경 · 적용</span>조건을 바꿔, 캡처 B(R1과 Server 사이)에 요청은 있지만 응답은 없다. 캡처 B는 양방향을 본다. 다음에 확인할 곳으로 알맞은 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q2" value="A">A. SW1의 SPAN 설정</label></li>
+            <li><label><input type="radio" name="q2" value="B">B. R1이 요청을 버리는지</label></li>
+            <li><label><input type="radio" name="q2" value="C">C. Server가 응답을 보내는지와 Server의 설정</label></li>
+            <li><label><input type="radio" name="q2" value="D">D. PC-A의 IP 주소</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: C.</strong> 요청은 Server 쪽 링크까지 갔고 그 링크에 응답이 없다. Server가 응답하지 않았거나 이 링크로 보내지 않았다. 모든 호스트는 Echo 요청에 Echo 응답을 보내는 기능을 구현해야 하므로(RFC 1122), Server 쪽에서 왜 응답이 없는지를 본다.</p>
+            <p>A는 이 판단이 캡처 B에 기대므로 틀리다. B는 요청이 이미 R1을 지났으므로 틀리다. D는 요청이 Server까지 갔으므로 지금 단계의 다음 확인 곳이 아니다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="A">
+          <p><span class="q-kind">3 · 까닭</span>PC-A의 traceroute가 1홉 R1(192.0.2.1)만 보이고 2홉부터 비어 있다. R1이 1홉에서 보이는 까닭으로 가장 알맞은 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q3" value="A">A. TTL 1의 시험 패킷이 R1에서 TTL 0이 되어 버려지고, R1이 Time Exceeded로 알렸기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="B">B. R1이 Server 대신 Echo 응답을 보냈기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="C">C. R1이 traceroute를 막았기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="D">D. SW1이 R1의 주소를 알려 줬기 때문이다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: A.</strong> TTL이 0인 데이터그램을 찾은 게이트웨이는 그것을 버리고 Time Exceeded 메시지로 출발지에 알릴 수 있다(RFC 792). R1이 그 알림을 보냈으므로 1홉에 보인다.</p>
+            <p>B는 R1이 Server의 응답을 대신 보내지 않으므로 틀리다. C는 R1이 막았다면 1홉에서도 응답이 없어야 하므로 틀리다. D는 SW1이 IP 홉을 세지 않으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="D">
+          <p><span class="q-kind">4 · 상황 판단</span>traceroute 2홉이 비어 있다. 동료가 “2홉 장비가 고장이니 Server를 재부팅하자”고 한다. 가장 알맞은 판단은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q4" value="A">A. 맞다. 빈 홉은 그 장비가 꺼졌다는 뜻이다.</label></li>
+            <li><label><input type="radio" name="q4" value="B">B. 맞다. 오류 알림이 없으므로 경로에 문제가 없다.</label></li>
+            <li><label><input type="radio" name="q4" value="C">C. R1을 먼저 재부팅한다. 마지막으로 응답한 장비이기 때문이다.</label></li>
+            <li><label><input type="radio" name="q4" value="D">D. 아직 단정하지 않는다. 빈 홉은 응답이 없었다는 것만 알려 준다. R1 뒤에 캡처를 두고 요청이 R1을 지났는지 먼저 본다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: D.</strong> Time Exceeded와 Destination Unreachable은 보낼 수 있는 알림이다(RFC 792). 빈 홉은 요청이 사라진 것인지 알림이 오지 않은 것인지 가리지 못한다. 캡처로 구간을 좁힌 뒤에 장비를 고친다.</p>
+            <p>A는 빈 홉을 고장으로 단정하므로 틀리다. B는 알림이 오지 않을 수 있으므로 틀리다. C는 증거 없이 장비를 바꾸는 일이므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">5 · 상황 판단 · 전이</span>다른 날 같은 증상이다. 이번에는 캡처 B에 요청과 응답이 모두 있고, 캡처 A에는 요청만 있다. 두 캡처 모두 양방향을 본다. 패킷이 사라진 곳은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q5" value="A">A. Server. 응답을 보내지 않았다.</label></li>
+            <li><label><input type="radio" name="q5" value="B">B. R1의 돌아오는 방향. 응답이 R1에 들어왔지만 PC-A 쪽으로 나가지 않았다.</label></li>
+            <li><label><input type="radio" name="q5" value="C">C. PC-A. 요청을 보내지 않았다.</label></li>
+            <li><label><input type="radio" name="q5" value="D">D. 알 수 없다. 캡처는 요청만 판단할 수 있다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> 응답이 R1 뒤에는 있고 R1 앞에는 없다. 요청에 쓴 판단을 응답 방향에 똑같이 쓴다.</p>
+            <p>A는 캡처 B에 응답이 있으므로 틀리다. C는 캡처 A에 요청이 있으므로 틀리다. D는 응답도 같은 방식으로 앞과 뒤를 비교할 수 있으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item>
+          <p><span class="q-kind">6 · 내 말로</span>ping 응답이 없을 때 traceroute와 두 캡처 지점을 써서 패킷이 사라진 구간을 어떻게 좁히는지, 그리고 traceroute만으로 끝내면 왜 안 되는지 설명해 보자.</p>
+          <button type="button">모범 답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>모범 답:</strong> traceroute로 응답이 온 마지막 라우터를 적고, 그 라우터의 앞과 뒤에 양방향 캡처를 둔다. 같은 요청(Identifier와 Sequence Number가 같은 것)이 앞에는 있고 뒤에는 없으면 그 라우터에서 사라진 것이다. 응답도 같은 방식으로 본다. traceroute만으로 끝내면 안 되는 까닭은 오류 알림이 보낼 수 있는 것이라 안 올 수 있고, 빈 홉은 요청이 사라졌는지 알림만 사라졌는지 가리지 못하기 때문이다.</p>
+            <p>꼭 들어갈 것: 앞과 뒤 두 지점, 요청과 응답을 방향별로, 빈 홉은 단정하지 못함.</p>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab" role="group" aria-label="실습 구성">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>PC-A의 ping이 실패하고 traceroute가 R1 다음에서 멈춘다. R1의 앞과 뒤 두 캡처를 비교해서 요청이 사라진 곳을 R1로 좁힌다. 비교 시나리오로 Server가 응답하지 않는 경우와 응답이 돌아오다 사라지는 경우도 가린다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10) - SW1(Cisco Catalyst 9300, IOS XE) - R1(Gi0/0/0 192.0.2.1, Gi0/0/1 198.51.100.1, IOS XE) - Server(198.51.100.20). 캡처 A는 SW1의 SPAN으로 PC-A 포트를 본다. 캡처 B는 R1의 Gi0/0/1에서 EPC로 본다. 주소는 192.0.2.0/24와 198.51.100.0/24의 합성 값이다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>명령과 출력 형식은 Cisco IOS XE 기준이며 Cisco 명령 참조로 확인 안 함. 짝을 짓는 법은 앞 레슨 <a href="../w01-d05-am-wireshark-pair/">Wireshark에서 요청과 응답 한 쌍 찾기</a>에서 본다.</p></div>
+    </div>
+    <div data-sub="normal" hidden><div data-scenario-view="normal"></div></div>
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">시나리오 (장애 1개와 비교 2개)</label>
+      <select id="faultSelect">
+        <option value="r1drop">장애: 요청이 R1을 넘지 못함</option>
+        <option value="srvsilent">비교: 요청은 Server까지 가지만 응답이 없음</option>
+        <option value="returnlost">비교: 응답이 R1에서 돌아오지 못함</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco IOS XE (SW1, R1)</h4><p>격리된 실습 환경에서만 쓴다. 명령 형태는 Cisco 명령 참조로 확인 안 함.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="설정 예시">
+        <button type="button" data-cfg="capa" aria-pressed="true">캡처 A (SW1)</button>
+        <button type="button" data-cfg="capb" aria-pressed="false">캡처 B (R1)</button>
+        <button type="button" data-cfg="chk" aria-pressed="false">확인 명령 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs"><summary>공식 출처</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792</a> — Time Exceeded Message 절, Destination Unreachable Message 절</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122</a> — 3.2.2절</li>
+        </ul>
+      </details>
+    </div>
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>1. 실패 다시 보기</h4><p>PC-A에서 ping을 몇 번 더 보내 실패가 계속되는지 본다. 한 번의 실패로 판단하지 않는다.</p></div>
+      <div class="mnote"><h4>2. traceroute</h4><p>PC-A에서 traceroute를 보내 응답이 온 마지막 홉을 적는다. 합성 값으로는 1홉 192.0.2.1(R1)이다.</p></div>
+      <div class="mnote"><h4>3. 캡처 A</h4><p>캡처 A에서 Type 8 요청의 Identifier와 Sequence Number를 적는다. 응답이 있는지도 본다.</p></div>
+      <div class="mnote"><h4>4. 캡처 B</h4><p>캡처 B에서 같은 Identifier와 Sequence Number의 요청과 응답을 찾는다. 앞에는 있고 뒤에는 없는 쪽이 사라진 구간이다.</p></div>
+      <div class="mnote"><h4>5. 좁힌 장비에서 확인</h4><p>R1에서 <code>show ip interface brief</code>와 <code>show ip route 198.51.100.20</code>으로 인터페이스와 경로를 본다. 출력 형식은 Cisco 문서로 확인 안 함. 원인을 고치는 일은 다음 주 이후 레슨에서 다룬다.</p></div>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다를 수 있다.</p>
+    </div>
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>traceroute는 R1까지 보이고, 캡처 A에는 요청이 있고, 캡처 B에는 요청이 없다. 어디서 사라졌는지, 왜 Server를 먼저 의심하지 않는지 아래에 적고 모범 답안을 확인한다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="예: 캡처 B에 같은 Identifier가 없었다."></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px"><p>요청은 R1에서 사라졌다. R1 앞(캡처 A)에는 요청이 있고 R1 뒤(캡처 B)에는 같은 Identifier와 Sequence Number의 요청이 없기 때문이다. Server는 요청을 받지 못했으므로 응답할 수 없다. 그래서 Server를 먼저 의심하지 않고 R1의 인터페이스와 경로부터 본다.</p></div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: 캡처, TTL, traceroute" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">10개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>장애 좁히기<span class="term-full">fault isolation</span></dt><dd>경로를 구간으로 나누어 패킷이 사라진 곳을 한 장비나 한 링크로 줄이는 진단 절차.</dd></div>
+      <div><dt>캡처 지점<span class="term-full">capture point</span></dt><dd>패킷을 복사해서 보는 위치. 의심 구간의 앞과 뒤에 둔다.</dd></div>
+      <div><dt>TTL<span class="term-full">Time to Live</span></dt><dd>IP 헤더 값. 라우터를 지날 때마다 줄어들고 0이 되면 데이터그램을 버린다.</dd></div>
+      <div><dt>Time Exceeded<span class="term-full">시간 초과 메시지</span></dt><dd>TTL이 0이 되어 데이터그램을 버렸을 때 출발지에 보낼 수 있는 ICMP 알림(RFC 792).</dd></div>
+      <div><dt>Destination Unreachable<span class="term-full">목적지 도달 불가 메시지</span></dt><dd>목적지에 닿을 수 없을 때 출발지에 보낼 수 있는 ICMP 알림(RFC 792).</dd></div>
+      <div><dt>traceroute<span class="term-full">경로 추적</span></dt><dd>TTL을 늘려 가며 시험 패킷을 보내 응답이 온 라우터를 차례로 보여 주는 진단 명령.</dd></div>
+      <div><dt>홉<span class="term-full">hop</span></dt><dd>패킷이 라우터 하나를 지나는 단위. traceroute 결과의 한 줄.</dd></div>
+      <div><dt>EPC<span class="term-full">Embedded Packet Capture</span></dt><dd>Cisco 장비가 자기 인터페이스의 패킷을 직접 캡처하는 기능. Cisco IOS XE 기준.</dd></div>
+      <div><dt>SPAN<span class="term-full">Switched Port Analyzer</span></dt><dd>Cisco의 포트 복사 기능. 캡처 장비에 사본을 보낸다. Cisco IOS XE 기준.</dd></div>
+      <div><dt>ICMP<span class="term-full">Internet Control Message Protocol</span></dt><dd>IP 위에서 오류와 진단 메시지를 나르는 프로토콜. ping과 traceroute의 알림이 쓴다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: traceroute 홉이 비어 있는데 ping은 성공할 수 있나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d05-pm-capture-narrowing';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상', '조건 변경 · 적용', '까닭', '상황 판단', '상황 판단 · 전이', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d05-pm-capture-narrowing', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-a', 'l-b', 'l-c', 'l-cap', 'l-capb'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv', 'n-cap', 'n-capb'];
+  var HDRS = ['look', 'decide'];
+  var TEXT_IDS = ['t-look', 't-look2', 't-decide', 't-decide2'];
+  var STEPS = [
+    { caption: '① 증상. PC-A(192.0.2.10)가 Server(198.51.100.20)로 ping을 보내지만 응답이 없다. 어디서 사라졌는지는 아직 모른다. (합성 값)',
+      mac: 'ping 결과: 응답 없음 · 사라진 곳: 모름',
+      links: { 'l-a': 'out' }, nodes: { 'n-pca': 'hot' }, hdrs: { look: 'ghost', decide: 'ghost' },
+      t: ['캡처 A', '아직 안 봄', '캡처 B', '아직 안 봄'] },
+    { caption: '② traceroute. 1홉 R1(192.0.2.1)은 응답한다. TTL 1의 시험 패킷이 R1에서 버려지고 R1이 Time Exceeded로 알렸다. 2홉부터는 비어 있다. 알림은 보낼 수 있는 것이므로 빈 홉만으로는 단정하지 않는다. (RFC 792)',
+      mac: '1홉 192.0.2.1 응답 · 2홉 빈칸 · 좁혀진 곳: R1 뒤 어딘가',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood' }, nodes: { 'n-r1': 'hot' }, hdrs: { look: 'ghost', decide: 'ghost' },
+      t: ['캡처 A', '아직 안 봄', '캡처 B', '아직 안 봄'] },
+    { caption: '③ 캡처 A. R1 앞의 캡처 A에 요청(Identifier 4660, Sequence Number 1, 2)이 보인다. 응답은 없다. 요청은 R1까지 왔다.',
+      mac: '캡처 A: 요청 Id 4660 Seq 1, 2 · 응답 없음',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-cap': 'out' }, nodes: { 'n-cap': 'hot' }, hdrs: { look: 'hot', decide: 'ghost' },
+      t: ['요청 Id 4660', 'Seq 1, 2 있음', '캡처 B', '아직 안 봄'] },
+    { caption: '④ 캡처 B. R1 뒤의 캡처 B에는 Identifier 4660의 프레임이 없다. 요청이 R1 앞에는 있고 뒤에는 없다.',
+      mac: '캡처 B: Id 4660 요청 없음 · 응답 없음',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood', 'l-capb': 'out' }, nodes: { 'n-capb': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['요청 Id 4660', 'Seq 1, 2 있음', '요청 없음', 'Id 4660 프레임 0개'] },
+    { caption: '⑤ 결론. 요청은 R1을 넘지 못했다. 사라진 구간은 R1 안 또는 R1의 Server 쪽 출력이다. Server는 요청을 받지 못했으므로 먼저 의심하지 않는다. 다음은 R1에서 show 명령으로 인터페이스와 경로를 본다.',
+      mac: '사라진 구간: R1 · 다음 확인: R1의 인터페이스와 경로',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood' }, nodes: { 'n-r1': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['앞: 요청 있음', 'R1에 들어옴', '뒤: 요청 없음', 'R1에서 사라짐'] }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    TEXT_IDS.forEach(function (id, i) { document.getElementById(id).textContent = s.t[i]; });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+
+  /* ---------- shorts ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['ping 실패', 'traceroute 멈춤', '어디서?'], title: '응답이 없다. 어디서 사라졌을까?', body: 'PC-A의 ping이 실패하고 traceroute는 R1 다음에서 멈춘다. Server를 재부팅하면 될까?' },
+    { label: '요약', chips: ['앞 지점', '뒤 지점', '같은 요청'], title: '앞에는 있고 뒤에는 없는 곳', body: '의심 장비의 앞과 뒤에 캡처 지점을 두고 같은 요청을 찾는다. 앞에는 있고 뒤에는 없으면 그 장비에서 사라진 것이다. 응답도 같은 방식으로 본다.' },
+    { label: '구조', chips: ['TTL 0 → 버림', 'Time Exceeded', '알릴 수 있음'], title: 'traceroute가 알려 주는 것', body: 'TTL이 0이 된 데이터그램은 버려지고, 라우터는 Time Exceeded로 출발지에 알릴 수 있다(RFC 792). 응답한 마지막 라우터까지는 갔다는 뜻이다. 빈 홉은 응답이 없었다는 것만 알려 준다.' },
+    { label: '예시', chips: ['캡처 A: 요청 있음', '캡처 B: 요청 없음', '→ R1'], title: '요청이 R1을 넘지 못했다', body: 'R1 앞의 캡처 A에는 Identifier 4660 요청이 있고, R1 뒤의 캡처 B에는 없다. 요청은 R1에서 사라졌다. Server는 요청을 받지 못했으니 먼저 의심하지 않는다.' },
+    { label: '답과 조건', chips: ['양방향 캡처', '같은 Id·Seq', '방향별 비교'], title: '두 지점이 모두 양방향을 봐야 한다', body: '캡처 지점이 한 방향만 보면 “없음”이 거짓으로 나온다. 같은 요청인지는 Identifier와 Sequence Number로 확인한다. 요청과 응답을 따로 비교한다.' },
+    { label: '복습', chips: ['어디에 둘까', '빈 홉의 뜻', '응답 방향'], title: '세 가지를 말해 보자', body: '캡처 지점은 어디에 두는가? 의심 장비의 앞과 뒤. traceroute의 빈 홉은 무엇을 뜻하는가? 응답이 없었다는 것뿐. 요청이 Server에 닿으면 끝인가? 아니다. 응답이 돌아오는 길도 본다.' }
+  ];
+
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  var SCENARIOS = {
+    ok: { title: '정상: 두 캡처 모두 요청과 응답이 있음',
+      inject: 'PC-A(192.0.2.10)가 Server(198.51.100.20)로 ping을 한 번 보낸다. 캡처 A는 SW1의 SPAN, 캡처 B는 R1 Gi0/0/1의 EPC다.',
+      dump: '[캡처 비교 · 합성 요약, 실제 출력 형식 아님]\n캡처 A  192.0.2.10 → 198.51.100.20  요청  Id 4660  Seq 1\n캡처 B  192.0.2.10 → 198.51.100.20  요청  Id 4660  Seq 1\n캡처 B  198.51.100.20 → 192.0.2.10  응답  Id 4660  Seq 1\n캡처 A  198.51.100.20 → 192.0.2.10  응답  Id 4660  Seq 1\n[traceroute] 1홉 192.0.2.1 · 2홉 198.51.100.20',
+      read: { result: '요청과 응답이 두 지점을 모두 지남', ok: true,
+        order: 'PC-A → SW1 → R1 → Server → R1 → SW1 → PC-A',
+        fields: [['캡처 A', '요청 있음 · 응답 있음'], ['캡처 B', '요청 있음 · 응답 있음'], ['traceroute', '2홉에서 Server 응답']],
+        stop: '없음.',
+        facts: [['사라진 구간', '없음'], ['판단 근거', '앞과 뒤 모두 같은 Id·Seq의 요청과 응답']] } },
+    r1drop: { title: '장애: 요청이 R1을 넘지 못함',
+      inject: 'R1이 Server 쪽으로 나가는 요청을 버리도록 합성 장애를 넣었다. 원인은 이 시나리오에서 정하지 않는다. PC-A의 ping은 실패하고 traceroute는 R1 다음에서 멈춘다.',
+      dump: '[캡처 비교 · 합성 요약, 실제 출력 형식 아님]\n캡처 A  192.0.2.10 → 198.51.100.20  요청  Id 4660  Seq 1\n캡처 A  192.0.2.10 → 198.51.100.20  요청  Id 4660  Seq 2\n캡처 B  (Id 4660 프레임 없음)\n[traceroute] 1홉 192.0.2.1 · 2홉 * · 3홉 *',
+      read: { result: '요청이 R1에서 사라짐', ok: false,
+        order: 'PC-A → SW1 → R1 (여기서 멈춤)',
+        fields: [['캡처 A', '요청 Seq 1, 2 있음 · 응답 없음'], ['캡처 B', '요청 없음 · 응답 없음'], ['traceroute', '1홉 R1까지 응답 · 그 뒤 빈칸']],
+        stop: 'R1. 요청이 R1 앞에는 있고 뒤에는 없다. Server는 요청을 받지 못했다. 다음은 R1에서 인터페이스와 경로를 본다.',
+        facts: [['사라진 구간', 'R1 안 또는 R1의 Server 쪽 출력'], ['먼저 의심하지 않을 곳', 'Server · 요청을 받지 못함'], ['원인', '이 실습의 범위 밖 · R1의 show 명령으로 다음에 확인']] } },
+    srvsilent: { title: '비교: 요청은 Server까지 가지만 응답이 없음',
+      inject: 'Server가 Echo 요청에 응답하지 않도록 합성 조건을 넣었다. 원인은 이 시나리오에서 정하지 않는다.',
+      dump: '[캡처 비교 · 합성 요약, 실제 출력 형식 아님]\n캡처 A  192.0.2.10 → 198.51.100.20  요청  Id 4660  Seq 1\n캡처 B  192.0.2.10 → 198.51.100.20  요청  Id 4660  Seq 1\n캡처 B  (응답 없음)\n[traceroute] 1홉 192.0.2.1 · 2홉 *',
+      read: { result: '요청은 Server 쪽 링크에 닿았고 응답이 없음', ok: false,
+        order: 'PC-A → SW1 → R1 → Server (응답 없음)',
+        fields: [['캡처 A', '요청 있음 · 응답 없음'], ['캡처 B', '요청 있음 · 응답 없음'], ['traceroute', 'r1drop과 같은 모양 · 캡처로만 구별됨']],
+        stop: 'Server 쪽. 요청은 R1을 지나 Server 링크까지 갔다. Server가 응답하지 않았거나 이 링크로 보내지 않았다.',
+        facts: [['사라진 구간', 'Server 쪽'], ['r1drop과의 차이', '캡처 B에 요청이 있음'], ['배울 점', 'traceroute 모양이 같아도 캡처로 구간이 갈림']] } },
+    returnlost: { title: '비교: 응답이 R1에서 돌아오지 못함',
+      inject: 'R1이 PC-A 쪽으로 나가는 응답을 버리도록 합성 장애를 넣었다. 원인은 이 시나리오에서 정하지 않는다.',
+      dump: '[캡처 비교 · 합성 요약, 실제 출력 형식 아님]\n캡처 A  192.0.2.10 → 198.51.100.20  요청  Id 4660  Seq 1\n캡처 B  192.0.2.10 → 198.51.100.20  요청  Id 4660  Seq 1\n캡처 B  198.51.100.20 → 192.0.2.10  응답  Id 4660  Seq 1\n캡처 A  (응답 없음)',
+      read: { result: '응답이 R1에서 사라짐', ok: false,
+        order: 'PC-A → SW1 → R1 → Server → R1 (여기서 멈춤)',
+        fields: [['캡처 A', '요청 있음 · 응답 없음'], ['캡처 B', '요청 있음 · 응답 있음'], ['응답 방향', 'R1 뒤에는 있고 앞에는 없음']],
+        stop: 'R1의 돌아오는 방향. 요청에 쓴 비교를 응답에도 쓴다.',
+        facts: [['사라진 구간', 'R1의 PC-A 쪽 출력'], ['Server', '응답을 보냄'], ['배울 점', '요청만 보면 놓친다']] } }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key], r = s.read;
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    var dumpBox = el('div'); dumpBox.appendChild(el('pre', s.dump, 'hexdump'));
+    dumpBox.appendChild(el('p', '합성 기록. 실제 캡처나 장비 출력이 아니다. 출력 형식은 Cisco 문서로 확인 안 함.', 'note'));
+    target.appendChild(note('관측 기록', dumpBox));
+    target.appendChild(note('결과', el('p', r.result, 'result-flag ' + (r.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('지난 길', el('p', r.order)));
+    var fieldBox = el('div'); fieldBox.appendChild(table('links', ['항목', '관측값 (합성 값)'], r.fields));
+    target.appendChild(note('관측 판독', fieldBox));
+    target.appendChild(note('멈춘 곳', el('p', r.stop)));
+    var factBox = el('div'); factBox.appendChild(table('mac', ['항목', '값 (합성 값)'], r.facts));
+    target.appendChild(note('확인 표', factBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'ok');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'r1drop');
+
+  var CONFIGS = {
+    capa: { note: 'SW1 · 캡처 A 설정 예시. PC-A 포트의 양방향(both)을 Capture-PC 포트로 복사한다. Cisco Catalyst IOS XE 기준 · 명령 문법은 Cisco 명령 참조로 확인 안 함.',
+      text: '! SW1 (Cisco Catalyst IOS XE) - 격리 실습용 예시\nmonitor session 1 source interface GigabitEthernet1/0/1 both\nmonitor session 1 destination interface GigabitEthernet1/0/48' },
+    capb: { note: 'R1 · 캡처 B 설정 예시. Server 쪽 Gi0/0/1을 양방향으로 캡처한다. EPC 명령 형태는 Cisco 명령 참조로 확인 안 함.',
+      text: '! R1 (Cisco IOS XE) - 격리 실습용 예시\nR1# monitor capture CAPB interface GigabitEthernet0/0/1 both\nR1# monitor capture CAPB match ipv4 host 192.0.2.10 host 198.51.100.20\nR1# monitor capture CAPB start\n  (ping을 보낸 뒤)\nR1# monitor capture CAPB stop\nR1# show monitor capture CAPB buffer brief' },
+    chk: { note: '확인 명령 예시 · 아래 출력 설명은 모델 예상값 / Cisco 문서로 확인 안 함. Cisco 명령 참조로 확인 안 함.',
+      text: 'R1# traceroute 198.51.100.20\n  (응답이 온 홉과 빈 홉을 본다 - 모델 예상값)\nR1# show ip interface brief\n  (Gi0/0/0 192.0.2.1, Gi0/0/1 198.51.100.1의 상태를 본다 - 모델 예상값)\nR1# show ip route 198.51.100.20\n  (198.51.100.0/24가 Gi0/0/1로 이어지는지 본다 - 모델 예상값)\nSW1# show monitor session 1\n  (캡처 A의 소스 방향이 양방향인지 본다 - 모델 예상값)' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('capa');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: ping 응답이 없을 때 traceroute와 두 캡처 지점으로 패킷이 사라진 구간 좁히기(Time Exceeded, Destination Unreachable). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
