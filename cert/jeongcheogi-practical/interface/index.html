@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인터페이스 구현: 두 시스템이 대화하는 약속 · 정보처리기사 실기</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../css/study-ui.css">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<script src="../../../js/study-ui.js?v=5"></script>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Certification Academy<small>정보처리기사 실기</small></header>
+<nav class="crumb" aria-label="위치"><span><a href="../">정보처리기사 실기</a></span><span>5. 인터페이스 구현</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card" aria-labelledby="lesson-title">
+    <p class="kicker">출제기준 주요항목 5 · 인터페이스 구현</p>
+    <h1 id="lesson-title">인터페이스 구현: 두 시스템이 대화하는 약속</h1>
+    <p>인터페이스는 두 시스템이 마주 보고 데이터를 주고받는 약속이다. 무엇을 누가 보내는지 문서로 정하고(설계서 확인), XML·JSON으로 주고받게 만들고(기능 구현), 잘 되는지 시험하고 오류를 기록한다(구현 검증). <strong>3 통합 구현과 내용이 이어진다.</strong></p>
+    <ul class="std-list" aria-label="이 항목의 세부항목"><li>인터페이스 설계서 확인하기</li><li>인터페이스 기능 구현하기</li><li>인터페이스 구현 검증하기</li></ul>
+    <p class="note" style="margin-top:6px">XML = eXtensible Markup Language(확장 가능한 마크업 언어). JSON = JavaScript Object Notation. AJAX = Asynchronous JavaScript and XML(비동기 자바스크립트와 XML). DOM = Document Object Model(문서 객체 모델).</p>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="flow" data-subtabs="concept" data-flow="s1 s2 s3 s4 s5 s6">
+      <div class="flow-steps" role="group" aria-label="개념 단계 (6단계)">
+        <button type="button" data-subtab="s1" aria-pressed="true"><b>1</b>요약</button>
+        <button type="button" data-subtab="s2" aria-pressed="false"><b>2</b>왜</button>
+        <button type="button" data-subtab="s3" aria-pressed="false"><b>3</b>구조</button>
+        <button type="button" data-subtab="s4" aria-pressed="false"><b>4</b>예시</button>
+        <button type="button" data-subtab="s5" aria-pressed="false"><b>5</b>아닌 것</button>
+        <button type="button" data-subtab="s6" aria-pressed="false"><b>6</b>시험</button>
+      </div>
+      <div class="flow-extra" role="group" aria-label="더 깊이">
+        <span>더 깊이</span>
+        <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
+        <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
+      </div>
+    </div>
+
+    <div data-sub="s1">
+      <h2 tabindex="-1">한 줄 요약</h2>
+      <p>인터페이스 구현은 <strong>주고받을 데이터와 주체를 정의서로 정하고, XML·JSON으로 주고받게 만들고, 안전한지와 잘 되는지 확인하는</strong> 일이다.</p><div class="answer-box"><p><strong>시험에서는?</strong> 단답형·약술형이 많다. 강사는 손으로 써 보라고 했고, 시큐어 코딩 항목(9번과 겹침)과 SQL 삽입 기출을 짚었다.</p></div>
+    </div>
+    <div data-sub="s2" hidden>
+      <h2 tabindex="-1">왜 있나</h2>
+      <p>두 시스템이 데이터를 주고받으려면 "무엇을, 어떤 형식으로, 누가 보내고 받는지"가 먼저 정해져야 한다. 보통은 <strong>받는 쪽 형식에 맞춘다</strong>.</p><p>또 주고받는 길은 공격받기 쉬우므로 암호화와 시큐어 코딩이 필요하고, 실패했을 때 남길 기록도 정해 둬야 한다.</p>
+    </div>
+    <div data-sub="s3" hidden>
+      <h2 tabindex="-1">전체 구조</h2>
+      <ol><li><strong>설계서 확인</strong>: 인터페이스 정의서(설계서), 인터페이스 목록과 명세서, 모듈 세부 설계서.</li><li><strong>기능 구현</strong>: XML, JSON, AJAX, DOM, 파서. 보안(네트워크·애플리케이션·DB 영역)과 예외 처리.</li><li><strong>구현 검증</strong>: 연계 테스트, 오류 처리 기록과 보고.</li></ol>
+    </div>
+    <div data-sub="s4" hidden>
+      <h2 tabindex="-1">예시: JSON 한 덩어리</h2>
+      <p>주문 정보를 이렇게 보낸다.</p><p><code>{"orderId": 101, "item": "책", "qty": 2}</code></p><p>중괄호 안에 <strong>이름:값 쌍</strong>이 있으면 JSON이다. 화면 전체를 다시 불러오지 않고 이 데이터만 주고받는 방식이 AJAX다.</p><p class="note">보내는 쪽은 AJAX 호출의 결과값(성공·실패)을 보고 처리하고, 받는 쪽은 JSON을 다룰 때 try-catch로 예외를 잡아 결과를 돌려준다.</p>
+    </div>
+    <div data-sub="s5" hidden>
+      <h2 tabindex="-1">예가 아닌 것</h2>
+      <ul><li><strong>HTML은 태그를 마음대로 만들 수 없다.</strong> 태그를 직접 정의하는 것은 XML이다.</li><li><strong>인터페이스 목록은 상세 스펙이 아니다.</strong> 연결 대상을 나열한 것이고, 항목별 상세는 인터페이스 명세서다.</li><li><strong>스니핑은 속이는 공격이 아니다.</strong> 엿보는 공격이다. 속이는 것은 스푸핑이다.</li></ul>
+    </div>
+    <div data-sub="s6" hidden>
+      <h2 tabindex="-1">시험에서 자주 짚은 것</h2>
+      <ul><li>시스템 간 데이터 교환과 송수신 주체를 정의한 문서 = 인터페이스 정의서(설계서)</li><li>모듈 세부 설계서 = 컴포넌트 명세서 + 인터페이스 명세서</li><li>XML, JSON, AJAX, DOM, 파서의 정의</li><li>DB 암호화 방식, 정보보안 3요소(가용성 기출이라고 강사가 언급)</li><li>오류 처리 기록 방법: 화면, 로그 파일, 오류 테이블</li></ul><button type="button" class="ghost linkbtn" data-goto="concept:summary">정리 카드로 외우기 →</button>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h2 tabindex="-1">정리: 용어를 보고 뜻을 먼저 떠올린다</h2>
+      <div class="pager flash">
+        <div class="mnote"><h4>인터페이스 정의서(설계서)</h4><p class="meaning">시스템이나 컴포넌트 사이의 데이터 교환과 송수신 주체를 정의한 문서.</p></div>
+        <div class="mnote"><h4>모듈 세부 설계서</h4><p class="meaning">컴포넌트 명세서와 인터페이스 명세서로 이루어진다.</p></div>
+        <div class="mnote"><h4>XML</h4><p class="meaning">태그를 직접 정의할 수 있는 마크업 언어. 계층 구조를 표현하고 자료 교환 표준으로 쓴다.</p></div>
+        <div class="mnote"><h4>JSON</h4><p class="meaning">이름:값 쌍을 중괄호로 묶어 데이터를 표현하는 형식.</p></div>
+        <div class="mnote"><h4>AJAX</h4><p class="meaning">페이지 전체를 다시 불러오지 않고 서버와 데이터를 비동기로 주고받는 기법.</p></div>
+        <div class="mnote"><h4>DOM</h4><p class="meaning">구조화 문서(HTML·XML)를 객체 트리로 다루게 하는 W3C 표준. 플랫폼·언어 중립.</p></div>
+        <div class="mnote"><h4>파서 (Parser)</h4><p class="meaning">마크업을 의미 단위로 쪼개 분석하는 구문 분석기.</p></div>
+        <div class="mnote"><h4>가용성 (Availability)</h4><p class="meaning">권한 있는 사용자가 필요할 때 접근할 수 있는 성질. 정보보안 3요소 중 하나.</p></div>
+      </div>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2 tabindex="-1">심화: 시험 직전에 한 번 더</h2>
+      <div class="pager">
+        <div class="mnote"><h4>인터페이스 목록과 명세서</h4><p><strong>목록</strong>: 어떤 시스템이 어떤 시스템과 연결되는지 나열. <strong>명세서</strong>: 각 인터페이스의 데이터 항목, 형식, 조건을 자세히 적음.</p></div>
+        <div class="mnote"><h4>인터페이스 보안 세 영역</h4><p>네트워크 영역(전송 구간 암호화: IPSec, SSL/TLS 등) · 애플리케이션 영역(시큐어 코딩) · DB 영역(데이터 암호화, 접근 권한).</p></div>
+        <div class="mnote"><h4>DB 암호화 방식</h4><p>API 방식(애플리케이션 서버에서 암호 모듈 호출) · 플러그인 방식(DB 서버에 암호 모듈 설치) · 하이브리드 방식(둘을 섞음). 강의 자막이 불분명해 교재로 다시 확인한다.</p></div>
+        <div class="mnote"><h4>AJAX의 약점</h4><p>진행 정보를 보여 주기 어렵다, 지원 문자셋이 한정된다, 디버깅이 어렵다, 동일 출처 정책 때문에 다른 도메인 호출이 어렵다.</p></div>
+        <div class="mnote"><h4>연계 테스트 절차</h4><p>테스트 케이스 작성 → 테스트 환경 구축 → 테스트 수행 → 결과 검증.</p></div>
+        <div class="mnote"><h4>오류 처리 보고서에 들어갈 것</h4><p>발생 시점, 원인, 조치 내용, 현재 상태, 재발 방지책. 기록은 화면, 로그 파일, 오류 테이블에 남긴다.</p></div>
+      </div>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2 tabindex="-1">출처와 이 페이지를 만든 방법</h2>
+      <p class="note">강의 내용은 2021년 3월 녹화 영상의 자동 자막(한국어 음성 인식)을 읽고 내 말로 줄인 것이다. 자막에 틀린 단어가 많아 용어는 표준 용어로 바로잡았다. 강사의 출제 빈도 이야기는 강사 의견이며 공식 통계가 아니다.</p>
+      <details class="refs">
+        <summary>출처 링크 펼치기</summary>
+        <ul>
+          <li><a href="https://www.youtube.com/watch?v=LdZsrsgWVNo&amp;t=9s" rel="noopener" target="_blank">Part 05 Ch01 인터페이스 설계서 확인 (00:09)</a></li>
+          <li><a href="https://www.youtube.com/watch?v=LdZsrsgWVNo&amp;t=339s" rel="noopener" target="_blank">Part 05 Ch02 인터페이스 기능 구현 (05:39)</a></li>
+          <li><a href="https://www.youtube.com/watch?v=LdZsrsgWVNo&amp;t=1237s" rel="noopener" target="_blank">Part 05 Ch03 인터페이스 구현 검증 (20:37)</a></li>
+          <li><a href="https://www.youtube.com/playlist?list=PL6i7rGeEmTvoDgmkQsg8kUjunIR_G7Njr" rel="noopener" target="_blank">재생목록 · 이기적 영진닷컴 정보처리기사 실기 기본서 (30편)</a></li>
+          <li><a href="https://www.q-net.or.kr/" rel="noopener" target="_blank">Q-Net(큐넷) · 자료실의 정보처리기사 실기 출제기준 (2026.01.01~2026.12.31 적용)</a></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>순서로 기억하기</h2>
+    <p class="note">시험은 순서와 단계 이름을 쓰라는 문제가 잦다. 단계를 하나씩 넘기며 이름과 하는 일을 맞춘다. 단계 이름을 눌러 바로 가도 되고 ← → 키도 된다.</p>
+    <div id="boardApp" style="margin-top:8px"></div>
+  </section>
+
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <p class="path-hint"><span>처음이면 개념부터 본다. 퀴즈는 먼저 떠올려 보는 연습이라 틀려도 된다.</span><button type="button" data-goto="concept">개념부터 →</button></p>
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+    <h2>퀴즈: 먼저 떠올리고 답을 확인한다</h2>
+    <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+    <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+    <div data-quiz>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">1 · 가려내기</span>다음 데이터 형식은 무엇인가? {&quot;id&quot;: 7, &quot;name&quot;: &quot;kim&quot;}</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q1" value="A">A. XML</label></li>
+          <li><label><input type="radio" name="q1" value="B">B. JSON</label></li>
+          <li><label><input type="radio" name="q1" value="C">C. HTML</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> JSON</p>
+          <p>중괄호 안의 이름:값 쌍은 JSON의 모양이다. XML과 HTML은 꺾쇠 태그를 쓴다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">2 · 흐름</span>연계 테스트 절차에서 &#x27;테스트 환경 구축&#x27; 바로 앞 단계는?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q2" value="A">A. 테스트 케이스 작성</label></li>
+          <li><label><input type="radio" name="q2" value="B">B. 테스트 수행</label></li>
+          <li><label><input type="radio" name="q2" value="C">C. 결과 검증</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 테스트 케이스 작성</p>
+          <p>케이스 작성 → 환경 구축 → 수행 → 결과 검증.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">3 · 까닭</span>태그를 직접 정의해야 하는 데이터를 주고받을 때 HTML 대신 XML을 쓰는 까닭은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q3" value="A">A. XML이 더 빠르게 화면을 그려서</label></li>
+          <li><label><input type="radio" name="q3" value="B">B. HTML은 정해진 태그만 쓸 수 있어서</label></li>
+          <li><label><input type="radio" name="q3" value="C">C. XML은 암호화가 기본이라서</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> HTML은 정해진 태그만 쓸 수 있다</p>
+          <p>XML은 화면 표시용 언어가 아니고, 암호화 기능도 따로 없다. 태그를 자유롭게 만들고 계층을 표현할 수 있어서 자료 교환에 쓴다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">4 · 상황 판단</span>공격자가 네트워크를 지나는 패킷을 몰래 엿봐 비밀번호를 가져갔다. 이 공격은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q4" value="A">A. 스푸핑</label></li>
+          <li><label><input type="radio" name="q4" value="B">B. 스니핑</label></li>
+          <li><label><input type="radio" name="q4" value="C">C. SQL 삽입</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 스니핑(Sniffing)</p>
+          <p>스푸핑은 다른 대상인 척 속이는 공격이다. SQL 삽입은 입력값에 SQL을 넣는 공격이다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">5 · 조건 바꾸기</span>정보보안 3요소 중 &#x27;권한 있는 사용자가 필요할 때 쓸 수 있어야 한다&#x27;는 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q5" value="A">A. 기밀성</label></li>
+          <li><label><input type="radio" name="q5" value="B">B. 무결성</label></li>
+          <li><label><input type="radio" name="q5" value="C">C. 가용성</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> 가용성(Availability)</p>
+          <p>기밀성은 허가 없는 사람이 못 보게, 무결성은 허가 없이 못 바꾸게 하는 것이다.</p>
+        </div>
+      </div>
+      <div data-quiz-item>
+        <p><span class="q-kind">6 · 내 말로</span>인터페이스 오류를 기록하는 방법 세 가지와 오류 보고서에 넣을 항목을 써 본다.</p>
+        <button type="button">모범 답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>모범 답:</strong> 기록 방법은 화면 출력, 로그 파일, 오류 테이블이다. 보고서에는 발생 시점, 원인, 조치 내용, 현재 상태, 재발 방지책을 넣는다.</p>
+          <p>강의 3장에서 짚은 내용이다. 순서보다 빠진 것이 없는지를 본다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">답안 쓰기 연습 · 실기는 손으로 쓰는 필답형이다. 먼저 쓰고 모범 답과 비교한다. 표시는 스스로 하는 것이며 저장하지 않는다.</p>
+    <div class="subtabs" data-subtabs="lab">
+      <button type="button" data-subtab="goal" aria-pressed="true">목표</button>
+      <button type="button" data-subtab="short" aria-pressed="false">단답 쓰기</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">서술 쓰기</button>
+    </div>
+
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>인터페이스 구현에서 정의를 묻는 단답과 순서를 손으로 써 본다.</p></div>
+      <div class="mnote"><h4>순서</h4><p>① <strong>단답 쓰기</strong> 5문항을 한 장씩 쓴다 → ② <strong>서술 쓰기</strong> 한 문항을 두세 문장으로 쓴다.</p></div>
+      <div class="mnote"><h4>쓰는 요령</h4><p>답은 한글이나 영문 용어로 쓴다. 문제 문장에 이미 있는 단어를 다시 쓰지 않는다. 순서를 묻는 문제는 화살표로 이어 쓴다. (강사 조언을 옮긴 것이다. 채점 기준은 공단 안내로 확인한다.)</p></div>
+      <button type="button" class="primary cta" data-goto="lab:short">① 단답 쓰기 시작 →</button>
+    </div>
+
+    <div data-sub="short" hidden>
+      <div class="pager recall">
+        <div class="mnote"><h4>1. 시스템 사이 데이터 교환과 송수신 주체를 정의한 문서는?</h4><div class="model answer-box"><p>인터페이스 정의서(인터페이스 설계서)</p></div></div>
+        <div class="mnote"><h4>2. 모듈 세부 설계서를 이루는 두 문서는?</h4><div class="model answer-box"><p>컴포넌트 명세서, 인터페이스 명세서</p></div></div>
+        <div class="mnote"><h4>3. 구조화 문서를 객체 트리로 다루게 하는 W3C 표준은?</h4><div class="model answer-box"><p>DOM(Document Object Model)</p></div></div>
+        <div class="mnote"><h4>4. 정보보안 3요소를 쓴다.</h4><div class="model answer-box"><p>기밀성, 무결성, 가용성</p></div></div>
+        <div class="mnote"><h4>5. 연계 테스트 절차 네 단계를 쓴다.</h4><div class="model answer-box"><p>테스트 케이스 작성 → 테스트 환경 구축 → 테스트 수행 → 결과 검증</p></div></div>
+      </div>
+      <p class="recall-score" aria-live="polite"></p>
+    </div>
+
+    <div data-sub="wrap" hidden>
+      <div class="recall">
+        <div class="mnote"><h4>AJAX를 한 문장으로 정의하고 약점 두 가지를 쓴다.</h4><div class="model answer-box"><p><strong>AJAX</strong>는 웹 페이지 전체를 다시 불러오지 않고 자바스크립트로 서버와 데이터를 비동기로 주고받는 기법이다. 약점은 ① 동일 출처 정책 때문에 다른 도메인을 부르기 어렵고 ② 디버깅이 어렵다는 것이다(진행 정보 부족, 문자셋 제한도 있다).</p></div></div>
+      </div>
+      <p class="recall-score" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="mastery" aria-live="polite">
+    <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+    <div class="mastery-actions">
+      <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+      <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+    </div>
+    <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+  </div>
+  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../integration/">← 통합 구현</a><span></span><a href="../ui-design/">화면 설계 →</a></p>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: JSON, DOM, 컴포넌트 명세서" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">10개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>인터페이스<span class="term-full">interface</span></dt><dd>두 시스템이나 모듈이 만나 데이터를 주고받는 경계와 약속.</dd></div>
+      <div><dt>XML<span class="term-full">eXtensible Markup Language</span></dt><dd>태그를 직접 정의하는 마크업 언어.</dd></div>
+      <div><dt>JSON<span class="term-full">JavaScript Object Notation</span></dt><dd>이름:값 쌍으로 데이터를 나타내는 형식.</dd></div>
+      <div><dt>AJAX<span class="term-full">Asynchronous JavaScript and XML</span></dt><dd>비동기로 서버와 데이터를 주고받는 기법.</dd></div>
+      <div><dt>DOM<span class="term-full">Document Object Model</span></dt><dd>문서를 객체 트리로 다루는 W3C 표준.</dd></div>
+      <div><dt>파서<span class="term-full">parser</span></dt><dd>구문 분석기.</dd></div>
+      <div><dt>스푸핑<span class="term-full">spoofing</span></dt><dd>다른 대상인 척 속이는 공격.</dd></div>
+      <div><dt>스니핑<span class="term-full">sniffing</span></dt><dd>네트워크를 지나는 데이터를 몰래 엿보는 공격.</dd></div>
+      <div><dt>BPM<span class="term-full">Business Process Management</span></dt><dd>기업 업무 흐름을 한눈에 보고 관리하는 것.</dd></div>
+      <div><dt>JSP<span class="term-full">Jakarta Server Pages (옛 이름 JavaServer Pages)</span></dt><dd>자바 기반 서버 측 웹 페이지 기술.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 개인 정보나 회사 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: 인터페이스 목록과 인터페이스 명세서는 어떻게 다른가요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script type="application/json" id="unitData">{"slug": "interface", "title": "인터페이스 구현: 두 시스템이 대화하는 약속", "topic": "인터페이스 설계서, XML·JSON·AJAX, 인터페이스 보안과 예외 처리, 연계 테스트", "shorts": [{"label": "도입", "chips": ["A 시스템", "B 시스템", "약속"], "title": "두 시스템이 말이 안 통할 때", "body": "무엇을 누가 어떤 형식으로 보낼지 먼저 정해야 한다. 그 약속이 인터페이스다."}, {"label": "요약", "chips": ["정의서", "XML·JSON", "검증"], "title": "정하고, 만들고, 확인한다", "body": "정의서로 약속을 정하고, XML·JSON으로 주고받게 만들고, 연계 테스트로 확인한다."}, {"label": "구조", "chips": ["컴포넌트 명세서", "인터페이스 명세서"], "title": "모듈 세부 설계서 = 두 명세서", "body": "컴포넌트 명세서는 내부 동작, 인터페이스 명세서는 컴포넌트 사이의 조건과 기능을 적는다."}, {"label": "예시", "chips": ["{", "이름:값", "}"], "title": "이름:값 쌍이면 JSON", "body": "{\"id\": 7}처럼 생겼다. 화면 전체를 다시 안 불러오고 이것만 주고받는 기법이 AJAX다."}, {"label": "답과 조건", "chips": ["화면", "로그 파일", "오류 테이블"], "title": "오류는 세 곳에 남긴다", "body": "보고서에는 발생 시점, 원인, 조치, 현재 상태, 재발 방지책을 적는다."}, {"label": "복습", "chips": ["DOM", "스니핑", "가용성"], "title": "스스로 답해 본다", "body": "① DOM은 무엇인가? ② 엿보는 공격은? ③ 필요할 때 쓸 수 있어야 한다는 보안 요소는?"}], "boards": [{"name": "연계 테스트", "title": "연계 테스트 절차", "steps": [["테스트 케이스 작성", "어떤 데이터를 보내면 어떤 결과가 나와야 하는지 적는다."], ["테스트 환경 구축", "송신·수신 시스템과 연계 서버를 시험용으로 준비한다."], ["테스트 수행", "실제로 보내고 받는다."], ["결과 검증", "기대 결과와 실제 결과를 비교한다."]]}, {"name": "예외 처리", "title": "AJAX 주고받기와 예외 처리", "steps": [["송신: 호출", "보내는 쪽이 AJAX로 데이터를 보낸다."], ["수신: try-catch", "받는 쪽은 JSON을 다룰 때 try-catch로 예외를 잡는다."], ["수신: 결과 반환", "성공·실패 결과를 돌려준다."], ["송신: 결과 처리", "보내는 쪽은 돌아온 값에 따라 성공·실패를 처리한다."]], "note": "강의 문제는 두 쪽 설명을 바꿔 놓고 틀린 곳을 찾게 했다."}]}</script>
+<script src="../assets/unit.js?v=1"></script>
+</body>
+</html>
