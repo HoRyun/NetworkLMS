@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<!-- DRAFT (cloud session, 2026-12-11): sources not fetched, claims not reviewed. See DRAFT-NOTES.md. Remove this line in P9. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 01 종합 복습: 요청 한 건을 끝까지 따라가고 장애를 좁히기 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+.panel pre.hexdump { overflow-x: auto; max-width: 100%; font-size: .85rem; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; padding: 10px; white-space: pre; }
+svg.diagram .hdr.ghost { opacity: .4; }
+svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>Week 01 종합 복습</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d07 출근 <span class="v2-badge" data-ccna-v2="2.4 종합 + 기초">CCNA v2.0 · 2.4 종합 + 기초</span></p>
+    <h1 id="lesson-title">Week 01 종합 복습: 요청 한 건을 끝까지 따라가고 장애를 좁히기</h1>
+    <p>이번 주 열한 개 레슨은 하나의 장면을 여러 각도에서 봤다. PC-A가 다른 네트워크의 Server에 요청을 보내고, 그 요청이 스위치와 라우터를 지나 응답으로 돌아오는 장면이다. 이 복습 레슨은 새 개념을 더하지 않는다. 그 장면을 처음부터 끝까지 다시 따라가고, 응답이 오지 않을 때 ping, 확장 ping, traceroute, 캡처, show 명령을 어떤 순서로 써서 장애를 좁히는지 한 번에 묶는다.</p>
+    <p class="note">ICMP = Internet Control Message Protocol(인터넷 제어 메시지 프로토콜), IP = Internet Protocol(인터넷 프로토콜), MAC = Media Access Control(매체 접근 제어, 이더넷 주소), ARP = Address Resolution Protocol(주소 결정 프로토콜), TTL = Time to Live(생존 시간), RFC = Request for Comments(IETF가 발행하는 표준·정보 문서), IETF = Internet Engineering Task Force(인터넷 표준화 단체), SPAN = Switched Port Analyzer(스위치 포트 분석기), EPC = Embedded Packet Capture(내장 패킷 캡처), IOS XE = Cisco 스위치·라우터 운영체제, Gi = GigabitEthernet(기가비트 이더넷 포트 이름).</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept" role="group" aria-label="개념 구성">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>한 장면을 두 번 따라간다: 정상일 때, 응답이 없을 때</h2>
+      <div class="answer-box">
+        <p><strong>정상일 때는 요청이 PC-A에서 기본 게이트웨이 R1을 거쳐 Server로 가고, 응답은 주소를 뒤집어 같은 길을 거슬러 온다. 응답이 없을 때는 넓은 시험에서 좁은 시험으로 간다: ping → 확장 ping → traceroute → 캡처 → show. 각 단계는 앞 단계가 남긴 질문 하나에 답한다.</strong></p>
+        <table class="kv">
+          <thead><tr><th>단계</th><th>답하는 질문</th><th>답하지 못하는 것</th></tr></thead>
+          <tbody>
+            <tr><td>ping</td><td>Echo 응답이 돌아오는가</td><td>어디서, 어느 방향에서 사라졌는가</td></tr>
+            <tr><td>확장 ping</td><td>출발지를 바꾸면 결과가 갈리는가(돌아오는 길)</td><td>어느 홉에서 멈췄는가</td></tr>
+            <tr><td>traceroute</td><td>응답한 마지막 라우터는 어디인가</td><td>그 뒤의 어느 장비, 어느 방향인가</td></tr>
+            <tr><td>캡처(앞·뒤)</td><td>요청과 응답이 어느 지점까지 보이는가</td><td>그 장비가 왜 버렸는가</td></tr>
+            <tr><td>show 명령</td><td>그 장비의 인터페이스·경로 상태</td><td>(여기서 원인을 정한다)</td></tr>
+          </tbody>
+        </table>
+        <p class="note">이 순서는 이 과정이 쓰는 진단 절차다. 표준 문서가 정한 순서가 아니다. 상황에 따라 단계를 건너뛸 수 있지만, 건너뛴 단계가 답했을 질문은 다른 증거로 채워야 한다.</p>
+      </div>
+      <h3>정상 흐름 다시 보기</h3>
+      <ol>
+        <li>PC-A(192.0.2.10/24)는 Server(198.51.100.20)가 다른 네트워크에 있다고 판단하고 기본 게이트웨이 R1(192.0.2.1)로 보낸다. 필요하면 ARP로 R1의 MAC을 먼저 알아낸다.</li>
+        <li>프레임은 SW1을 지난다. SW1은 목적지 MAC으로 나갈 포트를 정한다.</li>
+        <li>R1은 이더넷 헤더를 벗기고 IP 헤더의 목적지로 경로를 고른다. TTL을 줄이고, Server 쪽 링크에 맞는 새 이더넷 헤더로 다시 싼다. IP 출발지와 목적지는 그대로다.</li>
+        <li>Server는 Echo 응답을 만든다. 출발지와 목적지 주소를 뒤집으므로 응답은 192.0.2.10으로 간다.</li>
+        <li>응답은 R1을 거쳐 PC-A로 돌아오고, PC-A는 Identifier와 Sequence Number로 요청과 짝을 맞춘다.</li>
+      </ol>
+      <h3>이번 주 레슨 지도</h3>
+      <table class="kv">
+        <thead><tr><th>#</th><th>레슨</th><th>한 줄</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td><a href="../w01-d01-am-osi-tcpip-request/">OSI와 TCP/IP로 요청 한 건 따라가기</a></td><td>요청이 계층을 내려가고 올라가는 순서</td></tr>
+            <tr><td>2</td><td><a href="../w01-d01-pm-first-hop/">같은 서브넷과 원격 서브넷의 첫 홉 비교</a></td><td>원격이면 기본 게이트웨이로 보낸다</td></tr>
+            <tr><td>3</td><td><a href="../w01-d02-am-encapsulation/">헤더 세 겹으로 보는 캡슐화</a></td><td>이더넷, IP, TCP 헤더의 순서</td></tr>
+            <tr><td>4</td><td><a href="../w01-d02-pm-header-rewrite/">라우터 전후에서 바뀌는 헤더 판독</a></td><td>라우터는 이더넷 헤더를 새로 쓰고 TTL을 줄인다</td></tr>
+            <tr><td>5</td><td><a href="../w01-d03-am-delivery-scope/">유니캐스트·브로드캐스트·멀티캐스트의 수신 범위</a></td><td>누가 받는가</td></tr>
+            <tr><td>6</td><td><a href="../w01-d03-pm-delivery-type/">패킷이 여러 포트에서 보일 때 전달 유형 판별</a></td><td>플러딩과 전달 유형</td></tr>
+            <tr><td>7</td><td><a href="../w01-d04-am-forwarding-decision/">스위치·라우터·방화벽의 전달 판단</a></td><td>장비마다 보는 헤더가 다르다</td></tr>
+            <tr><td>8</td><td><a href="../w01-d04-pm-observation-points/">장애 대응을 위한 관측 지점과 증거</a></td><td>어디서 보느냐가 무엇을 보느냐를 정한다</td></tr>
+            <tr><td>9</td><td><a href="../w01-d05-am-wireshark-pair/">Wireshark에서 요청과 응답 한 쌍 찾기</a></td><td>Identifier와 Sequence Number로 짝 맞추기</td></tr>
+            <tr><td>10</td><td><a href="../w01-d05-pm-capture-narrowing/">응답이 보이지 않을 때 캡처로 장애 좁히기</a></td><td>앞에는 있고 뒤에는 없는 구간</td></tr>
+            <tr><td>11</td><td><a href="../w01-d06-am-ping-compare/">가상 환경에서 ping 비교</a></td><td>조건 하나만 바꿔 비교한다</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>응답이 없는 한 건을 끝까지 좁히기 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">토폴로지: PC-A(192.0.2.10) - SW1 - R1(Gi0/0/0 192.0.2.1, Gi0/0/1 198.51.100.1) - Server(198.51.100.20). 모든 값은 이 레슨이 만든 합성 값이다.</p>
+      <pre class="hexdump" aria-label="합성 진단 기록">단계         관찰                                         좁혀진 범위
+ping         PC-A → 198.51.100.20 실패 (5번 중 0번)        어딘가
+확장 ping    R1 기본 출발지 실패, source 192.0.2.1 실패    R1과 Server 사이 또는 Server
+traceroute   1홉 192.0.2.1 응답, 2홉 *                     R1 뒤
+캡처 A       요청 Identifier 4660 보임                     요청은 R1에 들어감
+캡처 B       Identifier 4660 없음                           R1이 Server 쪽으로 내보내지 않음
+show         Gi0/0/1 down (합성)                            R1 Gi0/0/1</pre>
+      <table class="kv">
+        <thead><tr><th>질문</th><th>답</th></tr></thead>
+        <tbody>
+          <tr><td>확장 ping이 둘 다 실패한 것은 무엇을 말하나</td><td>출발지와 무관하므로 Server의 돌아오는 길만의 문제는 아니다.</td></tr>
+          <tr><td>traceroute 다음에 캡처가 필요한 까닭</td><td>traceroute는 “R1 뒤”까지만 알려 준다. R1인지 Server인지, 요청인지 응답인지는 캡처가 가른다.</td></tr>
+          <tr><td>적을 결론</td><td>요청이 R1에 들어왔지만 Server 쪽으로 나가지 않았다. R1 Gi0/0/1이 down이다(합성).</td></tr>
+        </tbody>
+      </table>
+      <p class="note">이 레슨이 만든 합성 값이다. 실제 장비 출력이 아니다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li>ping 실패만 보고 곧바로 Server를 재시작하는 것: 증거 없이 고치면 멀쩡한 곳을 바꾼다.</li>
+        <li>traceroute의 2홉 “*”를 “Server가 꺼졌다”로 읽는 것: Time Exceeded나 응답이 안 왔다는 뜻일 뿐이다.</li>
+        <li>캡처 한 곳만 보고 구간을 정하는 것: 앞과 뒤를 비교해야 사라진 곳이 나온다.</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명: 이번 주에 쓴 표준 동작 모음</h2>
+      <!-- DRAFT-TODO: every (RFC ...) statement below reuses a claim PASSed in an earlier Week 01 page; re-review here. See DRAFT-NOTES.md. -->
+      <div class="mnote"><h4>원격 목적지는 게이트웨이로 (표준)</h4><p>RFC 1122는 목적지가 직접 연결된 네트워크에 있으면 직접 보내고, 아니면 연결된 네트워크의 게이트웨이로 보낸다고 적는다. PC-A가 Server로 보낼 때 R1로 보내는 까닭이다.</p></div>
+      <div class="mnote"><h4>라우터는 TTL을 줄인다 (표준)</h4><p>RFC 1812는 라우터가 패킷을 전달할 때 TTL을 적어도 1 줄여야 한다고 적는다. TTL이 0 이하가 되면 버리고 출발지에 Time Exceeded를 보낸다. traceroute가 이 메시지에 기대므로 라우터는 이 메시지를 보내야 한다.</p></div>
+      <div class="mnote"><h4>Echo 응답은 주소를 뒤집는다 (표준)</h4><p>RFC 792는 Echo 응답을 만들 때 출발지와 목적지 주소를 뒤집고 Type을 0으로 바꾼다고 적는다. 그래서 응답은 요청의 출발지로 가고, 확장 ping의 출발지를 바꾸면 돌아오는 길도 바뀐다.</p></div>
+      <div class="mnote"><h4>Cisco 구현</h4><p>ping, traceroute, monitor capture, show 명령의 형식과 출력은 Cisco IOS XE 구현이다. 이 레슨은 Cisco 명령 참조로 확인 안 함.</p></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What</td><td>요청 한 건의 정상 흐름과, 응답이 없을 때 좁혀 가는 순서.</td></tr>
+          <tr><td>Why</td><td>도구마다 답하는 질문이 다르다. 순서대로 쓰면 앞 도구가 남긴 질문을 다음 도구가 푼다.</td></tr>
+          <tr><td>How</td><td>ping → 확장 ping → traceroute → 캡처(앞·뒤) → show.</td></tr>
+          <tr><td>Condition</td><td>캡처 지점이 요청과 응답을 모두 보고, 한 번에 조건 하나만 바꾼다.</td></tr>
+          <tr><td>Failure</td><td>한 도구의 결과를 그 도구가 답하지 못하는 질문의 답으로 읽는다.</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈림</th><th>구분</th></tr></thead>
+        <tbody>
+          <tr><td>라우터를 지나면 IP 주소가 바뀐다</td><td>이 토폴로지에서는 아니다. 라우터는 이더넷 헤더를 새로 쓰고 TTL을 줄인다. IP 출발지와 목적지는 그대로다.</td></tr>
+          <tr><td>traceroute의 *는 장비가 꺼졌다는 뜻이다</td><td>아니다. 그 홉에서 응답을 받지 못했다는 뜻이다.</td></tr>
+          <tr><td>ping 실패는 연결 불가다</td><td>아니다. Echo가 응답을 받지 못했다는 뜻이다. 다른 서비스는 닿을 수 있다.</td></tr>
+          <tr><td>캡처 한 곳이면 충분하다</td><td>아니다. 앞과 뒤를 비교해야 사라진 구간이 나온다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <!-- DRAFT-TODO: quote only phrases that appear verbatim in the fetched RFC text. -->
+      <p class="note">이번 주에 나온 영어 낱말을 다시 모았다. 인용 구절은 각 레슨의 근거와 같은 문서에서 읽은 것이다.</p>
+      <dl class="terms">
+        <dt>default gateway</dt><dd>기본 게이트웨이. 다른 네트워크로 보낼 때 넘기는 라우터.</dd>
+        <dt>decrement</dt><dd>줄이다. 라우터는 TTL을 줄인다.</dd>
+        <dt>reversed</dt><dd>뒤집힌. Echo 응답의 주소. <span class="en">“addresses are simply reversed”</span> (RFC 792)</dd>
+        <dt>flood</dt><dd>플러딩하다. 스위치가 여러 포트로 내보내는 것.</dd>
+        <dt>observation point</dt><dd>관측 지점. 캡처를 두는 곳.</dd>
+        <dt>narrow down</dt><dd>좁히다. 장애 구간을 줄이는 일.</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>목적지가 직접 연결된 네트워크에 없으면 호스트는 연결된 네트워크의 게이트웨이로 보낸다. (RFC 1122)</li>
+        <li>라우터는 패킷을 전달할 때 TTL을 적어도 1 줄여야 한다. (RFC 1812)</li>
+        <li>traceroute가 Time Exceeded에 기대므로 라우터는 이 메시지를 보내야 한다. (RFC 1812)</li>
+        <li>Echo 응답을 만들 때 출발지와 목적지 주소를 뒤집는다. (RFC 792)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>PC-A(192.0.2.10/24) - SW1 - R1(192.0.2.1, 198.51.100.1) - Server(198.51.100.20).</li>
+        <li>진단 순서는 이 과정이 쓰는 절차이며 표준이 정한 것이 아니다.</li>
+        <li>모든 주소, 결과, 장애는 이 레슨이 만든 합성 값이다.</li>
+      </ul>
+      <div class="cisco-box">
+        <h3>Cisco IOS XE</h3>
+        <p>아래 명령은 Cisco IOS XE 장비에서 쓰는 형태로 보이지만, 이 레슨은 Cisco 명령 참조로 확인 안 함. 출력은 모델 예상값 / Cisco 문서로 확인 안 함.</p>
+        <ul>
+          <li><code>ping 198.51.100.20 source 192.0.2.1</code>: 출발지를 정한 ping. Cisco 명령 참조로 확인 안 함.</li>
+          <li><code>traceroute 198.51.100.20</code>: 홉별 응답. Cisco 명령 참조로 확인 안 함.</li>
+          <li><code>show ip interface brief</code>: 인터페이스 상태. Cisco 명령 참조로 확인 안 함.</li>
+          <li><code>show ip route 198.51.100.0</code>: 경로. Cisco 명령 참조로 확인 안 함.</li>
+        </ul>
+      </div>
+      <p class="v2-line" data-ccna-v2="2.4 종합 + 기초">v2.0 출제 항목: 2.4 진단(show 명령, 로그, ping, 확장 ping, traceroute, 패킷 캡처)을 한 번에 묶고, 이번 주에 다진 기초(첫 홉, 캡슐화, 헤더 재작성, 전달 판단, 관측 지점)를 다시 짚는다.</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <!-- DRAFT-TODO: rewrite "읽은 것" after P1 actually fetches the sources. -->
+      <p class="note">읽은 것: RFC 1122의 게이트웨이 선택 부분, RFC 1812의 TTL 처리와 Time Exceeded 부분, RFC 792의 Echo 절. 모두 이번 주 앞 레슨의 근거와 같은 부분이다. 원문을 읽지 못한 것: Cisco IOS XE 명령 참조.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
+      <details class="refs"><summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a></li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1812.html">RFC 1812: Requirements for IP Version 4 Routers</a></li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792: Internet Control Message Protocol</a> — Echo or Echo Reply Message 절</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>ping에서 show까지, 다섯 단계로 좁히기</h2>
+    <p class="note">단계 버튼이나 ←/→ 키로 다섯 단계를 본다. 초록 실선은 요청, 보라 실선은 응답, 빨간 점선은 사라진 곳, 노란 테두리는 좁혀진 범위다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 190" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">응답이 없을 때 좁혀 가는 다섯 단계</title>
+        <desc id="topoDesc">왼쪽부터 PC-A, SW1, R1, Server가 한 줄로 이어진다. 아래 두 칸은 지금 단계의 도구가 본 것과 좁혀진 범위다.</desc>
+        <line id="l-a" class="link" x1="66" y1="38" x2="92" y2="38"/>
+        <line id="l-b" class="link" x1="156" y1="38" x2="182" y2="38"/>
+        <line id="l-c" class="link" x1="246" y1="38" x2="272" y2="38"/>
+        <rect id="n-pca" class="box" x="2" y="20" width="64" height="36" rx="6"/>
+        <text x="34" y="42" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="92" y="20" width="64" height="36" rx="6"/>
+        <text x="124" y="42" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="182" y="20" width="64" height="36" rx="6"/>
+        <text x="214" y="42" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="272" y="20" width="66" height="36" rx="6"/>
+        <text x="305" y="42" text-anchor="middle">Server</text>
+        <text class="small" x="34" y="72" text-anchor="middle">192.0.2.10</text>
+        <text class="small" x="196" y="72" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="232" y="88" text-anchor="middle">198.51.100.1</text>
+        <text class="small" x="338" y="72" text-anchor="end">198.51.100.20</text>
+        <g id="g-look" class="hdr"><rect id="h-look" class="box" x="2" y="120" width="166" height="56" rx="4"/>
+          <text id="t-look" x="85" y="142" text-anchor="middle"></text><text id="t-look2" class="small" x="85" y="160" text-anchor="middle"></text></g>
+        <g id="g-decide" class="hdr"><rect id="h-decide" class="box" x="172" y="120" width="166" height="56" rx="4"/>
+          <text id="t-decide" x="255" y="142" text-anchor="middle"></text><text id="t-decide2" class="small" x="255" y="160" text-anchor="middle"></text></g>
+      </svg>
+      <figcaption>왼쪽 칸은 도구가 본 것, 오른쪽 칸은 좁혀진 범위다. 모든 값은 합성 값이다.</figcaption>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 5</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#187647"></i> 요청</span> <span><i style="border-color:#6b47a8"></i> 응답</span> <span>빨간 점선: 사라진 곳</span> <span>빨간 테두리: 지금 보는 곳</span> <span>노란 테두리: 좁혀진 범위</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+      <h2>퀴즈</h2>
+      <p class="note">여섯 문제다. 먼저 스스로 답을 정하고 “답 보기”를 누른다.</p>
+      <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+      <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+      <div data-quiz>
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">1 · 핵심 회상 · 기초</span>PC-A(192.0.2.10/24)가 Server(198.51.100.20)로 보내는 프레임이 PC-A를 떠날 때, 목적지 MAC은 누구의 MAC인가?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q1" value="A">A. Server의 MAC</label></li>
+            <li><label><input type="radio" name="q1" value="B">B. R1 Gi0/0/0의 MAC</label></li>
+            <li><label><input type="radio" name="q1" value="C">C. SW1의 MAC</label></li>
+            <li><label><input type="radio" name="q1" value="D">D. 브로드캐스트 MAC</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> Server는 다른 네트워크에 있으므로 PC-A는 기본 게이트웨이 R1로 보낸다(RFC 1122). 그래서 첫 프레임의 목적지 MAC은 R1 Gi0/0/0의 MAC이다.</p>
+            <p>A는 같은 네트워크일 때의 답이므로 틀리다. C는 SW1이 프레임을 전달할 뿐 목적지가 아니므로 틀리다. D는 ARP 요청일 때의 목적지이므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="C">
+          <p><span class="q-kind">2 · 조건 변경 · 기초</span>같은 요청이 R1을 지나 Server 쪽 링크로 나갔다. R1 앞과 비교해 바뀐 것은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q2" value="A">A. IP 출발지와 목적지</label></li>
+            <li><label><input type="radio" name="q2" value="B">B. ICMP Identifier</label></li>
+            <li><label><input type="radio" name="q2" value="C">C. 이더넷 출발지·목적지 MAC과 TTL</label></li>
+            <li><label><input type="radio" name="q2" value="D">D. 아무것도 바뀌지 않는다</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: C.</strong> R1은 이더넷 헤더를 벗기고 Server 쪽 링크에 맞게 새로 싼다. TTL은 적어도 1 줄인다(RFC 1812). IP 출발지와 목적지, ICMP 내용은 그대로다.</p>
+            <p>A는 이 토폴로지에서 주소 변환이 없으므로 틀리다. B는 ICMP 내용이 바뀌지 않으므로 틀리다. D는 이더넷 헤더와 TTL이 바뀌므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="A">
+          <p><span class="q-kind">3 · 까닭</span>traceroute가 “1홉 R1, 2홉 *”를 보여 줬는데도 캡처가 더 필요한 까닭은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q3" value="A">A. traceroute는 “R1 뒤 어딘가”까지만 알려 주고, R1인지 Server인지, 요청인지 응답인지는 가르지 못하기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="B">B. traceroute는 R1을 지나지 못하기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="C">C. 캡처가 traceroute보다 항상 빠르기 때문이다.</label></li>
+            <li><label><input type="radio" name="q3" value="D">D. traceroute 결과는 틀릴 때가 많기 때문이다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: A.</strong> traceroute는 응답한 마지막 라우터를 알려 준다. 그 뒤에서 무엇이 사라졌는지는 앞과 뒤의 캡처를 비교해야 안다.</p>
+            <p>B는 1홉이 R1에서 응답했으므로 틀리다. C는 속도가 까닭이 아니므로 틀리다. D는 근거 없는 일반화이므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="D">
+          <p><span class="q-kind">4 · 상황 판단</span>캡처 A(R1 앞)에는 요청이 보이고, 캡처 B(R1 뒤)에는 같은 Identifier의 요청이 없다. 다음에 할 일은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q4" value="A">A. Server를 재시작한다.</label></li>
+            <li><label><input type="radio" name="q4" value="B">B. PC-A의 기본 게이트웨이를 바꾼다.</label></li>
+            <li><label><input type="radio" name="q4" value="C">C. SW1의 SPAN을 다시 만든다.</label></li>
+            <li><label><input type="radio" name="q4" value="D">D. R1에서 show 명령으로 Server 쪽 인터페이스와 경로를 본다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: D.</strong> 요청이 R1에 들어왔지만 Server 쪽으로 나가지 않았다. 사라진 곳이 R1으로 좁혀졌으므로 R1의 인터페이스와 경로를 본다.</p>
+            <p>A는 요청이 Server에 닿지 않았으므로 틀리다. B는 요청이 R1에 잘 도착했으므로 틀리다. C는 캡처 A가 요청을 잘 봤으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">5 · 상황 판단 · 전이</span>다른 날, R1의 기본 출발지 ping은 성공하고 <code>source 192.0.2.1</code> ping만 실패한다. traceroute와 캡처보다 먼저 의심할 곳은?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q5" value="A">A. R1의 Gi0/0/1</label></li>
+            <li><label><input type="radio" name="q5" value="B">B. Server가 192.0.2.0/24로 돌아가는 길</label></li>
+            <li><label><input type="radio" name="q5" value="C">C. PC-A의 ARP</label></li>
+            <li><label><input type="radio" name="q5" value="D">D. SW1의 포워딩 테이블</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> 출발지만 바꿨는데 결과가 갈렸다. Echo 응답은 요청의 출발지로 가므로(RFC 792), Server가 192.0.2.1로 보낼 길을 먼저 본다.</p>
+            <p>A는 기본 출발지 ping이 성공했으므로 틀리다. C와 D는 R1과 Server 사이의 ping에 PC-A와 SW1이 끼지 않으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item>
+          <p><span class="q-kind">6 · 내 말로</span>PC-A에서 Server로의 ping이 실패했다. 이번 주에 배운 도구를 어떤 순서로 쓰고, 각 도구가 무엇을 좁혀 주는지 내 말로 설명해 보자.</p>
+          <button type="button">모범 답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>모범 답:</strong> 먼저 ping을 다시 보내 실패가 계속되는지 본다. 다음으로 R1에서 확장 ping의 출발지를 바꿔 결과가 갈리는지 보고, 갈리면 Server의 돌아오는 길을 의심한다. traceroute로 응답한 마지막 라우터를 찾고, 그 장비의 앞과 뒤에서 캡처해 요청과 응답이 어디까지 보이는지 비교한다. 앞에는 있고 뒤에는 없는 곳의 장비에서 show 명령으로 원인을 정한다.</p>
+            <p>꼭 들어갈 것: 넓은 시험에서 좁은 시험으로, 각 도구가 답하는 질문이 다름, 앞과 뒤의 비교.</p>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab" role="group" aria-label="실습 구성">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>세 가지 합성 장애가 섞여 나온다. 어느 장애인지 모른 채 ping → 확장 ping → traceroute → 캡처 → show 순서로 좁혀서, 사라진 곳과 방향을 적는다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10) - SW1(Cisco Catalyst 9300, IOS XE) - R1(Gi0/0/0 192.0.2.1, Gi0/0/1 198.51.100.1, IOS XE) - Server(198.51.100.20). 캡처 A는 SW1의 SPAN(R1 앞), 캡처 B는 R1 Gi0/0/1의 EPC(R1 뒤)다. 주소는 모두 합성 값이다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>명령과 출력 형식은 Cisco IOS XE 기준이며 Cisco 명령 참조로 확인 안 함. 각 도구의 자세한 쓰임은 <a href="../w01-d05-pm-capture-narrowing/">캡처로 장애 좁히기</a>와 <a href="../w01-d06-am-ping-compare/">가상 환경에서 ping 비교</a>에서 본다.</p></div>
+    </div>
+    <div data-sub="normal" hidden><div data-scenario-view="normal"></div></div>
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">장애 (셋 중 하나, 이름은 결과 정리에서 확인)</label>
+      <select id="faultSelect">
+        <option value="mix1">장애 1</option>
+        <option value="mix2">장애 2</option>
+        <option value="mix3">장애 3</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco IOS XE</h4><p>격리된 실습 환경에서만 쓴다. 명령 형태는 Cisco 명령 참조로 확인 안 함.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="설정 예시">
+        <button type="button" data-cfg="order" aria-pressed="true">진단 순서 명령</button>
+        <button type="button" data-cfg="capb" aria-pressed="false">캡처 B (R1 EPC)</button>
+        <button type="button" data-cfg="chk" aria-pressed="false">확인 명령 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs"><summary>공식 출처</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792</a> — Echo or Echo Reply Message 절</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1812.html">RFC 1812</a> — TTL 처리와 Time Exceeded</li>
+        </ul>
+      </details>
+    </div>
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>1. ping</h4><p>PC-A에서 198.51.100.20으로 여러 번 보낸다. 한 번의 실패로 판단하지 않는다.</p></div>
+      <div class="mnote"><h4>2. 확장 ping</h4><p>R1에서 기본 출발지와 <code>source 192.0.2.1</code>로 한 번씩 보낸다. 결과가 갈리면 Server의 돌아오는 길을 본다.</p></div>
+      <div class="mnote"><h4>3. traceroute</h4><p>PC-A에서 traceroute로 응답한 마지막 라우터를 적는다.</p></div>
+      <div class="mnote"><h4>4. 캡처 앞·뒤</h4><p>캡처 A와 캡처 B에서 같은 Identifier의 요청과 응답을 찾는다. 앞에는 있고 뒤에는 없는 곳을 적는다.</p></div>
+      <div class="mnote"><h4>5. show</h4><p>좁혀진 장비에서 <code>show ip interface brief</code>와 <code>show ip route</code>로 인터페이스와 경로를 본다. 출력 형식은 Cisco 문서로 확인 안 함.</p></div>
+    </div>
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>장애 1, 2, 3 각각에 대해 사라진 곳과 방향을 아래에 적고 모범 답안을 확인한다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="예: 장애 1은 캡처 B에 요청이 없었다."></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px"><p>장애 1: 요청이 R1을 넘지 못했다. R1 Gi0/0/1이 down이다(합성). 장애 2: Server의 돌아오는 길이 없다. 기본 출발지는 성공하고 192.0.2.1만 실패하며, 캡처 B에 요청은 있고 응답은 없다. 장애 3: Server 쪽에서 Echo만 응답을 받지 못한다. 두 출발지 모두 실패하고 캡처 B에 요청은 있고 응답은 없지만, 웹 페이지는 열린다.</p></div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: 기본 게이트웨이, TTL, 캡처" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">10개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>기본 게이트웨이<span class="term-full">default gateway</span></dt><dd>다른 네트워크로 보낼 때 넘기는 라우터 주소(RFC 1122).</dd></div>
+      <div><dt>캡슐화<span class="term-full">encapsulation</span></dt><dd>상위 계층 데이터를 하위 계층 헤더로 싸는 일.</dd></div>
+      <div><dt>TTL<span class="term-full">Time to Live</span></dt><dd>라우터를 지날 때마다 적어도 1씩 줄어드는 IP 헤더 값(RFC 1812).</dd></div>
+      <div><dt>플러딩<span class="term-full">flooding</span></dt><dd>스위치가 프레임을 여러 포트로 내보내는 것.</dd></div>
+      <div><dt>관측 지점<span class="term-full">observation point</span></dt><dd>캡처나 카운터로 증거를 모으는 곳.</dd></div>
+      <div><dt>Echo 요청·응답<span class="term-full">Echo Request · Reply</span></dt><dd>ping이 쓰는 ICMP 메시지. 응답은 주소를 뒤집는다(RFC 792).</dd></div>
+      <div><dt>확장 ping<span class="term-full">extended ping</span></dt><dd>출발지 같은 값을 정해 보내는 Cisco ping 방식.</dd></div>
+      <div><dt>traceroute<span class="term-full">트레이스라우트</span></dt><dd>TTL을 늘려 가며 응답한 라우터를 홉별로 보여 주는 진단 도구.</dd></div>
+      <div><dt>장애 좁히기<span class="term-full">fault isolation</span></dt><dd>요청과 응답이 사라진 곳을 한 장비나 한 링크로 줄이는 일.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF가 발행하는 표준·정보 문서.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: 캡처를 둘 곳이 하나뿐이라면 어디에 두는 게 좋을까요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d07-am-review';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상 · 기초', '조건 변경 · 기초', '까닭', '상황 판단', '상황 판단 · 전이', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d07-am-review', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-a', 'l-b', 'l-c'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv'];
+  var HDRS = ['look', 'decide'];
+  var TEXT_IDS = ['t-look', 't-look2', 't-decide', 't-decide2'];
+  var STEPS = [
+    { caption: '① ping. PC-A가 Server(198.51.100.20)로 ping을 보낸다. 응답이 없다. 아직은 “어딘가”다. (합성 값)',
+      mac: 'PC-A → 198.51.100.20 · 5번 중 0번 응답',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood' }, nodes: { 'n-pca': 'hot' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['ping', '응답 없음', '범위', '어딘가'] },
+    { caption: '② 확장 ping. R1에서 기본 출발지와 192.0.2.1로 보낸다. 둘 다 실패한다. 출발지와 무관하므로 Server의 돌아오는 길만의 문제는 아니다.',
+      mac: 'R1 기본 출발지 실패 · source 192.0.2.1 실패',
+      links: { 'l-c': 'flood' }, nodes: { 'n-r1': 'hot' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['확장 ping', '두 출발지 모두 실패', '범위', 'R1과 Server 사이'] },
+    { caption: '③ traceroute. 1홉 R1(192.0.2.1)은 응답하고 2홉은 *다. 시험 패킷은 R1까지 갔다. 범위는 “R1 뒤”다.',
+      mac: '1홉 192.0.2.1 · 2홉 *',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood' }, nodes: { 'n-r1': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['traceroute', '1홉 R1, 2홉 *', '범위', 'R1 뒤'] },
+    { caption: '④ 캡처 앞·뒤. 캡처 A(R1 앞)에는 Identifier 4660 요청이 있고, 캡처 B(R1 뒤)에는 없다. 요청이 R1에 들어왔지만 나가지 않았다.',
+      mac: '캡처 A 요청 있음 · 캡처 B 요청 없음',
+      links: { 'l-b': 'out', 'l-c': 'flood' }, nodes: { 'n-r1': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['캡처 A · B', '앞 있음, 뒤 없음', '범위', 'R1 (가는 방향)'] },
+    { caption: '⑤ show. R1에서 show ip interface brief를 보니 Gi0/0/1이 down이다(합성). 사라진 곳과 원인이 정해졌다.',
+      mac: 'R1 Gi0/0/1 down (합성, 출력 형식은 Cisco 문서로 확인 안 함)',
+      links: { 'l-c': 'flood' }, nodes: { 'n-r1': 'hot' }, hdrs: { look: 'hot', decide: 'hot' },
+      t: ['show', 'Gi0/0/1 down', '원인', 'R1 Gi0/0/1'] }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    TEXT_IDS.forEach(function (id, i) { document.getElementById(id).textContent = s.t[i]; });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+
+  /* ---------- shorts ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['ping 실패', '어디서?', '왜?'], title: '응답이 없다. 어디부터 볼까?', body: 'PC-A에서 Server로 ping이 실패했다. 이번 주에 배운 도구를 다 꺼내면, 어떤 순서로 써야 할까?' },
+    { label: '요약', chips: ['ping', '확장 ping', 'traceroute', '캡처', 'show'], title: '넓은 시험에서 좁은 시험으로', body: '각 도구는 앞 도구가 남긴 질문 하나에 답한다. 순서대로 쓰면 “어딘가”가 한 장비, 한 방향으로 줄어든다.' },
+    { label: '구조', chips: ['게이트웨이로', 'TTL -1', '주소 뒤집기'], title: '정상 흐름 세 줄', body: '원격 목적지는 기본 게이트웨이로 보낸다(RFC 1122). 라우터는 TTL을 줄인다(RFC 1812). Echo 응답은 주소를 뒤집는다(RFC 792).' },
+    { label: '예시', chips: ['1홉 R1', '2홉 *', '캡처 B 없음'], title: 'R1에서 멈춘 요청', body: 'traceroute는 R1 뒤까지 좁히고, 캡처 A에는 있고 B에는 없는 요청이 R1을 가리킨다. show가 Gi0/0/1 down을 보여 준다(합성).' },
+    { label: '답과 조건', chips: ['출발지만 다름', '→ 돌아오는 길', '웹은 열림 → Echo만'], title: '결과가 갈리는 조건을 본다', body: '출발지만 바꿨는데 갈리면 돌아오는 길, 웹은 열리는데 ping만 안 되면 Echo만의 문제다.' },
+    { label: '복습', chips: ['도구 순서', '정상 흐름', '앞·뒤 비교'], title: '세 가지를 말해 보자', body: '진단 순서는? ping, 확장 ping, traceroute, 캡처, show. 첫 프레임의 목적지 MAC은? R1. 사라진 곳은 어떻게 찾나? 앞에는 있고 뒤에는 없는 곳.' }
+  ];
+
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  var SCENARIOS = {
+    ok: { title: '정상: 모든 단계 성공',
+      inject: '장애가 없는 합성 상태다.',
+      dump: '[진단 기록 · 합성 요약, 실제 출력 형식 아님]\nping        PC-A → 198.51.100.20       5번 중 5번 응답\n확장 ping   R1 기본 · source 192.0.2.1  둘 다 성공\ntraceroute  1홉 192.0.2.1 · 2홉 198.51.100.20\n캡처 A      요청 · 응답 보임\n캡처 B      요청 · 응답 보임',
+      read: { result: '정상', ok: true,
+        order: '요청: PC-A → R1 → Server · 응답: Server → R1 → PC-A',
+        fields: [['ping', '성공'], ['traceroute', 'Server까지 응답'], ['캡처 A · B', '요청과 응답 모두 보임']],
+        stop: '없음.',
+        facts: [['좁혀진 범위', '없음'], ['판단 근거', '모든 단계 성공']] } },
+    mix1: { title: '장애 1',
+      inject: '합성 장애 하나를 넣었다. 이름은 결과 정리에서 확인한다.',
+      dump: '[진단 기록 · 합성 요약, 실제 출력 형식 아님]\nping        PC-A → 198.51.100.20       5번 중 0번 응답\n확장 ping   R1 기본 실패 · source 192.0.2.1 실패\ntraceroute  1홉 192.0.2.1 · 2홉 *\n캡처 A      요청 Identifier 4660 보임 · 응답 없음\n캡처 B      Identifier 4660 없음\nshow        R1 Gi0/0/1 down',
+      read: { result: '요청이 R1을 넘지 못함', ok: false,
+        order: '요청: PC-A → R1까지 · R1 → Server 없음',
+        fields: [['확장 ping', '출발지와 무관하게 실패'], ['traceroute', 'R1 뒤'], ['캡처 A · B', '앞 있음, 뒤 없음'], ['show', 'Gi0/0/1 down']],
+        stop: 'R1 Gi0/0/1. 요청이 R1에 들어왔지만 Server 쪽으로 나가지 않았다.',
+        facts: [['방향', '가는 방향'], ['다음 확인', 'R1 Gi0/0/1 상태']] } },
+    mix2: { title: '장애 2',
+      inject: '합성 장애 하나를 넣었다. 이름은 결과 정리에서 확인한다.',
+      dump: '[진단 기록 · 합성 요약, 실제 출력 형식 아님]\nping        PC-A → 198.51.100.20       5번 중 0번 응답\n확장 ping   R1 기본 성공 · source 192.0.2.1 실패\ntraceroute  1홉 192.0.2.1 · 2홉 *\n캡처 A      요청 보임 · 응답 없음\n캡처 B      요청 보임 · 응답 없음\nshow        R1 인터페이스 up · 192.0.2.0/24 직접 연결',
+      read: { result: 'Server의 돌아오는 길 없음', ok: false,
+        order: '요청: Server까지 감 · 응답: Server → 192.0.2.0/24 없음',
+        fields: [['확장 ping', '출발지 192.0.2.1만 실패'], ['캡처 B', '요청 있음, 응답 없음'], ['R1', '정상']],
+        stop: 'Server의 돌아오는 길. 출발지만 바꿨는데 결과가 갈렸고, 요청은 Server 링크까지 갔다.',
+        facts: [['방향', '돌아오는 방향'], ['다음 확인', 'Server의 기본 게이트웨이']] } },
+    mix3: { title: '장애 3',
+      inject: '합성 장애 하나를 넣었다. 이름은 결과 정리에서 확인한다.',
+      dump: '[진단 기록 · 합성 요약, 실제 출력 형식 아님]\nping        PC-A → 198.51.100.20       5번 중 0번 응답\n확장 ping   R1 기본 실패 · source 192.0.2.1 실패\ntraceroute  1홉 192.0.2.1 · 2홉 *\n캡처 A      요청 보임 · 응답 없음\n캡처 B      요청 보임 · 응답 없음\n웹 페이지   PC-A에서 열림',
+      read: { result: 'Echo만 응답 없음', ok: false,
+        order: '요청: Server까지 감 · Echo 응답 없음 · 다른 서비스는 닿음',
+        fields: [['확장 ping', '출발지와 무관하게 실패'], ['캡처 B', '요청 있음, 응답 없음'], ['웹 페이지', '열림']],
+        stop: 'Server 쪽 Echo 처리. 웹이 열리므로 Server와 경로는 살아 있다.',
+        facts: [['장애 2와의 차이', '기본 출발지도 실패 · 웹은 열림'], ['적지 않을 결론', 'Server에 닿지 않음']] } }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key], r = s.read;
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    var dumpBox = el('div'); dumpBox.appendChild(el('pre', s.dump, 'hexdump'));
+    dumpBox.appendChild(el('p', '합성 기록. 실제 캡처나 장비 출력이 아니다. 출력 형식은 Cisco 문서로 확인 안 함.', 'note'));
+    target.appendChild(note('관측 기록', dumpBox));
+    target.appendChild(note('결과', el('p', r.result, 'result-flag ' + (r.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('지난 길', el('p', r.order)));
+    var fieldBox = el('div'); fieldBox.appendChild(table('links', ['항목', '관측값 (합성 값)'], r.fields));
+    target.appendChild(note('관측 판독', fieldBox));
+    target.appendChild(note('멈춘 곳', el('p', r.stop)));
+    var factBox = el('div'); factBox.appendChild(table('mac', ['항목', '값 (합성 값)'], r.facts));
+    target.appendChild(note('확인 표', factBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'ok');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'mix1');
+
+  var CONFIGS = {
+    order: { note: '진단 순서대로 쓰는 명령 예시. Cisco IOS XE 기준 · 명령 문법은 Cisco 명령 참조로 확인 안 함.',
+      text: '! R1 (Cisco IOS XE) - 격리 실습용 예시\nR1# ping 198.51.100.20\nR1# ping 198.51.100.20 source 192.0.2.1\nR1# traceroute 198.51.100.20\nR1# show ip interface brief\nR1# show ip route 198.51.100.0' },
+    capb: { note: 'R1 · 캡처 B (EPC) 예시. 명령 문법은 Cisco 명령 참조로 확인 안 함.',
+      text: '! R1 (Cisco IOS XE) - 격리 실습용 예시\nR1# monitor capture CAPB interface GigabitEthernet0/0/1 both\nR1# monitor capture CAPB match ipv4 host 192.0.2.10 host 198.51.100.20\nR1# monitor capture CAPB start\nR1# monitor capture CAPB stop\nR1# show monitor capture CAPB buffer brief' },
+    chk: { note: '확인 명령 예시 · 아래 출력 설명은 모델 예상값 / Cisco 문서로 확인 안 함. Cisco 명령 참조로 확인 안 함.',
+      text: 'R1# show ip interface brief\n  (Gi0/0/0과 Gi0/0/1의 상태를 본다 - 모델 예상값)\nR1# show ip route 198.51.100.0\n  (198.51.100.0/24가 Gi0/0/1에 직접 연결되어 있는지 본다 - 모델 예상값)\n! Server의 기본 게이트웨이는 Server에서 확인한다.' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('order');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: Week 01 종합: 요청 한 건의 정상 흐름(첫 홉, 캡슐화, 헤더 재작성)과 ping, 확장 ping, traceroute, 캡처, show 순서로 장애 좁히기. 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
