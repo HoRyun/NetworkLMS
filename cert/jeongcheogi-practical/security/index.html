@@ -6,7 +6,7 @@
 <title>소프트웨어 개발 보안 구축: 만들 때부터 안전하게 · 정보처리기사 실기</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../../css/study-ui.css">
-<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
 <script src="../../../js/study-ui.js?v=5"></script>
 </head>
 <body>
@@ -45,6 +45,7 @@
         <span>더 깊이</span>
         <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
         <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
         <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
       </div>
     </div>
@@ -85,6 +86,12 @@
         <div class="mnote"><h4>솔트 (Salt)</h4><p class="meaning">해시하기 전에 비밀번호에 붙이는 임의의 값. 같은 비밀번호도 해시가 달라진다.</p></div>
         <div class="mnote"><h4>Secure SDLC</h4><p class="meaning">소프트웨어 개발 생명주기 모든 단계에 보안을 적용해 개발하는 것.</p></div>
         <div class="mnote"><h4>취약점</h4><p class="meaning">외부 공격을 받을 수 있는 약한 부분. 예: 평문 전송, 하드코딩된 비밀번호, 백도어.</p></div>
+        <div class="mnote"><h4>세션 하이재킹</h4><p class="meaning">이미 로그인한 사용자의 세션(세션 ID 등)을 가로채 그 사용자인 척하는 공격.</p></div>
+        <div class="mnote"><h4>SYN 플러딩</h4><p class="meaning">TCP 연결 요청(SYN)만 대량으로 보내고 연결을 끝내지 않아, 서버의 연결 대기 자원을 고갈시키는 서비스 거부 공격.</p></div>
+        <div class="mnote"><h4>스케어웨어</h4><p class="meaning">가짜 경고로 겁을 줘 쓸모없거나 악성인 프로그램을 사거나 설치하게 만드는 악성 소프트웨어.</p></div>
+        <div class="mnote"><h4>OTP</h4><p class="meaning">One-Time Password(일회용 비밀번호). 시간이나 횟수에 따라 바뀌어 한 번만 쓸 수 있다.</p></div>
+        <div class="mnote"><h4>OAuth</h4><p class="meaning">비밀번호를 넘기지 않고, 다른 서비스가 내 자원에 접근하도록 권한(토큰)을 위임하는 표준.</p></div>
+        <div class="mnote"><h4>MAC·DAC·RBAC (접근 통제)</h4><p class="meaning">MAC(강제적 접근 통제)는 보안 등급으로 시스템이, DAC(임의적 접근 통제)는 소유자가 재량으로, RBAC(역할 기반 접근 통제)는 역할에 권한을 준다.</p></div>
       </div>
     </div>
 
@@ -97,12 +104,27 @@
         <div class="mnote"><h4>보안 요소 세 가지</h4><p><strong>자산</strong>: 지켜야 할 대상. <strong>위협</strong>: 자산을 해칠 수 있는 원인. <strong>취약점</strong>: 위협이 파고들 수 있는 약한 부분.</p></div>
         <div class="mnote"><h4>MD5</h4><p>RFC 1321에 정의된 해시 함수로, 로널드 리베스트가 MD4를 대신해 만들었다. 출력은 128비트다. 충돌이 쉽게 만들어져 지금은 보안 용도로 권장되지 않는다.</p></div>
         <div class="mnote"><h4>관련 법 (강의 범위)</h4><p>개인정보를 수집·유출·오용·남용으로부터 보호하는 법은 개인정보 보호법이다. 강사는 정보통신망법 세부 조항은 지엽적이라 참고만 하라고 했다.</p></div>
+        <div class="mnote"><h4>2025년 기출에 나온 보안 용어 (강의 밖 보강)</h4><p>세션 하이재킹, SYN 플러딩, 스케어웨어, OTP, OAuth, 접근 통제 모델(MAC·DAC·RBAC)이 나왔다. 여기서 MAC는 Mandatory Access Control(강제적 접근 통제)로, 네트워크의 MAC 주소와 다른 말이다. 이 카드는 강의 자막이 아니라 2025년 기출 주제를 보고 더한 것이다.</p></div>
       </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 60문항 중 <strong>6문항</strong>이 이 단원 범위였다(공개 복원 기준). 문항 원문은 옮기지 않고 주제만 적었다.</p>
+      <ul class="std-list exam-list">
+        <li><span class="exam-round">1회</span> 세션 하이재킹 <span class="exam-state">보강</span></li>
+        <li><span class="exam-round">1회</span> 스케어웨어 <span class="exam-state">보강</span></li>
+        <li><span class="exam-round">2회</span> SYN 플러딩 <span class="exam-state">보강</span></li>
+        <li><span class="exam-round">3회</span> OTP <span class="exam-state">보강</span></li>
+        <li><span class="exam-round">3회</span> OAuth <span class="exam-state">보강</span></li>
+        <li><span class="exam-round">3회</span> 접근 통제(MAC·DAC·RBAC) <span class="exam-state">보강</span></li>
+      </ul>
+      <p class="note">다룸 = 이 단원에 원래 있던 내용, 보강 = 기출을 보고 더한 카드, 새 단원 = 기출을 보고 새로 만든 단원. 회차별 전체 대조와 출처는 <a href="../">학습 지도</a>에 있다.</p>
     </div>
 
     <div data-sub="refs" hidden>
       <h2 tabindex="-1">출처와 이 페이지를 만든 방법</h2>
-      <p class="note">강의 내용은 2021년 4월 녹화 영상의 자동 자막(한국어 음성 인식)을 읽고 내 말로 줄인 것이다. 자막에 틀린 단어가 많아 용어는 표준 용어로 바로잡았다. 강사의 출제 빈도 이야기는 강사 의견이며 공식 통계가 아니다.</p>
+      <p class="note">강의 내용은 2021년 4월 녹화 영상의 자동 자막(한국어 음성 인식)을 읽고 내 말로 줄인 것이다. 자막에 틀린 단어가 많아 용어는 표준 용어로 바로잡았다. 강사의 출제 빈도 이야기는 강사 의견이며 공식 통계가 아니다. &#x27;강의 밖 보강&#x27;이나 &#x27;2025년 기출&#x27;이 붙은 카드는 자막이 아니라 2025년 기출 주제를 보고 더한 것이다.</p>
       <details class="refs">
         <summary>출처 링크 펼치기</summary>
         <ul>
@@ -281,7 +303,7 @@
     </div>
     <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
   </div>
-  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../sql/">← SQL 응용</a><span></span><a href="../packaging/">제품소프트웨어 패키징 →</a></p>
+  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../sql/">← SQL 응용</a><span></span><a href="../programming/">프로그래밍 언어 활용 →</a></p>
 </main>
 
 <nav class="lesson-bottom" aria-label="학습 도구">
@@ -328,6 +350,6 @@
 </dialog>
 
 <script type="application/json" id="unitData">{"slug": "security", "title": "소프트웨어 개발 보안 구축: 만들 때부터 안전하게", "topic": "Secure SDLC, 보안 요소, 개발 보안 방법론, 시큐어 코딩 7항목, 주요 공격 이름", "shorts": [{"label": "도입", "chips": ["다 만든 뒤", "보안 구멍"], "title": "다 만들고 보안을 붙이면 안 될까?", "body": "구멍은 대부분 코드에 있다. 나중에 찾으면 비싸다. 처음부터 넣는다."}, {"label": "요약", "chips": ["분석", "설계", "구현", "테스트", "유지보수"], "title": "모든 단계에 보안을: Secure SDLC", "body": "구현 단계의 핵심은 시큐어 코딩이다."}, {"label": "구조", "chips": ["입력 검증", "보안 기능", "시간·상태", "에러", "코드 오류", "캡슐화", "API 오용"], "title": "시큐어 코딩 7항목", "body": "강사가 출제 가능성이 높다고 한 부분이다."}, {"label": "예시", "chips": ["솔트", "단방향 해시"], "title": "비밀번호는 솔트 + 단방향 해시", "body": "솔트가 없으면 레인보우 테이블로 뚫린다. 양방향 암호는 틀린 답이다."}, {"label": "답과 조건", "chips": ["SQL 삽입", "XSS", "CSRF"], "title": "DB, 남의 브라우저, 내 로그인", "body": "SQL 삽입은 DB를, XSS는 다른 사용자의 브라우저를, CSRF는 로그인한 사용자의 요청을 노린다."}, {"label": "복습", "chips": ["TOCTOU", "MD5", "KISA"], "title": "스스로 답해 본다", "body": "① 검사와 사용 사이의 틈을 노리는 취약점은? ② RFC 1321 해시는? ③ 개발 보안 가이드를 내는 기관은?"}], "boards": [{"name": "Secure SDLC", "title": "Secure SDLC: 단계마다 보안을 넣는다", "steps": [["요구 분석", "보안 요구사항을 정한다. 무엇을 지켜야 하나(자산)."], ["설계", "위협을 모델링하고 보안 구조를 설계한다."], ["구현", "시큐어 코딩 가이드에 따라 코드를 쓴다."], ["테스트", "취약점 점검과 침투 테스트를 한다."], ["유지보수", "새 취약점에 맞춰 패치하고 운영한다."]]}, {"name": "비밀번호 저장", "title": "비밀번호를 안전하게 저장하는 흐름", "steps": [["입력", "사용자가 비밀번호를 입력한다. 전송은 SSL/TLS로 한다."], ["솔트 붙이기", "사용자마다 다른 임의 값(솔트)을 붙인다."], ["단방향 해시", "되돌릴 수 없는 해시 함수로 바꾼다."], ["저장", "해시값과 솔트를 저장한다. 원래 비밀번호는 저장하지 않는다."], ["로그인 확인", "입력값에 같은 솔트를 붙여 해시한 뒤 저장된 값과 비교한다. 검증은 서버에서 한다."]]}]}</script>
-<script src="../assets/unit.js?v=1"></script>
+<script src="../assets/unit.js?v=2"></script>
 </body>
 </html>

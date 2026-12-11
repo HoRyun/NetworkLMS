@@ -6,7 +6,7 @@
 <title>애플리케이션 테스트 관리: 결함을 찾고 관리하는 방법 · 정보처리기사 실기</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../../css/study-ui.css">
-<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
 <script src="../../../js/study-ui.js?v=5"></script>
 </head>
 <body>
@@ -45,6 +45,7 @@
         <span>더 깊이</span>
         <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
         <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
         <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
       </div>
     </div>
@@ -86,6 +87,7 @@
         <div class="mnote"><h4>테스트 스텁</h4><p class="meaning">하향식 통합에서 아직 없는 하위 모듈을 대신하는 가짜 모듈.</p></div>
         <div class="mnote"><h4>테스트 하네스</h4><p class="meaning">테스트에 필요한 드라이버, 스텁, 케이스, 스크립트 등을 묶은 도구 모음.</p></div>
         <div class="mnote"><h4>테스트 오라클</h4><p class="meaning">테스트 결과가 맞는지 판단하는 기준.</p></div>
+        <div class="mnote"><h4>테스트 케이스 구성 요소</h4><p class="meaning">테스트 조건, 테스트 데이터, 예상 결과. 2025년 3회에 나왔다.</p></div>
       </div>
     </div>
 
@@ -98,12 +100,25 @@
         <div class="mnote"><h4>회귀 테스트 유형</h4><p>Retest All(전부 다시, 비용 크지만 완전), Selective(바뀐 곳과 관련된 것만), Priority(중요도·위험도 높은 것 먼저).</p></div>
         <div class="mnote"><h4>결함 심각도와 추적</h4><p>심각도: 치명적 → 주요 → 보통 → 경미 → 단순. 추적(강의 순서): 등록 → 검토 → 할당 → 수정 → 조치 보류 → 해제. 교재마다 '종료'를 넣는 등 차이가 있다.</p></div>
         <div class="mnote"><h4>성능 지표</h4><p>처리량(일정 시간에 처리한 일의 양), 응답 시간(요청부터 첫 응답까지), 경과 시간(요청부터 처리 완료까지), 자원 사용률(CPU·메모리 등 사용 정도).</p></div>
+        <div class="mnote"><h4>테스트 케이스와 커버리지 (2025년 기출)</h4><p>테스트 케이스는 <strong>테스트 조건</strong>(무엇을 확인하나), <strong>테스트 데이터</strong>(무엇을 넣나), <strong>예상 결과</strong>(무엇이 나와야 하나)로 이뤄진다. 2025년에는 1회 문장 커버리지, 2회 분기 커버리지, 3회 조건 커버리지가 차례로 나왔다.</p></div>
       </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 60문항 중 <strong>4문항</strong>이 이 단원 범위였다(공개 복원 기준). 문항 원문은 옮기지 않고 주제만 적었다.</p>
+      <ul class="std-list exam-list">
+        <li><span class="exam-round">1회</span> 문장 커버리지 실행 순서 <span class="exam-state">다룸</span></li>
+        <li><span class="exam-round">2회</span> 분기 커버리지 <span class="exam-state">다룸</span></li>
+        <li><span class="exam-round">3회</span> 조건 커버리지 <span class="exam-state">다룸</span></li>
+        <li><span class="exam-round">3회</span> 테스트 케이스 구성 요소 <span class="exam-state">보강</span></li>
+      </ul>
+      <p class="note">다룸 = 이 단원에 원래 있던 내용, 보강 = 기출을 보고 더한 카드, 새 단원 = 기출을 보고 새로 만든 단원. 회차별 전체 대조와 출처는 <a href="../">학습 지도</a>에 있다.</p>
     </div>
 
     <div data-sub="refs" hidden>
       <h2 tabindex="-1">출처와 이 페이지를 만든 방법</h2>
-      <p class="note">강의 내용은 2021년 4월 녹화 영상의 자동 자막(한국어 음성 인식)을 읽고 내 말로 줄인 것이다. 자막에 틀린 단어가 많아 용어는 표준 용어로 바로잡았다. 강사의 출제 빈도 이야기는 강사 의견이며 공식 통계가 아니다.</p>
+      <p class="note">강의 내용은 2021년 4월 녹화 영상의 자동 자막(한국어 음성 인식)을 읽고 내 말로 줄인 것이다. 자막에 틀린 단어가 많아 용어는 표준 용어로 바로잡았다. 강사의 출제 빈도 이야기는 강사 의견이며 공식 통계가 아니다. &#x27;강의 밖 보강&#x27;이나 &#x27;2025년 기출&#x27;이 붙은 카드는 자막이 아니라 2025년 기출 주제를 보고 더한 것이다.</p>
       <details class="refs">
         <summary>출처 링크 펼치기</summary>
         <ul>
@@ -329,6 +344,6 @@
 </dialog>
 
 <script type="application/json" id="unitData">{"slug": "app-test", "title": "애플리케이션 테스트 관리: 결함을 찾고 관리하는 방법", "topic": "화이트박스·블랙박스 테스트, 테스트 원리, V 모델, 통합 테스트, 결함 관리, 성능 지표", "shorts": [{"label": "도입", "chips": ["입력 무한", "시간 유한"], "title": "모든 입력을 다 시험할 수 있을까?", "body": "없다. 그래서 적은 케이스로 결함을 많이 찾는 기법이 필요하다."}, {"label": "요약", "chips": ["정적·동적", "화이트·블랙"], "title": "실행하는가, 안을 보는가", "body": "실행 안 하면 정적(인스펙션, 워크스루), 실행하면 동적. 코드를 보면 화이트박스, 안 보면 블랙박스."}, {"label": "구조", "chips": ["동치", "경계값", "원인-효과", "오류 예측", "비교"], "title": "블랙박스 다섯 기법", "body": "80점 합격이면 동치 분할은 90과 50, 경계값 분석은 79·80·81을 고른다."}, {"label": "부품", "chips": ["드라이버", "스텁"], "title": "상향식은 드라이버, 하향식은 스텁", "body": "없는 상위 모듈을 대신하면 드라이버, 없는 하위 모듈을 대신하면 스텁이다."}, {"label": "답과 조건", "chips": ["요구↔인수", "명세↔시스템", "설계↔통합", "구현↔단위"], "title": "V 모델 네 짝", "body": "강사가 출제되면 좋겠다고 한 부분이다. 아래에서 위로 테스트한다."}, {"label": "복습", "chips": ["살충제", "파레토", "하네스"], "title": "스스로 답해 본다", "body": "① 같은 케이스 반복의 문제는? ② 결함이 몰리는 원리는? ③ 드라이버·스텁을 묶은 도구는?"}], "boards": [{"name": "V 모델", "title": "V 모델: 개발 단계와 테스트 단계의 짝", "steps": [["요구 분석 ↔ 인수 테스트", "사용자가 원한 것이 맞는지 고객이 확인한다."], ["기능 명세 ↔ 시스템 테스트", "시스템 전체가 명세대로 동작하는지 본다."], ["설계 ↔ 통합 테스트", "모듈을 붙였을 때 인터페이스가 맞는지 본다."], ["구현 ↔ 단위 테스트", "모듈 하나하나가 제대로 도는지 본다."]], "note": "테스트는 아래(단위)에서 위(인수)로 올라가며 한다."}, {"name": "통합 방식", "title": "통합 테스트 방식", "steps": [["상향식", "하위 모듈부터 붙인다. 상위가 없으니 드라이버로 대신한다."], ["하향식", "상위 모듈부터 붙인다. 하위가 없으니 스텁으로 대신한다."], ["빅뱅", "모든 모듈을 한 번에 붙인다. 결함 위치를 찾기 어렵다."], ["샌드위치(혼합식)", "상향식과 하향식을 섞는다. 드라이버와 스텁을 함께 쓴다."]]}, {"name": "결함 추적", "title": "결함 추적 순서 (강의)", "steps": [["등록", "발견한 결함을 기록한다."], ["검토", "결함이 맞는지, 심각도는 어떤지 본다."], ["할당", "고칠 개발자를 정한다."], ["수정", "개발자가 고친다."], ["조치 보류·재확인", "바로 못 고치면 보류하고, 고쳤으면 다시 시험한다."], ["해제", "결함을 닫는다."]], "note": "교재·도구마다 단계 이름이 조금씩 다르다."}]}</script>
-<script src="../assets/unit.js?v=1"></script>
+<script src="../assets/unit.js?v=2"></script>
 </body>
 </html>

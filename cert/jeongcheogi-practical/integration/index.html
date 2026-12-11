@@ -6,7 +6,7 @@
 <title>통합 구현: 시스템과 시스템을 잇는 방법 · 정보처리기사 실기</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../../css/study-ui.css">
-<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
 <script src="../../../js/study-ui.js?v=5"></script>
 </head>
 <body>
@@ -45,6 +45,7 @@
         <span>더 깊이</span>
         <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
         <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
         <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
       </div>
     </div>
@@ -99,6 +100,12 @@
         <div class="mnote"><h4>암호화 방식</h4><p><strong>스트림 암호</strong>: 비트·바이트 단위로 차례로 암호화. 예: RC4. <strong>블록 암호</strong>: 정해진 크기 블록 단위. 예: DES, AES, SEED, ARIA.</p></div>
         <div class="mnote"><h4>SGML과 XML</h4><p>SGML(Standard Generalized Markup Language)은 마크업 언어를 정의하는 메타 언어로, XML과 HTML의 뿌리다. XML은 SGML을 단순하게 만든 것이다.</p></div>
       </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 기출(복원 기준)에는 이 단원 범위의 문항이 없었다. 출제기준 범위라 다른 해에는 나올 수 있다.</p>
+      <p class="note">기출 대조 전체는 <a href="../">학습 지도</a>에 있다.</p>
     </div>
 
     <div data-sub="refs" hidden>
@@ -282,7 +289,7 @@
     </div>
     <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
   </div>
-  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../data-io/">← 데이터 입출력 구현</a><span></span><a href="../interface/">인터페이스 구현 →</a></p>
+  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../data-io/">← 데이터 입출력 구현</a><span></span><a href="../server/">서버프로그램 구현 →</a></p>
 </main>
 
 <nav class="lesson-bottom" aria-label="학습 도구">
@@ -329,6 +336,6 @@
 </dialog>
 
 <script type="application/json" id="unitData">{"slug": "integration", "title": "통합 구현: 시스템과 시스템을 잇는 방법", "topic": "연계 시스템 구성, 직접·간접 연계, EAI·ESB, 웹 서비스(SOAP·WSDL·UDDI)", "shorts": [{"label": "도입", "chips": ["쇼핑몰", "회계", "코드 다름"], "title": "쇼핑몰 주문이 회계에 바로 안 찍히는 이유", "body": "두 시스템은 코드와 형식이 다르다. 잇는 길(연계)을 따로 만들어야 한다."}, {"label": "요약", "chips": ["송신", "중계", "수신"], "title": "송신 → 중계 → 수신", "body": "중간 서버 없이 바로 이으면 직접 연계, 중간 장치를 거치면 간접 연계다."}, {"label": "구조", "chips": ["DB 링크", "커넥션 풀", "JDBC", "API"], "title": "직접 연계 네 가지", "body": "DB 링크, DB 커넥션 풀, JDBC, API. 간접은 EAI, ESB, 웹 서비스, 소켓."}, {"label": "부품", "chips": ["SOAP", "WSDL", "UDDI"], "title": "웹 서비스: 상자 · 설명서 · 전화번호부", "body": "SOAP은 메시지를 담아 보내는 규약, WSDL은 서비스 설명서, UDDI는 서비스 목록이다."}, {"label": "답과 조건", "chips": ["P2P", "Hub & Spoke", "Bus", "Hybrid"], "title": "EAI 유형 넷", "body": "Hub & Spoke는 관리가 쉽지만 허브가 멈추면 다 멈춘다. 강사가 기출이라고 짚었다."}, {"label": "복습", "chips": ["JDBC", "RC4", "장애"], "title": "스스로 답해 본다", "body": "① JDBC는 직접인가 간접인가? ② RC4는 어떤 암호? ③ 연계 장애 처리 순서는?"}], "boards": [{"name": "데이터 흐름", "title": "간접 연계에서 데이터가 가는 길", "steps": [["송신 시스템", "데이터를 만들고 연계용 형식으로 바꿔 보낸다."], ["중계 서버", "받은 데이터를 모니터링하고 코드·형식을 바꾼다. 오류 기록도 여기서 남긴다."], ["수신 시스템", "받은 데이터를 자기 형식으로 읽어 DB에 반영한다."]]}, {"name": "장애 처리", "title": "연계 장애·오류 확인 순서", "steps": [["장애 발생", "연계가 실패한다."], ["화면 확인", "모니터링 화면에서 어느 구간이 실패했는지 본다."], ["로그 확인·원인 분석", "로그와 오류 테이블로 원인을 찾는다."], ["조치", "원인을 고치고 다시 보낸다."]], "note": "강의에서 짚은 순서다."}, {"name": "EAI 유형", "title": "EAI 구축 유형 4가지", "steps": [["Point-to-Point", "미들웨어 없이 1:1로 잇는다. 단순하지만 시스템이 늘면 연결이 폭증한다."], ["Hub & Spoke", "가운데 허브가 모든 연결을 맡는다. 관리가 쉽지만 허브가 단일 장애점이다."], ["Message Bus", "버스형 미들웨어에 붙는다(ESB 방식). 확장이 쉽다."], ["Hybrid", "그룹 안은 Hub & Spoke, 그룹 사이는 Message Bus로 섞는다."]]}]}</script>
-<script src="../assets/unit.js?v=1"></script>
+<script src="../assets/unit.js?v=2"></script>
 </body>
 </html>

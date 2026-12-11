@@ -6,7 +6,7 @@
 <title>요구사항 확인: 무엇을 만들지 굳히는 일 · 정보처리기사 실기</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../../css/study-ui.css">
-<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
 <script src="../../../js/study-ui.js?v=5"></script>
 </head>
 <body>
@@ -45,6 +45,7 @@
         <span>더 깊이</span>
         <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
         <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
         <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
       </div>
     </div>
@@ -98,6 +99,15 @@
         <div class="mnote"><h4>접근 제어자와 다중성</h4><p><code>+</code> public · <code>-</code> private · <code>#</code> protected · <code>~</code> package.<br>다중성: <code>1</code> 하나, <code>0..*</code> 0개 이상, <code>1..*</code> 1개 이상.</p></div>
         <div class="mnote"><h4>오픈 소스 라이선스</h4><p>GPL(General Public License)은 수정본도 소스를 공개해야 하고, GPL v3에는 특허 조항이 있다. BSD(Berkeley Software Distribution) 라이선스는 수정본 소스 공개 의무가 없다.</p></div>
       </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 60문항 중 <strong>1문항</strong>이 이 단원 범위였다(공개 복원 기준). 문항 원문은 옮기지 않고 주제만 적었다.</p>
+      <ul class="std-list exam-list">
+        <li><span class="exam-round">3회</span> 패키지 다이어그램 <span class="exam-state">다룸</span></li>
+      </ul>
+      <p class="note">다룸 = 이 단원에 원래 있던 내용, 보강 = 기출을 보고 더한 카드, 새 단원 = 기출을 보고 새로 만든 단원. 회차별 전체 대조와 출처는 <a href="../">학습 지도</a>에 있다.</p>
     </div>
 
     <div data-sub="refs" hidden>
@@ -328,6 +338,6 @@
 </dialog>
 
 <script type="application/json" id="unitData">{"slug": "requirements", "title": "요구사항 확인: 무엇을 만들지 굳히는 일", "topic": "현행 시스템 분석, 요구사항 개발과 기준선, 분석 모델(UML)", "shorts": [{"label": "도입", "chips": ["고객", "변경 요청", "기준선"], "title": "다 정한 요구사항을 고객이 바꾸자고 하면?", "body": "개발자가 바로 고치면 문서와 실제가 어긋난다. 정해진 길이 있다."}, {"label": "요약", "chips": ["합의", "기준선", "CCB"], "title": "합의해서 굳히고, 바꿀 땐 승인받는다", "body": "요구사항 확인은 무엇을 만들지 합의해 기준선으로 굳히는 일이다. 바꿀 때는 CCB가 승인한다."}, {"label": "구조", "chips": ["현행 분석", "요구 개발", "분석 모델"], "title": "현행 분석 → 요구 개발 → 분석 모델", "body": "지금 시스템을 보고, 요구를 모아 정리하고, DFD·UML로 그린다."}, {"label": "부품", "chips": ["도출", "분석", "명세", "확인"], "title": "요구 개발은 도출·분석·명세·확인", "body": "모으고, 따지고, 적고, 맞는지 본다. 이 순서를 단답으로 쓴다."}, {"label": "답과 조건", "chips": ["객체", "동적", "기능"], "title": "럼바우: 객체 → 동적 → 기능", "body": "객체 다이어그램, 상태 다이어그램, DFD. 그림 이름까지 짝지어 외운다."}, {"label": "복습", "chips": ["CMMI", "XP", "UML"], "title": "스스로 답해 본다", "body": "① CMMI 5단계는? ② XP 5가치는? ③ UML 접근 제어자 # 은 무엇인가?"}], "boards": [{"name": "요구사항 개발", "title": "요구사항 개발 4단계", "steps": [["도출", "이해관계자에게서 요구를 모은다. 인터뷰, 브레인스토밍, 설문, 프로토타입을 쓴다."], ["분석", "모은 요구가 서로 부딪치지 않는지, 빠진 것은 없는지 따져 정리한다."], ["명세", "합의한 요구를 문서와 모델로 정확히 적는다."], ["확인", "적은 요구가 사용자가 원한 것이 맞는지 검토한다. 합의되면 기준선이 된다."]], "note": "외우는 순서: 도출 → 분석 → 명세 → 확인."}, {"name": "CMMI", "title": "CMMI 성숙도 5단계", "steps": [["초기", "정해진 절차 없이 사람의 능력에 기대는 단계."], ["관리", "프로젝트마다 일정·비용을 관리한다."], ["정의", "조직 전체의 표준 절차가 있다."], ["정량적 관리", "절차를 수치로 재고 관리한다."], ["최적화", "수치를 바탕으로 절차를 계속 개선한다."]]}, {"name": "럼바우", "title": "럼바우 분석 3모델", "steps": [["객체 모델링", "객체와 관계를 찾는다. 객체 다이어그램으로 그린다."], ["동적 모델링", "시간에 따른 상태 변화를 본다. 상태 다이어그램으로 그린다."], ["기능 모델링", "입력이 출력으로 바뀌는 처리를 본다. DFD로 그린다."]], "note": "강사가 출제 가능성이 높다고 한 부분이다."}]}</script>
-<script src="../assets/unit.js?v=1"></script>
+<script src="../assets/unit.js?v=2"></script>
 </body>
 </html>

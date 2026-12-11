@@ -6,7 +6,7 @@
 <title>인터페이스 구현: 두 시스템이 대화하는 약속 · 정보처리기사 실기</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../../css/study-ui.css">
-<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
 <script src="../../../js/study-ui.js?v=5"></script>
 </head>
 <body>
@@ -45,6 +45,7 @@
         <span>더 깊이</span>
         <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
         <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
         <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
       </div>
     </div>
@@ -98,6 +99,15 @@
         <div class="mnote"><h4>연계 테스트 절차</h4><p>테스트 케이스 작성 → 테스트 환경 구축 → 테스트 수행 → 결과 검증.</p></div>
         <div class="mnote"><h4>오류 처리 보고서에 들어갈 것</h4><p>발생 시점, 원인, 조치 내용, 현재 상태, 재발 방지책. 기록은 화면, 로그 파일, 오류 테이블에 남긴다.</p></div>
       </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 60문항 중 <strong>1문항</strong>이 이 단원 범위였다(공개 복원 기준). 문항 원문은 옮기지 않고 주제만 적었다.</p>
+      <ul class="std-list exam-list">
+        <li><span class="exam-round">2회</span> AJAX <span class="exam-state">다룸</span></li>
+      </ul>
+      <p class="note">다룸 = 이 단원에 원래 있던 내용, 보강 = 기출을 보고 더한 카드, 새 단원 = 기출을 보고 새로 만든 단원. 회차별 전체 대조와 출처는 <a href="../">학습 지도</a>에 있다.</p>
     </div>
 
     <div data-sub="refs" hidden>
@@ -281,7 +291,7 @@
     </div>
     <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
   </div>
-  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../integration/">← 통합 구현</a><span></span><a href="../ui-design/">화면 설계 →</a></p>
+  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../server/">← 서버프로그램 구현</a><span></span><a href="../ui-design/">화면 설계 →</a></p>
 </main>
 
 <nav class="lesson-bottom" aria-label="학습 도구">
@@ -328,6 +338,6 @@
 </dialog>
 
 <script type="application/json" id="unitData">{"slug": "interface", "title": "인터페이스 구현: 두 시스템이 대화하는 약속", "topic": "인터페이스 설계서, XML·JSON·AJAX, 인터페이스 보안과 예외 처리, 연계 테스트", "shorts": [{"label": "도입", "chips": ["A 시스템", "B 시스템", "약속"], "title": "두 시스템이 말이 안 통할 때", "body": "무엇을 누가 어떤 형식으로 보낼지 먼저 정해야 한다. 그 약속이 인터페이스다."}, {"label": "요약", "chips": ["정의서", "XML·JSON", "검증"], "title": "정하고, 만들고, 확인한다", "body": "정의서로 약속을 정하고, XML·JSON으로 주고받게 만들고, 연계 테스트로 확인한다."}, {"label": "구조", "chips": ["컴포넌트 명세서", "인터페이스 명세서"], "title": "모듈 세부 설계서 = 두 명세서", "body": "컴포넌트 명세서는 내부 동작, 인터페이스 명세서는 컴포넌트 사이의 조건과 기능을 적는다."}, {"label": "예시", "chips": ["{", "이름:값", "}"], "title": "이름:값 쌍이면 JSON", "body": "{\"id\": 7}처럼 생겼다. 화면 전체를 다시 안 불러오고 이것만 주고받는 기법이 AJAX다."}, {"label": "답과 조건", "chips": ["화면", "로그 파일", "오류 테이블"], "title": "오류는 세 곳에 남긴다", "body": "보고서에는 발생 시점, 원인, 조치, 현재 상태, 재발 방지책을 적는다."}, {"label": "복습", "chips": ["DOM", "스니핑", "가용성"], "title": "스스로 답해 본다", "body": "① DOM은 무엇인가? ② 엿보는 공격은? ③ 필요할 때 쓸 수 있어야 한다는 보안 요소는?"}], "boards": [{"name": "연계 테스트", "title": "연계 테스트 절차", "steps": [["테스트 케이스 작성", "어떤 데이터를 보내면 어떤 결과가 나와야 하는지 적는다."], ["테스트 환경 구축", "송신·수신 시스템과 연계 서버를 시험용으로 준비한다."], ["테스트 수행", "실제로 보내고 받는다."], ["결과 검증", "기대 결과와 실제 결과를 비교한다."]]}, {"name": "예외 처리", "title": "AJAX 주고받기와 예외 처리", "steps": [["송신: 호출", "보내는 쪽이 AJAX로 데이터를 보낸다."], ["수신: try-catch", "받는 쪽은 JSON을 다룰 때 try-catch로 예외를 잡는다."], ["수신: 결과 반환", "성공·실패 결과를 돌려준다."], ["송신: 결과 처리", "보내는 쪽은 돌아온 값에 따라 성공·실패를 처리한다."]], "note": "강의 문제는 두 쪽 설명을 바꿔 놓고 틀린 곳을 찾게 했다."}]}</script>
-<script src="../assets/unit.js?v=1"></script>
+<script src="../assets/unit.js?v=2"></script>
 </body>
 </html>

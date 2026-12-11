@@ -6,7 +6,7 @@
 <title>학습 지도 · 정보처리기사 실기</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../css/study-ui.css">
-<link rel="stylesheet" href="../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<link rel="stylesheet" href="../../cert/jeongcheogi-practical/assets/unit.css?v=2">
 </head>
 <body>
 <a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
@@ -18,37 +18,129 @@
     <p class="kicker">2026 출제기준 · 주요항목 12개</p>
     <h1 id="lesson-title">정보처리기사 실기 학습 지도</h1>
     <p>정보처리기사 실기(필답형, 2시간 30분)의 출제기준 12개 주요항목을 이기적 영진닷컴 <strong>정보처리기사 실기 기본서</strong> 강의(Part 01~12)에 맞춰 나눴다. 항목마다 개념·시각화·퀴즈·쇼츠·실습(답안 쓰기)을 같은 순서로 본다.</p>
-    <p class="note" style="margin-top:6px">강의는 2021년 녹화본이다. 자동 자막을 읽고 내 말로 정리했으며, 강사의 출제 빈도 이야기는 강사 의견이다. 2027년 출제기준이 바뀌면 다시 맞춘다.</p>
+    <p class="note" style="margin-top:6px">강의는 2021년 녹화본이다. 9개 단원은 자동 자막을 읽고 내 말로 정리했고, 4·10·11번 단원은 강의 자막 없이 2025년 기출 주제와 출제기준으로 썼다. 강사의 출제 빈도 이야기는 강사 의견이다. 2027년 출제기준이 바뀌면 다시 맞춘다.</p>
   </section>
 
   <section class="hub-section" aria-labelledby="hub-order">
     <h2 id="hub-order">추천 순서</h2>
     <div class="answer-box">
       <p>강사는 <strong>2 데이터 입출력 → 8 SQL 응용 → 11 DB 기초</strong>를 한 묶음으로, <strong>3 통합 구현 → 5 인터페이스 구현</strong>을 이어서 보라고 했다. 1·6·12는 용어 위주라 짧게 반복하면 된다.</p>
+      <p>2025년 기출 비중으로 보면 <strong>10 프로그래밍 언어 활용</strong>을 다른 단원과 함께 매일 조금씩 푸는 것이 점수에 가장 크게 닿는다(내 제안).</p>
     </div>
+  </section>
+
+  <section class="hub-section" aria-labelledby="hub-exam">
+    <h2 id="hub-exam">2025년 기출과 단원 대조</h2>
+    <div class="answer-box">
+      <p>2025년 1~3회 60문항을 단원에 나눠 보면 <strong>프로그래밍 언어 활용 26, 응용 SW 기초 기술 활용 15, 소프트웨어 개발 보안 구축 6, 애플리케이션 테스트 관리 4</strong>문항 순이다. 프로그래밍(C·Java·Python)이 매 회차 8~9문항으로 가장 크다.</p>
+    </div>
+    <p class="note">공개 복원 정리 페이지에서 확인한 주제만 내 말로 적었다. 문항 원문과 정답 풀이는 옮기지 않았다. 번호는 sqldpass 복원 순서다.</p>
+      <details class="exam-round-box">
+        <summary>2025년 1회 · 20문항</summary>
+        <p class="note">sqldpass 한 곳에서 문항별로 확인했다. 다른 정리 글 하나가 세션 하이재킹·무결성·CRC·스케어웨어를 같은 시험 주제로 적었으나 회차 표기가 달라 보조 근거로만 본다.</p>
+        <ul class="std-list exam-list">
+          <li>1. 세션 하이재킹 → <a href="security/">9 소프트웨어 개발 보안 구축</a> <span class="exam-state">보강</span></li>
+          <li>2. 무결성 제약 종류(개체·참조·도메인) → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>3. CRC → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>4. 스케어웨어 → <a href="security/">9 소프트웨어 개발 보안 구축</a> <span class="exam-state">보강</span></li>
+          <li>5. Java try·catch·finally 실행 흐름 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>6. ARP·RARP → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>7. SQL 조인 결과 → <a href="sql/">8 SQL 응용</a> <span class="exam-state">보강</span></li>
+          <li>8. 릴레이션 용어(차수·카디널리티·외래키·도메인) → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>9. 서브넷 /22 같은 네트워크 판별 → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>10. C 배열 정렬 삽입과 아스키 값 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>11. C 2차원 배열 순회 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>12. 결합도 종류(내용·스탬프·공통) → <a href="server/">4 서버프로그램 구현</a> <span class="exam-state">새 단원</span></li>
+          <li>13. Java 생성자에서 오버라이딩 메서드 호출, 필드 가림 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>14. 어댑터 패턴 → <a href="server/">4 서버프로그램 구현</a> <span class="exam-state">새 단원</span></li>
+          <li>15. 문장 커버리지 실행 순서 → <a href="app-test/">7 애플리케이션 테스트 관리</a> <span class="exam-state">다룸</span></li>
+          <li>16. Java 재귀(분할 정복) → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>17. Python 완전 이진 트리 배열 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>18. C 연결 리스트 노드 이동 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>19. C 비트 AND 마스킹 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>20. Java 오버로딩과 재귀 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+        </ul>
+      </details>
+      <details class="exam-round-box">
+        <summary>2025년 2회 · 20문항</summary>
+        <p class="note">sqldpass와 정처기 감자 두 곳의 주제가 일치한다(문항 순서는 다르다).</p>
+        <ul class="std-list exam-list">
+          <li>1. 물리 설계의 인덱스 → <a href="data-io/">2 데이터 입출력 구현</a> <span class="exam-state">다룸</span></li>
+          <li>2. 속성(Attribute) → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>3. SSH와 22번 포트 → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>4. SJF·SRT 스케줄링 → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>5. Java 참조 전달 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>6. 서브넷 네트워크 주소와 호스트 수 → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>7. 프록시 패턴 → <a href="server/">4 서버프로그램 구현</a> <span class="exam-state">새 단원</span></li>
+          <li>8. AJAX → <a href="interface/">5 인터페이스 구현</a> <span class="exam-state">다룸</span></li>
+          <li>9. Java 람다와 예외 처리 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>10. Java 오버라이딩과 static 숨김 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>11. 분기 커버리지 → <a href="app-test/">7 애플리케이션 테스트 관리</a> <span class="exam-state">다룸</span></li>
+          <li>12. C 원형 큐 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>13. 라운드 로빈 평균 대기 시간 → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>14. C 구조체 대입과 포인터 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>15. Java 배열 속 객체 참조 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>16. C 연결 리스트 순회 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>17. Python 컴프리헨션과 집합 교집합 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>18. C 연결 리스트 맨 앞 삽입 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>19. SYN 플러딩 → <a href="security/">9 소프트웨어 개발 보안 구축</a> <span class="exam-state">보강</span></li>
+          <li>20. 관계대수 프로젝트(중복 제거) → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+        </ul>
+      </details>
+      <details class="exam-round-box">
+        <summary>2025년 3회 · 20문항</summary>
+        <p class="note">sqldpass와 정처기 감자 두 곳의 주제가 일치한다(문항 순서는 다르다).</p>
+        <ul class="std-list exam-list">
+          <li>1. 패키지 다이어그램 → <a href="requirements/">1 요구사항 확인</a> <span class="exam-state">다룸</span></li>
+          <li>2. 조건 커버리지 → <a href="app-test/">7 애플리케이션 테스트 관리</a> <span class="exam-state">다룸</span></li>
+          <li>3. 리눅스 명령(pwd·ls·cd·cp) → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>4. 오류 제어(해밍·FEC·BEC·패리티·CRC) → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>5. C 포인터·구조체·문자열 주소 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>6. C 문자열 주소와 putchar → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>7. C 포인터와 비트 연산 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>8. Java implements → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>9. Python enumerate·sum·len → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>10. SQL CROSS JOIN과 COUNT → <a href="sql/">8 SQL 응용</a> <span class="exam-state">보강</span></li>
+          <li>11. OTP → <a href="security/">9 소프트웨어 개발 보안 구축</a> <span class="exam-state">보강</span></li>
+          <li>12. Java super → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>13. OAuth → <a href="security/">9 소프트웨어 개발 보안 구축</a> <span class="exam-state">보강</span></li>
+          <li>14. 관계대수 디비전 → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>15. C 비트·삼항 연산과 우선순위 → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>16. 튜플·릴레이션 인스턴스·카디널리티 → <a href="basics/">11 응용 SW 기초 기술 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>17. Java enum → <a href="programming/">10 프로그래밍 언어 활용</a> <span class="exam-state">새 단원</span></li>
+          <li>18. 접근 통제(MAC·DAC·RBAC) → <a href="security/">9 소프트웨어 개발 보안 구축</a> <span class="exam-state">보강</span></li>
+          <li>19. 테스트 케이스 구성 요소 → <a href="app-test/">7 애플리케이션 테스트 관리</a> <span class="exam-state">보강</span></li>
+          <li>20. SQL NULL과 COUNT → <a href="sql/">8 SQL 응용</a> <span class="exam-state">보강</span></li>
+        </ul>
+      </details>
   </section>
 
   <section class="hub-section" aria-labelledby="hub-list">
     <h2 id="hub-list">주요항목</h2>
     <ul class="hub-list">
-      <li><a class="hub-item" href="requirements/"><span class="state">학습 가능</span><b><span class="num">1</span>요구사항 확인</b><span class="meta">현행 시스템 분석 · 요구사항 개발 4단계와 기준선 · UML과 분석 모델</span><span class="meta">세부항목 3개 · 강의 Part 01 (38분)</span></a></li>
-      <li><a class="hub-item" href="data-io/"><span class="state">학습 가능</span><b><span class="num">2</span>데이터 입출력 구현</b><span class="meta">개념→논리→물리 설계 · 절차형 SQL과 트리거 · 인덱스 · 트랜잭션 ACID</span><span class="meta">세부항목 4개 · 강의 Part 02 (33분)</span></a></li>
-      <li><a class="hub-item" href="integration/"><span class="state">학습 가능</span><b><span class="num">3</span>통합 구현</b><span class="meta">송신·중계·수신 · 직접 연계와 간접 연계 · EAI 유형 · 웹 서비스 3요소</span><span class="meta">세부항목 3개 · 강의 Part 03 (31분)</span></a></li>
-      <li><div class="hub-item soon"><span class="state">준비 중</span><b><span class="num">4</span>서버프로그램 구현</b><span class="meta">앞 15분만 자막을 읽었다. 개발 환경, 형상 관리 도구, 미들웨어 정도.</span><span class="meta">세부항목 4개 · <a href="https://www.youtube.com/watch?v=FKWgzVur-2I" rel="noopener" target="_blank">이기적 실기-04 서버 프로그램 구현 (1:18:24)</a></span></div></li>
-      <li><a class="hub-item" href="interface/"><span class="state">학습 가능</span><b><span class="num">5</span>인터페이스 구현</b><span class="meta">인터페이스 정의서와 명세서 · XML·JSON·AJAX · 보안 · 오류 처리 기록</span><span class="meta">세부항목 3개 · 강의 Part 05 (23분)</span></a></li>
-      <li><a class="hub-item" href="ui-design/"><span class="state">학습 가능</span><b><span class="num">6</span>화면 설계</b><span class="meta">기능·비기능 요구사항 · 웹 접근성 4원칙 · 프로토타입 · 품질 특성 6가지</span><span class="meta">세부항목 2개 · 강의 Part 06 (21분)</span></a></li>
-      <li><a class="hub-item" href="app-test/"><span class="state">학습 가능</span><b><span class="num">7</span>애플리케이션 테스트 관리</b><span class="meta">화이트박스·블랙박스 · 테스트 원리 · V 모델 · 드라이버와 스텁 · 결함 관리</span><span class="meta">세부항목 3개 · 강의 Part 07 (34분)</span></a></li>
-      <li><a class="hub-item" href="sql/"><span class="state">학습 가능</span><b><span class="num">8</span>SQL 응용</b><span class="meta">DDL·DML·DCL · SELECT 절 순서 · GROUP BY와 HAVING · 서브쿼리 · GRANT</span><span class="meta">세부항목 2개 · 강의 Part 08 SQL 이론(1) (26분)</span></a></li>
-      <li><a class="hub-item" href="security/"><span class="state">학습 가능</span><b><span class="num">9</span>소프트웨어 개발 보안 구축</b><span class="meta">Secure SDLC · 자산·위협·취약점 · 시큐어 코딩 7항목 · SQL 삽입·XSS·CSRF</span><span class="meta">세부항목 2개 · 강의 Part 09 (13분)</span></a></li>
-      <li><div class="hub-item soon"><span class="state">준비 중</span><b><span class="num">10</span>프로그래밍 언어 활용</b><span class="meta">자막을 읽지 않았다. 코드 추적 문제라 다른 방식의 페이지가 맞다.</span><span class="meta">세부항목 3개 · <a href="https://www.youtube.com/playlist?list=PL6i7rGeEmTvoDgmkQsg8kUjunIR_G7Njr" rel="noopener" target="_blank">이기적 실기-15~18 프로그래밍 언어 활용</a></span></div></li>
-      <li><div class="hub-item soon"><span class="state">준비 중</span><b><span class="num">11</span>응용 SW 기초 기술 활용</b><span class="meta">자막을 읽지 않았다. 운영체제·DB 기초·네트워크 범위.</span><span class="meta">세부항목 4개 · <a href="https://www.youtube.com/playlist?list=PL6i7rGeEmTvoDgmkQsg8kUjunIR_G7Njr" rel="noopener" target="_blank">이기적 실기-19~22 응용 SW 기초 기술 활용</a></span></div></li>
-      <li><a class="hub-item" href="packaging/"><span class="state">학습 가능</span><b><span class="num">12</span>제품소프트웨어 패키징</b><span class="meta">패키징 과정 · DRM · 릴리즈 노트 · 형상 관리 4활동 · SVN과 Git</span><span class="meta">세부항목 3개 · 강의 Part 12 (20분)</span></a></li>
+      <li><a class="hub-item" href="requirements/"><span class="state">학습 가능</span><b><span class="num">1</span>요구사항 확인</b><span class="meta">현행 시스템 분석 · 요구사항 개발 4단계와 기준선 · UML과 분석 모델</span><span class="meta">세부항목 3개 · 강의 Part 01 (38분) · 2025 기출 1문항</span></a></li>
+      <li><a class="hub-item" href="data-io/"><span class="state">학습 가능</span><b><span class="num">2</span>데이터 입출력 구현</b><span class="meta">개념→논리→물리 설계 · 절차형 SQL과 트리거 · 인덱스 · 트랜잭션 ACID</span><span class="meta">세부항목 4개 · 강의 Part 02 (33분) · 2025 기출 1문항</span></a></li>
+      <li><a class="hub-item" href="integration/"><span class="state">학습 가능</span><b><span class="num">3</span>통합 구현</b><span class="meta">송신·중계·수신 · 직접 연계와 간접 연계 · EAI 유형 · 웹 서비스 3요소</span><span class="meta">세부항목 3개 · 강의 Part 03 (31분) · 2025 기출 0문항</span></a></li>
+      <li><a class="hub-item" href="server/"><span class="state">학습 가능</span><b><span class="num">4</span>서버프로그램 구현</b><span class="meta">결합도·응집도 순서 · GoF 디자인 패턴 23개 · 배치 프로그램</span><span class="meta">세부항목 4개 · 기출 주제로 작성(강의 자막 미확인) · 2025 기출 3문항</span></a></li>
+      <li><a class="hub-item" href="interface/"><span class="state">학습 가능</span><b><span class="num">5</span>인터페이스 구현</b><span class="meta">인터페이스 정의서와 명세서 · XML·JSON·AJAX · 보안 · 오류 처리 기록</span><span class="meta">세부항목 3개 · 강의 Part 05 (23분) · 2025 기출 1문항</span></a></li>
+      <li><a class="hub-item" href="ui-design/"><span class="state">학습 가능</span><b><span class="num">6</span>화면 설계</b><span class="meta">기능·비기능 요구사항 · 웹 접근성 4원칙 · 프로토타입 · 품질 특성 6가지</span><span class="meta">세부항목 2개 · 강의 Part 06 (21분) · 2025 기출 0문항</span></a></li>
+      <li><a class="hub-item" href="app-test/"><span class="state">학습 가능</span><b><span class="num">7</span>애플리케이션 테스트 관리</b><span class="meta">화이트박스·블랙박스 · 테스트 원리 · V 모델 · 드라이버와 스텁 · 결함 관리</span><span class="meta">세부항목 3개 · 강의 Part 07 (34분) · 2025 기출 4문항</span></a></li>
+      <li><a class="hub-item" href="sql/"><span class="state">학습 가능</span><b><span class="num">8</span>SQL 응용</b><span class="meta">DDL·DML·DCL · SELECT 절 순서 · GROUP BY와 HAVING · 서브쿼리 · GRANT</span><span class="meta">세부항목 2개 · 강의 Part 08 SQL 이론(1) (26분) · 2025 기출 3문항</span></a></li>
+      <li><a class="hub-item" href="security/"><span class="state">학습 가능</span><b><span class="num">9</span>소프트웨어 개발 보안 구축</b><span class="meta">Secure SDLC · 자산·위협·취약점 · 시큐어 코딩 7항목 · SQL 삽입·XSS·CSRF</span><span class="meta">세부항목 2개 · 강의 Part 09 (13분) · 2025 기출 6문항</span></a></li>
+      <li><a class="hub-item" href="programming/"><span class="state">학습 가능</span><b><span class="num">10</span>프로그래밍 언어 활용</b><span class="meta">C 포인터·구조체·연결 리스트 · Java 오버로딩·오버라이딩·예외 · Python 집합·enumerate</span><span class="meta">세부항목 3개 · 기출 주제로 작성(강의 자막 미확인) · 2025 기출 26문항</span></a></li>
+      <li><a class="hub-item" href="basics/"><span class="state">학습 가능</span><b><span class="num">11</span>응용 SW 기초 기술 활용</b><span class="meta">스케줄링 · 리눅스 명령 · 관계대수·무결성 · 서브넷·ARP·포트·CRC</span><span class="meta">세부항목 4개 · 기출 주제로 작성(강의 자막 미확인) · 2025 기출 15문항</span></a></li>
+      <li><a class="hub-item" href="packaging/"><span class="state">학습 가능</span><b><span class="num">12</span>제품소프트웨어 패키징</b><span class="meta">패키징 과정 · DRM · 릴리즈 노트 · 형상 관리 4활동 · SVN과 Git</span><span class="meta">세부항목 3개 · 강의 Part 12 (20분) · 2025 기출 0문항</span></a></li>
     </ul>
     <details class="refs">
       <summary>출처 링크 펼치기</summary>
       <ul>
         <li><a href="https://www.youtube.com/playlist?list=PL6i7rGeEmTvoDgmkQsg8kUjunIR_G7Njr" rel="noopener" target="_blank">재생목록 · 이기적 영진닷컴 정보처리기사 실기 기본서 (30편)</a></li>
         <li><a href="https://www.q-net.or.kr/" rel="noopener" target="_blank">Q-Net(큐넷) · 자료실의 정보처리기사 실기 출제기준 (2026.01.01~2026.12.31 적용)</a></li>
+        <li><a href="https://www.sqldpass.com/blog/past-exam/engineer-2025-1" rel="noopener" target="_blank">sqldpass · 정보처리기사 실기 2025년 1회 복원 문항·해설</a></li>
+        <li><a href="https://www.sqldpass.com/blog/past-exam/engineer-2025-2" rel="noopener" target="_blank">sqldpass · 정보처리기사 실기 2025년 2회 복원 문항·해설</a></li>
+        <li><a href="https://www.sqldpass.com/blog/past-exam/engineer-2025-3" rel="noopener" target="_blank">sqldpass · 정보처리기사 실기 2025년 3회 복원 문항·해설</a></li>
+        <li><a href="https://jeongcheogi.edugamja.com/past-exam/2025/2025-2-review" rel="noopener" target="_blank">정처기 감자 · 2025년 2회 실기 후기와 문제 분석</a></li>
+        <li><a href="https://jeongcheogi.edugamja.com/past-exam/2025/2025-3-review" rel="noopener" target="_blank">정처기 감자 · 2025년 3회 실기 후기와 문제 분석</a></li>
       </ul>
     </details>
   </section>

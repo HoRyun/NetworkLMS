@@ -6,7 +6,7 @@
 <title>화면 설계: 쓰기 쉬운 화면을 정하는 기준 · 정보처리기사 실기</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../../css/study-ui.css">
-<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
 <script src="../../../js/study-ui.js?v=5"></script>
 </head>
 <body>
@@ -45,6 +45,7 @@
         <span>더 깊이</span>
         <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
         <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
         <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
       </div>
     </div>
@@ -98,6 +99,12 @@
         <div class="mnote"><h4>비기능 요구사항 분류</h4><p>제품 요구사항(성능, 신뢰성 등), 조직 요구사항(개발 표준, 일정 등), 외부 요구사항(법, 상호운용성 등).</p></div>
         <div class="mnote"><h4>실행 차 줄이기</h4><p>사용 의도 파악 → 행위 순서 규정 → 행위 순서대로 실행. 사용자가 하려는 것과 시스템이 허용하는 것의 차이(실행 차)를 줄이는 원리다.</p></div>
       </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 기출(복원 기준)에는 이 단원 범위의 문항이 없었다. 출제기준 범위라 다른 해에는 나올 수 있다.</p>
+      <p class="note">기출 대조 전체는 <a href="../">학습 지도</a>에 있다.</p>
     </div>
 
     <div data-sub="refs" hidden>
@@ -329,6 +336,6 @@
 </dialog>
 
 <script type="application/json" id="unitData">{"slug": "ui-design", "title": "화면 설계: 쓰기 쉬운 화면을 정하는 기준", "topic": "UI 요구사항, UI 설계 원칙, 프로토타입, 웹 접근성, 품질 특성(ISO/IEC 9126)", "shorts": [{"label": "도입", "chips": ["기능 다 있음", "쓰기 어려움"], "title": "기능은 다 있는데 아무도 안 쓴다면?", "body": "어떻게 보이고 움직이는지도 요구사항이다. 그것이 화면 설계의 일이다."}, {"label": "요약", "chips": ["요구 확인", "설계", "프로토타입"], "title": "확인하고, 설계하고, 미리 보여 준다", "body": "다 만들고 고치면 비싸다. 프로토타입으로 먼저 보여 주고 오류를 일찍 찾는다."}, {"label": "구조", "chips": ["직관성", "유효성", "학습성", "유연성"], "title": "UI 설계 원칙 넷", "body": "쉽게 이해, 목적 달성, 쉽게 배움, 요구를 받아 주고 오류는 줄임."}, {"label": "부품", "chips": ["인식", "운용", "이해", "견고성"], "title": "웹 접근성 4원칙", "body": "인식의 용이성, 운용의 용이성, 이해의 용이성, 견고성."}, {"label": "답과 조건", "chips": ["기능성", "신뢰성", "사용성", "효율성", "유지보수성", "이식성"], "title": "ISO/IEC 9126 품질 특성 여섯", "body": "효율성 = 시간 반응성 + 자원 활용성. 이식성 = 적응성·설치성·공존성·대체성."}, {"label": "복습", "chips": ["목업", "NUI", "사용 품질"], "title": "스스로 답해 본다", "body": "① 와이어프레임 다음 정적 모형은? ② 몸짓·음성으로 다루는 UI는? ③ 사용 품질 네 가지는?"}], "boards": [{"name": "모형 단계", "title": "와이어프레임 → 목업 → 프로토타입", "steps": [["와이어프레임", "선과 상자로 화면 배치만 잡는다."], ["스토리보드", "화면 흐름, 설명, 동작을 문서로 정리한다."], ["목업", "디자인을 입혀 실제처럼 보이게 한다. 움직이지는 않는다."], ["프로토타입", "실제처럼 눌러 보고 동작을 확인할 수 있게 만든다."]]}, {"name": "스토리보드", "title": "UI 스토리보드 작성 3단계 (강의)", "steps": [["메뉴 구성도 확인", "어떤 화면이 어디에 있는지 확인한다."], ["스타일 확정", "색, 글꼴, 레이아웃 규칙을 정한다."], ["설계", "화면별 내용과 동작을 그린다."]]}, {"name": "접근성", "title": "한국형 웹 콘텐츠 접근성 지침 4원칙", "steps": [["인식의 용이성", "모든 콘텐츠를 사용자가 인식할 수 있어야 한다. 예: 이미지에 대체 텍스트."], ["운용의 용이성", "키보드만으로도 조작할 수 있어야 한다."], ["이해의 용이성", "내용과 조작 방법을 이해할 수 있어야 한다."], ["견고성", "여러 브라우저와 보조 기술에서 문제없이 돌아야 한다."]]}]}</script>
-<script src="../assets/unit.js?v=1"></script>
+<script src="../assets/unit.js?v=2"></script>
 </body>
 </html>

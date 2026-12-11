@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로그래밍 언어 활용: C·Java·Python 코드를 따라가며 읽는다 · 정보처리기사 실기</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../css/study-ui.css">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
+<script src="../../../js/study-ui.js?v=5"></script>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Certification Academy<small>정보처리기사 실기</small></header>
+<nav class="crumb" aria-label="위치"><span><a href="../">정보처리기사 실기</a></span><span>10. 프로그래밍 언어 활용</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card" aria-labelledby="lesson-title">
+    <p class="kicker">출제기준 주요항목 10 · 프로그래밍 언어 활용</p>
+    <h1 id="lesson-title">프로그래밍 언어 활용: C·Java·Python 코드를 따라가며 읽는다</h1>
+    <p>실기에서 가장 많이 나오는 영역이다. 2025년에는 회차마다 20문항 중 <strong>8~9문항</strong>이 C·Java·Python 코드의 출력값이나 빈칸을 묻는 문제였다. 외우기보다 <strong>값을 표에 적어 가며 한 줄씩 따라가는</strong> 연습이 답이다.</p>
+    <ul class="std-list" aria-label="이 항목의 세부항목"><li>기본문법 활용하기</li><li>언어특성 활용하기</li><li>라이브러리 활용하기</li></ul>
+    <p class="note" style="margin-top:6px">OOP = Object-Oriented Programming(객체 지향 프로그래밍). ASCII = American Standard Code for Information Interchange(미국 정보 교환 표준 부호).</p>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="flow" data-subtabs="concept" data-flow="s1 s2 s3 s4 s5 s6">
+      <div class="flow-steps" role="group" aria-label="개념 단계 (6단계)">
+        <button type="button" data-subtab="s1" aria-pressed="true"><b>1</b>요약</button>
+        <button type="button" data-subtab="s2" aria-pressed="false"><b>2</b>왜</button>
+        <button type="button" data-subtab="s3" aria-pressed="false"><b>3</b>구조</button>
+        <button type="button" data-subtab="s4" aria-pressed="false"><b>4</b>예시</button>
+        <button type="button" data-subtab="s5" aria-pressed="false"><b>5</b>아닌 것</button>
+        <button type="button" data-subtab="s6" aria-pressed="false"><b>6</b>시험</button>
+      </div>
+      <div class="flow-extra" role="group" aria-label="더 깊이">
+        <span>더 깊이</span>
+        <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
+        <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
+        <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
+      </div>
+    </div>
+
+    <div data-sub="s1">
+      <h2 tabindex="-1">한 줄 요약</h2>
+      <p>코드 문제는 <strong>변수 값을 표에 적어 가며 한 줄씩 실행</strong>하면 풀린다. 자주 틀리는 곳은 정해져 있다: C의 포인터 산술, Java의 "누구 메서드가 불리나", Python의 자료형 연산.</p><div class="answer-box"><p><strong>2025년 기출에서는?</strong> 1회 9문항, 2회 9문항, 3회 8문항이 코드 문제였다(공개 복원 기준). 2·3회는 긴 반복 계산보다 문법 지식을 묻는 문제가 많았다는 평이 있다.</p></div>
+    </div>
+    <div data-sub="s2" hidden>
+      <h2 tabindex="-1">왜 있나</h2>
+      <p>개발자는 남의 코드를 읽고 결과를 예측할 수 있어야 한다. 시험은 짧은 코드로 그 능력을 본다.</p><p>답은 정확한 출력값 하나라 부분 점수가 없다. 띄어쓰기, 줄바꿈, 따옴표까지 그대로 써야 한다.</p>
+    </div>
+    <div data-sub="s3" hidden>
+      <h2 tabindex="-1">전체 구조</h2>
+      <ol><li><strong>C</strong>: 배열과 포인터(<code>*(p+1)</code>), 문자열과 <code>\0</code>, 구조체와 <code>-&gt;</code>, 연결 리스트, 큐, 비트 연산(<code>&amp; | ^ &lt;&lt; &gt;&gt;</code>), 연산자 우선순위.</li><li><strong>Java</strong>: 오버로딩과 오버라이딩, static 메서드와 필드는 선언 타입을 따름, 생성자 안의 메서드 호출, 예외(try·catch·finally), 참조 전달, <code>super</code>·<code>implements</code>·<code>enum</code>.</li><li><strong>Python</strong>: 리스트 슬라이싱, 집합 연산, 컴프리헨션, <code>enumerate</code>·<code>sum</code>·<code>len</code>, 딕셔너리.</li></ol>
+    </div>
+    <div data-sub="s4" hidden>
+      <h2 tabindex="-1">예시: 누구 메서드가 불리나</h2>
+      <pre><code>class A { int x = 1;
+  void show() { System.out.print(&quot;A&quot;); }
+  static void s() { System.out.print(&quot;a&quot;); } }
+class B extends A { int x = 2;
+  void show() { System.out.print(&quot;B&quot;); }
+  static void s() { System.out.print(&quot;b&quot;); } }
+
+A obj = new B();
+obj.show(); obj.s(); System.out.print(obj.x);</code></pre><p>출력: <code>Ba1</code>. <code>show()</code>는 오버라이딩이라 실제 객체(B) 것, <code>s()</code>는 static이라 변수 타입(A) 것, 필드 <code>x</code>도 변수 타입(A) 것이다.</p>
+    </div>
+    <div data-sub="s5" hidden>
+      <h2 tabindex="-1">예가 아닌 것</h2>
+      <ul><li><strong>필드는 오버라이딩되지 않는다.</strong> 같은 이름의 필드는 가려질 뿐, 변수의 선언 타입을 따른다.</li><li><strong>static 메서드는 다형성이 없다.</strong> 자식에 같은 이름이 있어도 숨김(hiding)이다.</li><li><strong>C에서 문자열은 <code>==</code>로 비교하지 않는다.</strong> <code>==</code>는 주소를 비교한다. 내용은 <code>strcmp</code>.</li><li><strong>Python의 <code>/</code>는 정수 나눗셈이 아니다.</strong> <code>7/2</code>는 3.5, <code>7//2</code>가 3이다.</li></ul>
+    </div>
+    <div data-sub="s6" hidden>
+      <h2 tabindex="-1">2025년에 나온 코드 주제</h2>
+      <ul><li>C: 배열 정렬 삽입, 2차원 배열, 원형 큐, 구조체 대입과 포인터, 연결 리스트(노드 이동, 맨 앞 삽입), 비트 AND 마스킹, 포인터·문자열 주소, 연산자 우선순위</li><li>Java: try·catch·finally 흐름, 생성자에서 오버라이딩 메서드 호출, 재귀, 오버로딩, 참조 전달, 람다와 예외, static 숨김, 배열 속 객체 참조, implements, super, enum</li><li>Python: 완전 이진 트리 배열, 컴프리헨션과 집합 교집합, enumerate·sum·len</li></ul><button type="button" class="ghost linkbtn" data-goto="concept:summary">정리 카드로 외우기 →</button>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h2 tabindex="-1">정리: 용어를 보고 뜻을 먼저 떠올린다</h2>
+      <div class="pager flash">
+        <div class="mnote"><h4>*(p + 1)</h4><p class="meaning">C에서 포인터 p가 가리키는 다음 원소의 값. p+1은 자료형 크기만큼 주소를 옮긴다.</p></div>
+        <div class="mnote"><h4>p-&gt;next</h4><p class="meaning">구조체 포인터 p가 가리키는 구조체의 next 멤버. (*p).next와 같다.</p></div>
+        <div class="mnote"><h4>오버로딩</h4><p class="meaning">이름이 같고 매개변수가 다른 메서드 여러 개. 컴파일 때 인자 타입으로 고른다.</p></div>
+        <div class="mnote"><h4>오버라이딩</h4><p class="meaning">자식이 부모 메서드를 같은 모양으로 다시 정의. 실행 때 실제 객체 타입으로 고른다.</p></div>
+        <div class="mnote"><h4>finally</h4><p class="meaning">예외가 나든 안 나든 마지막에 실행된다. try나 catch 안에 return이 있어도 실행된다.</p></div>
+        <div class="mnote"><h4>super</h4><p class="meaning">자식 클래스에서 부모의 생성자(super(...))나 메서드·필드(super.x)를 부를 때 쓴다.</p></div>
+        <div class="mnote"><h4>a &amp; b (Python 집합)</h4><p class="meaning">두 집합의 교집합. | 는 합집합, - 는 차집합, ^ 는 대칭 차집합.</p></div>
+        <div class="mnote"><h4>enumerate(x)</h4><p class="meaning">Python에서 (인덱스, 값) 쌍을 차례로 돌려준다. 인덱스는 0부터.</p></div>
+      </div>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2 tabindex="-1">심화: 시험 직전에 한 번 더</h2>
+      <div class="pager">
+        <div class="mnote"><h4>C 비트 연산</h4><p><code>&amp;</code> 둘 다 1일 때 1, <code>|</code> 하나라도 1이면 1, <code>^</code> 서로 다르면 1, <code>~</code> 뒤집기, <code>&lt;&lt; n</code> 왼쪽으로 n칸(2<sup>n</sup>배), <code>&gt;&gt; n</code> 오른쪽으로 n칸. 예: 6(110) &amp; 3(011) = 2(010), 6 | 3 = 7, 6 ^ 3 = 5.</p></div>
+        <div class="mnote"><h4>C 연산자 우선순위 (높은 것부터 일부)</h4><p>후위 <code>++ --</code>, <code>() [] -&gt;</code> → 단항 <code>! ~ ++ -- * &amp;</code> → <code>* / %</code> → <code>+ -</code> → <code>&lt;&lt; &gt;&gt;</code> → 관계 <code>&lt; &gt;</code> → <code>== !=</code> → <code>&amp;</code> → <code>^</code> → <code>|</code> → <code>&amp;&amp;</code> → <code>||</code> → 삼항 <code>?:</code> → 대입. 헷갈리면 괄호부터 친다.</p></div>
+        <div class="mnote"><h4>C 연결 리스트 맨 앞 삽입</h4><p>새 노드의 next에 지금의 head를 넣고, head를 새 노드로 바꾼다. 1, 2, 3 순서로 맨 앞에 넣으면 처음부터 읽을 때 3, 2, 1이 된다.</p></div>
+        <div class="mnote"><h4>Java: 생성자에서 부른 메서드</h4><p>자식 객체를 만들면 부모 생성자가 먼저 돈다. 부모 생성자 안에서 부른 메서드가 자식에서 오버라이딩되어 있으면 <strong>자식 것</strong>이 불린다. 이때 자식 필드는 아직 초기화 전이라 0이나 null일 수 있다.</p></div>
+        <div class="mnote"><h4>Java: 참조 전달</h4><p>Java는 값을 복사해서 넘긴다. 객체를 넘기면 참조(주소) 값이 복사된다. 그래서 메서드 안에서 객체 내부를 고치면 바깥에도 보이지만, 매개변수에 새 객체를 대입하면 바깥 변수는 그대로다.</p></div>
+        <div class="mnote"><h4>Python 자주 쓰는 것</h4><p>슬라이싱 <code>a[1:4]</code>(4는 제외), <code>a[::-1]</code>(뒤집기). 컴프리헨션 <code>[x*2 for x in a if x &gt; 1]</code>. 집합 <code>{1,2} &amp; {2,3}</code> = <code>{2}</code>. 완전 이진 트리를 배열(인덱스 0부터)에 담으면 i번 노드의 자식은 2i+1, 2i+2다.</p></div>
+      </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 60문항 중 <strong>26문항</strong>이 이 단원 범위였다(공개 복원 기준). 문항 원문은 옮기지 않고 주제만 적었다.</p>
+      <ul class="std-list exam-list">
+        <li><span class="exam-round">1회</span> Java try·catch·finally 실행 흐름 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">1회</span> C 배열 정렬 삽입과 아스키 값 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">1회</span> C 2차원 배열 순회 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">1회</span> Java 생성자에서 오버라이딩 메서드 호출, 필드 가림 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">1회</span> Java 재귀(분할 정복) <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">1회</span> Python 완전 이진 트리 배열 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">1회</span> C 연결 리스트 노드 이동 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">1회</span> C 비트 AND 마스킹 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">1회</span> Java 오버로딩과 재귀 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> Java 참조 전달 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> Java 람다와 예외 처리 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> Java 오버라이딩과 static 숨김 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> C 원형 큐 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> C 구조체 대입과 포인터 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> Java 배열 속 객체 참조 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> C 연결 리스트 순회 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> Python 컴프리헨션과 집합 교집합 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">2회</span> C 연결 리스트 맨 앞 삽입 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">3회</span> C 포인터·구조체·문자열 주소 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">3회</span> C 문자열 주소와 putchar <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">3회</span> C 포인터와 비트 연산 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">3회</span> Java implements <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">3회</span> Python enumerate·sum·len <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">3회</span> Java super <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">3회</span> C 비트·삼항 연산과 우선순위 <span class="exam-state">새 단원</span></li>
+        <li><span class="exam-round">3회</span> Java enum <span class="exam-state">새 단원</span></li>
+      </ul>
+      <p class="note">다룸 = 이 단원에 원래 있던 내용, 보강 = 기출을 보고 더한 카드, 새 단원 = 기출을 보고 새로 만든 단원. 회차별 전체 대조와 출처는 <a href="../">학습 지도</a>에 있다.</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2 tabindex="-1">출처와 이 페이지를 만든 방법</h2>
+      <p class="note">이 단원은 강의 자막을 읽지 않고 만들었다. 2025년 1~3회 실기 기출(복원) 주제를 공개 정리 페이지에서 확인하고, 출제기준 세부항목과 교재에 나오는 표준 개념으로 내가 썼다. 코드와 문제는 연습용으로 새로 만든 것이며 기출 원문이 아니다.</p>
+      <details class="refs">
+        <summary>출처 링크 펼치기</summary>
+        <ul>
+          <li><a href="https://www.youtube.com/watch?v=lY95Knv-QD4&amp;t=0s" rel="noopener" target="_blank">이기적 실기-15 Part 10 프로그래밍 언어 활용(1) (자막 미확인)</a></li>
+          <li><a href="https://www.youtube.com/watch?v=e-gSNTVxwNM&amp;t=0s" rel="noopener" target="_blank">이기적 실기-16 Part 10 프로그래밍 언어 활용(2) (자막 미확인)</a></li>
+          <li><a href="https://www.youtube.com/watch?v=0TE7VstHo8w&amp;t=0s" rel="noopener" target="_blank">이기적 실기-17 Part 10 프로그래밍 언어 활용 이론(1) (자막 미확인)</a></li>
+          <li><a href="https://www.youtube.com/watch?v=ADwxw57WSkw&amp;t=0s" rel="noopener" target="_blank">이기적 실기-18 Part 10 프로그래밍 언어 활용 이론(2) (자막 미확인)</a></li>
+          <li><a href="https://www.youtube.com/playlist?list=PL6i7rGeEmTvoDgmkQsg8kUjunIR_G7Njr" rel="noopener" target="_blank">재생목록 · 이기적 영진닷컴 정보처리기사 실기 기본서 (30편)</a></li>
+          <li><a href="https://www.q-net.or.kr/" rel="noopener" target="_blank">Q-Net(큐넷) · 자료실의 정보처리기사 실기 출제기준 (2026.01.01~2026.12.31 적용)</a></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>순서로 기억하기</h2>
+    <p class="note">시험은 순서와 단계 이름을 쓰라는 문제가 잦다. 단계를 하나씩 넘기며 이름과 하는 일을 맞춘다. 단계 이름을 눌러 바로 가도 되고 ← → 키도 된다.</p>
+    <div id="boardApp" style="margin-top:8px"></div>
+  </section>
+
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <p class="path-hint"><span>처음이면 개념부터 본다. 퀴즈는 먼저 떠올려 보는 연습이라 틀려도 된다.</span><button type="button" data-goto="concept">개념부터 →</button></p>
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+    <h2>퀴즈: 먼저 떠올리고 답을 확인한다</h2>
+    <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+    <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+    <div data-quiz>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">1 · 가려내기</span>Java에서 A obj = new B(); (B는 A를 상속) 일 때, obj로 부르면 실행 시점에 B의 것으로 바뀌는 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q1" value="A">A. static 메서드</label></li>
+          <li><label><input type="radio" name="q1" value="B">B. 오버라이딩한 인스턴스 메서드</label></li>
+          <li><label><input type="radio" name="q1" value="C">C. 같은 이름의 필드</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 오버라이딩한 인스턴스 메서드</p>
+          <p>static 메서드와 필드는 변수의 선언 타입(A)을 따른다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">2 · 흐름</span>try 블록 중간에서 예외가 나고 맞는 catch가 있다. 실행 순서는?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q2" value="A">A. try 나머지 → catch → finally</label></li>
+          <li><label><input type="radio" name="q2" value="B">B. catch → finally (try 나머지는 건너뜀)</label></li>
+          <li><label><input type="radio" name="q2" value="C">C. finally → catch</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 예외가 난 곳 이후의 try 코드는 건너뛰고 catch, 그다음 finally</p>
+          <p>finally는 맨 마지막에 언제나 실행된다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">3 · 까닭</span>C에서 int a[3] = {10, 20, 30}; int *p = a; 일 때 *(p + 1)이 20인 까닭은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q3" value="A">A. p + 1은 주소를 int 하나 크기만큼 옮기기 때문</label></li>
+          <li><label><input type="radio" name="q3" value="B">B. 배열 이름 a가 값 10을 뜻하기 때문</label></li>
+          <li><label><input type="radio" name="q3" value="C">C. *가 곱셈이라 10 × 2가 되기 때문</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 포인터 산술은 자료형 크기 단위로 움직인다</p>
+          <p>배열 이름은 첫 원소의 주소다. 여기서 *는 가리키는 값을 꺼내는 연산자다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">4 · 상황 판단</span>Python에서 a = {1, 2, 3, 4}, b = {3, 4, 5} 일 때 print(len(a &amp; b))의 출력은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q4" value="A">A. 2</label></li>
+          <li><label><input type="radio" name="q4" value="B">B. 5</label></li>
+          <li><label><input type="radio" name="q4" value="C">C. 7</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 2</p>
+          <p>a &amp; b는 교집합 {3, 4}다. 합집합 a | b라면 5다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">5 · 조건 바꾸기</span>C에서 x = 6, y = 3 일 때 값이 7인 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q5" value="A">A. x &amp; y</label></li>
+          <li><label><input type="radio" name="q5" value="B">B. x | y</label></li>
+          <li><label><input type="radio" name="q5" value="C">C. x ^ y</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> x | y</p>
+          <p>110 &amp; 011 = 010(2), 110 | 011 = 111(7), 110 ^ 011 = 101(5).</p>
+        </div>
+      </div>
+      <div data-quiz-item>
+        <p><span class="q-kind">6 · 내 말로</span>Java의 오버로딩과 오버라이딩의 차이를 &#x27;언제 결정되는가&#x27;를 넣어 두 문장으로 쓴다.</p>
+        <button type="button">모범 답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>모범 답:</strong> 오버로딩은 이름은 같고 매개변수가 다른 메서드를 여러 개 두는 것이며, 컴파일 시점에 인자 타입으로 호출할 메서드가 정해진다. 오버라이딩은 자식이 부모 메서드를 같은 모양으로 다시 정의하는 것이며, 실행 시점에 실제 객체의 타입으로 정해진다.</p>
+          <p>2025년 1회에 오버로딩과 재귀, 2회에 오버라이딩과 static이 나왔다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">답안 쓰기 연습 · 실기는 손으로 쓰는 필답형이다. 먼저 쓰고 모범 답과 비교한다. 표시는 스스로 하는 것이며 저장하지 않는다.</p>
+    <div class="subtabs" data-subtabs="lab">
+      <button type="button" data-subtab="goal" aria-pressed="true">목표</button>
+      <button type="button" data-subtab="short" aria-pressed="false">단답 쓰기</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">서술 쓰기</button>
+    </div>
+
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>코드를 한 줄씩 따라가 출력값을 정확히 쓴다. 띄어쓰기까지 맞춘다.</p></div>
+      <div class="mnote"><h4>순서</h4><p>① <strong>단답 쓰기</strong> 5문항을 한 장씩 쓴다 → ② <strong>서술 쓰기</strong> 한 문항을 두세 문장으로 쓴다.</p></div>
+      <div class="mnote"><h4>쓰는 요령</h4><p>답은 한글이나 영문 용어로 쓴다. 문제 문장에 이미 있는 단어를 다시 쓰지 않는다. 순서를 묻는 문제는 화살표로 이어 쓴다. (강사 조언을 옮긴 것이다. 채점 기준은 공단 안내로 확인한다.)</p></div>
+      <button type="button" class="primary cta" data-goto="lab:short">① 단답 쓰기 시작 →</button>
+    </div>
+
+    <div data-sub="short" hidden>
+      <div class="pager recall">
+        <div class="mnote"><h4>1. 다음 C 코드의 출력은?<pre><code>int a[] = {1, 2, 3, 4};
+int *p = a + 1;
+printf(&quot;%d %d&quot;, *p + 1, *(p + 2));</code></pre></h4><div class="model answer-box"><p><code>3 4</code> (p는 a[1]을 가리킨다. *p + 1 = 2 + 1, *(p + 2) = a[3])</p></div></div>
+        <div class="mnote"><h4>2. 다음 Java 코드의 출력은?<pre><code>try {
+    System.out.print(&quot;1&quot;);
+    int z = 10 / 0;
+    System.out.print(&quot;2&quot;);
+} catch (ArithmeticException e) {
+    System.out.print(&quot;3&quot;);
+} finally {
+    System.out.print(&quot;4&quot;);
+}
+System.out.print(&quot;5&quot;);</code></pre></h4><div class="model answer-box"><p><code>1345</code></p></div></div>
+        <div class="mnote"><h4>3. 다음 Python 코드의 출력은?<pre><code>nums = [5, 3, 8]
+for i, v in enumerate(nums):
+    print(i + v, end=&quot; &quot;)</code></pre></h4><div class="model answer-box"><p><code>5 4 10 </code> (0+5, 1+3, 2+8. 끝에 공백이 하나 붙는다)</p></div></div>
+        <div class="mnote"><h4>4. 빈 연결 리스트에 1, 2, 3을 차례로 <strong>맨 앞에</strong> 넣었다. head부터 끝까지 출력하면?</h4><div class="model answer-box"><p><code>3 2 1</code></p></div></div>
+        <div class="mnote"><h4>5. Java에서 자식 클래스가 부모 클래스의 생성자를 부를 때 쓰는 키워드와, 클래스가 인터페이스를 구현할 때 쓰는 키워드는?</h4><div class="model answer-box"><p><code>super</code>, <code>implements</code></p></div></div>
+      </div>
+      <p class="recall-score" aria-live="polite"></p>
+    </div>
+
+    <div data-sub="wrap" hidden>
+      <div class="recall">
+        <div class="mnote"><h4>크기 4인 배열로 만든 원형 큐가 있다. front = rear = 0에서 시작하고, 넣을 때 rear = (rear + 1) % 4 자리에 넣으며, (rear + 1) % 4 == front이면 가득 찬 것으로 본다. A, B, C를 넣고 하나를 꺼낸 뒤 D, E를 넣으려 한다. 큐에 남는 값과, 못 들어가는 값이 있으면 그 까닭을 쓴다.</h4><div class="model answer-box"><p>A, B, C가 1, 2, 3번 칸에 들어가 rear = 3이 된다. (3 + 1) % 4 = 0 = front라 이때 가득 찬다. 하나를 꺼내면 front = 1(A가 빠짐). D는 (3 + 1) % 4 = 0번 칸에 들어가 rear = 0. E를 넣으려 하면 (0 + 1) % 4 = 1 = front라 가득 찬 상태라 <strong>E는 못 들어간다</strong>. 남는 값은 <strong>B, C, D</strong>. 빈칸 하나를 남겨 '비어 있음(front == rear)'과 '가득 참'을 구분하기 때문에 4칸 중 3칸만 쓴다.</p></div></div>
+      </div>
+      <p class="recall-score" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="mastery" aria-live="polite">
+    <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+    <div class="mastery-actions">
+      <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+      <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+    </div>
+    <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+  </div>
+  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../security/">← 소프트웨어 개발 보안 구축</a><span></span><a href="../basics/">응용 SW 기초 기술 활용 →</a></p>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: finally, static, enumerate" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">10개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>포인터<span class="term-full">pointer</span></dt><dd>메모리 주소를 담는 변수.</dd></div>
+      <div><dt>구조체<span class="term-full">struct</span></dt><dd>여러 자료형을 묶은 C의 사용자 정의 자료형.</dd></div>
+      <div><dt>연결 리스트<span class="term-full">linked list</span></dt><dd>노드가 다음 노드의 주소를 가지고 줄줄이 이어진 자료 구조.</dd></div>
+      <div><dt>원형 큐<span class="term-full">circular queue</span></dt><dd>배열 끝과 처음을 이어 칸을 다시 쓰는 큐.</dd></div>
+      <div><dt>상속<span class="term-full">inheritance</span></dt><dd>부모 클래스의 필드와 메서드를 자식이 물려받는 것.</dd></div>
+      <div><dt>다형성<span class="term-full">polymorphism</span></dt><dd>같은 호출이 객체 타입에 따라 다르게 동작하는 성질.</dd></div>
+      <div><dt>오버로딩<span class="term-full">overloading</span></dt><dd>같은 이름, 다른 매개변수. 컴파일 때 결정.</dd></div>
+      <div><dt>오버라이딩<span class="term-full">overriding</span></dt><dd>부모 메서드를 자식이 재정의. 실행 때 결정.</dd></div>
+      <div><dt>enum<span class="term-full">enumeration</span></dt><dd>이름 붙은 상수들의 묶음 자료형.</dd></div>
+      <div><dt>컴프리헨션<span class="term-full">comprehension</span></dt><dd>Python에서 반복과 조건으로 리스트·집합·딕셔너리를 한 줄에 만드는 문법.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 개인 정보나 회사 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: Java에서 부모 타입 변수로 static 메서드를 부르면 누구 것이 불리나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script type="application/json" id="unitData">{"slug": "programming", "title": "프로그래밍 언어 활용: C·Java·Python 코드를 따라가며 읽는다", "topic": "C 포인터·구조체·연결 리스트·비트 연산, Java 상속과 다형성·예외, Python 자료형과 내장 함수", "shorts": [{"label": "도입", "chips": ["A obj = new B()"], "title": "부모 변수에 자식 객체, 누구 메서드가 불릴까?", "body": "메서드는 자식 것, static과 필드는 부모 것. 이것 하나로 여러 문제가 풀린다."}, {"label": "요약", "chips": ["값 표", "한 줄씩"], "title": "코드 문제는 표를 그리며 푼다", "body": "변수마다 열을 만들고, 한 줄 실행할 때마다 값을 고쳐 적는다. 머리로만 하면 틀린다."}, {"label": "구조", "chips": ["C", "Java", "Python"], "title": "2025년엔 회차마다 8~9문항", "body": "C는 포인터·구조체·연결 리스트, Java는 상속·예외, Python은 집합·내장 함수가 많았다."}, {"label": "예시", "chips": ["1", "3", "4", "5"], "title": "try → catch → finally → 다음 줄", "body": "try에서 1을 찍고 예외가 나면 2는 건너뛴다. catch가 3, finally가 4, 그다음 5. 답은 1345."}, {"label": "답과 조건", "chips": ["== vs strcmp", "/ vs //"], "title": "자주 틀리는 두 곳", "body": "C 문자열 내용 비교는 strcmp, Python 정수 나눗셈은 //. 출력값은 띄어쓰기까지 그대로 쓴다."}, {"label": "복습", "chips": ["super", "implements", "enum"], "title": "스스로 답해 본다", "body": "① 부모 생성자를 부르는 키워드는? ② 인터페이스를 구현하는 키워드는? ③ 상수 묶음을 만드는 자료형은?"}], "boards": [{"name": "Java 호출 결정", "title": "Java에서 불릴 메서드·필드가 정해지는 순서", "steps": [["컴파일 시점", "변수의 선언 타입에서 이름과 인자 타입이 맞는 메서드를 고른다. 오버로딩은 여기서 끝난다."], ["static인가", "static 메서드면 선언 타입의 것으로 확정이다(숨김)."], ["필드인가", "필드는 언제나 선언 타입의 것이다."], ["실행 시점", "인스턴스 메서드면 실제 객체 타입에서 오버라이딩한 것을 찾아 부른다."], ["생성자 안", "부모 생성자에서 부른 메서드도 자식이 오버라이딩했으면 자식 것이 불린다."]], "note": "외우는 말: '이름 고르기는 컴파일, 몸통 고르기는 실행'. 단, static과 필드는 몸통도 컴파일 때 정해진다."}, {"name": "연결 리스트", "title": "C 연결 리스트 맨 앞에 노드 넣기", "steps": [["처음", "head는 NULL. 리스트가 비어 있다."], ["새 노드 만들기", "값 1을 담은 노드 n을 만든다."], ["n->next = head", "새 노드가 지금의 첫 노드(없으면 NULL)를 가리킨다."], ["head = n", "head가 새 노드를 가리킨다. 리스트: 1"], ["2, 3도 반복", "같은 방법으로 넣으면 리스트: 3 → 2 → 1. 넣은 순서와 반대다."]]}]}</script>
+<script src="../assets/unit.js?v=2"></script>
+</body>
+</html>

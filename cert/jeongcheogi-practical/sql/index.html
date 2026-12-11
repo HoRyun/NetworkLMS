@@ -6,7 +6,7 @@
 <title>SQL 응용: 정의하고, 꺼내고, 권한을 준다 · 정보처리기사 실기</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../../css/study-ui.css">
-<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=1">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
 <script src="../../../js/study-ui.js?v=5"></script>
 </head>
 <body>
@@ -45,6 +45,7 @@
         <span>더 깊이</span>
         <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
         <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
         <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
       </div>
     </div>
@@ -85,6 +86,10 @@
         <div class="mnote"><h4>REVOKE … CASCADE</h4><p class="meaning">권한을 거두면서, 그 사용자가 다시 나눠 준 권한까지 함께 거둔다.</p></div>
         <div class="mnote"><h4>ON DELETE CASCADE</h4><p class="meaning">참조되는 행을 지우면 그 행을 참조하는 행도 함께 지운다.</p></div>
         <div class="mnote"><h4>DROP … RESTRICT</h4><p class="meaning">다른 객체가 참조하고 있으면 지우지 않는다.</p></div>
+        <div class="mnote"><h4>INNER JOIN</h4><p class="meaning">두 테이블에서 조인 조건이 맞는 행만 붙인다.</p></div>
+        <div class="mnote"><h4>CROSS JOIN</h4><p class="meaning">조건 없이 모든 행끼리 짝짓는다. 결과 행 수는 두 테이블 행 수의 곱.</p></div>
+        <div class="mnote"><h4>LEFT OUTER JOIN</h4><p class="meaning">왼쪽 테이블 행은 모두 남기고, 짝이 없으면 오른쪽 열을 NULL로 채운다.</p></div>
+        <div class="mnote"><h4>COUNT(*)와 COUNT(열)</h4><p class="meaning">COUNT(*)는 모든 행을, COUNT(열)은 그 열이 NULL인 행을 빼고 센다.</p></div>
       </div>
     </div>
 
@@ -97,12 +102,24 @@
         <div class="mnote"><h4>INSERT·UPDATE·DELETE</h4><p>INSERT에서 일부 속성만 넣으면 속성 이름을 적는다. 문자는 작은따옴표, 숫자는 그대로. 앞자리가 0인 번호는 문자로 다룬다. UPDATE와 DELETE는 WHERE를 빼면 모든 행이 바뀐다.</p></div>
         <div class="mnote"><h4>GRANT·REVOKE</h4><p><code>GRANT SELECT ON 학생 TO 사용자 WITH GRANT OPTION;</code><br><code>REVOKE SELECT ON 학생 FROM 사용자 CASCADE;</code><br>강의의 'ADMIN OPTION' 설명은 자막이 불분명하다. WITH ADMIN OPTION은 보통 시스템 권한·역할에 쓰므로 교재로 확인한다.</p></div>
         <div class="mnote"><h4>강의에서 아직 못 본 것</h4><p>조인, 집합 연산(UNION 등), 뷰, SQL 실습 영상은 자막을 읽지 않았다. 재생목록의 'SQL 응용' 영상으로 이어서 본다.</p></div>
+        <div class="mnote"><h4>조인과 NULL 집계 (강의 밖 보강)</h4><p><code>SELECT 학생.이름, 학과.학과명 FROM 학생 JOIN 학과 ON 학생.학과코드 = 학과.학과코드;</code> 옛 문법은 <code>FROM 학생, 학과 WHERE 학생.학과코드 = 학과.학과코드</code>다. 행이 3개, 4개인 두 테이블을 CROSS JOIN하면 12행이다. 점수 열에 NULL이 2개 있는 10행 테이블에서 <code>COUNT(*)</code>는 10, <code>COUNT(점수)</code>는 8이다. 2025년 1회와 3회에 이런 결과값 문제가 나왔다.</p></div>
       </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 60문항 중 <strong>3문항</strong>이 이 단원 범위였다(공개 복원 기준). 문항 원문은 옮기지 않고 주제만 적었다.</p>
+      <ul class="std-list exam-list">
+        <li><span class="exam-round">1회</span> SQL 조인 결과 <span class="exam-state">보강</span></li>
+        <li><span class="exam-round">3회</span> SQL CROSS JOIN과 COUNT <span class="exam-state">보강</span></li>
+        <li><span class="exam-round">3회</span> SQL NULL과 COUNT <span class="exam-state">보강</span></li>
+      </ul>
+      <p class="note">다룸 = 이 단원에 원래 있던 내용, 보강 = 기출을 보고 더한 카드, 새 단원 = 기출을 보고 새로 만든 단원. 회차별 전체 대조와 출처는 <a href="../">학습 지도</a>에 있다.</p>
     </div>
 
     <div data-sub="refs" hidden>
       <h2 tabindex="-1">출처와 이 페이지를 만든 방법</h2>
-      <p class="note">강의 내용은 2021년 4월 녹화 영상의 자동 자막(한국어 음성 인식)을 읽고 내 말로 줄인 것이다. 자막에 틀린 단어가 많아 용어는 표준 용어로 바로잡았다. 강사의 출제 빈도 이야기는 강사 의견이며 공식 통계가 아니다.</p>
+      <p class="note">강의 내용은 2021년 4월 녹화 영상의 자동 자막(한국어 음성 인식)을 읽고 내 말로 줄인 것이다. 자막에 틀린 단어가 많아 용어는 표준 용어로 바로잡았다. 강사의 출제 빈도 이야기는 강사 의견이며 공식 통계가 아니다. &#x27;강의 밖 보강&#x27;이나 &#x27;2025년 기출&#x27;이 붙은 카드는 자막이 아니라 2025년 기출 주제를 보고 더한 것이다.</p>
       <details class="refs">
         <summary>출처 링크 펼치기</summary>
         <ul>
@@ -329,6 +346,6 @@
 </dialog>
 
 <script type="application/json" id="unitData">{"slug": "sql", "title": "SQL 응용: 정의하고, 꺼내고, 권한을 준다", "topic": "DDL·DML·DCL, SELECT 절의 순서, GROUP BY와 HAVING, 서브쿼리, GRANT·REVOKE", "shorts": [{"label": "도입", "chips": ["WHERE COUNT(*)", "오류"], "title": "WHERE COUNT(*) >= 2 는 왜 틀릴까?", "body": "WHERE는 묶기 전 행에 걸린다. 묶은 뒤 거는 조건은 따로 있다."}, {"label": "요약", "chips": ["DDL", "DML", "DCL"], "title": "만들고, 다루고, 권한을 준다", "body": "DDL은 CREATE·ALTER·DROP, DML은 SELECT·INSERT·UPDATE·DELETE, DCL은 GRANT·REVOKE."}, {"label": "구조", "chips": ["FROM", "WHERE", "GROUP BY", "HAVING", "SELECT", "ORDER BY"], "title": "처리 순서는 FROM부터", "body": "쓰는 순서와 처리 순서가 다르다. 그래서 그룹 조건은 HAVING에 쓴다."}, {"label": "예시", "chips": ["'이%'", "'%이'", "'%이%'"], "title": "%의 자리가 뜻을 바꾼다", "body": "'이%'는 '이'로 시작, '%이'는 '이'로 끝남, '%이%'는 '이'를 포함."}, {"label": "답과 조건", "chips": ["IS NULL", "IN", "WHERE"], "title": "자주 하는 세 실수", "body": "NULL은 IS NULL로, 서브쿼리 결과가 여럿이면 IN으로, UPDATE·DELETE엔 WHERE를 빼지 않는다."}, {"label": "복습", "chips": ["DROP", "CASCADE", "WITH GRANT"], "title": "스스로 답해 본다", "body": "① DROP과 DELETE의 차이는? ② REVOKE … CASCADE는? ③ WITH GRANT OPTION은?"}], "boards": [{"name": "처리 순서", "title": "SELECT 문이 처리되는 순서", "steps": [["FROM", "어느 테이블에서 가져올지 정한다."], ["WHERE", "행마다 조건을 걸어 거른다. 집계 함수는 아직 못 쓴다."], ["GROUP BY", "같은 값끼리 묶는다."], ["HAVING", "묶은 그룹에 조건을 건다. COUNT(*) 같은 집계를 쓸 수 있다."], ["SELECT", "보여 줄 열을 고르고 계산한다. AS 별칭도 여기서 붙는다."], ["ORDER BY", "결과를 정렬한다. ASC가 기본, DESC는 내림차순."]], "note": "쓰는 순서(SELECT가 맨 앞)와 처리 순서는 다르다."}, {"name": "테이블 만들기", "title": "CREATE TABLE을 쓰는 순서 (강의)", "steps": [["테이블 이름", "CREATE TABLE 학생 ("], ["속성과 자료형", "학번 CHAR(8) NOT NULL, 이름 VARCHAR(20), 학년 INT"], ["기본키", "PRIMARY KEY (학번)"], ["외래키", "FOREIGN KEY (학과코드) REFERENCES 학과(학과코드)"], ["제약 조건", "CONSTRAINT 학년확인 CHECK (학년 BETWEEN 1 AND 4) );"]]}]}</script>
-<script src="../assets/unit.js?v=1"></script>
+<script src="../assets/unit.js?v=2"></script>
 </body>
 </html>
