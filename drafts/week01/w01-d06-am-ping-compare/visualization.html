@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<!-- DRAFT (cloud session, 2026-12-11): sources not fetched, claims not reviewed. See DRAFT-NOTES.md. Remove this line in P9. -->
+<html lang="ko" class="theme-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>가상 환경에서 ping 비교</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    /* ===== THEMES (class-based ONLY) ===== */
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.08);
+      --text: #EDEDED; --text-secondary: #9a9a9a;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.08);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      transition: background 0.3s, color 0.3s;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    h1,h2,h3 { color: var(--text); line-height: 1.3; text-wrap: balance; }
+    h1 { font-weight: 700; font-size: 1.5rem; }
+    h2 { font-weight: 700; font-size: 1.15rem; margin-bottom: 10px; }
+    h3 { font-weight: 600; font-size: 1rem; margin: 14px 0 6px; }
+    p, li, td, th, span, label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 18px 16px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 375px) { body { overflow-x: hidden; } }
+
+    /* ===== PRINT ===== */
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu, .stepper-controls { display: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      details > *:not(summary) { display: block !important; }
+      [data-quiz-answer] { display: block !important; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1.5cm; }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 12px; right: 12px; z-index: 9999; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 190px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    /* ===== SKIP TO CONTENT ===== */
+    .skip-to-content {
+      position: absolute; top: -48px; left: 6px; background: var(--accent);
+      color: white; padding: 8px 12px; text-decoration: none;
+      border-radius: 4px; z-index: 10000;
+    }
+    .skip-to-content:focus { top: 6px; }
+
+    /* ===== DETAILS ===== */
+    details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+    details[open] summary { margin-bottom: 8px; }
+
+    /* ===== LESSON LAYOUT ===== */
+    main { max-width: 720px; margin: 0 auto; padding: 64px 14px 48px; display: grid; gap: 14px; }
+    header.hero p.kicker { color: var(--accent); font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
+    .answer-box { border-left: 4px solid var(--accent); }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--surface-hover); color: var(--text-secondary); border: 1px solid var(--border); }
+    ul, ol { padding-left: 1.2em; }
+    li { margin: 4px 0; }
+    p + p, p + ul, ul + p, p + ol { margin-top: 8px; }
+    .cmd-list dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; font-weight: 600; margin-top: 10px; word-break: break-all; }
+    .cmd-list dd { margin-left: 0; color: var(--text); }
+    .note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px; }
+
+    /* ===== DIAGRAMS ===== */
+    figure { margin: 6px 0 0; }
+    svg.diagram { width: 100%; height: auto; display: block; }
+    svg.diagram .box { fill: var(--surface-hover); stroke: var(--text-secondary); stroke-width: 1.2; }
+    svg.diagram .box.hot { stroke: var(--negative); stroke-width: 2.4; }
+    svg.diagram .box.warn { stroke: var(--warning); stroke-width: 2.4; }
+    svg.diagram text { fill: var(--text); font-size: 12px; font-family: 'Noto Sans KR', sans-serif; }
+    svg.diagram text.small { font-size: 10px; fill: var(--text-secondary); }
+    svg.diagram .link { stroke: var(--text-secondary); stroke-width: 2; fill: none; transition: stroke 0.3s, stroke-width 0.3s; }
+    svg.diagram .link.out { stroke: var(--positive); stroke-width: 4; }
+    svg.diagram .link.in { stroke: var(--accent-secondary); stroke-width: 4; }
+    svg.diagram .link.flood { stroke: var(--negative); stroke-width: 4; stroke-dasharray: 7 5; }
+    svg.diagram .arrow { stroke: var(--text-secondary); stroke-width: 1.5; fill: none; }
+    figcaption { font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px; }
+
+    .stepper-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .stepper-controls button, [data-quiz-item] button {
+      min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--accent); color: #fff; font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .stepper-controls button:disabled { opacity: 0.4; cursor: default; }
+    .stepper-controls button:focus-visible, [data-quiz-item] button:focus-visible, .viz-menu button:focus-visible, summary:focus-visible, #topo:focus-visible { outline: 3px solid var(--warning); outline-offset: 2px; }
+    .step-count { font-weight: 600; color: var(--text-secondary); font-size: 0.9rem; }
+    .step-caption { margin-top: 10px; min-height: 5.5em; }
+    .mac-row { margin-top: 8px; font-size: 0.85rem; padding: 8px 10px; border-radius: 6px; background: var(--surface-hover); border: 1px solid var(--border); }
+
+    /* ===== QUIZ ===== */
+    [data-quiz-item] { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+    [data-quiz-item] ol { list-style: upper-alpha; margin: 8px 0 10px; }
+    [data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 6px; background: var(--surface-hover); border-left: 4px solid var(--positive); }
+    [data-quiz-answer][hidden] { display: none; }
+    .refs a { color: var(--accent); }
+    table.kv { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 10px 0; }
+    table.kv th, table.kv td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+    table.kv th { background: var(--surface-hover); }
+    .table-wrap { overflow-x: auto; }
+    main > * { min-width: 0; }
+    svg.diagram .hdr.ghost { opacity: 0.4; }
+    svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+    pre.hexdump { overflow-x: auto; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; line-height: 1.5; background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 10px; white-space: pre; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" type="button" onclick="toggleMenu()" aria-label="메뉴" aria-expanded="false" aria-controls="vizMenuDropdown">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button type="button" onclick="cycleTheme()"><span>테마:</span> <span id="themeLabel">라이트</span></button>
+      <button type="button" onclick="downloadImage()"><span>PNG 저장</span></button>
+      <button type="button" onclick="window.print()"><span>인쇄 / PDF</span></button>
+    </div>
+  </div>
+
+  <main id="main-content">
+
+    <header class="hero card animate">
+      <p class="kicker">Network Engineer · Week 01 · ping 비교 · <span>2.4</span></p>
+      <h1>가상 환경에서 ping 비교</h1>
+      <p style="margin-top:10px">같은 ping이 환경 A에서는 성공하고 환경 B에서는 실패한다. 이 페이지는 다섯 단계로 출발지 주소를 바꾼 확장 ping과 다른 서비스 확인을 더해, 환경 B의 실패가 “Server에 닿지 않음”이 아니라 “Echo만 응답 없음”임을 가리는 과정을 따라간다.</p>
+      <p class="note">ICMP = Internet Control Message Protocol(인터넷 제어 메시지 프로토콜). Echo = ping이 보내는 요청과 응답 메시지. 확장 ping = 출발지 같은 값을 정해 보내는 Cisco ping 방식. RFC = Request for Comments(IETF = Internet Engineering Task Force가 내는 기술 문서). 모든 주소와 값은 문서용 합성 값이다.</p>
+      <p class="note">v2.0 출제 항목: 2.4 진단(show 명령, 로그, ping, 확장 ping, traceroute, 패킷 캡처). 이 페이지는 ping과 확장 ping의 비교만 다룬다.</p>
+    </header>
+
+    <section class="card answer-box animate delay-1" aria-labelledby="h-answer">
+      <h2 id="h-answer">질문에 대한 답: 같은 ping의 결과가 왜 다른가</h2>
+      <p><strong>조건 하나만 바꾼 ping을 나란히 본다. 결과가 갈리는 조건이 원인이 있는 쪽이다. 응답은 요청의 출발지로 가므로 출발지를 바꾸면 돌아오는 길도 시험한다.</strong></p>
+      <div class="table-wrap">
+        <table class="kv">
+          <thead><tr><th>결과</th><th>뜻</th></tr></thead>
+          <tbody>
+            <tr><td>환경만 바꿨는데 갈림</td><td>두 환경의 설정 차이를 찾는다</td></tr>
+            <tr><td>기본 출발지 성공, 192.0.2.1 실패</td><td>Server가 192.0.2.0/24로 돌아가는 길을 의심한다</td></tr>
+            <tr><td>출발지와 무관하게 실패, 웹은 열림</td><td>ICMP Echo만 응답을 받지 못한다</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">응답이 요청의 출발지로 간다는 것은 RFC 792의 Echo 절에 있다. 이 판단표는 이 페이지가 만든 절차다.</p>
+    </section>
+
+    <section class="card animate delay-2" aria-labelledby="h-why">
+      <h2 id="h-why">왜 있나</h2>
+      <p>ping은 Echo 요청에 Echo 응답이 돌아오는지만 시험한다. 실패 한 번은 요청이 사라졌는지, 응답이 돌아오지 못했는지, Echo만 막혔는지 알려 주지 않는다.</p>
+      <p>R1의 기본 출발지는 Server와 같은 네트워크라서 Server가 PC-A 네트워크로 돌아가는 길을 시험하지 않는다. 출발지를 192.0.2.1로 바꾸면 그 길까지 함께 시험한다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-example">
+      <h2 id="h-example">예시: 환경 B의 실패 가리기 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">합성 토폴로지다. PC-A(192.0.2.10)는 SW1에 붙는다. SW1은 R1(192.0.2.1)에 이어지고 R1(198.51.100.1)은 Server(198.51.100.20)로 이어진다. 환경 B에만 Server 쪽 합성 Echo 필터가 있다. 이 장애는 레슨 페이지의 실습 탭에서 다시 본다.</p>
+      <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 190" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">두 환경과 두 출발지의 ping 비교</title>
+        <desc id="topoDesc">왼쪽부터 PC-A, SW1, R1, Server가 한 줄로 이어진다. 아래 두 칸은 지금 단계에서 환경 A와 환경 B의 결과다.</desc>
+        <line id="l-a" class="link" x1="66" y1="38" x2="92" y2="38"/>
+        <line id="l-b" class="link" x1="156" y1="38" x2="182" y2="38"/>
+        <line id="l-c" class="link" x1="246" y1="38" x2="272" y2="38"/>
+        <rect id="n-pca" class="box" x="2" y="20" width="64" height="36" rx="6"/>
+        <text x="34" y="42" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="92" y="20" width="64" height="36" rx="6"/>
+        <text x="124" y="42" text-anchor="middle">SW1</text>
+        <rect id="n-r1" class="box" x="182" y="20" width="64" height="36" rx="6"/>
+        <text x="214" y="42" text-anchor="middle">R1</text>
+        <rect id="n-srv" class="box" x="272" y="20" width="66" height="36" rx="6"/>
+        <text x="305" y="42" text-anchor="middle">Server</text>
+        <text class="small" x="34" y="72" text-anchor="middle">192.0.2.10</text>
+        <text class="small" x="196" y="72" text-anchor="middle">192.0.2.1</text>
+        <text class="small" x="232" y="88" text-anchor="middle">198.51.100.1</text>
+        <text class="small" x="338" y="72" text-anchor="end">198.51.100.20</text>
+        <g id="g-look" class="hdr"><rect id="h-look" class="box" x="2" y="120" width="166" height="56" rx="4"/>
+          <text id="t-look" x="85" y="142" text-anchor="middle"></text><text id="t-look2" class="small" x="85" y="160" text-anchor="middle"></text></g>
+        <g id="g-decide" class="hdr"><rect id="h-decide" class="box" x="172" y="120" width="166" height="56" rx="4"/>
+          <text id="t-decide" x="255" y="142" text-anchor="middle"></text><text id="t-decide2" class="small" x="255" y="160" text-anchor="middle"></text></g>
+      </svg>
+      <figcaption>왼쪽 칸은 환경 A, 오른쪽 칸은 환경 B의 결과다. 모든 값은 합성 값이다.</figcaption>
+    </figure>
+      <div class="stepper-controls">
+        <button type="button" id="stepPrev" aria-label="이전 단계">이전 단계</button>
+        <span class="step-count" id="stepCount" aria-live="polite">1 / 5</span>
+        <button type="button" id="stepNext" aria-label="다음 단계">다음 단계</button>
+      </div>
+      <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+      <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+      <p class="note">선 색: 초록 = 요청이 지나는 길. 보라 = 응답이 지나는 길. 빨간 점선 = 사라진 곳. 빨간 테두리 = 지금 보는 곳. 노란 테두리 = 결과가 갈리는 곳. 점선으로 흐린 칸 = 이 단계에서 보지 않는 칸. 그림을 누른 뒤 왼쪽·오른쪽 화살표 키로도 단계를 넘긴다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-not">
+      <h2 id="h-not">예가 아닌 것</h2>
+      <ul>
+        <li><strong>ping 실패를 곧바로 “Server에 닿지 않음”으로 적는 경우</strong>: 다른 서비스가 닿으면 Echo만의 문제일 수 있다.</li>
+        <li><strong>R1의 기본 ping 성공으로 PC-A 쪽도 된다고 보는 경우</strong>: 기본 출발지는 돌아오는 길을 시험하지 않는다.</li>
+        <li><strong>조건을 두 개 이상 한꺼번에 바꾸는 경우</strong>: 결과가 갈려도 어느 조건 때문인지 모른다.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-use">
+      <h2 id="h-use">쓰임: 출발지를 바꿔 ping하기</h2>
+      <p>실패한 환경의 R1에서 기본 출발지와 192.0.2.1로 한 번씩 보낸다. 둘의 결과가 같은지 다른지로 돌아오는 길 문제인지 가린다.</p>
+      <p class="note">Cisco IOS XE 기준의 예다. 아래 명령의 형식과 출력은 Cisco 명령 참조로 확인 안 함. 설명의 값은 모델 예상값 / Cisco 문서로 확인 안 함.</p>
+      <dl class="cmd-list">
+        <dt>R1# ping 198.51.100.20</dt>
+        <dd>기본 출발지로 보낸다. 출발지는 198.51.100.1로 가정했다. 모델 예상값 / Cisco 명령 참조로 확인 안 함.</dd>
+        <dt>R1# ping 198.51.100.20 source 192.0.2.1</dt>
+        <dd>출발지를 정해 보낸다. 응답은 192.0.2.1로 돌아와야 한다. Cisco 명령 참조로 확인 안 함.</dd>
+        <dt>R1# ping</dt>
+        <dd>질문에 답하며 확장 값을 정한다. 질문의 순서는 Cisco 문서로 확인 안 함.</dd>
+      </dl>
+      <p class="note">Echo의 동작은 IETF 문서에 있다. 명령 이름과 출력 형식은 구현과 릴리스마다 다를 수 있다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-quiz">
+      <h2 id="h-quiz">퀴즈</h2>
+      <p class="note">답을 보기 전에 마음속으로 “확실” 또는 “찍음”을 정한다.</p>
+      <div data-quiz>
+        <div data-quiz-item>
+          <p><strong>1. 핵심 회상</strong> R1에서 출발지를 192.0.2.1로 정해 Server로 ping을 보냈다. 응답의 목적지는?</p>
+          <ol>
+            <li>198.51.100.1</li>
+            <li>192.0.2.1</li>
+            <li>198.51.100.20</li>
+            <li>192.0.2.10</li>
+          </ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: B.</strong> Echo 응답은 요청의 주소를 뒤집는다(RFC 792). 요청의 출발지가 응답의 목적지다.</p>
+            <p>A는 출발지를 정하지 않았을 때의 가정 주소이므로 틀리다. C는 응답의 출발지이므로 틀리다. D는 이 ping과 무관하므로 틀리다.</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>2. 상황 판단</strong> 기본 출발지 ping은 성공하고 출발지 192.0.2.1 ping만 실패한다. 먼저 의심할 곳은?</p>
+          <ol>
+            <li>Server가 꺼졌다</li>
+            <li>Server의 돌아오는 길(192.0.2.0/24)</li>
+            <li>SW1</li>
+            <li>ICMP가 모두 막혔다</li>
+          </ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: B.</strong> 출발지만 바꿨는데 결과가 갈렸다. 응답은 출발지로 가므로 Server가 192.0.2.1로 보낼 길을 본다.</p>
+            <p>A와 D는 기본 ping이 성공했으므로 틀리다. C는 R1과 Server 사이의 ping이 SW1을 지나지 않으므로 틀리다.</p>
+          </div>
+        </div>
+        <div data-quiz-item>
+          <p><strong>3. 조건 변경</strong> 환경 B에서 두 출발지 모두 실패하는데 Server의 웹 페이지는 열린다. 적을 결론은?</p>
+          <ol>
+            <li>Server에 닿지 않는다</li>
+            <li>R1의 라우팅이 고장 났다</li>
+            <li>환경 B에서 ICMP Echo만 응답을 받지 못한다</li>
+            <li>환경 A도 실패할 것이다</li>
+          </ol>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>답: C.</strong> 웹이 열리므로 Server와 경로는 살아 있다. 출발지와 무관하게 실패하므로 Echo만의 문제다.</p>
+            <p>A와 B는 웹이 열리므로 틀리다. D는 환경 A에서 같은 시험이 성공했으므로 틀리다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card refs" aria-labelledby="h-refs">
+      <h2 id="h-refs">읽은 것과 공식 참고 문서</h2>
+      <!-- DRAFT-TODO: rewrite after P1 actually fetches the sources. -->
+      <p class="note">읽은 것: RFC 792의 Echo 절, RFC 1122의 3.2.2절 Echo 항목. 원문을 읽지 못한 것: Cisco IOS XE의 ping 명령 참조. 이 페이지의 근거로 쓰지 않았다.</p>
+      <p class="note">만든 방법: visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md와 references/skeleton.md를 따랐다. 설명은 into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)로 쓴 레슨 개념 탭과 같다. 외부 라이브러리: Google Fonts, html-to-image 1.11.11(jsDelivr, PNG 저장용).</p>
+      <details>
+        <summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc792.html">RFC 792: Internet Control Message Protocol</a> — Echo or Echo Reply Message</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a> — 3.2.2절 Echo Request/Reply</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+  <script>
+        // === Menu ===
+    function toggleMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      var toggle = document.querySelector('.viz-menu-toggle');
+      if (!dropdown) return;
+      var open = dropdown.classList.toggle('open');
+      if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function closeMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      var toggle = document.querySelector('.viz-menu-toggle');
+      if (dropdown) dropdown.classList.remove('open');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.viz-menu')) closeMenu(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+    // === Theme (class-based, OS detection on first visit) ===
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem('viz-theme'); } catch (err) { savedTheme = null; }
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeLabel').textContent = t === 'dark' ? '다크' : '라이트';
+      try { localStorage.setItem('viz-theme', t); } catch (err) { /* storage unavailable */ }
+      currentTheme = t;
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    // === Download PNG ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, skipFonts: true, filter: function (n) { return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'w01-d06-am-ping-compare.png'; a.click();
+      } catch (e) { console.warn('PNG 저장 실패:', e); }
+      menu.style.display = '';
+    }
+
+    // === Quiz: reveal answer ===
+    document.querySelectorAll('[data-quiz-item]').forEach(function (item) {
+      var btn = item.querySelector('button');
+      btn.addEventListener('click', function () {
+        item.querySelector('[data-quiz-answer]').hidden = false;
+        btn.disabled = true;
+      });
+    });
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-a', 'l-b', 'l-c'];
+  var NODES = ['n-pca', 'n-sw1', 'n-r1', 'n-srv'];
+  var HDRS = ['look', 'decide'];
+  var TEXT_IDS = ['t-look', 't-look2', 't-decide', 't-decide2'];
+  var STEPS = [
+    { caption: '① 같은 ping. PC-A(192.0.2.10)가 두 환경에서 Server(198.51.100.20)로 같은 ping을 보낸다. 환경 A는 성공, 환경 B는 실패다. (합성 값)',
+      mac: 'PC-A → 198.51.100.20 · 환경 A 성공 · 환경 B 실패',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'flood' }, nodes: { 'n-pca': 'hot' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['환경 A', 'PC-A ping 성공', '환경 B', 'PC-A ping 실패'] },
+    { caption: '② 기본 출발지. 환경 B의 R1에서 ping 198.51.100.20을 보낸다. 출발지는 198.51.100.1로 가정한다. 이것도 실패한다. 같은 네트워크 안에서도 응답이 없다.',
+      mac: 'R1 198.51.100.1 → 198.51.100.20 · 환경 B 실패',
+      links: { 'l-c': 'flood' }, nodes: { 'n-r1': 'hot', 'n-srv': 'warn' }, hdrs: { look: 'ghost', decide: 'warn' },
+      t: ['환경 A', '(이 단계는 B만)', '환경 B', '출발지 .1 실패'] },
+    { caption: '③ 출발지 바꾸기. R1에서 source 192.0.2.1로 보낸다. 응답은 요청의 출발지로 가므로(RFC 792) Server는 192.0.2.1로 돌아가는 길도 써야 한다. 환경 B는 이것도 실패한다. 출발지와 무관하게 실패한다.',
+      mac: 'R1 192.0.2.1 → 198.51.100.20 · 환경 B 실패 · 출발지와 무관',
+      links: { 'l-c': 'flood' }, nodes: { 'n-r1': 'hot', 'n-srv': 'warn' }, hdrs: { look: 'ghost', decide: 'warn' },
+      t: ['환경 A', '(이 단계는 B만)', '환경 B', '출발지 192.0.2.1 실패'] },
+    { caption: '④ 다른 서비스. PC-A에서 Server의 웹 페이지를 연다(합성 서비스). 환경 A와 환경 B 모두 열린다. Server와 경로는 살아 있다.',
+      mac: '웹 페이지 · 환경 A 열림 · 환경 B 열림',
+      links: { 'l-a': 'out', 'l-b': 'out', 'l-c': 'in' }, nodes: { 'n-srv': 'hot' }, hdrs: { look: 'hot', decide: 'hot' },
+      t: ['환경 A', '웹 열림', '환경 B', '웹 열림'] },
+    { caption: '⑤ 결론. 환경 B에서는 ICMP Echo만 응답을 받지 못한다. 출발지를 바꿔도 같으므로 돌아오는 길의 문제가 아니다. 두 환경의 차이(Server 쪽 Echo 필터)를 찾는다. “Server에 닿지 않음”이라고 적지 않는다.',
+      mac: '결과가 갈린 조건: 환경 · 차이: Echo만 응답 없음',
+      links: { 'l-c': 'flood' }, nodes: { 'n-srv': 'warn' }, hdrs: { look: 'hot', decide: 'warn' },
+      t: ['환경 A', 'Echo 정상', '환경 B', 'Echo만 응답 없음'] }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    TEXT_IDS.forEach(function (id, i) { document.getElementById(id).textContent = s.t[i]; });
+    document.getElementById('stepCaption').textContent = s.caption;
+    document.getElementById('macState').textContent = s.mac;
+    document.getElementById('stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    document.getElementById('stepPrev').disabled = stepIndex === 0;
+    document.getElementById('stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  document.getElementById('stepPrev').addEventListener('click', function () { goStep(-1); });
+  document.getElementById('stepNext').addEventListener('click', function () { goStep(1); });
+  document.getElementById('topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+  </script>
+</body>
+</html>
