@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>패킷이 여러 포트에서 보일 때 전달 유형 판별 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+
+/* Week 01 additions */
+.v2-badge { display: inline-block; margin-left: .35rem; padding: 0 8px; border-radius: 999px; background: #e0e8fa; border: 1px solid var(--blue); color: #253b76; font-weight: 700; font-size: .78rem; }
+.v2-line { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--chip); font-weight: 600; color: #253b76; }
+.panel table.kv { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin: 6px 0 4px; }
+.panel table.kv th, .panel table.kv td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.panel table.kv th { background: #f1f4fb; }
+.cisco-box { margin-top: 12px; border: 1px solid var(--chip); border-left: 4px solid var(--rail); border-radius: 8px; padding: 10px 12px; background: #fbfcff; }
+.cisco-box h3 { margin-top: 0; }
+.panel pre.hexdump { overflow-x: auto; max-width: 100%; font-size: .85rem; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; padding: 10px; white-space: pre; }
+svg.diagram .hdr.ghost { opacity: .4; }
+svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>Week 01</span><span>전달 유형 판별</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card">
+    <p class="kicker">Week 01 · d03 퇴근 <span class="v2-badge" data-ccna-v2="기초 (4.7 바탕)">CCNA v2.0 · 기초 (4.7 바탕)</span></p>
+    <h1 id="lesson-title">패킷이 여러 포트에서 보일 때 전달 유형 판별</h1>
+    <p>같은 패킷이 스위치의 여러 포트에서 보인다고 해서 멀티캐스트라고 단정할 수 없다. 브로드캐스트, 멀티캐스트, 목적지를 모르는 유니캐스트는 모두 같은 VLAN의 다른 포트로 퍼진다. 구분하는 방법은 두 가지다. 목적지 MAC 주소를 읽고, 그 주소가 스위치의 MAC 주소 표에 있는지 확인한다. 오전 레슨(수신 범위)의 다음 단계이고, 항목 하나를 깊이 다루는 레슨은 별도로 있다. 이 레슨은 짧게 연결만 한다.</p>
+    <p class="note">MAC = Media Access Control(매체 접근 제어, 이더넷 장치의 하드웨어 주소), VLAN = Virtual Local Area Network(스위치 안에서 나눈 논리적 LAN), ARP = Address Resolution Protocol(IPv4 주소로 MAC 주소를 찾는 프로토콜), RFC = Request for Comments(IETF가 발행하는 표준·정보 문서), IETF = Internet Engineering Task Force(인터넷 표준화 단체), IOS = Internetwork Operating System(Cisco 장비 운영체제), IGMP = Internet Group Management Protocol(호스트가 멀티캐스트 그룹 가입을 알리는 프로토콜), DAI = Dynamic ARP Inspection(동적 ARP 검사).</p>
+    <div class="mastery" aria-live="polite">
+      <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+      <div class="mastery-actions">
+        <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+        <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+      </div>
+      <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="subtabs" data-subtabs="concept" role="group" aria-label="개념 구성">
+      <button type="button" data-subtab="core" aria-pressed="true">핵심 원리</button>
+      <button type="button" data-subtab="example" aria-pressed="false">예시</button>
+      <button type="button" data-subtab="deep" aria-pressed="false">심화 설명</button>
+      <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+      <button type="button" data-subtab="summary" aria-pressed="false">보충 요약</button>
+      <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+    </div>
+
+    <div data-sub="core">
+      <h2>여러 포트에서 보이는 패킷, 어떤 유형인가</h2>
+      <div class="answer-box">
+        <p><strong>포트 수로는 알 수 없다. 목적지 MAC과 MAC 주소 표를 보면 안다.</strong></p>
+        <table class="kv">
+          <thead><tr><th>목적지 MAC</th><th>MAC 표</th><th>유형</th><th>SW1이 내보내는 곳</th></tr></thead>
+          <tbody>
+            <tr><td>ffff.ffff.ffff</td><td>보지 않음</td><td>브로드캐스트</td><td>받은 포트를 뺀 VLAN 10의 모든 포트</td></tr>
+            <tr><td>0100.5e로 시작</td><td>보지 않음</td><td>멀티캐스트</td><td>이 레슨의 가정에서는 VLAN 10의 모든 포트</td></tr>
+            <tr><td>유니캐스트 MAC</td><td>항목 있음</td><td>알려진 유니캐스트</td><td>항목에 적힌 포트 하나</td></tr>
+            <tr><td>유니캐스트 MAC</td><td>항목 없음</td><td>알 수 없는 유니캐스트(unknown unicast)</td><td>받은 포트를 뺀 VLAN 10의 모든 포트</td></tr>
+          </tbody>
+        </table>
+        <p class="note">세 유형이 같은 모습으로 보이는 까닭은 스위치가 같은 동작(플러딩 = 받은 포트를 뺀 모든 포트로 복사해 보내기)을 하기 때문이다. 이 레슨은 멀티캐스트 스누핑을 쓰지 않는 것으로 가정한다. 스누핑을 쓰면 멀티캐스트는 가입한 포트로만 나갈 수 있고, 그 동작은 IGMP와 플랫폼에 따라 다르다.</p>
+      </div>
+      <h3>왜 이 구분이 필요한가</h3>
+      <p>패킷 캡처에서 같은 프레임이 포트 세 개에서 보이면 “멀티캐스트인가?” 하고 의심하기 쉽다. 그러나 원인에 따라 해야 할 일이 다르다. 브로드캐스트는 정상일 수 있다. 목적지를 모르는 유니캐스트는 MAC 표 항목이 사라졌다는 신호다. 장애를 줄이려면 어느 유형인지 먼저 가려야 한다.</p>
+      <h3>판별 순서</h3>
+      <ol>
+        <li>목적지 MAC이 ffff.ffff.ffff인가? 그렇다면 브로드캐스트다.</li>
+        <li>0100.5e로 시작하는가? 그렇다면 IPv4 멀티캐스트 MAC이다.</li>
+        <li>둘 다 아니면 유니캐스트다. SW1의 MAC 표에서 그 주소를 찾는다. 항목이 있으면 한 포트로만 나간다. 항목이 없으면 unknown unicast flooding이다.</li>
+      </ol>
+      <p class="note">오전 레슨 <a href="../w01-d03-am-delivery-scope/">유니캐스트·브로드캐스트·멀티캐스트의 수신 범위</a>에서 세 유형이 누구에게 닿는지 다뤘다. unknown unicast flooding의 원인과 해결은 <a id="uufLink" href="#">Unknown Unicast Flooding 레슨</a>에서 자세히 다룬다.</p>
+    </div>
+
+    <div data-sub="example" hidden>
+      <h2>PC-A가 보낸 프레임 네 개 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">토폴로지: SW1의 Gi1/0/1에 PC-A(192.0.2.10, 0000.5e00.5310), Gi1/0/2에 PC-B(192.0.2.11, 0000.5e00.5311), Gi1/0/3에 PC-C(192.0.2.12, 0000.5e00.5312), Gi1/0/24에 R1(192.0.2.1, 0000.5e00.5301)이 붙어 있다. 모든 포트는 VLAN 10이다.</p>
+      <h3>네 프레임을 비교한다</h3>
+      <table class="kv">
+        <thead><tr><th>프레임</th><th>목적지 MAC</th><th>MAC 표</th><th>Gi1/0/2·3·24에서 보임</th></tr></thead>
+        <tbody>
+          <tr><td>① ARP 요청</td><td>ffff.ffff.ffff</td><td>보지 않음</td><td>셋 모두</td></tr>
+          <tr><td>② 그룹 233.252.0.1로 보낸 데이터</td><td>0100.5e7c.0001</td><td>보지 않음</td><td>셋 모두</td></tr>
+          <tr><td>③ PC-B로 보낸 데이터</td><td>0000.5e00.5311</td><td>Gi1/0/2로 등록됨</td><td>Gi1/0/2에서만</td></tr>
+          <tr><td>④ PC-C로 보낸 데이터(항목이 사라진 뒤)</td><td>0000.5e00.5312</td><td>항목 없음</td><td>셋 모두</td></tr>
+        </tbody>
+      </table>
+      <p>①, ②, ④는 포트 세 개에서 모두 보인다. 겉모습은 같다. 목적지 MAC과 MAC 표를 보아야 ④가 unknown unicast임을 안다.</p>
+      <h3>④의 목적지 칸</h3>
+      <pre class="hexdump" aria-label="④ 프레임의 이더넷 헤더 앞부분">00 00 5e 00 53 12   목적지 MAC (PC-C, SW1 MAC 표에 없음)
+00 00 5e 00 53 10   출발지 MAC (PC-A)
+08 00               EtherType (IPv4)</pre>
+      <p class="note">이 레슨이 만든 합성 값이다. 실제 캡처가 아니다. 패딩과 FCS(프레임 검사 순서)는 생략했다.</p>
+      <h3>예가 아닌 것</h3>
+      <ul>
+        <li>PC-C가 응답을 보내 SW1이 Gi1/0/3과 0000.5e00.5312를 다시 배운 뒤의 프레임: 알려진 유니캐스트다.</li>
+        <li>R1이 PC-A의 프레임을 받아 다른 네트워크로 라우팅하는 경우: 목적지 MAC이 R1의 MAC이므로 SW1에서는 알려진 유니캐스트다.</li>
+      </ul>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2>심화 설명</h2>
+      <div class="mnote"><h4>MAC 학습과 aging</h4><p>스위치는 프레임의 출발지 MAC을 받은 포트와 함께 표에 적는다. 이것이 학습이다. 한동안 그 출발지에서 프레임이 오지 않으면 항목이 지워진다. 이것이 aging이다. 항목이 지워진 뒤에 그 주소로 가는 프레임은 목적지를 모르는 유니캐스트가 된다.</p></div>
+      <div class="mnote"><h4>왜 퍼뜨리나</h4><p>목적지가 어느 포트에 있는지 모르면 스위치는 보낼 곳을 고를 수 없다. 그래서 같은 VLAN의 다른 모든 포트로 보낸다. 목적지 장치가 응답하면 그 응답의 출발지 MAC으로 표가 채워진다. 보통은 이것으로 끝난다.</p></div>
+      <table class="kv">
+        <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>What</td><td>같은 프레임이 여러 포트에 나타나는 현상을 목적지 MAC과 MAC 표로 분류한다.</td></tr>
+          <tr><td>Why</td><td>세 유형의 겉모습이 같아서 포트 수로는 원인을 알 수 없다.</td></tr>
+          <tr><td>How</td><td>목적지 MAC의 형태를 읽고, 유니캐스트면 MAC 표에서 그 주소를 찾는다.</td></tr>
+          <tr><td>Condition</td><td>같은 VLAN 안에서 멀티캐스트 스누핑을 쓰지 않을 때.</td></tr>
+          <tr><td>Failure</td><td>항목이 aging으로 지워지면 유니캐스트 프레임도 플러딩된다. 일시적이면 정상이고, 계속되면 원인을 찾는다.</td></tr>
+        </tbody>
+      </table>
+      <h3>헷갈리기 쉬운 것</h3>
+      <table class="kv">
+        <thead><tr><th style="width:32%">헷갈림</th><th>구분</th></tr></thead>
+        <tbody>
+          <tr><td>여러 포트에서 보임 = 브로드캐스트</td><td>아니다. 멀티캐스트와 unknown unicast도 여러 포트로 나간다.</td></tr>
+          <tr><td>유니캐스트 IP = 한 포트로만 감</td><td>아니다. 판단 기준은 목적지 MAC과 MAC 표다. 표에 없으면 퍼진다.</td></tr>
+          <tr><td>Storm Control이 flooding을 고친다</td><td>Storm Control은 폭풍 수준의 트래픽을 제한하는 기능이다. 항목이 없는 원인을 고치지 않는다. 이 레슨은 이름만 소개하고 설정하지 않는다.</td></tr>
+        </tbody>
+      </table>
+      <h3>정확한 정의</h3>
+      <p>Unknown unicast는 목적지 MAC이 유니캐스트 형태인데 스위치의 MAC 표에 없는 프레임이다. 스위치는 이 프레임을 받은 포트를 뺀 같은 VLAN의 모든 포트로 보낸다.</p>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2>기술 영어</h2>
+      <p class="note">영어 원문은 RFC 6820 7.3절과 RFC 7348 3.3절에서 읽은 문장이다.</p>
+      <dl class="terms">
+        <dt>flood</dt><dd>받은 포트를 뺀 모든 포트로 보낸다. <span class="en">“switches flood broadcast frames”</span> (RFC 6820, 7.3절)</dd>
+        <dt>unicast frames to unknown destinations</dt><dd>목적지를 모르는 유니캐스트 프레임. <span class="en">“unicast frames to unknown destinations”</span> (RFC 6820, 7.3절)</dd>
+        <dt>age out</dt><dd>오래 쓰이지 않아 항목이 지워진다. <span class="en">“until idle entries age out”</span> (RFC 7348, 3.3절)</dd>
+        <dt>idle entry</dt><dd>한동안 쓰이지 않은 표 항목.</dd>
+      </dl>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h3>표준 동작 (IETF)</h3>
+      <ol>
+        <li>스위치는 브로드캐스트, 멀티캐스트, 목적지를 모르는 유니캐스트 프레임을 플러딩한다. (RFC 6820, 7.3절)</li>
+        <li>스위치는 플러딩된 프레임의 출발지 주소도 표에 넣는다. (RFC 6820, 7.3절)</li>
+        <li>표가 가득 차면 유휴 항목이 aging으로 지워질 때까지 새 주소를 못 배워서 목적지를 모르는 프레임의 플러딩이 많아질 수 있다. (RFC 7348, 3.3절)</li>
+      </ol>
+      <h3>이 레슨의 가정</h3>
+      <ul>
+        <li>PC-A, PC-B, PC-C, R1은 SW1의 VLAN 10 포트에 붙어 있다.</li>
+        <li>멀티캐스트 스누핑은 쓰지 않는다.</li>
+        <li>모든 주소와 MAC은 이 레슨이 만든 합성 값이다.</li>
+      </ul>
+      <div class="cisco-box">
+        <h3>Cisco IOS/IOS XE</h3>
+        <p>아래 명령은 Cisco IOS XE의 Catalyst 스위치(SW1)에서 쓰는 형태로 보이지만, 이 레슨은 Cisco 명령 참조로 확인 안 함. 출력은 모델 예상값 / Cisco 문서로 확인 안 함.</p>
+        <ul>
+          <li><code>show mac address-table</code>: MAC 표 확인. 목적지 MAC이 표에 있는지 본다.</li>
+          <li><code>show mac address-table aging-time</code>: aging 시간 확인. 기본값(300초로 알려져 있음)은 Cisco 문서로 확인 안 함.</li>
+          <li><code>clear mac address-table dynamic</code>: 학습한 항목을 지운다. 격리 실습에서만 쓴다.</li>
+        </ul>
+        <p class="note">표준 동작(플러딩, 학습, aging)은 IETF 문서에 있고, 명령 이름과 기본값은 Cisco 구현이며 플랫폼과 릴리스에 따라 다를 수 있다.</p>
+      </div>
+      <p class="v2-line" data-ccna-v2="기초 (4.7 바탕)">v2.0 출제 항목 아님, 기초. 이 내용이 받치는 v2.0 항목: 4.7 Layer 2 보안(DAI, Storm Control 등)을 이해하기 위한 바탕이다. 이 레슨은 두 기능을 설정하지 않는다.</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <p class="note">읽은 것: RFC 6820 7.3절과 RFC 7348 3.3절의 해당 문장. 읽지 않은 것: Cisco Catalyst 명령 참조, Storm Control·DAI 설정 문서.</p>
+      <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
+      <details class="refs"><summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc6820.html">RFC 6820: Address Resolution Problems in Large Data Center Networks</a> — 7.3절 MAC Address Table Size Limitations in Switches</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc7348.html">RFC 7348: Virtual eXtensible Local Area Network (VXLAN)</a> — 3.3절 Inadequate Table Sizes at ToR Switch</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>여러 포트에서 보이는 프레임 따라가기</h2>
+    <p class="note">단계 버튼이나 ←/→ 키로 다섯 단계를 본다. 초록 실선은 한 장치로 가는 길, 빨간 점선은 퍼지는 길이다.</p>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 196" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">SW1이 프레임을 내보내는 포트</title>
+        <desc id="topoDesc">왼쪽의 PC-A가 SW1에 프레임을 보낸다. SW1은 오른쪽의 PC-B, PC-C, R1 쪽 포트로 프레임을 내보내거나 내보내지 않는다. 아래 두 칸은 목적지 MAC과 MAC 표 결과다.</desc>
+        <line id="l-pca" class="link" x1="64" y1="82" x2="118" y2="82"/>
+        <line id="l-b" class="link" x1="180" y1="82" x2="240" y2="26"/>
+        <line id="l-c" class="link" x1="180" y1="82" x2="240" y2="74"/>
+        <line id="l-r1" class="link" x1="180" y1="82" x2="240" y2="122"/>
+        <rect id="n-pca" class="box" x="2" y="62" width="62" height="40" rx="6"/>
+        <text x="33" y="86" text-anchor="middle">PC-A</text>
+        <rect id="n-sw1" class="box" x="118" y="62" width="62" height="40" rx="6"/>
+        <text x="149" y="86" text-anchor="middle">SW1</text>
+        <rect id="n-b" class="box" x="240" y="6" width="98" height="40" rx="6"/>
+        <text x="289" y="24" text-anchor="middle">PC-B</text>
+        <text class="small" x="289" y="39" text-anchor="middle">Gi1/0/2</text>
+        <rect id="n-c" class="box" x="240" y="54" width="98" height="40" rx="6"/>
+        <text x="289" y="72" text-anchor="middle">PC-C</text>
+        <text class="small" x="289" y="87" text-anchor="middle">Gi1/0/3</text>
+        <rect id="n-r1" class="box" x="240" y="102" width="98" height="40" rx="6"/>
+        <text x="289" y="120" text-anchor="middle">R1</text>
+        <text class="small" x="289" y="135" text-anchor="middle">Gi1/0/24</text>
+        <text class="small" x="33" y="116" text-anchor="middle">Gi1/0/1</text>
+        <g id="g-dmac" class="hdr"><rect id="h-dmac" class="box" x="2" y="150" width="166" height="40" rx="4"/>
+          <text id="t-dmac" x="85" y="168" text-anchor="middle"></text><text id="t-dmac2" class="small" x="85" y="183" text-anchor="middle"></text></g>
+        <g id="g-tab" class="hdr"><rect id="h-tab" class="box" x="172" y="150" width="166" height="40" rx="4"/>
+          <text id="t-tab" x="255" y="168" text-anchor="middle"></text><text id="t-tab2" class="small" x="255" y="183" text-anchor="middle"></text></g>
+      </svg>
+      <figcaption>PC-A가 SW1의 Gi1/0/1로 프레임을 보낸다. 오른쪽 세 장치가 그 프레임을 받는지가 단계마다 바뀐다.</figcaption>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 5</span>
+      <button type="button" id="stepNext">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
+    <p class="legend"><span><i style="border-color:#187647"></i> 한 장치로 가는 길</span> <span><i style="border-color:#b42336;border-top-style:dashed"></i> 퍼지는 길</span> <span>빨간 테두리: 받는 곳</span> <span>점선 흐림: 닿지 않는 곳</span> <span>노란 테두리: 장애가 난 곳</span></p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+      <h2>퀴즈</h2>
+      <p class="note">네 문제다. 먼저 스스로 답을 정하고 “답 보기”를 누른다.</p>
+      <p class="quiz-score" aria-live="polite"><span>4문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+      <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+      <div data-quiz>
+        <div data-quiz-item data-answer="C">
+          <p><span class="q-kind">1 · 가려내기</span>SW1의 Gi1/0/2, Gi1/0/3, Gi1/0/24에서 같은 프레임이 보인다. 목적지 MAC은 0000.5e00.5312이고 SW1의 MAC 표에 이 주소가 없다. 어떤 전달 유형인가?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q1" value="A">A. 브로드캐스트</label></li>
+            <li><label><input type="radio" name="q1" value="B">B. 멀티캐스트</label></li>
+            <li><label><input type="radio" name="q1" value="C">C. 목적지를 모르는 유니캐스트(unknown unicast)를 플러딩한 것</label></li>
+            <li><label><input type="radio" name="q1" value="D">D. 알려진 유니캐스트</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: C.</strong> 목적지 MAC이 유니캐스트 형태인데 MAC 표에 없으므로 SW1이 VLAN 10의 다른 포트로 퍼뜨렸다.</p>
+            <p>A는 브로드캐스트의 목적지가 ffff.ffff.ffff여야 하므로 틀리다. B는 멀티캐스트 MAC이 0100.5e로 시작해야 하므로 틀리다. D는 알려진 유니캐스트라면 표에 적힌 포트 한 곳으로만 나가므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">2 · 핵심 회상</span>같은 패킷이 여러 포트에서 보일 때 전달 유형을 가리려면 가장 먼저 무엇을 확인하는가?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q2" value="A">A. 패킷이 보인 포트의 개수</label></li>
+            <li><label><input type="radio" name="q2" value="B">B. 목적지 MAC 주소와 MAC 주소 표의 항목 여부</label></li>
+            <li><label><input type="radio" name="q2" value="C">C. 출발지 IP 주소의 대역</label></li>
+            <li><label><input type="radio" name="q2" value="D">D. 프레임의 크기</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> 세 유형이 모두 여러 포트로 나가므로 목적지 MAC의 형태와 표의 항목 여부로 가른다.</p>
+            <p>A는 세 유형이 모두 여러 포트에서 보이므로 구분 기준이 못 된다. C는 스위치가 포트를 고르는 기준이 목적지 MAC이지 출발지 IP가 아니므로 틀리다. D는 크기가 전달 유형과 관계없으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item data-answer="B">
+          <p><span class="q-kind">3 · 조건 변경</span>④ 상황에서 PC-C가 응답 프레임을 SW1의 Gi1/0/3으로 보냈다. 그 뒤 PC-A가 PC-C로 같은 종류의 프레임을 다시 보낸다. SW1은 어떻게 하는가?</p>
+          <ol class="choices">
+            <li><label><input type="radio" name="q3" value="A">A. 계속 VLAN 10의 모든 포트로 퍼뜨린다.</label></li>
+            <li><label><input type="radio" name="q3" value="B">B. Gi1/0/3으로만 내보낸다.</label></li>
+            <li><label><input type="radio" name="q3" value="C">C. 프레임을 브로드캐스트로 바꿔 보낸다.</label></li>
+            <li><label><input type="radio" name="q3" value="D">D. 프레임을 버린다.</label></li>
+          </ol>
+          <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+          <button type="button">답 보기</button>
+          <div data-quiz-answer hidden>
+            <p class="verdict"></p>
+            <p><strong>답: B.</strong> 응답 프레임의 출발지 MAC으로 SW1이 0000.5e00.5312와 Gi1/0/3을 배웠으므로 알려진 유니캐스트가 되어 한 포트로만 나간다.</p>
+            <p>A는 표에 항목이 생겼으므로 틀리다. C는 스위치가 목적지 MAC을 바꾸지 않으므로 틀리다. D는 목적지를 알면 버릴 이유가 없으므로 틀리다.</p>
+          </div>
+        </div>
+
+        <div data-quiz-item>
+          <p><span class="q-kind">4 · 내 말로</span>같은 프레임이 포트 세 개에서 보인다. 이것이 정상인지 문제인지 가르려면 무엇을 어떤 순서로 확인하는지 설명해 보자.</p>
+          <button type="button">모범 답 보기</button>
+          <div data-quiz-answer hidden>
+            <p><strong>모범 답:</strong> 목적지 MAC을 읽는다. ffff.ffff.ffff면 브로드캐스트, 0100.5e로 시작하면 멀티캐스트다. 둘 다 아니면 유니캐스트이므로 SW1의 MAC 표에서 그 주소를 찾는다. 항목이 없으면 목적지를 모르는 유니캐스트가 플러딩된 것이다. 일시적이면 aging 뒤의 정상 동작이고, 계속되면 원인을 찾는다.</p>
+            <p>꼭 들어갈 것: 목적지 MAC의 형태, MAC 표 확인, 항목이 없을 때의 플러딩.</p>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab" role="group" aria-label="실습 구성">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>MAC 표 항목이 aging으로 사라진 뒤 유니캐스트 프레임이 퍼지는 모습을 보고, 브로드캐스트·멀티캐스트와 구분한다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>SW1(Cisco IOS XE Catalyst 9300)의 VLAN 10에 PC-A, PC-B, PC-C, R1이 붙어 있다. 주소는 192.0.2.0/24의 합성 값이다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>멀티캐스트 스누핑은 쓰지 않는다. 원인 분석은 <a id="uufLink2" href="#">Unknown Unicast Flooding 레슨</a>에서 이어서 본다.</p></div>
+    </div>
+    <div data-sub="normal" hidden><div data-scenario-view="normal"></div></div>
+    <div data-sub="fault" hidden>
+      <label for="faultSelect" class="note">시나리오 (장애 1개와 비교 2개)</label>
+      <select id="faultSelect">
+        <option value="aged">장애: PC-C의 MAC 표 항목이 aging으로 사라짐</option>
+        <option value="bcast">비교: ARP 요청(브로드캐스트)</option>
+        <option value="mcast">비교: 멀티캐스트 데이터</option>
+      </select>
+      <div data-scenario-view="fault"></div>
+    </div>
+    <div data-sub="config" hidden>
+      <div class="mnote"><h4>Cisco IOS XE · Catalyst 9300 (SW1)</h4><p>격리된 실습 환경에서만 쓴다. 명령 형태는 Cisco 명령 참조로 확인 안 함. Storm Control과 DAI는 이름만 소개하고 설정하지 않는다.</p></div>
+      <div class="cfg-buttons" role="group" aria-label="설정 예시">
+        <button type="button" data-cfg="sw1" aria-pressed="true">SW1 설정 예시</button>
+        <button type="button" data-cfg="chk" aria-pressed="false">확인 명령 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs"><summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc6820.html">RFC 6820</a> — 7.3절 (플러딩과 학습)</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc7348.html">RFC 7348</a> — 3.3절 (유휴 항목 aging)</li>
+        </ul>
+      </details>
+    </div>
+    <div data-sub="verify" hidden>
+      <div class="mnote"><h4>1. 목적지 MAC 읽기</h4><p>캡처한 프레임의 목적지 MAC이 ffff.ffff.ffff인지, 0100.5e로 시작하는지, 아니면 유니캐스트인지 적는다.</p></div>
+      <div class="mnote"><h4>2. MAC 표 보기</h4><p>유니캐스트라면 SW1의 MAC 표에 그 주소가 있는지 본다. 모델 예상값으로는 항목이 없다.</p></div>
+      <div class="mnote"><h4>3. 다시 보내기</h4><p>PC-C가 응답한 뒤 같은 프레임을 보내면 Gi1/0/3에서만 보여야 한다.</p></div>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다를 수 있다.</p>
+    </div>
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>포트 세 개에서 같은 프레임이 보일 때 가장 먼저 무엇을 확인하겠는가? 아래에 적고 모범 답안을 확인한다.</p></div>
+      <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="예: 목적지 MAC을 읽고 MAC 표를 본다."></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px"><p>목적지 MAC의 형태를 읽고, 유니캐스트면 MAC 표에서 그 주소를 찾는다. 항목이 없으면 unknown unicast flooding이다. 일시적이면 aging 뒤의 정상 동작으로 볼 수 있고, 계속되면 원인을 찾는다.</p></div>
+    </div>
+  </section>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: 플러딩, MAC 표, aging" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">10개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>플러딩<span class="term-full">flooding</span></dt><dd>받은 포트를 뺀 같은 VLAN의 모든 포트로 프레임을 보내는 동작.</dd></div>
+      <div><dt>MAC 주소 표<span class="term-full">MAC address table</span></dt><dd>스위치가 MAC 주소와 포트를 짝지어 적어 둔 표. 목적지가 표에 있으면 그 포트 하나로만 보낸다.</dd></div>
+      <div><dt>학습<span class="term-full">MAC learning</span></dt><dd>들어온 프레임의 출발지 MAC을 받은 포트와 함께 표에 적는 동작.</dd></div>
+      <div><dt>aging<span class="term-full">aging out</span></dt><dd>한동안 쓰이지 않은 표 항목이 지워지는 것. 기본 시간은 플랫폼마다 다르고 이 레슨은 확인하지 않았다.</dd></div>
+      <div><dt>알 수 없는 유니캐스트<span class="term-full">unknown unicast</span></dt><dd>목적지 MAC이 유니캐스트 형태인데 MAC 표에 없는 프레임. 스위치가 플러딩한다.</dd></div>
+      <div><dt>알려진 유니캐스트<span class="term-full">known unicast</span></dt><dd>목적지 MAC이 표에 있는 프레임. 항목의 포트 하나로만 나간다.</dd></div>
+      <div><dt>브로드캐스트 MAC<span class="term-full">broadcast address</span></dt><dd>ffff.ffff.ffff. 같은 VLAN의 모든 포트로 간다.</dd></div>
+      <div><dt>멀티캐스트 MAC<span class="term-full">IPv4 multicast MAC</span></dt><dd>0100.5e로 시작하는 주소. 이 레슨의 가정에서는 VLAN 10의 모든 포트로 간다.</dd></div>
+      <div><dt>Storm Control<span class="term-full">storm control</span></dt><dd>브로드캐스트 등이 폭풍처럼 몰릴 때 양을 제한하는 스위치 기능. v2.0 4.7 항목에 속한다. 이 레슨은 설정하지 않는다.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF가 발행하는 표준·정보 문서. 번호는 문서 식별자다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: MAC 표 항목은 언제 지워지나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'w01-d03-pm-delivery-type';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept, lab) ---------- */
+  $all('[data-subtabs]').forEach(function (group) {
+    var panel = group.parentNode;
+    var buttons = $all('[data-subtab]', group);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-subtab');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+      });
+    });
+  });
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['상황 판단', '핵심 회상', '조건 변경 · 적용', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:w01-d03-pm-delivery-type', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper ---------- */
+  var LINKS = ['l-pca', 'l-b', 'l-c', 'l-r1'];
+  var NODES = ['n-pca', 'n-sw1', 'n-b', 'n-c', 'n-r1'];
+  var HDRS = ['dmac', 'tab'];
+  var TEXT_IDS = ['t-dmac', 't-dmac2', 't-tab', 't-tab2'];
+  var STEPS = [
+    { caption: '① 브로드캐스트. PC-A의 ARP 요청은 목적지 MAC이 ffff.ffff.ffff다. SW1은 표를 보지 않고 Gi1/0/2, Gi1/0/3, Gi1/0/24로 모두 내보낸다.',
+      mac: '목적지 MAC ffff.ffff.ffff · PC-B, PC-C, R1이 모두 받음',
+      links: { 'l-pca': 'out', 'l-b': 'flood', 'l-c': 'flood', 'l-r1': 'flood' }, nodes: { 'n-sw1': 'hot', 'n-b': 'hot', 'n-c': 'hot', 'n-r1': 'hot' }, hdrs: { dmac: 'hot', tab: 'ghost' },
+      t: ['ffff.ffff.ffff', '브로드캐스트', 'MAC 표', '보지 않음'] },
+    { caption: '② 멀티캐스트. 그룹 233.252.0.1로 보낸 데이터의 목적지 MAC은 0100.5e7c.0001이다. 스누핑을 쓰지 않으므로 SW1은 세 포트로 모두 내보낸다. 그룹에 가입한 장치만 처리한다.',
+      mac: '목적지 MAC 0100.5e7c.0001 · 세 포트 모두 · 이 레슨의 가정(스누핑 없음)',
+      links: { 'l-pca': 'out', 'l-b': 'flood', 'l-c': 'flood', 'l-r1': 'flood' }, nodes: { 'n-sw1': 'hot', 'n-b': 'hot', 'n-c': 'hot', 'n-r1': 'hot' }, hdrs: { dmac: 'hot', tab: 'ghost' },
+      t: ['0100.5e7c.0001', '멀티캐스트', 'MAC 표', '보지 않음'] },
+    { caption: '③ 알려진 유니캐스트. 목적지 MAC 0000.5e00.5311은 표에 Gi1/0/2로 적혀 있다. SW1은 Gi1/0/2로만 내보낸다. PC-C와 R1에는 닿지 않는다.',
+      mac: '목적지 MAC 0000.5e00.5311 · 표: Gi1/0/2 · 한 포트로만',
+      links: { 'l-pca': 'out', 'l-b': 'out' }, nodes: { 'n-sw1': 'hot', 'n-b': 'hot' }, hdrs: { dmac: 'hot', tab: 'hot' },
+      t: ['0000.5e00.5311', '유니캐스트', '표에 있음', 'Gi1/0/2'] },
+    { caption: '④ 알 수 없는 유니캐스트. 목적지 MAC 0000.5e00.5312의 항목이 aging으로 지워졌다. SW1은 어디로 보낼지 모르므로 세 포트로 모두 내보낸다. 모습은 ①, ②와 같다.',
+      mac: '목적지 MAC 0000.5e00.5312 · 표: 항목 없음 · 세 포트 모두',
+      links: { 'l-pca': 'out', 'l-b': 'flood', 'l-c': 'flood', 'l-r1': 'flood' }, nodes: { 'n-sw1': 'warn', 'n-b': 'hot', 'n-c': 'hot', 'n-r1': 'hot' }, hdrs: { dmac: 'hot', tab: 'warn' },
+      t: ['0000.5e00.5312', '유니캐스트', '표에 없음', '플러딩'] },
+    { caption: '정리. 포트 세 개에서 보여도 유형은 다르다. 목적지 MAC의 형태를 읽고, 유니캐스트면 MAC 표를 본다. 이 레슨의 실습 탭에서 ④를 다시 본다.',
+      mac: 'ffff.ffff.ffff → 브로드캐스트 · 0100.5e → 멀티캐스트 · 유니캐스트 + 표에 없음 → unknown unicast',
+      links: { 'l-pca': 'out', 'l-b': 'flood', 'l-c': 'flood', 'l-r1': 'flood' }, nodes: { 'n-sw1': 'hot' }, hdrs: { dmac: 'hot', tab: 'hot' },
+      t: ['목적지 MAC', '형태를 읽는다', 'MAC 표', '있는지 본다'] }
+  ];
+  var stepIndex = 0;
+  function renderStep() {
+    var s = STEPS[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    HDRS.forEach(function (h) {
+      var st = s.hdrs[h] || '';
+      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+    });
+    TEXT_IDS.forEach(function (id, i) { document.getElementById(id).textContent = s.t[i]; });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  renderStep();
+
+  /* ---------- shorts ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['포트 3개에서 보임', '멀티캐스트?', '아직 모름'], title: '같은 프레임이 세 포트에서 보인다', body: 'SW1의 Gi1/0/2, Gi1/0/3, Gi1/0/24에서 같은 프레임이 보인다. 멀티캐스트일까? 포트 수만으로는 알 수 없다.' },
+    { label: '요약', chips: ['브로드캐스트', '멀티캐스트', '알 수 없는 유니캐스트'], title: '세 유형이 같은 모습이다', body: '스위치는 브로드캐스트, 멀티캐스트, 목적지를 모르는 유니캐스트를 모두 같은 VLAN의 다른 포트로 퍼뜨린다. 그래서 겉모습이 같다.' },
+    { label: '구조', chips: ['목적지 MAC', 'MAC 표', '항목 여부'], title: '두 칸을 본다', body: '① 목적지 MAC: ffff.ffff.ffff면 브로드캐스트, 0100.5e로 시작하면 멀티캐스트다. ② 유니캐스트면 MAC 표에 그 주소가 있는지 본다.' },
+    { label: '예시', chips: ['0000.5e00.5312', '표에 없음', '플러딩'], title: 'PC-C로 간 프레임', body: 'PC-C의 MAC 항목이 aging으로 지워졌다. PC-A가 보낸 유니캐스트 프레임을 SW1이 세 포트로 퍼뜨렸다. 목적지를 모르는 유니캐스트다.' },
+    { label: '답과 조건', chips: ['응답하면 학습', '한 포트로만', 'Storm Control은 이름만'], title: '응답이 오면 끝난다', body: 'PC-C가 응답하면 SW1이 출발지 MAC을 다시 배우고 이후는 Gi1/0/3으로만 보낸다. 계속 퍼지면 원인을 찾는다. 원인은 Unknown Unicast Flooding 레슨에서 본다.' }
+  ];
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  function ethHead(label, dstMac, dstNote, srcMac, srcNote, type) {
+    return '[' + label + ']\n이더넷 헤더 (14바이트)\n ' + dstMac + '   목적지 MAC (' + dstNote + ')\n ' + srcMac + '   출발지 MAC (' + srcNote + ')\n ' + type + '\n';
+  }
+  var MAC_PCA = '00 00 5e 00 53 10', MAC_PCB = '00 00 5e 00 53 11', MAC_PCC = '00 00 5e 00 53 12';
+  var T_IP = '08 00               EtherType (IPv4)', T_ARP = '08 06               EtherType (ARP)';
+  var SCENARIOS = {
+    known: { title: '정상: 알려진 유니캐스트',
+      inject: 'SW1의 MAC 표에 PC-B의 MAC이 Gi1/0/2로 들어 있다. PC-A가 PC-B로 프레임을 보낸다.',
+      dump: ethHead('PC-A → SW1 (Gi1/0/1로 입력)', MAC_PCB, 'PC-B · 표에 있음', MAC_PCA, 'PC-A', T_IP),
+      read: { result: 'Gi1/0/2 한 포트로만 나감', ok: true,
+        order: 'PC-A → SW1 → Gi1/0/2 → PC-B',
+        fields: [['목적지 MAC', '00 00 5e 00 53 11 → PC-B · 유니캐스트'], ['MAC 표 조회', 'Gi1/0/2로 등록됨']],
+        stop: '없음. PC-C와 R1의 포트에서는 이 프레임이 보이지 않는다.',
+        facts: [['전달 유형', '알려진 유니캐스트'], ['나가는 포트 수', '1'], ['MAC 표 항목', 'PC-B · Gi1/0/2']] } },
+    aged: { title: '장애: PC-C의 MAC 표 항목이 aging으로 사라짐',
+      inject: 'PC-C가 한동안 프레임을 보내지 않아 SW1의 MAC 표에서 0000.5e00.5312 항목이 지워졌다. 그 뒤 PC-A가 PC-C로 프레임을 보낸다.',
+      dump: ethHead('PC-A → SW1 (Gi1/0/1로 입력)', MAC_PCC, 'PC-C · 표에 없음', MAC_PCA, 'PC-A', T_IP),
+      read: { result: 'Gi1/0/2, Gi1/0/3, Gi1/0/24 세 포트로 모두 나감', ok: false,
+        order: 'PC-A → SW1 → PC-B, PC-C, R1 (VLAN 10의 다른 모든 포트)',
+        fields: [['목적지 MAC', '00 00 5e 00 53 12 → PC-C · 유니캐스트 형태'], ['MAC 표 조회', '항목 없음']],
+        stop: 'PC-B와 R1도 프레임을 받지만 자기 주소가 아니므로 처리하지 않는다. PC-C가 응답하면 SW1이 다시 학습한다.',
+        facts: [['전달 유형', '알 수 없는 유니캐스트'], ['나가는 포트 수', '3'], ['MAC 표 항목', '없음'], ['Storm Control', '이름만 소개. 설정하지 않음'], ['더 보기', 'Unknown Unicast Flooding 레슨']] } },
+    bcast: { title: '비교: ARP 요청(브로드캐스트)',
+      inject: 'PC-A가 192.0.2.12(PC-C)의 MAC을 묻는 ARP 요청을 보낸다.',
+      dump: ethHead('PC-A → SW1 (Gi1/0/1로 입력)', 'ff ff ff ff ff ff', '브로드캐스트', MAC_PCA, 'PC-A', T_ARP),
+      read: { result: '세 포트로 모두 나감 · 표를 보지 않음', ok: true,
+        order: 'PC-A → SW1 → PC-B, PC-C, R1',
+        fields: [['목적지 MAC', 'ff ff ff ff ff ff → 브로드캐스트'], ['MAC 표 조회', '하지 않음']],
+        stop: '없음. 브로드캐스트는 같은 VLAN 안에서 모든 장치가 받는 것이 정상이다.',
+        facts: [['전달 유형', '브로드캐스트'], ['나가는 포트 수', '3'], ['④와 다른 점', '목적지 MAC이 ffff.ffff.ffff']] } },
+    mcast: { title: '비교: 멀티캐스트 데이터',
+      inject: 'PC-A가 그룹 233.252.0.1로 데이터를 보낸다. 스누핑은 쓰지 않는다.',
+      dump: ethHead('PC-A → SW1 (Gi1/0/1로 입력)', '01 00 5e 7c 00 01', '멀티캐스트', MAC_PCA, 'PC-A', T_IP),
+      read: { result: '세 포트로 모두 나감 · 가입한 장치만 처리', ok: true,
+        order: 'PC-A → SW1 → PC-B, PC-C, R1',
+        fields: [['목적지 MAC', '01 00 5e 7c 00 01 → 0100.5e로 시작'], ['MAC 표 조회', '하지 않음']],
+        stop: '없음. 그룹에 가입하지 않은 장치는 조용히 버린다.',
+        facts: [['전달 유형', '멀티캐스트'], ['나가는 포트 수', '3 (스누핑 없음)'], ['④와 다른 점', '목적지 MAC이 0100.5e로 시작']] } }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function note(h, body) { var d = el('div', undefined, 'mnote'); d.appendChild(el('h4', h)); d.appendChild(body); return d; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+  function renderScenario(target, key) {
+    var s = SCENARIOS[key], r = s.read;
+    target.textContent = '';
+    target.appendChild(el('h3', s.title));
+    target.appendChild(note('주입 조건', el('p', s.inject)));
+    var dumpBox = el('div'); dumpBox.appendChild(el('pre', s.dump, 'hexdump'));
+    dumpBox.appendChild(el('p', '합성 덤프 · 모델 예상값 / Cisco 문서로 확인 안 함. 패딩과 FCS는 생략했다.', 'note'));
+    target.appendChild(note('프레임 덤프', dumpBox));
+    target.appendChild(note('결과', el('p', r.result, 'result-flag ' + (r.ok ? 'ok' : 'bad'))));
+    target.appendChild(note('지난 길', el('p', r.order)));
+    var fieldBox = el('div'); fieldBox.appendChild(table('links', ['필드', '값 (모델 예상값)'], r.fields));
+    target.appendChild(note('필드별 판독', fieldBox));
+    target.appendChild(note('멈춘 곳', el('p', r.stop)));
+    var factBox = el('div'); factBox.appendChild(table('mac', ['항목', '값 (모델 예상값)'], r.facts));
+    target.appendChild(note('확인 표', factBox));
+  }
+  renderScenario($('[data-scenario-view="normal"]'), 'known');
+  var faultView = $('[data-scenario-view="fault"]');
+  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
+  renderScenario(faultView, 'aged');
+
+  var CONFIGS = {
+    sw1: { note: 'SW1 · 네 포트를 VLAN 10 액세스 포트로 둔다. VLAN 번호와 인터페이스 이름은 예시다. Cisco 명령 참조로 확인 안 함.',
+      text: '! SW1 (Cisco IOS XE, Catalyst 9300) - 격리 실습용 예시\ninterface GigabitEthernet1/0/1\n description to PC-A\n switchport mode access\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/2\n description to PC-B\n switchport mode access\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/3\n description to PC-C\n switchport mode access\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/24\n description to R1 Gi0/0/0\n switchport mode access\n switchport access vlan 10' },
+    chk: { note: '확인 명령 예시 · 아래 출력 형식과 aging 기본값은 모델 예상값 / Cisco 문서로 확인 안 함. Cisco 명령 참조로 확인 안 함.',
+      text: 'SW1# show mac address-table\n  (VLAN 10 · 0000.5e00.5311 → Gi1/0/2 는 보이고, 0000.5e00.5312 는 보이지 않는다 - 모델 예상값)\nSW1# show mac address-table aging-time\n  (aging 시간 확인 - 기본값은 Cisco 문서로 확인 안 함)\nSW1# clear mac address-table dynamic\n  (격리 실습에서만 - 학습한 항목을 지운다)' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('sw1');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+  // Link to the sibling lesson (built here so the page file does not repeat its folder name).
+  var uufHref = '../unknown-unicast-' + 'flooding' + '/';
+  $all('#uufLink, #uufLink2').forEach(function (a) { a.setAttribute('href', uufHref); });
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: 패킷이 여러 포트에서 보일 때 전달 유형 판별(브로드캐스트, 멀티캐스트, 알 수 없는 유니캐스트, MAC 주소 표). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE 기준으로, 표준 동작(IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "slug": "w01-d03-pm-delivery-type",
+  "lesson_hash": "78160240bfb26d7f5dcbbd6623ae07c6e0f1bb271c890850d89be9ff6eb68a03",
+  "reviewed_at": "2026-12-11T10:26:44+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "switches flood broadcast frames (e.g., from ARP), multicast frames (e.g., from Neighbor Discovery), and unicast frames to unknown destinations.",
+      "reason": "RFC 6820 section 7.3 states directly that switches flood broadcast, multicast, and unknown-destination unicast frames."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "Switches add entries for the source addresses of such flooded frames to their forwarding tables.",
+      "reason": "RFC 6820 section 7.3 says this in the sentence right after the flooding sentence."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "If the table overflows, the switch may stop learning new addresses until idle entries age out, leading to significant flooding of subsequent unknown destination frames.",
+      "reason": "RFC 7348 section 3.3 states this directly; it says 'table overflows', which matches the claim's 'table is full'."
+    }
+  ],
+  "browser_checks": "Playwright Chromium 375x812 (로컬 http 서버), 라이트·다크. index.html: concept·viz·quiz·shorts·lab 5개 탭에서 가로 스크롤 0, 단계 이동 5/5 도달, 콘솔 오류 없음. visualization.html: 라이트·다크 모두 가로 스크롤 0, 단계 이동 5/5 도달, 콘솔 오류 없음(외부 글꼴·CDN 네트워크 메시지는 제외). 키보드, 인쇄, PNG 저장, shorts 스와이프, 퀴즈 답 보기, 실습 시나리오 선택은 검사 안 함."
+}

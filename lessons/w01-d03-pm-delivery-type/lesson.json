@@ -1,0 +1,50 @@
+{
+  "slug": "w01-d03-pm-delivery-type",
+  "title": "패킷이 여러 포트에서 보일 때 전달 유형 판별",
+  "request": "schedule:w01-d03-pm",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "스위치는 브로드캐스트, 멀티캐스트 프레임과 목적지를 모르는 유니캐스트 프레임을 플러딩한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc6820.html",
+      "evidence": "switches flood broadcast frames (e.g., from ARP), multicast frames (e.g., from Neighbor Discovery), and unicast frames to unknown destinations."
+    },
+    {
+      "id": "c2",
+      "text": "스위치는 플러딩된 프레임의 출발지 주소를 포워딩 테이블에 항목으로 추가한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc6820.html",
+      "evidence": "Switches add entries for the source addresses of such flooded frames to their forwarding tables."
+    },
+    {
+      "id": "c3",
+      "text": "표가 가득 차면 스위치는 유휴 항목이 aging으로 지워질 때까지 새 주소를 배우지 못할 수 있고, 목적지를 모르는 프레임의 플러딩이 많아질 수 있다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc7348.html",
+      "evidence": "If the table overflows, the switch may stop learning new addresses until idle entries age out, leading to significant flooding of subsequent unknown destination frames."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "SW1의 Gi1/0/2, Gi1/0/3, Gi1/0/24에서 같은 프레임이 보인다. 목적지 MAC은 0000.5e00.5312이고 SW1의 MAC 표에 이 주소가 없다. 어떤 전달 유형인가?",
+      "answer": "목적지를 모르는 유니캐스트(unknown unicast)를 SW1이 VLAN 10의 다른 포트로 플러딩한 것이다. 브로드캐스트는 ffff.ffff.ffff, 멀티캐스트는 0100.5e로 시작해야 하고, 알려진 유니캐스트라면 한 포트로만 나간다."
+    },
+    {
+      "q": "같은 패킷이 여러 포트에서 보일 때 전달 유형을 가리려면 가장 먼저 무엇을 확인하는가?",
+      "answer": "목적지 MAC 주소와 MAC 주소 표의 항목 여부. 세 유형이 모두 여러 포트로 나가므로 포트 개수는 기준이 못 된다."
+    },
+    {
+      "q": "PC-C가 응답 프레임을 Gi1/0/3으로 보낸 뒤 PC-A가 PC-C로 같은 종류의 프레임을 다시 보낸다. SW1은 어떻게 하는가?",
+      "answer": "응답의 출발지 MAC으로 0000.5e00.5312와 Gi1/0/3을 배웠으므로 알려진 유니캐스트가 되어 Gi1/0/3으로만 내보낸다."
+    },
+    {
+      "q": "같은 프레임이 포트 세 개에서 보인다. 정상인지 문제인지 가르려면 무엇을 어떤 순서로 확인하는지 설명하라.",
+      "answer": "목적지 MAC을 읽는다. ffff.ffff.ffff면 브로드캐스트, 0100.5e로 시작하면 멀티캐스트다. 둘 다 아니면 SW1의 MAC 표에서 그 주소를 찾는다. 항목이 없으면 목적지를 모르는 유니캐스트가 플러딩된 것이다. 일시적이면 aging 뒤의 정상 동작이고, 계속되면 원인을 찾는다."
+    }
+  ],
+  "timeline": {
+    "requested": "2026-12-11T10:10:43+09:00",
+    "pr_opened": "",
+    "verified": "",
+    "merged": "",
+    "studied": ""
+  }
+}
