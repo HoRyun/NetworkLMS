@@ -1,0 +1,50 @@
+{
+    "slug":  "w01-d04-am-forwarding-decision",
+    "title":  "스위치·라우터·방화벽의 전달 판단",
+    "request":  "schedule:w01-d04-am",
+    "claims":  [
+                   {
+                       "id":  "c1",
+                       "text":  "라우터는 전달할 때 가장 구체적으로 일치하는 경로(가장 긴 네트워크 접두사)를 써야 한다.",
+                       "source":  "https://www.rfc-editor.org/rfc/rfc1812.html",
+                       "evidence":  "Routers must use the most specific matching route (the longest matching network prefix) when forwarding traffic."
+                   },
+                   {
+                       "id":  "c2",
+                       "text":  "라우터는 자신의 전달 데이터베이스에 든 정보로 전달 판단을 한다.",
+                       "source":  "https://www.rfc-editor.org/rfc/rfc1812.html",
+                       "evidence":  "Each router within a network makes forwarding decisions based upon information contained within its forwarding database."
+                   },
+                   {
+                       "id":  "c3",
+                       "text":  "방화벽은 판단의 일부를 IP 출발지·목적지 주소와 포트 번호에 둔다.",
+                       "source":  "https://www.rfc-editor.org/rfc/rfc2979.html",
+                       "evidence":  "Firewalls typically base some of their decisions on IP source and destination addresses and port numbers."
+                   }
+               ],
+    "quiz":  [
+                 {
+                     "q":  "PC-A가 보낸 프레임이 SW1에 도착했다. SW1은 어떤 값을 어디에서 찾아 내보낼 포트를 정하는가?",
+                     "answer":  "B. 목적지 MAC 주소를 MAC 주소 표에서 찾는다."
+                 },
+                 {
+                     "q":  "R1의 경로표에 198.51.100.0/24와 198.51.100.0/25가 모두 있고 목적지 IP가 198.51.100.20이다. R1은 어느 경로를 쓰는가?",
+                     "answer":  "B. 198.51.100.0/25. 접두사가 더 긴 경로가 더 구체적이다."
+                 },
+                 {
+                     "q":  "요청은 Server에 닿았는데 응답이 PC-A에 오지 않는다. R1과 SW1의 표는 정상이다. 가장 먼저 의심할 곳은?",
+                     "answer":  "C. FW1의 정책이 응답 방향을 허용하지 않는다."
+                 },
+                 {
+                     "q":  "스위치, 라우터, 방화벽은 각각 무엇을 보고 패킷이나 프레임을 어떻게 할지 정하는지 설명해 보자.",
+                     "answer":  "스위치는 목적지 MAC을 MAC 주소 표에서 찾고, 라우터는 목적지 IP를 경로표에서 가장 구체적으로 일치하는 경로와 맞추고, 방화벽은 IP 주소와 포트를 정책과 맞춘다."
+                 }
+             ],
+    "timeline":  {
+                     "requested":  "2026-12-11T10:44:14+09:00",
+                     "pr_opened":  "",
+                     "verified":  "",
+                     "merged":  "",
+                     "studied":  ""
+                 }
+}

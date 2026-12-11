@@ -1,0 +1,29 @@
+{
+  "slug": "w01-d04-am-forwarding-decision",
+  "lesson_hash": "06977e9b2e92c80325d8173d0bbf302c63d4f304a6a3707184172f8aea6252ab",
+  "reviewed_at": "2026-12-11T10:48:32+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "Routers must use the most specific matching route (the longest matching network prefix) when forwarding traffic.",
+      "reason": "Section two point two point five point two of the source states the claim nearly word for word; the sentence is wrapped across lines in the text, but the wording is the same."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "Each router within a network makes forwarding decisions based upon information contained within its forwarding database.",
+      "reason": "Section seven point five opens with this sentence, which says the claim directly."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "Firewalls typically base some of their decisions on IP source and destination addresses and port numbers.",
+      "reason": "Section two of RFC 2979 states that firewalls base some decisions on IP source and destination addresses and port numbers."
+    }
+  ],
+  "browser_checks": [
+    "Browser pane (Chromium) at 375x812 against a local static server, index.html: all 5 tabs switch, one panel visible each, scrollWidth 375 (no horizontal scroll), stepper next/prev works (1/5 to 5/5), quiz reveal, shorts next/ArrowLeft, lab scenario switch, no uncaught errors or console errors. Page has no dark theme (Academy light style).",
+    "visualization.html at 375x812: light and dark themes via cycleTheme, scrollWidth 375 in both, stepper next x8, 3 quiz reveals, downloadImage() PNG export completed without throwing and produced w01-d04-am-forwarding-decision.png data URL, no uncaught errors. Print preview and keyboard-only navigation of visualization.html not run."
+  ]
+}
