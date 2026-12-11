@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DR 복제망 학습 경로 · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="path.css?v=2">
+<script src="content.js?v=1" defer></script>
+<script src="path.js?v=2" defer></script>
+</head>
+<body>
+<a class="skip" href="#path-screen">본문으로 건너뛰기</a>
+<header class="topbar"><a href="../../index.html">Network Academy</a><small>DR 복제망 학습 경로</small></header>
+<nav class="crumb" aria-label="위치"><a href="../../index.html#view=overview&amp;track=architecture">구성도 학습</a><span>DR 복제망 학습 경로</span></nav>
+
+<main id="path-screen">
+  <section class="hero" aria-labelledby="path-title">
+    <p class="kicker">구성도 학습 · 개념 덩어리 7개 → 장애 판단 문제 10개</p>
+    <h1 id="path-title">DR 복제망을 설명하고 판단하는 신입으로</h1>
+    <p class="note">가상 구성도입니다. 주소는 문서용 예시 대역(192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)만 씁니다. 실제 기관·장비 정보는 없습니다.</p>
+    <div class="next-box" id="next-box" aria-live="polite"></div>
+    <div class="meter" id="meter" aria-hidden="true"></div>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 단계">
+    <button type="button" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true">지도</button>
+    <button type="button" role="tab" id="tab-diag" aria-controls="panel-diag" aria-selected="false" tabindex="-1">진단</button>
+    <button type="button" role="tab" id="tab-learn" aria-controls="panel-learn" aria-selected="false" tabindex="-1">개념</button>
+    <button type="button" role="tab" id="tab-prob" aria-controls="panel-prob" aria-selected="false" tabindex="-1">문제</button>
+    <button type="button" role="tab" id="tab-rec" aria-controls="panel-rec" aria-selected="false" tabindex="-1">기록</button>
+  </div>
+
+  <section class="panel" role="tabpanel" id="panel-map" aria-labelledby="tab-map">
+    <h2>구성도를 역할별 덩어리로 읽기</h2>
+    <p>장비 이름보다 <strong>각 선과 쌍이 무엇을 대신하는지</strong>를 먼저 봅니다. 그림의 장비나 선을 누르면 어느 덩어리에서 배우는지와, "이것이 끊기면?" 질문이 나옵니다.</p>
+    <figure>
+      <svg class="diagram" id="diagram" viewBox="0 0 340 575" role="group" aria-label="가상 DR 복제망 구성도: 본센터 NAS에서 DC 스위치 쌍, L3 스위치 쌍, 방화벽 쌍, DR 회선을 거쳐 DR센터 NAS까지">
+        <g data-part="repl" tabindex="0" role="button" aria-label="비동기 복제 흐름">
+          <path class="wire repl" d="M230 32 C 336 32, 336 542, 230 542"/>
+          <text class="lbl" x="322" y="250" transform="rotate(90 322 250)">비동기 복제 (논리 흐름)</text>
+        </g>
+        <g data-part="l-nas-dsw" tabindex="0" role="button" aria-label="NAS에서 DC 스위치 쌍으로 가는 LACP 링크 두 개">
+          <line class="wire" x1="150" y1="54" x2="80" y2="110"/>
+          <line class="wire" x1="190" y1="54" x2="260" y2="110"/>
+          <text class="lbl" x="170" y="92" text-anchor="middle">Po10 · LACP</text>
+        </g>
+        <g data-part="l-dsw-peer" tabindex="0" role="button" aria-label="vPC peer link와 peer-keepalive">
+          <line class="wire" x1="140" y1="124" x2="200" y2="124"/>
+          <line class="wire thin" x1="140" y1="142" x2="200" y2="142"/>
+          <text class="lbl" x="170" y="168" text-anchor="middle">peer link · keepalive</text>
+        </g>
+        <g data-part="l-dsw-l3" tabindex="0" role="button" aria-label="DC 스위치와 L3 스위치 사이 트렁크">
+          <line class="wire" x1="80" y1="154" x2="80" y2="220"/>
+          <line class="wire" x1="260" y1="154" x2="260" y2="220"/>
+          <line class="wire" x1="110" y1="154" x2="230" y2="220"/>
+          <line class="wire" x1="230" y1="154" x2="110" y2="220"/>
+          <text class="lbl" x="6" y="194">트렁크</text>
+        </g>
+        <g data-part="l-l3-fw" tabindex="0" role="button" aria-label="L3 스위치에서 방화벽으로 가는 routed port, OSPF">
+          <line class="wire" x1="80" y1="270" x2="80" y2="340"/>
+          <line class="wire" x1="260" y1="270" x2="260" y2="340"/>
+          <line class="wire" x1="110" y1="270" x2="230" y2="340"/>
+          <line class="wire" x1="230" y1="270" x2="110" y2="340"/>
+          <text class="lbl" x="6" y="318">routed</text>
+          <text class="lbl" x="6" y="332">OSPF</text>
+        </g>
+        <g data-part="l-fw-pair" tabindex="0" role="button" aria-label="방화벽 failover link와 state link">
+          <line class="wire" x1="140" y1="354" x2="200" y2="354"/>
+          <line class="wire thin" x1="140" y1="372" x2="200" y2="372"/>
+          <text class="lbl" x="170" y="400" text-anchor="middle">failover · state link</text>
+        </g>
+        <g data-part="l-fw-wan" tabindex="0" role="button" aria-label="방화벽에서 DR 회선으로">
+          <line class="wire" x1="80" y1="384" x2="150" y2="440"/>
+          <line class="wire" x1="260" y1="384" x2="190" y2="440"/>
+        </g>
+        <g data-part="wan" tabindex="0" role="button" aria-label="DR 회선">
+          <line class="wire" x1="170" y1="480" x2="170" y2="520"/>
+          <g class="box"><rect x="110" y="440" width="120" height="40" rx="20"/><text x="170" y="465" text-anchor="middle">DR 회선</text></g>
+        </g>
+        <g data-part="nas" class="box" tabindex="0" role="button" aria-label="본센터 NAS-A">
+          <rect x="110" y="10" width="120" height="44" rx="8"/>
+          <text x="170" y="29" text-anchor="middle">NAS-A · 본센터</text>
+          <text x="170" y="46" text-anchor="middle">192.0.2.10</text>
+        </g>
+        <g data-part="dsw" class="box" tabindex="0" role="button" aria-label="DC 스위치 DSW-A1, DSW-A2, vPC">
+          <rect x="20" y="110" width="120" height="44" rx="8"/>
+          <text x="80" y="129" text-anchor="middle">DSW-A1</text>
+          <text x="80" y="146" text-anchor="middle">vPC</text>
+          <rect x="200" y="110" width="120" height="44" rx="8"/>
+          <text x="260" y="129" text-anchor="middle">DSW-A2</text>
+          <text x="260" y="146" text-anchor="middle">vPC</text>
+        </g>
+        <g data-part="l3" class="box" tabindex="0" role="button" aria-label="L3 스위치 L3-A1 Active, L3-A2 Backup, VRRP">
+          <rect x="20" y="220" width="120" height="50" rx="8"/>
+          <text x="80" y="240" text-anchor="middle">L3-A1 · .2</text>
+          <text x="80" y="259" text-anchor="middle">Active · 110</text>
+          <rect x="200" y="220" width="120" height="50" rx="8"/>
+          <text x="260" y="240" text-anchor="middle">L3-A2 · .3</text>
+          <text x="260" y="259" text-anchor="middle">Backup · 100</text>
+          <text class="lbl" x="170" y="290" text-anchor="middle">VIP 192.0.2.1</text>
+        </g>
+        <g data-part="fw" class="box" tabindex="0" role="button" aria-label="방화벽 FW-A1 Active, FW-A2 Standby">
+          <rect x="20" y="340" width="120" height="44" rx="8"/>
+          <text x="80" y="359" text-anchor="middle">FW-A1</text>
+          <text x="80" y="376" text-anchor="middle">Active</text>
+          <rect x="200" y="340" width="120" height="44" rx="8"/>
+          <text x="260" y="359" text-anchor="middle">FW-A2</text>
+          <text x="260" y="376" text-anchor="middle">Standby</text>
+        </g>
+        <g data-part="nasb" class="box" tabindex="0" role="button" aria-label="DR센터 NAS-B">
+          <rect x="110" y="520" width="120" height="44" rx="8"/>
+          <text x="170" y="539" text-anchor="middle">NAS-B · DR센터</text>
+          <text x="170" y="556" text-anchor="middle">198.51.100.10</text>
+        </g>
+      </svg>
+      <figcaption class="note">가상 구성도 (예시). 실제 현장 구성은 장비 대수·회선·HA 방식이 다를 수 있습니다.</figcaption>
+    </figure>
+    <div class="part-info" id="part-info" aria-live="polite" hidden></div>
+
+    <h3>배우는 순서</h3>
+    <p>덩어리 1·2(한 네트워크 안, 다른 네트워크로)가 바닥입니다. VRRP가 어렵게 느껴지는 이유 대부분은 VRRP가 아니라 게이트웨이와 ARP가 아직 한 덩어리가 아니기 때문입니다.</p>
+    <ol class="order-list" id="order-list"></ol>
+  </section>
+
+  <section class="panel" role="tabpanel" id="panel-diag" aria-labelledby="tab-diag" hidden></section>
+  <section class="panel" role="tabpanel" id="panel-learn" aria-labelledby="tab-learn" hidden></section>
+  <section class="panel" role="tabpanel" id="panel-prob" aria-labelledby="tab-prob" hidden></section>
+  <section class="panel" role="tabpanel" id="panel-rec" aria-labelledby="tab-rec" hidden></section>
+  <noscript><p class="note">이 페이지는 JavaScript가 켜져 있어야 진단과 기록이 동작합니다. 개념 설명은 같은 폴더의 GUIDE.md에도 있습니다.</p></noscript>
+</main>
+</body>
+</html>

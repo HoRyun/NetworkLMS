@@ -70,7 +70,7 @@
       ['경로 분산','라우터 → 경로 X 또는 경로 Y','같은 비용의 다음 홉 중 선택.'],
       ['서비스 가용성','활성 노드 ↔ 대기 노드','상태 동기화와 역할 전환의 개념.']
     ])legend.append(el('h3',title),el('p',model,'architecture-model'),el('p',desc));
-    root.append(legend,card('가상 적용 연습',link('단계별 패킷 흐름',route('topics','08','flow')),el('span',' · '),link('장애 판단 시나리오 5개',route('review',null,'scenarios'))));
+    root.append(legend,card('가상 적용 연습',link('단계별 패킷 흐름',route('topics','08','flow')),el('span',' · '),link('장애 판단 시나리오 5개',route('review',null,'scenarios'))),card('DR 복제망 학습 경로',el('p','개념 덩어리 7개를 진단부터 순서대로 배우고, 답 없는 장애 판단 문제 10개로 넘어갑니다.'),link('학습 경로 열기','paths/dr-replication/')));
     return root;
   }
   function pager(m){

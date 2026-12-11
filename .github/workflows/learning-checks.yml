@@ -31,3 +31,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/check-mobile-ui.mjs
       - run: node scripts/check-phase3c-visualization.mjs
+      - run: node scripts/check-dr-path.mjs
