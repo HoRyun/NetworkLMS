@@ -189,6 +189,8 @@
   function initMap() {
     document.querySelectorAll('#diagram [data-part]').forEach(g => {
       const k = g.getAttribute('data-part');
+      // Wide invisible stroke under each wire so a finger tap near a thin line still hits it.
+      g.querySelectorAll('.wire').forEach(w => { const h = w.cloneNode(false); h.setAttribute('class', 'hit'); h.setAttribute('aria-hidden', 'true'); g.insertBefore(h, g.firstChild); });
       g.addEventListener('click', () => showPart(k));
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPart(k); } });
     });

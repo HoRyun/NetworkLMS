@@ -92,9 +92,8 @@ try {
   // Architecture overview links to the path.
   errors.length = 0;
   page.removeAllListeners('console');
-  await page.goto(base + '/#view=overview&track=architecture');
-  await page.waitForTimeout(300);
-  assert(await page.locator('a[href="paths/dr-replication/"]').count() >= 1, 'architecture overview link');
+  await page.goto(base + '/#view=home&track=architecture');
+  await page.locator('a[href="paths/dr-replication/"]').first().waitFor({ timeout: 10000 });
   assert.deepEqual(errors, []);
   console.log('dr path ok');
 } finally {

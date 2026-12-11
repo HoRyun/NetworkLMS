@@ -63,6 +63,7 @@ svg.diagram .wire { stroke: #8c9bb5; stroke-width: 2.5; fill: none; }
 svg.diagram .wire.thin { stroke-width: 1.5; stroke-dasharray: 4 3; }
 svg.diagram .wire.repl { stroke: var(--purple); stroke-width: 2; stroke-dasharray: 6 4; }
 svg.diagram [data-part] { cursor: pointer; }
+svg.diagram .hit { stroke: transparent; stroke-width: 20; fill: none; pointer-events: stroke; }
 svg.diagram [data-part]:focus { outline: none; }
 svg.diagram [data-part]:focus .wire, svg.diagram [data-part]:focus rect { stroke: #2478bd; stroke-width: 3.5; }
 svg.diagram .hot rect { fill: #e0e8fa; stroke: var(--blue); stroke-width: 2.5; }
