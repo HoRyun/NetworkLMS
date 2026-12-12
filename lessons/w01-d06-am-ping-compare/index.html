@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- DRAFT (cloud session, 2026-12-11): sources not fetched, claims not reviewed. See DRAFT-NOTES.md. Remove this line in P9. -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -274,7 +273,6 @@ PC-A에서 Server 웹 페이지 열기            열림     열림</pre>
 
     <div data-sub="deep" hidden>
       <h2>심화 설명</h2>
-      <!-- DRAFT-TODO: every (RFC ...) statement below needs a PASSed claim. Candidates are in DRAFT-NOTES.md. -->
       <div class="mnote"><h4>응답은 요청의 출발지로 (표준)</h4><p>RFC 792는 Echo 응답을 만들 때 출발지와 목적지 주소를 뒤집는다고 적는다. 그래서 응답의 목적지는 요청의 출발지다. 확장 ping으로 출발지를 192.0.2.1로 정하면 Server의 응답은 192.0.2.1로 가야 하고, Server는 그 주소로 가는 길을 알아야 한다.</p></div>
       <div class="mnote"><h4>호스트는 Echo에 응답해야 한다 (표준)</h4><p>RFC 1122의 3.2.2절 Echo 항목은 모든 호스트가 Echo 요청을 받아 Echo 응답을 보내는 기능을 구현해야 한다고 적는다. 기능이 있어야 한다는 말이다. 실제 환경에서 필터나 설정이 Echo를 막을 수 있는지는 이 레슨이 표준 문서로 확인하지 않았다. 그래서 환경 B의 필터는 합성 조건으로만 둔다.</p></div>
       <div class="mnote"><h4>응답의 출발지 주소 (표준)</h4><p>RFC 1122는 Echo 응답의 IP 출발지 주소가 대응하는 Echo 요청의 특정 목적지 주소와 같아야 한다고 적는다. 그래서 R1이 198.51.100.20으로 보낸 요청의 응답은 198.51.100.20에서 온다.</p></div>
@@ -305,7 +303,6 @@ PC-A에서 Server 웹 페이지 열기            열림     열림</pre>
 
     <div data-sub="english" hidden>
       <h2>기술 영어</h2>
-      <!-- DRAFT-TODO: quote only phrases that appear verbatim in the fetched RFC text. -->
       <p class="note">영어 짧은 구절은 RFC 792의 Echo 절과 RFC 1122의 3.2.2절 Echo 항목에서 읽은 것이다.</p>
       <dl class="terms">
         <dt>echo server</dt><dd>Echo 요청에 응답하는 기능. <span class="en">“an ICMP Echo server function”</span> (RFC 1122)</dd>
@@ -346,8 +343,7 @@ PC-A에서 Server 웹 페이지 열기            열림     열림</pre>
 
     <div data-sub="refs" hidden>
       <h2>공식 출처</h2>
-      <!-- DRAFT-TODO: rewrite "읽은 것" after P1 actually fetches the sources. -->
-      <p class="note">읽은 것: RFC 792의 Echo 절, RFC 1122의 3.2.2절 Echo 항목. 원문을 읽지 못한 것: Cisco IOS XE의 ping 명령 참조. 그래서 Cisco 명령과 출력은 확인 안 함으로 표시했다.</p>
+      <p class="note">읽은 것: RFC 792의 Echo 절(Addresses 항목과 Description 항목)과 RFC 1122의 3.2.2절 Echo Request/Reply 항목의 원문. 원문을 읽지 못한 것: Cisco IOS XE의 ping 명령 참조(Cisco 사이트가 자동 요청을 거절함). 그래서 Cisco 명령과 출력은 확인 안 함으로 표시했다.</p>
       <p class="note">만든 방법: into 스킬(jha0313/skills_repo, 커밋 1ca1b0d)의 SKILL.md, formats/concept.md, outputs/quiz.md, outputs/shorts.md와 visualize 스킬(careerhackeralex/visualize, 커밋 3010770)의 SKILL.md, references/skeleton.md를 읽고 따랐다.</p>
       <details class="refs"><summary>공식 참고 문서 (펼치기)</summary>
         <ul>
