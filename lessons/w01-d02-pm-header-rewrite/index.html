@@ -339,7 +339,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
           <li>종류(type) 11, 코드 0(time to live exceeded in transit). 목적지 IP는 원래 데이터그램의 출발지다. (RFC 792 Time Exceeded Message)</li>
           <li>출발지 IP는 메시지가 나가는 물리 인터페이스의 주소 중 하나다. PC-A로 돌아가므로 Gi0/0/0의 192.0.2.1이다. (RFC 1812 4장 3절 2항 4목)</li>
           <li>ICMP 메시지의 TTL은 R1이 새로 정한다. 문제를 일으킨 패킷의 TTL을 가져다 쓰지 않는다. (RFC 1812 4장 3절 2항 2목)</li>
-          <li>본문에는 원래 데이터그램을 576바이트를 넘지 않는 한 되도록 많이 담는 것이 권고다. 담은 IP 헤더에서 TTL 감소를 되돌릴 필요는 없다. 그래서 담긴 TTL은 구현에 따라 1일 수도 0일 수도 있다. (RFC 1812 4장 3절 2항 3목)</li>
+          <li>본문에는 원래 데이터그램을 되도록 많이 담되, ICMP 오류 데이터그램 전체가 576바이트를 넘지 않게 하는 것이 권고다. 담은 IP 헤더에서 TTL 감소를 되돌릴 필요는 없다. 그래서 담긴 TTL은 구현에 따라 1일 수도 0일 수도 있다. (RFC 1812 4장 3절 2항 3목)</li>
         </ul></div>
       <table class="kv">
         <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
@@ -619,7 +619,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
 
   <!-- ========== 실습 ========== -->
   <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
-    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <p class="lab-banner">합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
     <div class="subtabs" data-subtabs="lab">
       <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
       <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
@@ -660,7 +660,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
       <p class="note" id="cfgNote"></p>
       <pre id="cfgPre"></pre>
       <details class="refs">
-        <summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <summary>공식 출처</summary>
         <ul>
           <li><a href="https://www.rfc-editor.org/rfc/rfc1812.html">RFC 1812: Requirements for IP Version 4 Routers</a> — 5.3.1절 Time to Live, 5.2.1절 Forwarding Algorithm, 4장 3절 2항 3목·4목</li>
           <li><a href="https://www.rfc-editor.org/rfc/rfc791.html">RFC 791: Internet Protocol</a> — 2.2절 Model of Operation, 3.1절 Internet Header Format</li>

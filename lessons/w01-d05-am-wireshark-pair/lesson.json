@@ -43,7 +43,7 @@
     },
     {
       "q": "PC-A에서 ping 두 개가 동시에 돌고 있다. 하나는 Identifier 4660, 다른 하나는 Identifier 9001이다. 캡처에 Identifier 4660, Sequence Number 1의 요청과 Identifier 9001, Sequence Number 1의 응답이 있다. 이 응답을 4660 요청의 짝이라고 해도 되는가?",
-      "answer": "D. 안 된다. Identifier가 다르므로 다른 ping의 응답으로 보고, 4660 요청의 짝을 따로 찾는다. 짝은 Identifier와 Sequence Number가 모두 같아야 한다."
+      "answer": "D. 안 된다. Identifier가 다르면 보통 다른 ping의 응답이므로, 4660 요청의 짝을 따로 찾는다. 짝은 Identifier와 Sequence Number가 모두 같아야 한다."
     },
     {
       "q": "캡처에서 Identifier 4660, Sequence Number 5인 요청과 응답을 찾았다. 주소는 뒤집혀 있고 Identifier와 Sequence Number가 같다. 그런데 응답의 데이터가 요청의 데이터와 다르다. 가장 알맞은 판단은?",

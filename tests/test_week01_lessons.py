@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from tools.check_lesson import _iso_with_tz
 from tools.config import LESSONS_DIR, REPO_ROOT
 
 TOPICS = REPO_ROOT / "data" / "daily-topics" / "w01.json"
@@ -76,7 +77,8 @@ def test_page_identity(slug):
     assert f"var SLUG = '{slug}';" in html
     assert f"scope: 'lesson:{slug}'" in html
     assert 'href="visualization.html"' in html
-    assert "unknown-unicast-flooding" not in html
+    assert "var SLUG = 'unknown-unicast-flooding'" not in html
+    assert "scope: 'lesson:unknown-unicast-flooding'" not in html
     assert (LESSONS_DIR / slug / "visualization.html").is_file()
 
 
@@ -105,7 +107,8 @@ def test_timeline(slug):
     t = _lesson(slug)["timeline"]
     assert datetime.fromisoformat(t["requested"]).utcoffset() == timedelta(hours=9)
     for key in ("pr_opened", "verified", "merged", "studied"):
-        assert t[key] == ""
+        assert isinstance(t[key], str)
+        assert t[key] == "" or _iso_with_tz(t[key])
 
 
 @pytest.mark.parametrize("slug", PAGES)

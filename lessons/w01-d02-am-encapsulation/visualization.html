@@ -374,7 +374,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
           <button type="button">답 보기</button>
           <div data-quiz-answer hidden>
             <p><strong>답: A.</strong> TCP 세그먼트는 IP 데이터그램으로 보내지고, IP 데이터그램은 이더넷 프레임에 실린다. 그래서 안쪽 겹(TCP)부터 만들고 바깥 겹(이더넷)을 마지막에 붙인다. 받는 쪽은 맨 앞에 있는 이더넷 헤더부터 읽고 벗긴다.</p>
-            <p>B는 붙이는 순서가 거꾸로다. 이더넷 헤더는 안에 실을 IP 데이터그램이 있어야 EtherType을 정할 수 있다. C는 읽는 순서가 거꾸로다. 받은 바이트에서 맨 앞은 이더넷 헤더이고, TCP 헤더는 IP 헤더 뒤에 있다. 원문: RFC 9293 3.1절 Header Format, RFC 894 Frame Format 절.</p>
+            <p>B는 붙이는 순서가 거꾸로다. EtherType은 안에 실린 프로토콜이 무엇인지 알리는 값일 뿐 순서를 정하지 않는다. 순서는 각 계층이 위 계층에서 받은 단위에 자기 헤더를 붙이는 데서 나온다. C는 읽는 순서가 거꾸로다. 받은 바이트에서 맨 앞은 이더넷 헤더이고, TCP 헤더는 IP 헤더 뒤에 있다. 원문: RFC 9293 3.1절 Header Format, RFC 894 Frame Format 절.</p>
           </div>
         </div>
         <div data-quiz-item>

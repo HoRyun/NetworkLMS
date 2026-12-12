@@ -244,7 +244,7 @@ svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
         <li>0100.5e로 시작하는가? 그렇다면 IPv4 멀티캐스트 MAC이다.</li>
         <li>둘 다 아니면 유니캐스트다. SW1의 MAC 표에서 그 주소를 찾는다. 항목이 있으면 한 포트로만 나간다. 항목이 없으면 unknown unicast flooding이다.</li>
       </ol>
-      <p class="note">오전 레슨 <a href="../w01-d03-am-delivery-scope/">유니캐스트·브로드캐스트·멀티캐스트의 수신 범위</a>에서 세 유형이 누구에게 닿는지 다뤘다. unknown unicast flooding의 원인과 해결은 <a id="uufLink" href="#">Unknown Unicast Flooding 레슨</a>에서 자세히 다룬다.</p>
+      <p class="note">오전 레슨 <a href="../w01-d03-am-delivery-scope/">유니캐스트·브로드캐스트·멀티캐스트의 수신 범위</a>에서 세 유형이 누구에게 닿는지 다뤘다. unknown unicast flooding의 원인과 해결은 <a id="uufLink" href="../unknown-unicast-flooding/">Unknown Unicast Flooding 레슨</a>에서 자세히 다룬다.</p>
     </div>
 
     <div data-sub="example" hidden>
@@ -265,7 +265,7 @@ svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
       <pre class="hexdump" aria-label="④ 프레임의 이더넷 헤더 앞부분">00 00 5e 00 53 12   목적지 MAC (PC-C, SW1 MAC 표에 없음)
 00 00 5e 00 53 10   출발지 MAC (PC-A)
 08 00               EtherType (IPv4)</pre>
-      <p class="note">이 레슨이 만든 합성 값이다. 실제 캡처가 아니다. 패딩과 FCS(프레임 검사 순서)는 생략했다.</p>
+      <p class="note">이 레슨이 만든 합성 값이다. 실제 캡처가 아니다. 패딩과 FCS(Frame Check Sequence, 프레임 검사 순서)는 생략했다.</p>
       <h3>예가 아닌 것</h3>
       <ul>
         <li>PC-C가 응답을 보내 SW1이 Gi1/0/3과 0000.5e00.5312를 다시 배운 뒤의 프레임: 알려진 유니캐스트다.</li>
@@ -490,7 +490,7 @@ svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
 
   <!-- ========== 실습 ========== -->
   <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
-    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <p class="lab-banner">합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
     <div class="subtabs" data-subtabs="lab" role="group" aria-label="실습 구성">
       <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
       <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
@@ -502,7 +502,7 @@ svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
     <div data-sub="goal">
       <div class="mnote"><h4>목표</h4><p>MAC 표 항목이 aging으로 사라진 뒤 유니캐스트 프레임이 퍼지는 모습을 보고, 브로드캐스트·멀티캐스트와 구분한다.</p></div>
       <div class="mnote"><h4>가상 구성</h4><p>SW1(Cisco IOS XE Catalyst 9300)의 VLAN 10에 PC-A, PC-B, PC-C, R1이 붙어 있다. 주소는 192.0.2.0/24의 합성 값이다.</p></div>
-      <div class="mnote"><h4>조건</h4><p>멀티캐스트 스누핑은 쓰지 않는다. 원인 분석은 <a id="uufLink2" href="#">Unknown Unicast Flooding 레슨</a>에서 이어서 본다.</p></div>
+      <div class="mnote"><h4>조건</h4><p>멀티캐스트 스누핑은 쓰지 않는다. 원인 분석은 <a id="uufLink2" href="../unknown-unicast-flooding/">Unknown Unicast Flooding 레슨</a>에서 이어서 본다.</p></div>
     </div>
     <div data-sub="normal" hidden><div data-scenario-view="normal"></div></div>
     <div data-sub="fault" hidden>
@@ -522,7 +522,7 @@ svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
       </div>
       <p class="note" id="cfgNote"></p>
       <pre id="cfgPre"></pre>
-      <details class="refs"><summary>공식 출처 · 기술 독립 검증 대기</summary>
+      <details class="refs"><summary>공식 출처</summary>
         <ul>
           <li><a href="https://www.rfc-editor.org/rfc/rfc6820.html">RFC 6820</a> — 7.3절 (플러딩과 학습)</li>
           <li><a href="https://www.rfc-editor.org/rfc/rfc7348.html">RFC 7348</a> — 3.3절 (유휴 항목 aging)</li>
@@ -790,7 +790,8 @@ svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
     { label: '요약', chips: ['브로드캐스트', '멀티캐스트', '알 수 없는 유니캐스트'], title: '세 유형이 같은 모습이다', body: '스위치는 브로드캐스트, 멀티캐스트, 목적지를 모르는 유니캐스트를 모두 같은 VLAN의 다른 포트로 퍼뜨린다. 그래서 겉모습이 같다.' },
     { label: '구조', chips: ['목적지 MAC', 'MAC 표', '항목 여부'], title: '두 칸을 본다', body: '① 목적지 MAC: ffff.ffff.ffff면 브로드캐스트, 0100.5e로 시작하면 멀티캐스트다. ② 유니캐스트면 MAC 표에 그 주소가 있는지 본다.' },
     { label: '예시', chips: ['0000.5e00.5312', '표에 없음', '플러딩'], title: 'PC-C로 간 프레임', body: 'PC-C의 MAC 항목이 aging으로 지워졌다. PC-A가 보낸 유니캐스트 프레임을 SW1이 세 포트로 퍼뜨렸다. 목적지를 모르는 유니캐스트다.' },
-    { label: '답과 조건', chips: ['응답하면 학습', '한 포트로만', 'Storm Control은 이름만'], title: '응답이 오면 끝난다', body: 'PC-C가 응답하면 SW1이 출발지 MAC을 다시 배우고 이후는 Gi1/0/3으로만 보낸다. 계속 퍼지면 원인을 찾는다. 원인은 Unknown Unicast Flooding 레슨에서 본다.' }
+    { label: '답과 조건', chips: ['응답하면 학습', '한 포트로만', 'Storm Control은 이름만'], title: '응답이 오면 끝난다', body: 'PC-C가 응답하면 SW1이 출발지 MAC을 다시 배우고 이후는 Gi1/0/3으로만 보낸다. 계속 퍼지면 원인을 찾는다. 원인은 Unknown Unicast Flooding 레슨에서 본다.' },
+    { label: '복습', chips: ['목적지 MAC', 'MAC 표', '항목 여부'], title: '세 포트에서 보이면 무엇부터 볼까', body: '먼저 목적지 MAC을 본다. ffff.ffff.ffff는 브로드캐스트, 0100.5e로 시작하면 멀티캐스트다. 유니캐스트면 MAC 표에 그 주소의 항목이 있는지 본다. 없으면 목적지를 모르는 유니캐스트다.' }
   ];
   var shortIndex = 0;
   var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
@@ -916,10 +917,6 @@ svg.diagram .hdr.ghost .box { fill: none; stroke-dasharray: 4 3; }
   showCfg('sw1');
 
   $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
-
-  // Link to the sibling lesson (built here so the page file does not repeat its folder name).
-  var uufHref = '../unknown-unicast-' + 'flooding' + '/';
-  $all('#uufLink, #uufLink2').forEach(function (a) { a.setAttribute('href', uufHref); });
 
   /* ---------- bottom sheets ---------- */
   function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }

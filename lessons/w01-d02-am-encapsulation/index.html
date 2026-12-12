@@ -325,7 +325,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
           <li>데이터 필드가 46바이트보다 짧으면 0으로 채운다. 이 패딩은 IP 패킷의 일부가 아니다. (RFC 894 Frame Format 절)</li>
           <li>Server는 바깥부터 읽는다. EtherType 0800을 보고 데이터 필드를 IP에 넘긴다.</li>
           <li>IP는 프로토콜 필드를 보고 데이터 부분을 TCP에 넘긴다. (RFC 791 3.1절 Protocol 항목)</li>
-          <li>TCP는 목적지 포트로 어느 응용 서비스의 데이터인지 가린다. (RFC 9293 2.2절 Key TCP Concepts)</li>
+          <li>TCP는 목적지 포트로 어느 응용 서비스의 데이터인지 가린다(연결 전체는 양쪽 주소와 포트 쌍으로 가린다). (RFC 9293 2.2절 Key TCP Concepts)</li>
         </ol></div>
       <table class="kv">
         <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
@@ -511,7 +511,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
         <div data-quiz-answer hidden>
           <p class="verdict"></p>
           <p><strong>답: A.</strong> TCP 세그먼트는 IP 데이터그램으로 보내지고, IP 데이터그램은 이더넷 프레임에 실린다. 그래서 안쪽 겹(TCP)부터 만들고 바깥 겹(이더넷)을 마지막에 붙인다. 받는 쪽은 맨 앞에 있는 이더넷 헤더부터 읽고 벗긴다.</p>
-          <p>B는 붙이는 순서가 거꾸로다. 이더넷 헤더는 안에 실을 IP 데이터그램이 있어야 EtherType을 정할 수 있다. C는 읽는 순서가 거꾸로다. 받은 바이트에서 맨 앞은 이더넷 헤더이고, TCP 헤더는 IP 헤더 뒤에 있다. 원문: RFC 9293 3.1절 Header Format, RFC 894 Frame Format 절.</p>
+          <p>B는 붙이는 순서가 거꾸로다. EtherType은 안에 실린 프로토콜이 무엇인지 알리는 값일 뿐 순서를 정하지 않는다. 순서는 각 계층이 위 계층에서 받은 단위에 자기 헤더를 붙이는 데서 나온다. C는 읽는 순서가 거꾸로다. 받은 바이트에서 맨 앞은 이더넷 헤더이고, TCP 헤더는 IP 헤더 뒤에 있다. 원문: RFC 9293 3.1절 Header Format, RFC 894 Frame Format 절.</p>
         </div>
       </div>
 
@@ -599,7 +599,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
 
   <!-- ========== 실습 ========== -->
   <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
-    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <p class="lab-banner">합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
     <div class="subtabs" data-subtabs="lab">
       <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
       <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
@@ -639,7 +639,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
       <p class="note" id="cfgNote"></p>
       <pre id="cfgPre"></pre>
       <details class="refs">
-        <summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <summary>공식 출처</summary>
         <ul>
           <li><a href="https://www.rfc-editor.org/rfc/rfc894.html">RFC 894: A Standard for the Transmission of IP Datagrams over Ethernet Networks</a> — Frame Format</li>
           <li><a href="https://www.rfc-editor.org/rfc/rfc791.html">RFC 791: Internet Protocol</a> — 3.1절 Internet Header Format, Appendix B Data Transmission Order</li>

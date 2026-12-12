@@ -506,7 +506,7 @@ svg.diagram g.ghost { opacity: .2; }
         <div data-quiz-answer hidden>
           <p class="verdict"></p>
           <p><strong>답: A.</strong> 링크 계층은 직접 연결된 네트워크 안에서만 전달한다. Server는 다른 서브넷에 있으므로 PC-A는 같은 링크의 R1(기본 게이트웨이)에게 프레임을 보낸다. 끝까지 바뀌지 않는 것은 IP 주소다.</p>
-          <p>B는 틀렸다. 스위치는 목적지 MAC을 보고 넘길 뿐 바꾸지 않는다. PC-A가 처음부터 R1의 MAC을 넣는다. C도 틀렸다. 숨기는 것이 아니라, PC-A의 링크 계층이 직접 연결된 네트워크 밖의 장비에 프레임을 보낼 수 없기 때문이다. 원문: RFC 1122 1.1.3절 링크 계층.</p>
+          <p>B는 틀렸다. 스위치는 목적지 MAC을 보고 넘길 뿐 바꾸지 않는다. PC-A가 처음부터 R1의 MAC을 넣는다. C도 틀렸다. 숨기는 것이 아니라, PC-A의 링크 계층이 직접 연결된 네트워크 밖의 장비에 프레임을 보낼 수 없기 때문이다. 원문: RFC 1122 3.3.1절 Routing Outbound Datagrams(보낼 데이터그램의 경로 정하기).</p>
         </div>
       </div>
 
@@ -578,7 +578,7 @@ svg.diagram g.ghost { opacity: .2; }
 
   <!-- ========== 실습 ========== -->
   <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
-    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <p class="lab-banner">합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
     <div class="subtabs" data-subtabs="lab">
       <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
       <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
@@ -616,7 +616,7 @@ svg.diagram g.ghost { opacity: .2; }
       <p class="note" id="cfgNote"></p>
       <pre id="cfgPre"></pre>
       <details class="refs">
-        <summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <summary>공식 출처</summary>
         <ul>
           <li><a href="https://www.rfc-editor.org/rfc/rfc1122.html">RFC 1122: Requirements for Internet Hosts -- Communication Layers</a> — 1.1.3절 Internet Protocol Suite (계층 구조)</li>
           <li>Cisco IOS XE 명령 참조 — 읽지 않음. 명령 형식과 출력 확인 필요</li>
