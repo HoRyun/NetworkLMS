@@ -2,7 +2,32 @@
   "slug": "w01-d05-pm-capture-narrowing",
   "title": "응답이 보이지 않을 때 캡처로 장애 좁히기",
   "request": "schedule:w01-d05-pm",
-  "claims": [],
+  "claims": [
+    {
+      "id": "c1",
+      "text": "RFC 792: 데이터그램을 처리하는 게이트웨이가 TTL 필드가 0인 것을 찾으면 그 데이터그램을 버려야 하고, Time Exceeded 메시지로 출발지 호스트에 알릴 수 있다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "evidence": "is zero it must discard the datagram. The gateway may also notify the source host via the time exceeded message."
+    },
+    {
+      "id": "c2",
+      "text": "RFC 792: 라우팅 정보로 보아 목적지 네트워크에 닿을 수 없으면 게이트웨이는 출발지 호스트에 Destination Unreachable 메시지를 보낼 수 있다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "evidence": "the gateway may send a destination unreachable message to the internet source host of the datagram."
+    },
+    {
+      "id": "c3",
+      "text": "RFC 1122 3.2.2절: ICMP 오류 메시지를 받은 결과로 ICMP 오류 메시지를 보내서는 안 된다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "evidence": "An ICMP error message MUST NOT be sent as the result of receiving: * an ICMP error message, or"
+    },
+    {
+      "id": "c4",
+      "text": "RFC 1122 3.2.2절 Echo 항목: 모든 호스트는 Echo 요청을 받아 그에 맞는 Echo 응답을 보내는 ICMP Echo 서버 기능을 구현해야 한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "evidence": "Every host MUST implement an ICMP Echo server function that receives Echo Requests and sends corresponding Echo Replies."
+    }
+  ],
   "quiz": [
     {
       "q": "PC-A(192.0.2.10)가 Server(198.51.100.20)로 ping을 보냈다. 캡처 A(R1 앞)에는 요청이 있고, 캡처 B(R1 뒤)에는 같은 요청이 없다. 패킷이 사라진 구간으로 알맞은 것은?",
@@ -30,7 +55,7 @@
     }
   ],
   "timeline": {
-    "requested": "2026-12-11T21:30:00+09:00",
+    "requested": "2026-12-12T20:29:01+09:00",
     "pr_opened": "",
     "verified": "",
     "merged": "",

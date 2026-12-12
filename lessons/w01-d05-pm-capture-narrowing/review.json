@@ -1,0 +1,32 @@
+{
+  "slug": "w01-d05-pm-capture-narrowing",
+  "lesson_hash": "8f0312584464b2ac6237fd18dd096a84322559ddcef25c5c4ebb0082ea6e6ad6",
+  "reviewed_at": "2026-12-12T20:31:09+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "If the gateway processing a datagram finds the time to live field is zero it must discard the datagram.",
+      "reason": "RFC 792 text says discard on TTL zero and that the gateway may also notify the source with time exceeded."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "the gateway may send a destination unreachable message to the internet source host of the datagram.",
+      "reason": "RFC 792 text says this applies when the destination network is unreachable per the gateway's routing tables."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "An ICMP error message MUST NOT be sent as the result of receiving:",
+      "reason": "RFC 1122 ICMP section lists 'an ICMP error message' as the first case where an ICMP error must not be sent."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "Every host MUST implement an ICMP Echo server function that receives Echo Requests and sends corresponding Echo Replies.",
+      "reason": "The Echo Request/Reply subsection of the ICMP section states this sentence word for word."
+    }
+  ],
+  "browser_checks": []
+}
