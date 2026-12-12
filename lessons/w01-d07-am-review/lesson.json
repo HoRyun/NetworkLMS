@@ -2,7 +2,38 @@
   "slug": "w01-d07-am-review",
   "title": "Week 01 종합 복습: 요청 한 건을 끝까지 따라가고 장애를 좁히기",
   "request": "schedule:w01-d07-am",
-  "claims": [],
+  "claims": [
+    {
+      "id": "c1",
+      "text": "목적지가 직접 연결된 네트워크에 있으면 호스트는 데이터그램을 목적지 호스트에 직접 보내고, 그렇지 않으면 연결된 네트워크에 있는 게이트웨이로 보낸다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "evidence": "If the destination is on a connected network, the datagram is sent directly to the destination host; otherwise, it has to be routed to a gateway on a connected network."
+    },
+    {
+      "id": "c2",
+      "text": "라우터는 패킷을 전달할 때 TTL(Time to Live, 생존 시간) 값을 적어도 1 줄여야 한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "evidence": "When a router forwards a packet, it MUST reduce the TTL by at least one."
+    },
+    {
+      "id": "c3",
+      "text": "TTL이 0 이하로 줄면 라우터는 그 패킷을 버리고, 목적지가 멀티캐스트 주소가 아니면 출발지로 ICMP Time Exceeded(코드 0, TTL Exceeded in Transit) 메시지를 보내야 한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "evidence": "If the TTL is reduced to zero (or less), the packet MUST be discarded, and if the destination is not a multicast address the router MUST send an ICMP Time Exceeded message, Code 0 (TTL Exceeded in Transit) message to the source."
+    },
+    {
+      "id": "c4",
+      "text": "traceroute 진단 도구가 ICMP Time Exceeded 메시지에 의존하기 때문에 라우터는 이 메시지를 보내야 한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "evidence": "ICMP Time Exceeded messages are required because the traceroute diagnostic tool depends on them."
+    },
+    {
+      "id": "c5",
+      "text": "Echo 응답을 만들 때는 출발지와 목적지 주소를 뒤집고, Type을 0으로 바꾸고, 체크섬을 다시 계산한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "evidence": "To form an echo reply message, the source and destination addresses are simply reversed, the type code changed to 0, and the checksum recomputed."
+    }
+  ],
   "quiz": [
     {
       "q": "PC-A(192.0.2.10/24)가 Server(198.51.100.20)로 보내는 프레임이 PC-A를 떠날 때, 목적지 MAC은 누구의 MAC인가?",
@@ -30,7 +61,7 @@
     }
   ],
   "timeline": {
-    "requested": "2026-12-11T21:30:00+09:00",
+    "requested": "2026-12-12T20:45:09+09:00",
     "pr_opened": "",
     "verified": "",
     "merged": "",
