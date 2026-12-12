@@ -555,7 +555,7 @@ show         Gi0/0/1 down (합성)                            R1 Gi0/0/1</pre>
       <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
     </div>
     <div data-sub="goal">
-      <div class="mnote"><h4>목표</h4><p>세 가지 합성 장애가 섞여 나온다. 어느 장애인지 모른 채 ping → 확장 ping → traceroute → 캡처 → show 순서로 좁혀서, 사라진 곳과 방향을 적는다.</p></div>
+      <div class="mnote"><h4>목표</h4><p>세 가지 합성 장애가 섞여 나온다. 어느 장애인지 모른 채, 다섯 가지 도구(ping, 확장 ping, traceroute, 캡처, show)를 어떤 순서로 쓸지 먼저 정하고 한 단계마다 까닭을 적는다. 그 순서로 좁혀서 사라진 곳과 방향을 적는다.</p></div>
       <div class="mnote"><h4>가상 구성</h4><p>PC-A(192.0.2.10) - SW1(Cisco Catalyst 9300, IOS XE) - R1(Gi0/0/0 192.0.2.1, Gi0/0/1 198.51.100.1, IOS XE) - Server(198.51.100.20). 캡처 A는 SW1의 SPAN(R1 앞), 캡처 B는 R1 Gi0/0/1의 EPC(R1 뒤)다. 주소는 모두 합성 값이다.</p></div>
       <div class="mnote"><h4>조건</h4><p>명령과 출력 형식은 Cisco IOS XE 기준이며 Cisco 명령 참조로 확인 안 함. 각 도구의 자세한 쓰임은 <a href="../w01-d05-pm-capture-narrowing/">캡처로 장애 좁히기</a>와 <a href="../w01-d06-am-ping-compare/">가상 환경에서 ping 비교</a>에서 본다.</p></div>
     </div>
@@ -572,7 +572,7 @@ show         Gi0/0/1 down (합성)                            R1 Gi0/0/1</pre>
     <div data-sub="config" hidden>
       <div class="mnote"><h4>Cisco IOS XE</h4><p>격리된 실습 환경에서만 쓴다. 명령 형태는 Cisco 명령 참조로 확인 안 함.</p></div>
       <div class="cfg-buttons" role="group" aria-label="설정 예시">
-        <button type="button" data-cfg="order" aria-pressed="true">진단 순서 명령</button>
+        <button type="button" data-cfg="order" aria-pressed="true">도구별 명령</button>
         <button type="button" data-cfg="capb" aria-pressed="false">캡처 B (R1 EPC)</button>
         <button type="button" data-cfg="chk" aria-pressed="false">확인 명령 예시</button>
       </div>
@@ -586,14 +586,21 @@ show         Gi0/0/1 down (합성)                            R1 Gi0/0/1</pre>
       </details>
     </div>
     <div data-sub="verify" hidden>
-      <div class="mnote"><h4>1. ping</h4><p>PC-A에서 198.51.100.20으로 여러 번 보낸다. 한 번의 실패로 판단하지 않는다.</p></div>
-      <div class="mnote"><h4>2. 확장 ping</h4><p>R1에서 기본 출발지와 <code>source 192.0.2.1</code>로 한 번씩 보낸다. 결과가 갈리면 Server의 돌아오는 길을 본다.</p></div>
-      <div class="mnote"><h4>3. traceroute</h4><p>PC-A에서 traceroute로 응답한 마지막 라우터를 적는다.</p></div>
-      <div class="mnote"><h4>4. 캡처 앞·뒤</h4><p>캡처 A와 캡처 B에서 같은 Identifier의 요청과 응답을 찾는다. 앞에는 있고 뒤에는 없는 곳을 적는다.</p></div>
-      <div class="mnote"><h4>5. show</h4><p>좁혀진 장비에서 <code>show ip interface brief</code>와 <code>show ip route</code>로 인터페이스와 경로를 본다. 출력 형식은 Cisco 문서로 확인 안 함.</p></div>
+      <div class="mnote"><h4>먼저 내 순서를 정한다</h4><p>다섯 도구를 쓸 순서대로 한 줄에 하나씩 적고, 그 도구를 그 자리에 둔 까닭을 한 문장으로 적는다. 아래 모범 순서는 적은 뒤에 연다.</p></div>
+      <label for="orderNote" class="note">내 순서와 까닭 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="orderNote" placeholder="예: 1. (도구) - (이 자리에 둔 까닭)"></textarea>
+      <button type="button" id="orderRevealBtn">내 순서를 적었다. 모범 순서 보기</button>
+      <div id="orderModel" hidden>
+        <div class="mnote"><h4>1. ping</h4><p>PC-A에서 198.51.100.20으로 여러 번 보낸다. 가장 넓은 시험이라 먼저 한다. 한 번의 실패로 판단하지 않는다.</p></div>
+        <div class="mnote"><h4>2. 확장 ping</h4><p>R1에서 기본 출발지와 <code>source 192.0.2.1</code>로 한 번씩 보낸다. 출발지를 바꿔 돌아오는 길을 가른다. 결과가 갈리면 Server의 돌아오는 길을 본다.</p></div>
+        <div class="mnote"><h4>3. traceroute</h4><p>PC-A에서 traceroute로 응답한 마지막 라우터를 적는다. 어느 홉까지 갔는지 범위를 좁힌다.</p></div>
+        <div class="mnote"><h4>4. 캡처 앞·뒤</h4><p>캡처 A와 캡처 B에서 같은 Identifier의 요청과 응답을 찾는다. 앞에는 있고 뒤에는 없는 곳을 적는다. 장비와 방향을 가른다.</p></div>
+        <div class="mnote"><h4>5. show</h4><p>좁혀진 장비에서 <code>show ip interface brief</code>와 <code>show ip route</code>로 인터페이스와 경로를 본다. 원인은 마지막에 정한다. 출력 형식은 Cisco 문서로 확인 안 함.</p></div>
+        <p class="note">이 순서는 이 과정이 쓰는 진단 절차다. 표준 문서가 정한 순서가 아니다. 내 순서와 다르면 까닭을 비교해 본다.</p>
+      </div>
     </div>
     <div data-sub="wrap" hidden>
-      <div class="mnote"><h4>직접 판단</h4><p>장애 1, 2, 3 각각에 대해 사라진 곳과 방향을 아래에 적고 모범 답안을 확인한다.</p></div>
+      <div class="mnote"><h4>직접 판단</h4><p>확인 탭에서 내 순서와 까닭을 먼저 적는다. 그다음 장애 1, 2, 3 각각에 대해 사라진 곳과 방향을 아래에 적고 모범 답안을 확인한다.</p></div>
       <label for="labNote" class="note">내 실습 기록 (이 화면에서만 사용, 저장·전송 안 됨)</label>
       <textarea id="labNote" placeholder="예: 장애 1은 캡처 B에 요청이 없었다."></textarea>
       <button type="button" id="labAnswerBtn">모범 답안 확인</button>
@@ -957,8 +964,8 @@ show         Gi0/0/1 down (합성)                            R1 Gi0/0/1</pre>
   renderScenario(faultView, 'mix1');
 
   var CONFIGS = {
-    order: { note: '진단 순서대로 쓰는 명령 예시. Cisco IOS XE 기준 · 명령 문법은 Cisco 명령 참조로 확인 안 함.',
-      text: '! R1 (Cisco IOS XE) - 격리 실습용 예시\nR1# ping 198.51.100.20\nR1# ping 198.51.100.20 source 192.0.2.1\nR1# traceroute 198.51.100.20\nR1# show ip interface brief\nR1# show ip route 198.51.100.0' },
+    order: { note: '이 레슨의 도구별 명령 예시(순서 아님). Cisco IOS XE 기준 · 명령 문법은 Cisco 명령 참조로 확인 안 함.',
+      text: '! R1 (Cisco IOS XE) - 격리 실습용 예시\nR1# show ip interface brief\nR1# traceroute 198.51.100.20\nR1# show ip route 198.51.100.0\nR1# ping 198.51.100.20 source 192.0.2.1\nR1# ping 198.51.100.20' },
     capb: { note: 'R1 · 캡처 B (EPC) 예시. 명령 문법은 Cisco 명령 참조로 확인 안 함.',
       text: '! R1 (Cisco IOS XE) - 격리 실습용 예시\nR1# monitor capture CAPB interface GigabitEthernet0/0/1 both\nR1# monitor capture CAPB match ipv4 host 192.0.2.10 host 198.51.100.20\nR1# monitor capture CAPB start\nR1# monitor capture CAPB stop\nR1# show monitor capture CAPB buffer brief' },
     chk: { note: '확인 명령 예시 · 아래 출력 설명은 모델 예상값 / Cisco 문서로 확인 안 함. Cisco 명령 참조로 확인 안 함.',
@@ -972,6 +979,7 @@ show         Gi0/0/1 down (합성)                            R1 Gi0/0/1</pre>
   $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
   showCfg('order');
 
+  $('#orderRevealBtn').addEventListener('click', function () { $('#orderModel').hidden = false; this.disabled = true; });
   $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
 
 

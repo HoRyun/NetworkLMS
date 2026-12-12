@@ -1,37 +1,37 @@
 {
   "slug": "w01-d07-am-review",
   "lesson_hash": "c56e93550d84af5a1634379d049238c2fc94971f0406109da647205cd8e3fd2d",
-  "reviewed_at": "2026-12-12T20:46:21+09:00",
+  "reviewed_at": "2026-12-12T20:52:15+09:00",
   "claims": [
     {
       "id": "c1",
       "verdict": "PASS",
       "evidence": "If the destination is on a connected network, the datagram is sent directly to the destination host; otherwise, it has to be routed to a gateway on a connected network.",
-      "reason": "RFC 1122 3.3.1 states exactly this direct-versus-gateway rule."
+      "reason": "RFC 1122 section 3.3.1 states the direct-versus-gateway rule."
     },
     {
       "id": "c2",
       "verdict": "PASS",
       "evidence": "When a router forwards a packet, it MUST reduce the TTL by at least one.",
-      "reason": "Text states the requirement verbatim."
+      "reason": "The RFC 1812 text states the requirement directly."
     },
     {
       "id": "c3",
       "verdict": "PASS",
       "evidence": "If the TTL is reduced to zero (or less), the packet MUST be discarded, and if the destination is not a multicast address the router MUST send an ICMP Time Exceeded message, Code 0 (TTL Exceeded in Transit) message to the source.",
-      "reason": "Text covers discard, non-multicast condition, and Code 0 message to source."
+      "reason": "The source states discard and ICMP Time Exceeded Code 0 for non-multicast destinations."
     },
     {
       "id": "c4",
       "verdict": "PASS",
       "evidence": "ICMP Time Exceeded messages are required because the traceroute diagnostic tool depends on them.",
-      "reason": "Text gives traceroute dependence as the reason the messages are required."
+      "reason": "The source gives traceroute dependence as the reason the messages are required."
     },
     {
       "id": "c5",
       "verdict": "PASS",
       "evidence": "To form an echo reply message, the source and destination addresses are simply reversed, the type code changed to 0, and the checksum recomputed.",
-      "reason": "RFC 792 echo section states this verbatim."
+      "reason": "RFC 792 Echo section states all three steps."
     }
   ],
   "browser_checks": []
