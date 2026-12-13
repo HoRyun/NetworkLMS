@@ -1,0 +1,38 @@
+{
+  "slug": "w01-d03-am-delivery-scope",
+  "lesson_hash": "599619e1c3bb3dbbe207d23fadc4f3d0233b723efa0847aa8509c7ead4e94863",
+  "reviewed_at": "2026-12-13T08:55:42+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "The address 255.255.255.255 denotes a broadcast on a local hardware network, which must not be forwarded.",
+      "reason": "The text states the address denotes a local hardware network broadcast that must not be forwarded."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "For reasons of performance or security, a gateway may choose not to forward broadcasts; especially, it may be a good idea to ban broadcasts into or out of an autonomous group of networks.",
+      "reason": "The text says a gateway may choose not to forward broadcasts for performance or security reasons."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "A multicast datagram is delivered to all members of its destination host group with the same \"best-efforts\" reliability as regular unicast IP datagrams, i.e., the datagram is not guaranteed to arrive intact at all members of the destination group or in the same order relative to other datagrams.",
+      "reason": "The text states a multicast datagram is delivered to all members of its destination host group (with best-efforts reliability)."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "Incoming datagrams destined to groups to which the host does not belong are discarded without generating any error report or log entry.",
+      "reason": "The text states these datagrams are discarded with no error report or log entry."
+    },
+    {
+      "id": "c5",
+      "verdict": "PASS",
+      "evidence": "It then causes this packet to be broadcast to all stations on the Ethernet cable originally determined by the routing mechanism.",
+      "reason": "The text describes the ARP request packet being broadcast to all stations on the Ethernet cable."
+    }
+  ],
+  "browser_checks": "2026-12-13 Claude 앱 내장 브라우저(Chromium), 375x812 화면 에뮬레이션, 로컬 정적 서버로 확인. index.html: viewport meta 있음, 탭 5개가 각각 패널 하나만 보여 줌(aria-selected 일치), 모든 탭에서 가로 스크롤 없음, shorts 카드 ArrowLeft/ArrowRight 키와 이전/다음 버튼 동작, 마지막 카드 6/6, 퀴즈 답은 처음에 숨김이고 버튼을 누르면 보임, @media print 규칙 있음, visualization.html 링크 있음. visualization.html: 가로 스크롤 없음, 테마 전환과 복귀 동작, @media print 규칙 있음, htmlToImage.toPng로 PNG 데이터 생성 확인(파일 다운로드는 하지 않음). 콘솔: PNG 생성 중 html-to-image가 남기는 cssRules SecurityError 외 오류 없음. 확인 안 함: 인쇄 대화상자, 터치 스와이프, 실제 휴대폰."
+}

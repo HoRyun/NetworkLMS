@@ -1,0 +1,38 @@
+{
+  "slug": "w01-d01-pm-first-hop",
+  "lesson_hash": "2ff0a91c60b4dd8a97af26c8cdf1fc3f0a5c6466def1ce43d266ab054153a3c6",
+  "reviewed_at": "2026-12-13T16:38:45+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "If the destination is on a connected network, the datagram is sent directly to the destination host; otherwise, it has to be routed to a gateway on a connected network.",
+      "reason": "Section 3.3.1 states exactly this direct-versus-gateway rule."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "If the IP destination address bits extracted by the address mask match the IP source address bits extracted by the same mask, then the destination is on the corresponding connected network, and the datagram is to be transmitted directly to the destination host.",
+      "reason": "RFC 1122 section 3.3.1, Local/Remote Decision item (b), states the mask-match rule."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "If the route cache contains no information for a particular destination, the host chooses a \"default\" gateway and sends the datagram to it.",
+      "reason": "RFC 1122 section 3.3.1, Gateway Selection item (a), states this directly."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "As a packet is sent down through the network layers, routing determines the protocol address of the next hop for the packet and on which piece of hardware it expects to find the station with the immediate target protocol address.",
+      "reason": "The Packet Generation section states routing determines next-hop address and hardware before address resolution."
+    },
+    {
+      "id": "c5",
+      "verdict": "PASS",
+      "evidence": "It then causes this packet to be broadcast to all stations on the Ethernet cable originally determined by the routing mechanism.",
+      "reason": "The Packet Generation section states the ARP request is broadcast on the cable chosen by routing."
+    }
+  ],
+  "browser_checks": "2026-12-13 Claude 앱 내장 브라우저(Chromium), 375x812 화면 에뮬레이션, 로컬 정적 서버로 확인. index.html: viewport meta 있음, 탭 5개가 각각 패널 하나만 보여 줌(aria-selected 일치), 모든 탭에서 가로 스크롤 없음, shorts 카드 ArrowLeft/ArrowRight 키와 이전/다음 버튼 동작, 마지막 카드 6/6, 퀴즈 답은 처음에 숨김이고 버튼을 누르면 보임, @media print 규칙 있음, visualization.html 링크 있음. visualization.html: 가로 스크롤 없음, 테마 전환과 복귀 동작, @media print 규칙 있음, htmlToImage.toPng로 PNG 데이터 생성 확인(파일 다운로드는 하지 않음). 콘솔: PNG 생성 중 html-to-image가 남기는 cssRules SecurityError 외 오류 없음. 확인 안 함: 인쇄 대화상자, 터치 스와이프, 실제 휴대폰."
+}
