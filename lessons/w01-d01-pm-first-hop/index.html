@@ -7,6 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../css/study-ui.css">
 <script src="../../js/study-ui.js?v=5"></script>
+<script src="../../js/lesson-stepper.js?v=1"></script>
 <style>
 :root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
 * { box-sizing: border-box; }
@@ -78,6 +79,7 @@ svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
 svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
 figcaption { font-size: .85rem; color: var(--muted); }
 .stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.stepper .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
 .step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
 .step-caption { min-height: 6.5em; margin-top: 8px; }
 .mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
@@ -450,7 +452,7 @@ dialog.study-sheet::backdrop { background: #232e4277; }
     <div class="stepper">
       <button type="button" id="stepPrev">이전 단계</button>
       <span class="step-count" id="stepCount" aria-live="polite">1 / 10</span>
-      <button type="button" id="stepNext">다음 단계</button>
+      <button type="button" id="stepNext" class="primary">다음 단계</button>
     </div>
     <p class="step-caption" id="stepCaption" aria-live="polite"></p>
     <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
@@ -605,10 +607,7 @@ dialog.study-sheet::backdrop { background: #232e4277; }
     </div>
 
     <div data-sub="fault" hidden>
-      <label for="faultSelect" class="note">장애 시나리오</label>
-      <select id="faultSelect">
-        <option value="gw">장애 · PC-A의 기본 게이트웨이 192.0.2.254</option>
-      </select>
+      <p class="note">장애 시나리오 · 아래 하나를 정상과 비교한다.</p>
       <div data-scenario-view="fault"></div>
     </div>
 
@@ -870,25 +869,9 @@ dialog.study-sheet::backdrop { background: #232e4277; }
     { caption: '장애(실습 탭). 게이트웨이가 192.0.2.254로 잘못 들어가면 PC-A는 192.0.2.254의 MAC을 묻는다. 그 주소를 가진 장비가 없어 아무도 응답하지 않는다. Server로 가는 프레임은 PC-A에서 나가지 못한다.',
       mac: 'ARP 요청: tpa = 192.0.2.254 · 응답 없음 · 첫 홉에서 멈춤', links: FLOOD, nodes: { 'n-pca': 'warn' } }
   ];
-  var stepIndex = 0;
-  function renderStep() {
-    var s = STEPS[stepIndex];
-    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
-    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
-    $('#stepCaption').textContent = s.caption;
-    $('#macState').textContent = s.mac;
-    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
-    $('#stepPrev').disabled = stepIndex === 0;
-    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
-  }
-  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
-  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
-  $('#stepNext').addEventListener('click', function () { goStep(1); });
-  $('#topo').addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  window.lessonStepper.mount({
+    steps: STEPS, links: LINKS, nodes: NODES
   });
-  renderStep();
 
   /* ---------- shorts: learner-paced cards (OSI-7-layers format), swipe right-to-left = next ---------- */
   var SHORTS = [
@@ -983,7 +966,6 @@ dialog.study-sheet::backdrop { background: #232e4277; }
   }
   renderScenario($('[data-scenario-view="normal"]'), 'normal');
   var faultView = $('[data-scenario-view="fault"]');
-  $('#faultSelect').addEventListener('change', function (e) { renderScenario(faultView, e.target.value); });
   renderScenario(faultView, 'gw');
 
   var CONFIGS = {

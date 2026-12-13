@@ -7,6 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../css/study-ui.css">
 <script src="../../js/study-ui.js?v=5"></script>
+<script src="../../js/lesson-stepper.js?v=1"></script>
 <style>
 :root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
 * { box-sizing: border-box; }
@@ -75,9 +76,9 @@ svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
 svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
 svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
 svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
-svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
 figcaption { font-size: .85rem; color: var(--muted); }
 .stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.stepper .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
 .step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
 .step-caption { min-height: 6.5em; margin-top: 8px; }
 .mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
@@ -485,7 +486,7 @@ TCP 헤더 (20바이트 중 앞 4바이트)
     <div class="stepper">
       <button type="button" id="stepPrev">이전 단계</button>
       <span class="step-count" id="stepCount" aria-live="polite">1 / 8</span>
-      <button type="button" id="stepNext">다음 단계</button>
+      <button type="button" id="stepNext" class="primary">다음 단계</button>
     </div>
     <p class="step-caption" id="stepCaption" aria-live="polite"></p>
     <p class="mac-row"><strong>지금 보는 값:</strong> <span id="macState"></span></p>
@@ -911,33 +912,19 @@ TCP 헤더 (20바이트 중 앞 4바이트)
       mac: '1번 줄 192.0.2.1(Time Exceeded) · 2번 줄 198.51.100.20(Port Unreachable)', links: { 'l-pca-sw1': 'out', 'l-sw1-r1': 'out', 'l-r1-srv': 'out' }, nodes: { 'n-r1': 'hot', 'n-srv': 'hot' }, hdrs: { ttl1: 'hot', ttl2: 'hot' },
       text: { 't-ttl1': 'TTL 2', 't-ck1': '두 번째 탐색', 't-ttl2': 'TTL 1', 't-ck2': 'Server에 도착' } }
   ];
-  var stepIndex = 0;
-  function renderStep() {
-    var s = STEPS[stepIndex];
-    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
-    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
-    HDRS.forEach(function (h) {
-      var st = s.hdrs[h] || '';
-      document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
-      document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
-    });
-    Object.keys(DEFAULT_TEXT).forEach(function (id) {
-      document.getElementById(id).textContent = (s.text && s.text[id]) || DEFAULT_TEXT[id];
-    });
-    $('#stepCaption').textContent = s.caption;
-    $('#macState').textContent = s.mac;
-    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + STEPS.length;
-    $('#stepPrev').disabled = stepIndex === 0;
-    $('#stepNext').disabled = stepIndex === STEPS.length - 1;
-  }
-  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEPS.length) return; stepIndex = n; renderStep(); }
-  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
-  $('#stepNext').addEventListener('click', function () { goStep(1); });
-  $('#topo').addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  window.lessonStepper.mount({
+    steps: STEPS, links: LINKS, nodes: NODES,
+    render: function (s) {
+      HDRS.forEach(function (h) {
+        var st = s.hdrs[h] || '';
+        document.getElementById('g-' + h).setAttribute('class', 'hdr' + (st === 'ghost' ? ' ghost' : ''));
+        document.getElementById('h-' + h).setAttribute('class', 'box' + (st && st !== 'ghost' ? ' ' + st : ''));
+      });
+      Object.keys(DEFAULT_TEXT).forEach(function (id) {
+        document.getElementById(id).textContent = (s.text && s.text[id]) || DEFAULT_TEXT[id];
+      });
+    }
   });
-  renderStep();
 
   /* ---------- shorts: learner-paced cards (OSI-7-layers format), swipe right-to-left = next ---------- */
   var SHORTS = [
