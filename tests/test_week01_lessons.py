@@ -1,4 +1,5 @@
-"""Week 01 page set: topics file, page identity, CCNA v2.0 badge, request, timeline, review and CDN hosts."""
+"""Week 01 page set: topics file, page identity, CCNA v2.0 badge, request, timeline, review, quiz text and CDN hosts."""
+import html as htmllib
 import json
 import re
 import subprocess
@@ -28,7 +29,9 @@ EXPECTED = {  # slug: (slot, date, badge label)
 }
 PAGES = sorted(p.name for p in LESSONS_DIR.glob("w01-*") if p.is_dir())
 ALLOWED_CDN = {"fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net"}
-CDN_RE = re.compile(r'<(?:script|link)\b[^>]*?(?:src|href)="https://([^/"]+)')
+ANCHOR_RE = re.compile(r"<a\b[^>]*>", re.IGNORECASE)
+XMLNS_RE = re.compile(r'\sxmlns(?::\w+)?="[^"]*"')
+URL_RE = re.compile(r"(?<![\w.])(?:(https?:)?//)([a-z0-9.-]+\.[a-z]{2,})(?=[/\"')\s?#:])", re.IGNORECASE)
 
 
 def _topics() -> dict:
@@ -41,6 +44,15 @@ def _html(slug: str, name: str = "index.html") -> str:
 
 def _lesson(slug: str) -> dict:
     return json.loads((LESSONS_DIR / slug / "lesson.json").read_text(encoding="utf-8"))
+
+
+def _loads(html: str) -> list:
+    """(scheme, host) of every external URL that is not an <a> link or an xmlns value."""
+    return URL_RE.findall(XMLNS_RE.sub("", ANCHOR_RE.sub("", html)))
+
+
+def _loads_allowed(loads: list) -> bool:
+    return all(s == "https:" for s, _ in loads) and {h.lower() for _, h in loads} <= ALLOWED_CDN
 
 
 def _element(html: str, start: int) -> str:
@@ -68,7 +80,7 @@ def test_topics_file():
 
 
 def test_every_page_is_planned():
-    assert set(PAGES) <= set(EXPECTED)
+    assert set(PAGES) == set(EXPECTED)
 
 
 @pytest.mark.parametrize("slug", PAGES)
@@ -118,8 +130,41 @@ def test_review_is_current(slug):
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+QUIZ_P_RE = re.compile(r"<div data-quiz-item[^>]*>\s*<p>(.*?)</p>", re.S)
+
+
+def _text(fragment: str) -> str:
+    fragment = re.sub(r'<span class="q-kind">.*?</span>', "", fragment, flags=re.S)
+    return re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", "", fragment))).strip()
+
+
+@pytest.mark.parametrize("slug", PAGES)
+def test_quiz_text_matches_lesson(slug):
+    """The question a learner reads is the question lesson.json records, in the same order."""
+    page = [_text(p) for p in QUIZ_P_RE.findall(_html(slug))]
+    data = [re.sub(r"\s+", " ", q["q"]).strip() for q in _lesson(slug)["quiz"]]
+    assert page == data
+
+
 @pytest.mark.parametrize("slug", PAGES)
 @pytest.mark.parametrize("name", ["index.html", "visualization.html"])
 def test_cdn_hosts(slug, name):
-    hosts = set(CDN_RE.findall(_html(slug, name)))
-    assert hosts <= ALLOWED_CDN
+    """Everything the page loads (src, link href, CSS url()/@import, JS strings) comes over
+    https from an allowed CDN. Source links in <a href> and SVG xmlns are not loads."""
+    loads = _loads(_html(slug, name))
+    assert _loads_allowed(loads), loads
+
+
+@pytest.mark.parametrize("snippet, ok", [
+    ('<script src="https://cdn.jsdelivr.net/npm/x.js"></script>', True),
+    ('<a href="https://www.rfc-editor.org/rfc/rfc9293">RFC</a>', True),
+    ('<svg xmlns="http://www.w3.org/2000/svg"></svg>', True),
+    ('<script src="https://evil.example/x.js"></script>', False),
+    ('<link rel="stylesheet" href="http://fonts.googleapis.com/css">', False),
+    ("<style>@import url('https://evil.example/a.css');</style>", False),
+    ('<style>.x{background:url(//evil.example/a.png)}</style>', False),
+    ("<script>fetch('https://evil.example/t')</script>", False),
+    ('<img src="https://evil.example/p.png">', False),
+])
+def test_cdn_rule_catches_loads(snippet, ok):
+    assert _loads_allowed(_loads(snippet)) is ok

@@ -1,25 +1,25 @@
 {
   "slug": "w01-d04-am-forwarding-decision",
-  "lesson_hash": "06977e9b2e92c80325d8173d0bbf302c63d4f304a6a3707184172f8aea6252ab",
-  "reviewed_at": "2026-12-11T10:48:32+09:00",
+  "lesson_hash": "5d6d8f40b4503a7fd7c23446677534c334f6cc083caa8880f56c8251c6305f93",
+  "reviewed_at": "2026-12-13T16:38:45+09:00",
   "claims": [
     {
       "id": "c1",
       "verdict": "PASS",
       "evidence": "Routers must use the most specific matching route (the longest matching network prefix) when forwarding traffic.",
-      "reason": "Section two point two point five point two of the source states the claim nearly word for word; the sentence is wrapped across lines in the text, but the wording is the same."
+      "reason": "The text states the claim directly (the sentence wraps across two lines in the source)."
     },
     {
       "id": "c2",
       "verdict": "PASS",
       "evidence": "Each router within a network makes forwarding decisions based upon information contained within its forwarding database.",
-      "reason": "Section seven point five opens with this sentence, which says the claim directly."
+      "reason": "The text states the claim directly (the sentence wraps across two lines in the source)."
     },
     {
       "id": "c3",
       "verdict": "PASS",
       "evidence": "Firewalls typically base some of their decisions on IP source and destination addresses and port numbers.",
-      "reason": "Section two of RFC 2979 states that firewalls base some decisions on IP source and destination addresses and port numbers."
+      "reason": "The RFC 2979 text states that firewalls base some decisions on IP addresses and port numbers."
     }
   ],
   "browser_checks": "2026-12-13 Claude 앱 내장 브라우저(Chromium), 375x812 화면 에뮬레이션, 로컬 정적 서버로 확인. index.html: viewport meta 있음, 탭 5개가 각각 패널 하나만 보여 줌(aria-selected 일치), 모든 탭에서 가로 스크롤 없음, shorts 카드 ArrowLeft/ArrowRight 키와 이전/다음 버튼 동작, 마지막 카드 6/6, 퀴즈 답은 처음에 숨김이고 버튼을 누르면 보임, @media print 규칙 있음, visualization.html 링크 있음. visualization.html: 가로 스크롤 없음, 테마 전환과 복귀 동작, @media print 규칙 있음, htmlToImage.toPng로 PNG 데이터 생성 확인(파일 다운로드는 하지 않음). 콘솔: PNG 생성 중 html-to-image가 남기는 cssRules SecurityError 외 오류 없음. 확인 안 함: 인쇄 대화상자, 터치 스와이프, 실제 휴대폰."
