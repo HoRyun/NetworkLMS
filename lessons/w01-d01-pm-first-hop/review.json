@@ -34,5 +34,5 @@
       "reason": "The Packet Generation section states the ARP request is broadcast on the cable chosen by routing."
     }
   ],
-  "browser_checks": "Playwright Chromium 375x812: index.html는 tests/e2e/test_mobile.py 3개 통과(가로 스크롤 없음, 콘솔 오류 없음, 퀴즈 답 보기). visualization.html는 라이트·다크 테마에서 가로 스크롤 0, ←/→ 키 단계 이동, 테마 전환, 퀴즈 답 보기, PNG 저장(파일 내려받기 확인), 인쇄 미디어에서 메뉴·단계 버튼 숨김 확인. 로드 시 콘솔 오류 없음. PNG 저장 중 html-to-image가 Google Fonts 스타일시트의 cssRules를 읽지 못한다는 콘솔 오류 3개를 남기지만 저장은 된다. 실제 인쇄 출력과 실제 휴대폰 기기는 검사 안 함."
+  "browser_checks": "2026-12-13 Claude 앱 내장 브라우저(Chromium), 375x812 화면 에뮬레이션, 로컬 정적 서버로 확인. index.html: viewport meta 있음, 탭 5개가 각각 패널 하나만 보여 줌(aria-selected 일치), 모든 탭에서 가로 스크롤 없음, shorts 카드 ArrowLeft/ArrowRight 키와 이전/다음 버튼 동작, 마지막 카드 6/6, 퀴즈 답은 처음에 숨김이고 버튼을 누르면 보임, @media print 규칙 있음, visualization.html 링크 있음. visualization.html: 가로 스크롤 없음, 테마 전환과 복귀 동작, @media print 규칙 있음, htmlToImage.toPng로 PNG 데이터 생성 확인(파일 다운로드는 하지 않음). 콘솔: PNG 생성 중 html-to-image가 남기는 cssRules SecurityError 외 오류 없음. 확인 안 함: 인쇄 대화상자, 터치 스와이프, 실제 휴대폰."
 }

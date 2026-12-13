@@ -34,5 +34,5 @@
       "reason": "The text describes the ARP request packet being broadcast to all stations on the Ethernet cable."
     }
   ],
-  "browser_checks": "Playwright Chromium 375x812 (로컬 http 서버). index.html: concept·viz·quiz·shorts·lab 5개 탭과 모든 하위 탭에서 가로 스크롤 0, 퀴즈 6문항의 답이 처음에 숨겨짐(복습 카드 UI 1/6), shorts ←/→ 키 이동, 실습 장애 선택(bcast·directed·mcast·arp) 모두 가로 스크롤 0, 콘솔 오류 없음. visualization.html: 라이트·다크 테마 모두 가로 스크롤 0, ←/→ 키로 1~7단계 이동(7/7에서 다음 버튼 비활성, ←로 6/7 복귀), 4단계에서 R1의 제한 브로드캐스트 장애 표시(Server 쪽 링크는 비활성), 이전·다음 버튼, 메뉴의 테마 전환, 퀴즈 답 보기, PNG 저장(skipFonts: true, w01-d03-am-delivery-scope.png 내려받기 확인), 인쇄 미디어 에뮬레이션에서 메뉴·단계 버튼 숨김과 가로 스크롤 0, 콘솔 오류·페이지 오류 없음. 실제 인쇄 출력, shorts 카드의 터치 스와이프, 실제 휴대폰 기기는 검사 안 함."
+  "browser_checks": "2026-12-13 Claude 앱 내장 브라우저(Chromium), 375x812 화면 에뮬레이션, 로컬 정적 서버로 확인. index.html: viewport meta 있음, 탭 5개가 각각 패널 하나만 보여 줌(aria-selected 일치), 모든 탭에서 가로 스크롤 없음, shorts 카드 ArrowLeft/ArrowRight 키와 이전/다음 버튼 동작, 마지막 카드 6/6, 퀴즈 답은 처음에 숨김이고 버튼을 누르면 보임, @media print 규칙 있음, visualization.html 링크 있음. visualization.html: 가로 스크롤 없음, 테마 전환과 복귀 동작, @media print 규칙 있음, htmlToImage.toPng로 PNG 데이터 생성 확인(파일 다운로드는 하지 않음). 콘솔: PNG 생성 중 html-to-image가 남기는 cssRules SecurityError 외 오류 없음. 확인 안 함: 인쇄 대화상자, 터치 스와이프, 실제 휴대폰."
 }
