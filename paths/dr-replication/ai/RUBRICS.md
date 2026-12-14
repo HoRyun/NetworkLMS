@@ -81,17 +81,17 @@ Wrong turns: blaming VRRP; "stateful failover means zero loss".
 Hints: H1 list everything that must happen before the first packet passes again · H2 chunks 5 and 6 · H3 only the 2 seconds after FW-A1 stops.
 Checks: ASA `show failover`, `show failover history`, `show conn count`; L3 `show ip ospf neighbor`.
 
-## P7 — Proposal to switch to synchronous replication over a long-RTT circuit
+## P7 — Circuit upgraded from 1G to 10G, replication throughput unchanged
 
 Required:
-1. Synchronous: each write is acknowledged only after the DR site commits, so write latency grows by at least one round trip plus remote write time; serialized write throughput drops.
-2. RPO moves toward zero (no acknowledged data missing at DR).
-3. Availability coupling: a DR circuit problem can stall or degrade primary writes, depending on how the product handles a lost secondary.
-4. A pro and a con with a stated condition (for example: accept if RPO must be near zero and the circuit is short; reject if long RTT makes write latency unacceptable).
+1. A single TCP connection cannot send faster than its window ÷ RTT; with a long RTT this cap can sit far below the circuit rate, so a bigger circuit changes nothing.
+2. Hypothesis A: window too small (no window scaling, small NAS/host buffers). Evidence: window size seen in a capture or the NAS/OS settings; compute window ÷ RTT and compare with measured throughput.
+3. Hypothesis B: loss or retransmissions on the path (drops, MTU problems, a firewall or QoS policer) keep the window small. Evidence: retransmission counters, interface drops, firewall/QoS statistics.
+4. A fix paired with each hypothesis (enable window scaling or larger buffers, several parallel replication connections if the product supports it; remove the drop source).
 
-Wrong turns: "synchronous is always better"; "RPO is unchanged".
-Hints: H1 when does the server get "write complete" in each mode? · H2 chunk 7 · H3 one 4 KB write, step by step.
-Checks: NAS replication mode and lag; measured RTT of the DR circuit.
+Wrong turns: "the circuit is still the bottleneck"; blaming VRRP/OSPF when the path is healthy; checking only ping.
+Hints: H1 what does a sender wait for after sending one window? · H2 chunk 7 example step 4 · H3 compute window ÷ RTT for 64 KB and your measured RTT.
+Checks: measured RTT; replication throughput on the NAS; TCP window in a capture; interface and firewall drop counters.
 
 ## P8 — Write one single-failure test item: block DSW-A2 ↔ L3-A2
 

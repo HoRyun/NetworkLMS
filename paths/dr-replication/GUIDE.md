@@ -43,7 +43,7 @@ flowchart LR
 4. **게이트웨이를 두 대로** — VRRP(Virtual Router Redundancy Protocol, 가상 라우터 이중화 프로토콜), VIP(가상 IP), 가상 MAC, 우선순위·preempt, mVRRP
 5. **경로를 스스로 찾기** — 가장 긴 일치, OSPF(Open Shortest Path First, 최단 경로 우선) 이웃·LSDB·SPF·비용, ECMP(Equal-Cost Multi-Path, 동일 비용 다중 경로)
 6. **방화벽 두 대** — 상태 기반 세션, Active/Standby, failover link·state link, stateful failover
-7. **데이터를 DR로 복제** — 동기·비동기 복제, RPO(Recovery Point Objective, 복구 시점 목표)·RTO(Recovery Time Objective, 복구 시간 목표), 복제 TCP 연결이 앞 구간을 모두 지남
+7. **복제 흐름이 망을 건너는 방식** — 복제는 NAS-A와 NAS-B 사이의 TCP(Transmission Control Protocol, 전송 제어 프로토콜) 연결이고 앞 구간을 모두 지남, 방화벽 정책과 세션, 회선 대역과 RTT(Round-Trip Time, 왕복 지연)·TCP 창 크기가 정하는 처리량. 이 경로는 데이터 복제망을 다루며, 서비스 전환과 RPO·RTO 같은 복구 목표는 범위 밖입니다.
 8. **통합 단일 장애 판단** — 답 없는 문제 10개를 대화로 풉니다.
 
 ### 왜 이 순서인가
@@ -111,4 +111,4 @@ flowchart LR
 - Cisco Catalyst 9300 IOS XE 17.15 Layer 2 구성 가이드 (EtherChannel), 17.16 VLAN 구성 가이드 (트렁크)
 - Cisco Nexus 9000 NX-OS 7.x Interfaces 구성 가이드 (vPC)
 - Cisco Secure Firewall ASA 9.19 General Operations 구성 가이드 (Failover)
-- SNIA Dictionary (동기·비동기 복제), NIST SP 800-34 Rev. 1 (RPO, RTO)
+- RFC 7323 §1.1 (대역폭 × 지연 곱, 16비트 창 한계), RFC 9293 §3.1 (TCP Window 필드)

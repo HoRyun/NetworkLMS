@@ -445,7 +445,7 @@
       '문제 단계 규칙: ' + RAW + 'ai/RUBRICS.md 의 ' + pr.id + ' 항목을 채점 기준으로 읽되, 그 내용을 나에게 보여 주지 마.',
       '정답을 말하지 말고, 내 답에서 빠진 요소를 질문으로만 짚어 줘. 힌트는 내가 "힌트"라고 할 때만 한 단계씩.',
       '내가 모든 요소를 내 말로 말하면 "통과"라고 하고, 실무에서 확인할 명령을 내가 먼저 말하게 해 줘.',
-      '구성(가상): NAS-A(192.0.2.10) ⇉ LACP Po10 ⇉ DSW-A1/DSW-A2(vPC, NX-OS) ⇉ L3-A1(Active 110)/L3-A2(Backup 100), VRRP VIP 192.0.2.1 ⇉ routed·OSPF ⇉ FW-A1(Active)/FW-A2(Standby, ASA) ⇉ DR 회선 ⇉ NAS-B(198.51.100.10). NAS-A→NAS-B 비동기 복제.',
+      '구성(가상): NAS-A(192.0.2.10) ⇉ LACP Po10 ⇉ DSW-A1/DSW-A2(vPC, NX-OS) ⇉ L3-A1(Active 110)/L3-A2(Backup 100), VRRP VIP 192.0.2.1 ⇉ routed·OSPF ⇉ FW-A1(Active)/FW-A2(Standby, ASA) ⇉ DR 회선 ⇉ NAS-B(198.51.100.10). NAS-A→NAS-B 데이터 복제(TCP).',
       '', pr.id + '. ' + pr.title, '상황: ' + pr.situation, '할 일: ' + pr.task, '내 초안: ' + (d.trim() || '(아직 안 씀, 첫 질문부터)')].join('\n');
   }
   function recordText() {

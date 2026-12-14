@@ -22,7 +22,7 @@ Use only documentation addresses (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24,
 4. Gateway redundancy (VRRP, VIP, virtual MAC 00-00-5E-00-01-{VRID}, priority, preemption, mVRRP)
 5. Paths (longest match, OSPF neighbors, LSDB, SPF, cost, ECMP)
 6. Firewall HA (stateful sessions, Active/Standby, failover link, state link, stateful failover)
-7. Storage replication (synchronous vs asynchronous, RPO, RTO, replication TCP crosses every hop)
+7. How replication traffic crosses the network (one long-lived TCP connection NAS-A → NAS-B crosses every hop; firewall policy and session; throughput limited by circuit bandwidth and TCP window ÷ RTT). This is a data-replication network, not a service-failover DR network: RPO/RTO and service failover are out of scope.
 8. Integrated single-failure judgment (problems P1–P10, rubrics in `RUBRICS.md`)
 
 Prerequisites: 2 and 3 need 1; 4, 5 and 7 need 2; 6 needs 5; 8 needs all. If the learner is stuck on a chunk, check its prerequisite first.
