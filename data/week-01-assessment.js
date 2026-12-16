@@ -667,7 +667,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 2,
       "answer": "데이터 링크",
-      "explanation": "프레임의 링크 주소를 이용한다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
+      "explanation": "프레임의 링크 주소를 이용한다. · 근거: RFC 1122 · 1.1.3; §3.3.1.1",
       "explanationKey": 2,
       "distractorReasons": [
         "TCP 연결은 전송 계층이다.",
@@ -691,7 +691,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "layer-pdu",
       "source": {
         "title": "RFC 1122",
-        "section": "1.1.3; 3.3.1.1",
+        "section": "1.1.3; §3.3.1.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1122",
         "lessonId": "w01-d01/am",
         "conceptPath": "data/into-week-01.js#w01-d01/am"
@@ -709,7 +709,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 0,
       "answer": "인터넷 계층",
-      "explanation": "IPv4의 네트워크 간 전달 기능이다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
+      "explanation": "IPv4의 네트워크 간 전달 기능이다. · 근거: RFC 1122 · 1.1.3; §3.3.1.1",
       "explanationKey": 0,
       "distractorReasons": [
         "IPv4의 네트워크 간 전달 기능이다.",
@@ -733,7 +733,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "layer-model",
       "source": {
         "title": "RFC 1122",
-        "section": "1.1.3; 3.3.1.1",
+        "section": "1.1.3; §3.3.1.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1122",
         "lessonId": "w01-d01/am",
         "conceptPath": "data/into-week-01.js#w01-d01/am"
@@ -751,7 +751,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 3,
       "answer": "물리 계층의 연결 상태",
-      "explanation": "매체와 신호부터 확인한다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
+      "explanation": "매체와 신호부터 확인한다. · 근거: RFC 1122 · 1.1.3; §3.3.1.1",
       "explanationKey": 3,
       "distractorReasons": [
         "데이터 표현은 물리 연결 이후의 기능이다.",
@@ -775,7 +775,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "layer-model",
       "source": {
         "title": "RFC 1122",
-        "section": "1.1.3; 3.3.1.1",
+        "section": "1.1.3; §3.3.1.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1122",
         "lessonId": "w01-d01/am",
         "conceptPath": "data/into-week-01.js#w01-d01/am"
@@ -877,7 +877,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 2,
       "answer": "응용 계층",
-      "explanation": "계층 모델의 근사 대응이다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
+      "explanation": "계층 모델의 근사 대응이다. · 근거: RFC 1122 · 1.1.3; §3.3.1.1",
       "explanationKey": 2,
       "distractorReasons": [
         "TCP 및 UDP 기능이다.",
@@ -901,7 +901,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "layer-model",
       "source": {
         "title": "RFC 1122",
-        "section": "1.1.3; 3.3.1.1",
+        "section": "1.1.3; §3.3.1.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1122",
         "lessonId": "w01-d01/am",
         "conceptPath": "data/into-week-01.js#w01-d01/am"
@@ -1129,7 +1129,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 0,
       "answer": "PC에서 서버행 프레임 송신",
-      "explanation": "해당 지점의 송신 기록만 확인했다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
+      "explanation": "해당 지점의 송신 기록만 확인했다. · 근거: RFC 1122 · 1.1.3; §3.3.1.1",
       "explanationKey": 0,
       "distractorReasons": [
         "해당 지점의 송신 기록만 확인했다.",
@@ -1153,7 +1153,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "layer-evidence",
       "source": {
         "title": "RFC 1122",
-        "section": "1.1.3; 3.3.1.1",
+        "section": "1.1.3; §3.3.1.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1122",
         "lessonId": "w01-d01/pm",
         "conceptPath": "data/into-week-01.js#w01-d01/pm"
@@ -1171,7 +1171,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 1,
       "answer": "IPv4의 최종 목적지 주소",
-      "explanation": "일반 라우팅은 최종 목적지를 유지한다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "일반 라우팅은 최종 목적지를 유지한다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 1,
       "distractorReasons": [
         "전달 시 감소한다.",
@@ -1195,7 +1195,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "next-hop-mac",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d01/pm",
         "conceptPath": "data/into-week-01.js#w01-d01/pm"
@@ -1213,7 +1213,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 3,
       "answer": "기본 경로와 다음 홉",
-      "explanation": "서브넷 경계의 차이를 확인한다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
+      "explanation": "서브넷 경계의 차이를 확인한다. · 근거: RFC 1122 · 1.1.3; §3.3.1.1",
       "explanationKey": 3,
       "distractorReasons": [
         "경로를 먼저 확인한다.",
@@ -1237,7 +1237,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "layer-evidence",
       "source": {
         "title": "RFC 1122",
-        "section": "1.1.3; 3.3.1.1",
+        "section": "1.1.3; §3.3.1.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1122",
         "lessonId": "w01-d01/pm",
         "conceptPath": "data/into-week-01.js#w01-d01/pm"
@@ -1717,7 +1717,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 0,
       "answer": "8",
-      "explanation": "9에서 1을 뺀다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "9에서 1을 뺀다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 0,
       "distractorReasons": [
         "9에서 1을 뺀다.",
@@ -1741,7 +1741,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "ttl",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d02/pm",
         "conceptPath": "data/into-week-01.js#w01-d02/pm"
@@ -1801,7 +1801,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 3,
       "answer": "입구와 같은 값 유지",
-      "explanation": "L2 전달은 IPv4 라우팅이 아니다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "L2 전달은 IPv4 라우팅이 아니다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 3,
       "distractorReasons": [
         "출력 포트 수는 TTL 기준이 아니다.",
@@ -1825,7 +1825,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "encapsulation",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d02/pm",
         "conceptPath": "data/into-week-01.js#w01-d02/pm"
@@ -1927,7 +1927,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 1,
       "answer": "입구·출구에서 동일",
-      "explanation": "새 링크 헤더와 달리 목적지 IP는 유지된다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "새 링크 헤더와 달리 목적지 IP는 유지된다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 1,
       "distractorReasons": [
         "계층이 다른 필드다.",
@@ -1951,7 +1951,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "next-hop-mac",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d02/pm",
         "conceptPath": "data/into-week-01.js#w01-d02/pm"
@@ -1969,7 +1969,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 2,
       "answer": "통과하지 못한다",
-      "explanation": "최소 1 감소시키면 TTL이 소진된다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "최소 1 감소시키면 TTL이 소진된다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 2,
       "distractorReasons": [
         "통과 패킷에 초기 TTL을 새로 주지 않는다.",
@@ -1993,7 +1993,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "condition-transfer",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d02/pm",
         "conceptPath": "data/into-week-01.js#w01-d02/pm"
@@ -2683,7 +2683,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 3,
       "answer": "목적지 IP의 최장 일치 경로",
-      "explanation": "더 구체적인 /24가 우선한다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "더 구체적인 /24가 우선한다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 3,
       "distractorReasons": [
         "링크 오류 검사 정보다.",
@@ -2707,7 +2707,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "device-role",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d04/am",
         "conceptPath": "data/into-week-01.js#w01-d04/am"
@@ -2767,7 +2767,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 0,
       "answer": "기본 경로",
-      "explanation": "더 구체적인 일치 경로가 없다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "더 구체적인 일치 경로가 없다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 0,
       "distractorReasons": [
         "더 구체적인 일치 경로가 없다.",
@@ -2791,7 +2791,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "device-role",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d04/am",
         "conceptPath": "data/into-week-01.js#w01-d04/am"
@@ -2851,7 +2851,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 2,
       "answer": "VLAN 간 IP 라우팅",
-      "explanation": "네트워크 사이에서 목적지 경로로 전달한다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "네트워크 사이에서 목적지 경로로 전달한다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 2,
       "distractorReasons": [
         "주소 기반 경로 판단을 설명하지 못한다.",
@@ -2875,7 +2875,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "device-role",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d04/am",
         "conceptPath": "data/into-week-01.js#w01-d04/am"
@@ -3103,7 +3103,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 0,
       "answer": "선택 경로·출구·수집 조건",
-      "explanation": "예상 위치와 실제 전달 선택을 확인한다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "예상 위치와 실제 전달 선택을 확인한다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 0,
       "distractorReasons": [
         "예상 위치와 실제 전달 선택을 확인한다.",
@@ -3127,7 +3127,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "capture-evidence",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-d04/pm",
         "conceptPath": "data/into-week-01.js#w01-d04/pm"
@@ -3145,7 +3145,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 3,
       "answer": "DNS 이름 해석 결과",
-      "explanation": "DNS(Domain Name System, 도메인 이름 시스템) 조회를 별도로 확인한다. · 근거: RFC 1122 · 1.1.3; 3.3.1.1",
+      "explanation": "DNS(Domain Name System, 도메인 이름 시스템) 조회를 별도로 확인한다. · 근거: RFC 1122 · 1.1.3; §3.3.1.1",
       "explanationKey": 3,
       "distractorReasons": [
         "IP 접속이 성공한 조건이다.",
@@ -3169,7 +3169,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "layer-evidence",
       "source": {
         "title": "RFC 1122",
-        "section": "1.1.3; 3.3.1.1",
+        "section": "1.1.3; §3.3.1.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1122",
         "lessonId": "w01-d04/pm",
         "conceptPath": "data/into-week-01.js#w01-d04/pm"
@@ -4237,7 +4237,7 @@ globalThis.academyWeek01Assessment = {
       ],
       "correctIndex": 3,
       "answer": "목적지 IP 유지·TTL 감소·MAC 변경",
-      "explanation": "네트워크 목적지와 링크 헤더 역할이 다르다. · 근거: RFC 1812 · 5.2.4.3; 5.3.1",
+      "explanation": "네트워크 목적지와 링크 헤더 역할이 다르다. · 근거: RFC 1812 · §5.2.4.3; 5.3.1",
       "explanationKey": 3,
       "distractorReasons": [
         "출력 링크의 새 프레임과 TTL 처리를 무시했다.",
@@ -4261,7 +4261,7 @@ globalThis.academyWeek01Assessment = {
       "competency": "condition-transfer",
       "source": {
         "title": "RFC 1812",
-        "section": "5.2.4.3; 5.3.1",
+        "section": "§5.2.4.3; 5.3.1",
         "url": "https://datatracker.ietf.org/doc/html/rfc1812",
         "lessonId": "w01-review/",
         "conceptPath": "data/into-week-01.js#w01-review/"

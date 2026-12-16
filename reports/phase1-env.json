@@ -1,0 +1,13 @@
+{
+  "status": "OBSERVED_IN_CI",
+  "testedCommit": "d11c77e3b6629a4b6171a6ee2e00e12667b5e181",
+  "workflowRun": 46830373593,
+  "job": 143285662110,
+  "node": "v22.16.0",
+  "python": "Python 3.13.5",
+  "playwright": "1.56.1",
+  "browser": "Chromium 141.0.7390.37",
+  "tshark": "NOT RUN (unavailable)",
+  "runner": "ubuntu-24.04 (host image not immutable)",
+  "dependencyPolicy": "Exact direct Playwright version and bundled browser revision; actions pinned to commit; no apt installs in strict workflow. Legacy Learning checks untouched. No full transitive lockfile or immutable runner image."
+}

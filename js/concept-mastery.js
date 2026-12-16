@@ -601,11 +601,13 @@
         if(custom){const area=make('div'),controls=make('div');controls.className='mastery-card-controls';let current=0;const count=make('p');count.className='mastery-card-count';const prev=button('← 이전',()=>draw(current-1)),next=button('다음 →',()=>draw(current+1));function draw(i){current=Math.max(0,Math.min(custom.labs.length-1,i));area.replaceChildren(make('h4','가상 실습 '+(current+1)),make('p',custom.labs[current]));count.textContent=(current+1)+' / '+custom.labs.length;prev.disabled=current===0;next.disabled=current===custom.labs.length-1;}controls.append(prev,count,next);panel.append(area,controls);draw(0);}
         else if(network){
           const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
-          const pages=['실습 자료',...(slot?['예제']:[]),...(drills.length?['직접 설명']:[])];
+          const phase3e=Boolean(globalThis.academyWeek01Labs?.labs[key]&&globalThis.academyLabUI);
+          const pages=[...(phase3e?['가상 실습']:[]),'실습 자료',...(slot?['예제']:[]),...(drills.length?['직접 설명']:[])];
           const buttons=pages.map((label,i)=>button(label,()=>drawLab(i)));
           function drawLab(i){
             window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-            if(pages[i]==='실습 자료'){attach(body,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;}
+            if(pages[i]==='가상 실습'){globalThis.academyLabUI.mount(body,key,concept);}
+            else if(pages[i]==='실습 자료'){attach(body,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;}
             else if(pages[i]==='예제')attach(body,'example-section');
             else{
               let current=0;const area=make('div'),controls=make('div');controls.className='mastery-subtabs';
@@ -626,10 +628,8 @@
           ['정리 · 답과 조건','핵심 판단',concept?.answer||rows.at(-1)[3],concept?.limit||''],
           ['복습 · 내 말로','한 번 더 설명하기',concept?.use||rows.at(-1)[3],'기술 설명 또는 퀴즈에서 확인하세요.']
         ];
-        const advanceOnRightSwipe = track !== 'architecture';
-        const swipeHint = advanceOnRightSwipe
-          ? '오른쪽으로 밀면 다음 장, 왼쪽으로 밀면 이전 장입니다.'
-          : '왼쪽으로 밀면 다음 장, 오른쪽으로 밀면 이전 장입니다.';
+        // All tracks: swipe right-to-left (dx < 0) = next card, left-to-right = previous card.
+        const swipeHint = '카드를 오른쪽에서 왼쪽으로 밀면 다음 장, 왼쪽에서 오른쪽으로 밀면 이전 장입니다.';
         let page=0;let touch=null;
         const frame=make('div');frame.className='mastery-short-frame';
         const screen=make('div');screen.className='mastery-short';screen.tabIndex=0;screen.setAttribute('role','region');screen.setAttribute('aria-label','스와이프 학습 카드');screen.setAttribute('aria-live','polite');
@@ -640,7 +640,7 @@
         function draw(){const [phase,heading,body,foot]=cards[page];const label=make('small',phase);const content=make('div');content.className='mastery-card-body';content.append(make('h4',heading),make('p',body));if(!revisedCards&&(page===2||page>=3&&page<3+rows.length)){const track=make('div');track.className='mastery-card-flow';rows.forEach(([name],i)=>{const item=make('span',name);if(page===i+3)item.className='active';track.append(item);});content.append(track);}screen.replaceChildren(label,content,make('strong',foot));count.textContent=(page+1)+' / '+cards.length+'장';prev.disabled=page===0;next.disabled=page===cards.length-1;dotButtons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===page));if(i===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
         function go(i){const n=Math.max(0,Math.min(cards.length-1,i));if(n!==page){page=n;draw();}}
         screen.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.pointerType==='mouse'&&e.button!==0)return;touch={x:e.clientX,y:e.clientY,id:e.pointerId};if(screen.setPointerCapture)screen.setPointerCapture(e.pointerId);});
-        screen.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)go(page+((dx>0)===advanceOnRightSwipe?1:-1));});
+        screen.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)go(page+(dx<0?1:-1));});
         screen.addEventListener('pointercancel',()=>{touch=null;});
         screen.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1));}});
         controls.append(prev,count,next);frame.append(screen,controls,dots);panel.append(make('p','카드형 쇼츠 · '+swipeHint+' 자동 재생 없이 원하는 속도로 읽으세요.'),frame);draw();

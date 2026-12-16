@@ -1,0 +1,70 @@
+{
+  "slug": "w01-d02-pm-header-rewrite",
+  "title": "라우터 전후에서 바뀌는 헤더 판독",
+  "request": "schedule:w01-d02-pm",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "라우터는 패킷을 전달할 때 TTL(Time to Live, 생존 시간) 값을 적어도 1 줄여야 한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "evidence": "When a router forwards a packet, it MUST reduce the TTL by at least one."
+    },
+    {
+      "id": "c2",
+      "text": "TTL이 0 이하로 줄면 라우터는 그 패킷을 버리고, 목적지가 멀티캐스트 주소가 아니면 출발지로 ICMP Time Exceeded(코드 0, TTL Exceeded in Transit) 메시지를 보내야 한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "evidence": "If the TTL is reduced to zero (or less), the packet MUST be discarded, and if the destination is not a multicast address the router MUST send an ICMP Time Exceeded message, Code 0 (TTL Exceeded in Transit) message to the source."
+    },
+    {
+      "id": "c3",
+      "text": "IPv4 헤더 체크섬은 TTL처럼 바뀌는 헤더 필드가 있기 때문에 인터넷 헤더를 처리하는 지점마다 다시 계산하고 검사한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc791.html",
+      "evidence": "Since some header fields change (e.g., time to live), this is recomputed and verified at each point that the internet header is processed."
+    },
+    {
+      "id": "c4",
+      "text": "데이터그램은 로컬 네트워크 헤더에 싸여 게이트웨이(라우터)에 도착하고, 로컬 네트워크 인터페이스가 그 헤더를 벗긴 뒤 데이터그램을 인터넷 모듈에 넘긴다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc791.html",
+      "evidence": "The datagram arrives at a gateway host wrapped in the local network header, the local network interface strips off this header, and turns the datagram over to the internet module."
+    },
+    {
+      "id": "c5",
+      "text": "traceroute 진단 도구가 ICMP Time Exceeded 메시지에 의존하기 때문에 라우터는 이 메시지를 보내야 한다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "evidence": "ICMP Time Exceeded messages are required because the traceroute diagnostic tool depends on them."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "PC-A(192.0.2.10)가 Server(198.51.100.20)로 보낸 패킷이 R1을 지나 Server 쪽 링크로 나간다(NAT 없음). R1이 나가는 프레임에서 새 값으로 바꾸는 것만 모은 것은?",
+      "answer": "이더넷 목적지 MAC과 출발지 MAC, IP 헤더의 TTL, IP 헤더 체크섬이다. R1은 들어온 이더넷 헤더를 벗기고 나갈 링크용 헤더를 새로 붙인다. 전달할 때 TTL을 1 줄이고, TTL이 바뀌었으므로 헤더 체크섬을 다시 계산한다. 출발지·목적지 IP, 프로토콜 번호, TCP 포트, 데이터는 그대로다."
+    },
+    {
+      "q": "R1이 Gi0/0/0으로 받은 프레임을 Gi0/0/1로 내보내기까지의 순서로 맞는 것은?",
+      "answer": "들어온 이더넷 헤더를 벗겨 IP 데이터그램을 꺼낸다 → 목적지 IP로 나갈 인터페이스와 다음 홉을 정하고 TTL을 1 줄인 뒤 헤더 체크섬을 다시 계산한다 → 나갈 링크용 이더넷 헤더(목적지 MAC = 다음 홉 MAC, 출발지 MAC = R1 Gi0/0/1 MAC)를 새로 붙여 보낸다."
+    },
+    {
+      "q": "R1은 IPv4 헤더 체크섬을 왜 매번 다시 계산하는가?",
+      "answer": "TTL처럼 헤더 안의 값이 홉마다 바뀌기 때문이다. IPv4 헤더 체크섬은 헤더만 덮으므로 헤더 값이 하나라도 바뀌면 체크섬도 새로 맞춰야 한다. 그래서 헤더를 처리하는 지점마다 다시 계산하고 검사한다."
+    },
+    {
+      "q": "PC-A와 SW1 사이 링크에서 잡은 프레임의 목적지 MAC이 0000.5e00.5301(R1 Gi0/0/0)이고 목적지 IP는 198.51.100.20(Server)이다. 한 학습자가 “목적지 MAC이 Server MAC이 아니니 PC-A가 잘못 보냈다”고 말한다. 맞는 판단은?",
+      "answer": "정상이다. 목적지가 다른 서브넷에 있으면 PC-A는 프레임을 기본 게이트웨이(다음 홉)인 R1에게 보낸다. 그래서 이 링크의 목적지 MAC은 R1 Gi0/0/0 MAC이고, 끝 목적지는 IP 헤더의 목적지 IP가 계속 가리킨다. Server MAC은 R1 다음 링크의 프레임에서야 목적지 MAC으로 나온다."
+    },
+    {
+      "q": "조건을 바꾼다. PC-A가 같은 패킷을 TTL 64가 아니라 TTL 1로 Server에 보낸다. R1에서 일어나는 일로 맞는 것은?",
+      "answer": "R1은 전달하려고 TTL을 1에서 0으로 줄이고, 0이 되었으므로 패킷을 버린다. 목적지가 멀티캐스트가 아니므로 출발지 192.0.2.10으로 ICMP Time Exceeded(type 11, code 0)를 보낸다. 이 ICMP 메시지의 출발지 IP는 메시지가 나가는 인터페이스의 주소 192.0.2.1이다. 패킷은 Server에 닿지 않는다."
+    },
+    {
+      "q": "라우터 하나를 지날 때 바뀌는 헤더 값과 그대로인 값을 나누고, 그 차이가 traceroute에 어떻게 쓰이는지 두세 문장으로 말한다.",
+      "answer": "라우터를 지나면 이더넷 헤더는 새 링크용으로 다시 만들어져 목적지·출발지 MAC이 바뀌고, IP 헤더에서는 TTL이 1 줄고 헤더 체크섬이 다시 계산된다. 출발지·목적지 IP와 TCP 포트, 데이터는 NAT가 없으면 그대로다. traceroute는 TTL을 1, 2, 3으로 올려 보내 TTL이 0이 되는 라우터마다 ICMP Time Exceeded를 받아 경로의 라우터를 하나씩 알아낸다."
+    }
+  ],
+  "timeline": {
+    "requested": "2026-12-11T04:04:19+09:00",
+    "pr_opened": "",
+    "verified": "",
+    "merged": "",
+    "studied": ""
+  }
+}

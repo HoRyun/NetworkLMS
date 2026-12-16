@@ -1,0 +1,48 @@
+name: Daily watchdog
+# Opens an issue when a slot's lesson was due but no branch or folder exists.
+on:
+  schedule:
+    - cron: "50 0 * * *"
+    - cron: "50 10 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: Slot to check
+        type: choice
+        options: [am, pm]
+        default: am
+permissions:
+  contents: read
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SCHEDULE: ${{ github.event.schedule }}
+      INPUT_SLOT: ${{ inputs.slot }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check that the slot's lesson exists
+        run: |
+          case "$SCHEDULE" in
+            "50 0 * * *") slot=am ;;
+            "50 10 * * *") slot=pm ;;
+            *) slot="$INPUT_SLOT" ;;
+          esac
+          out=$(python tools/daily_slot.py --slot "$slot" --exists)
+          echo "$out"
+          if [ "$(echo "$out" | jq -r '.slot')" = "null" ]; then echo "no lesson this slot"; exit 0; fi
+          if [ "$(echo "$out" | jq -r '.exists')" != "false" ]; then exit 0; fi
+          slot_id=$(echo "$out" | jq -r '.slot.slot_id')
+          title="daily lesson missing: $slot_id"
+          gh label create daily-lesson-failed --force
+          if gh issue list --state open --label daily-lesson-failed --json title --jq '.[].title' | grep -Fxq "$title"; then
+            echo "open issue exists"; exit 0
+          fi
+          gh issue create --title "$title" --label daily-lesson-failed \
+            --body "No lesson branch or folder for $slot_id. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

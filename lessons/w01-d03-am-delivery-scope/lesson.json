@@ -1,0 +1,70 @@
+{
+  "slug": "w01-d03-am-delivery-scope",
+  "title": "유니캐스트·브로드캐스트·멀티캐스트의 수신 범위",
+  "request": "schedule:w01-d03-am",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "제한 브로드캐스트 주소 255.255.255.255는 로컬 하드웨어 네트워크 안의 브로드캐스트를 뜻하며, 이 주소로 보낸 데이터그램은 전달(포워딩)하면 안 된다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc919.html",
+      "evidence": "The address 255.255.255.255 denotes a broadcast on a local hardware network, which must not be forwarded."
+    },
+    {
+      "id": "c2",
+      "text": "게이트웨이(라우터)는 성능이나 보안 때문에 브로드캐스트를 전달하지 않기로 할 수 있다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc919.html",
+      "evidence": "For reasons of performance or security, a gateway may choose not to forward broadcasts"
+    },
+    {
+      "id": "c3",
+      "text": "멀티캐스트 데이터그램은 목적지 호스트 그룹의 모든 구성원에게 전달된다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1112.html",
+      "evidence": "A multicast datagram is delivered to all members of its destination host group"
+    },
+    {
+      "id": "c4",
+      "text": "호스트는 자신이 속하지 않은 그룹 앞으로 들어온 데이터그램을 오류 보고나 로그 기록 없이 버린다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc1112.html",
+      "evidence": "Incoming datagrams destined to groups to which the host does not belong are discarded without generating any error report or log entry."
+    },
+    {
+      "id": "c5",
+      "text": "ARP(Address Resolution Protocol, 주소 결정 프로토콜) 요청 패킷은 이더넷 케이블의 모든 스테이션에 브로드캐스트된다.",
+      "source": "https://www.rfc-editor.org/rfc/rfc826.html",
+      "evidence": "this packet to be broadcast to all stations on the Ethernet cable"
+    }
+  ],
+  "quiz": [
+    {
+      "q": "PC-A(192.0.2.10)가 목적지 IP 255.255.255.255, 이더넷 목적지 MAC ff-ff-ff-ff-ff-ff인 UDP 데이터그램을 보낸다. 이 데이터그램을 받는 범위로 맞는 것은?",
+      "answer": "SW1의 VLAN 10에 붙은 모든 장치가 받는다. R1도 Gi0/0/0에서 받지만 Server 쪽 링크로 넘기지 않는다. 255.255.255.255는 로컬 하드웨어 네트워크 안의 브로드캐스트이고 전달하면 안 되는 주소다. 그래서 Server는 이 데이터그램을 받지 못한다."
+    },
+    {
+      "q": "PC-A가 기본 게이트웨이 192.0.2.1의 MAC 주소를 몰라 ARP를 쓴다. ARP 요청 프레임과 ARP 응답 프레임의 이더넷 목적지로 맞는 것은?",
+      "answer": "요청은 브로드캐스트, 응답은 유니캐스트다. PC-A는 누가 192.0.2.1을 가졌는지 모르므로 요청을 이더넷의 모든 스테이션에 브로드캐스트한다. 192.0.2.1을 가진 R1만 응답하고, 요청에 적힌 PC-A의 MAC으로 직접(브로드캐스트가 아니게) 보낸다."
+    },
+    {
+      "q": "RFC 1112는 멀티캐스트 IP 데이터그램의 TTL 기본값을 1로 두어야 한다(should)고 적는다. 그 까닭으로 맞는 것은?",
+      "answer": "한 네트워크를 넘어 멀티캐스트하려면 보내는 쪽이 명시적으로 선택하게 하려고다. TTL이 1이면 멀티캐스트 라우터가 다른 네트워크로 넘기지 않으므로 데이터그램은 보낸 네트워크 안에 머문다. 더 넓게 보내려면 응용 프로그램이 TTL을 일부러 크게 정해야 한다."
+    },
+    {
+      "q": "PC-A의 발견(discovery) 프로그램이 UDP로 255.255.255.255에 요청을 보내는데 Server(198.51.100.20)에서 응답이 없다. 캡처하면 SW1 포트와 R1 Gi0/0/0에서는 요청이 보이고, R1 Gi0/0/1과 Server 사이 링크에서는 보이지 않는다. 가장 알맞은 판단은?",
+      "answer": "고장이 아니라 수신 범위의 한계다. 255.255.255.255는 로컬 하드웨어 네트워크 안의 브로드캐스트이고 전달하면 안 되므로 R1이 Server 쪽으로 넘기지 않는다. 고치려면 발견 프로그램이 Server 주소 198.51.100.20으로 유니캐스트하게 하거나, R1이 그 UDP 브로드캐스트를 Server로 대신 넘기도록 따로 설정한다."
+    },
+    {
+      "q": "앞 문항에서 목적지만 198.51.100.255(Server 쪽 네트워크의 지정 브로드캐스트)로 바꾼다. RFC 919의 모델에서, R1이 지정 브로드캐스트 전달을 허용한다면 어떻게 되는가?",
+      "answer": "PC-A 쪽에서는 보통 패킷처럼 R1으로 라우팅되고, R1에서 Server 쪽 링크 전체에 브로드캐스트된다. 198.51.100.255는 PC-A의 네트워크에 속하지 않으므로 PC-A는 기본 게이트웨이 R1의 MAC으로 프레임을 보낸다. R1은 목적지 네트워크에 직접 붙어 있으므로 그 링크에 이더넷 브로드캐스트로 내보낸다. 다만 게이트웨이는 성능이나 보안 때문에 이 전달을 하지 않기로 할 수 있다."
+    },
+    {
+      "q": "이 토폴로지로, 유니캐스트·브로드캐스트·멀티캐스트를 각각 누가 받는지와 R1에서 무엇이 달라지는지 내 말로 설명하라.",
+      "answer": "유니캐스트는 목적지 주소를 가진 한 장치만 받는다. PC-A가 198.51.100.20으로 보내면 R1이 라우팅해 Server만 받는다. 제한 브로드캐스트 255.255.255.255는 같은 링크(VLAN 10)의 모든 장치가 받지만 R1은 넘기지 않는다. 멀티캐스트는 그 그룹에 가입한 호스트만 받는다. 가입하지 않은 호스트는 조용히 버리고, TTL이 기본값 1이면 R1을 넘지 않는다."
+    }
+  ],
+  "timeline": {
+    "requested": "2026-12-11T05:36:36+09:00",
+    "pr_opened": "",
+    "verified": "",
+    "merged": "",
+    "studied": ""
+  }
+}

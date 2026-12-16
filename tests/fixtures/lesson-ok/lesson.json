@@ -1,0 +1,37 @@
+{
+  "slug": "lesson-ok",
+  "title": "VLAN 안에서 스위치가 프레임을 퍼뜨리는 방식",
+  "request": "https://www.notion.so/lesson-ok-fixture",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "스위치는 목적지를 모르는 프레임을 같은 VLAN의 포트로만 보낸다.",
+      "source": "https://www.cisco.com/c/en/us/support/docs/lan-switching/fixture.html",
+      "evidence": "The switch floods the frame to all ports in the same VLAN's broadcast domain"
+    },
+    {
+      "id": "c2",
+      "text": "프레임이 들어온 포트로는 다시 보내지 않는다.",
+      "source": "https://standards.ieee.org/ieee/802.1Q/fixture/",
+      "evidence": "The frame is not forwarded on the port on which it was received"
+    },
+    {
+      "id": "c3",
+      "text": "스위치가 프레임을 넘길 때 목적지 MAC 주소는 바뀌지 않는다.",
+      "source": "https://www.cisco.com/c/en/us/support/docs/lan-switching/fixture.html",
+      "evidence": "The switch forwards the frame without changing the destination MAC address"
+    }
+  ],
+  "quiz": [
+    {"q": "VLAN 10의 포트로 들어온 목적지 모르는 프레임은 VLAN 20 포트로도 나가나요?", "answer": "아니요. 같은 VLAN의 포트로만 나갑니다."},
+    {"q": "프레임이 들어온 포트로도 복사본이 나가나요?", "answer": "아니요. 들어온 포트는 뺍니다."},
+    {"q": "스위치를 지나면서 목적지 MAC 주소가 바뀌나요?", "answer": "아니요. 목적지 MAC은 그대로입니다."}
+  ],
+  "timeline": {
+    "requested": "2026-12-06T09:00:00+09:00",
+    "pr_opened": "",
+    "verified": "",
+    "merged": "",
+    "studied": ""
+  }
+}

@@ -58,9 +58,9 @@ try{
  };
  const cardNumber=async()=>Number((await counter.innerText()).split('/')[0].trim());
  assert.equal(await cardNumber(),1);
- await swipe(-100);assert.equal(await cardNumber(),1,'first card cannot go back');
- await swipe(100);assert.equal(await cardNumber(),2,'right swipe advances');
- await swipe(-100);assert.equal(await cardNumber(),1,'left swipe returns');
+ await swipe(100);assert.equal(await cardNumber(),1,'first card cannot go back');
+ await swipe(-100);assert.equal(await cardNumber(),2,'right-to-left swipe advances');
+ await swipe(100);assert.equal(await cardNumber(),1,'left-to-right swipe returns');
  await swipe(20);assert.equal(await cardNumber(),1,'short swipe does not advance');
  await swipe(0,-65);assert.equal(await cardNumber(),1,'vertical swipe does not advance');
  const cardControls=page.locator('.mastery-card-controls');
@@ -71,8 +71,8 @@ try{
  const last=await page.locator('.mastery-card-dots button').count();
  await page.locator('.mastery-card-dots button').last().click();
  assert.equal(await cardNumber(),last);
- await swipe(100);assert.equal(await cardNumber(),last,'last card cannot advance');
- await swipe(-100);assert.equal(await cardNumber(),last-1);
+ await swipe(-100);assert.equal(await cardNumber(),last,'last card cannot advance');
+ await swipe(100);assert.equal(await cardNumber(),last-1);
  await cdp.detach();
  await button('시각화').click();await button('ping 프레임').click();await visible('#packet-example');
  await button('개념').click();await hidden('#packet-example');

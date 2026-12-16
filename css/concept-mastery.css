@@ -14,3 +14,6 @@
 .mastery-short{background:#f1f4fb;color:#232e42;border:1px solid #dee4ee;min-height:300px}
 .mastery-short small,.mastery-short strong{color:#425da7}.mastery-card-flow span{border-color:#c8d4eb;color:#56657a}.mastery-card-flow span.active{border-color:#425da7;background:#e0e8fa;color:#253b76}
 .mastery-card-dots button{min-width:44px;min-height:44px}
+
+/* Phase 3e: preserve existing mobile mastery palette and wrap long packet fields. */
+.phase3e-lab{min-width:0;overflow-wrap:anywhere}.phase3e-lab table{table-layout:fixed}.phase3e-lab th:first-child,.phase3e-lab td:first-child{width:28%}.phase3e-lab td{white-space:pre-line;overflow-wrap:anywhere}.phase3e-lab textarea{font:inherit;border:1px solid #dee4ee;border-radius:.5rem;padding:.5rem;color:inherit;background:transparent}.phase3e-lab pre{font-size:.85rem;background:transparent;border:1px solid #dee4ee;padding:.7rem;border-radius:.5rem}
