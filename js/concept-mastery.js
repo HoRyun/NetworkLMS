@@ -601,11 +601,13 @@
         if(custom){const area=make('div'),controls=make('div');controls.className='mastery-card-controls';let current=0;const count=make('p');count.className='mastery-card-count';const prev=button('← 이전',()=>draw(current-1)),next=button('다음 →',()=>draw(current+1));function draw(i){current=Math.max(0,Math.min(custom.labs.length-1,i));area.replaceChildren(make('h4','가상 실습 '+(current+1)),make('p',custom.labs[current]));count.textContent=(current+1)+' / '+custom.labs.length;prev.disabled=current===0;next.disabled=current===custom.labs.length-1;}controls.append(prev,count,next);panel.append(area,controls);draw(0);}
         else if(network){
           const nav=make('div');nav.className='mastery-subtabs';const body=make('div');
-          const pages=['실습 자료',...(slot?['예제']:[]),...(drills.length?['직접 설명']:[])];
+          const phase3e=Boolean(globalThis.academyWeek01Labs?.labs[key]&&globalThis.academyLabUI);
+          const pages=[...(phase3e?['가상 실습']:[]),'실습 자료',...(slot?['예제']:[]),...(drills.length?['직접 설명']:[])];
           const buttons=pages.map((label,i)=>button(label,()=>drawLab(i)));
           function drawLab(i){
             window.academyParkLessonUI?.();body.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-            if(pages[i]==='실습 자료'){attach(body,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;}
+            if(pages[i]==='가상 실습'){globalThis.academyLabUI.mount(body,key,concept);}
+            else if(pages[i]==='실습 자료'){attach(body,'activity-section');const activity=document.getElementById('activity');if(activity)activity.hidden=false;}
             else if(pages[i]==='예제')attach(body,'example-section');
             else{
               let current=0;const area=make('div'),controls=make('div');controls.className='mastery-subtabs';

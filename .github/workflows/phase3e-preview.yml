@@ -1,0 +1,24 @@
+name: Phase 3e preview
+on:
+  pull_request:
+    branches: [content/window1-week01-phase3c]
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.event.pull_request.head.ref == 'content/window1-week01-phase3e'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock ajv@8.17.1 playwright
+      - run: node scripts/check-phase3e-labs.mjs --preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: networklms-week01-phase3e-preview
+          path: phase3e-preview/
+          retention-days: 30
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/check-phase3e-preview.mjs
