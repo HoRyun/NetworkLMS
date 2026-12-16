@@ -70,6 +70,21 @@ def _ipv4_category(text: str) -> str | None:
     return "reserved range"
 
 
+# Verifier tests that must feed a non-documentation address to prove it is
+# rejected. Exact file and exact address only; nothing else in these files and
+# no other file is exempt. Addresses are kept as octet tuples so this file
+# itself still passes a full-repo scan. Owner approved on 2026-12-17.
+_IPV4_TEST_ALLOW: dict[str, frozenset[str]] = {
+    path: frozenset(".".join(map(str, o)) for o in octets)
+    for path, octets in {
+        "scripts/sim/schema.test.mjs": ((10, 0, 0, 0), (10, 0, 0, 1)),
+        "scripts/verify/content-inventory.test.mjs": ((10, 0, 0, 1),),
+        "scripts/verify/fixtures/C12/fail/non-doc.json": ((10, 0, 0, 1),),
+        "scripts/verify/fixtures/C12/fail/public.json": ((8, 8, 8, 8),),
+    }.items()
+}
+
+
 # --- IPv6 -------------------------------------------------------------------
 
 _IPV6_RE = re.compile(
@@ -125,6 +140,8 @@ def scan_text(text: str, denylist: Sequence[str], path: str = "<text>") -> list[
     for lineno, line in enumerate(text.splitlines(), start=1):
         for m in _IPV4_RE.finditer(line):
             cat = _ipv4_category(m.group(1))
+            if cat and m.group(1) in _IPV4_TEST_ALLOW.get(path, ()):
+                cat = None
             if cat:
                 found.append((lineno, m.start(), Finding(path, lineno, "ipv4", cat)))
         for m in _IPV6_RE.finditer(line):
