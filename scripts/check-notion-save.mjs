@@ -156,8 +156,8 @@ assert.match(clearLoginCookie, /^__Host-networklms-github-login=; Max-Age=0/);
 const cookie = setCookie.split(';')[0];
 const alteredCookie = cookie.slice(0, -1) + (cookie.endsWith('0') ? '1' : '0');
 
-function send(data = body, session = cookie, origin = workerOrigin) {
-  return worker.fetch(new Request(workerOrigin + '/api/learning-log', {
+function send(data = body, session = cookie, origin = workerOrigin, route = '/api/learning-log') {
+  return worker.fetch(new Request(workerOrigin + route, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json', Origin: origin,
@@ -212,6 +212,23 @@ assert.equal(page.properties.Questions.rich_text[0].text.content, '개인 학습
 assert.equal(blocks.get(page.id).length, 2);
 assert.equal(blocks.get(page.id)[0], manual);
 assert.match(blocks.get(page.id)[1].paragraph.rich_text[2].text.content, /오답/);
+
+// Phase 3b: old and new endpoints must not silently cross-grade.
+const revisedLesson = globalThis.academyNetworkQuiz.lesson(body.id, body.slot, globalThis.academyWeek.lessons, globalThis.academyCommute);
+const revisedBody = { ...body, date: '2026-11-30', quizRevision: revisedLesson.quizRevision, selections: revisedLesson.questions.map(q => q[4]) };
+assert(revisedBody.quizRevision);
+const callCount = calls.length;
+assert.equal((await send(revisedBody)).status, 409);
+assert.equal((await send(body, cookie, workerOrigin, '/api/learning-log-v2')).status, 409);
+assert.equal((await send({...revisedBody, quizRevision:'wrong'}, cookie, workerOrigin, '/api/learning-log-v2')).status, 409);
+assert.equal((await send({...revisedBody, quizRevision:'week01-phase3b-20261205-r2'}, cookie, workerOrigin, '/api/learning-log-v2')).status, 409);
+assert.equal(calls.length, callCount);
+assert.equal((await send(revisedBody, cookie, workerOrigin, '/api/learning-log-v2')).status, 200);
+const revisedPage = [...pages.values()].find(x=>x.properties['Session ID'].title[0].text.content==='2026-11-30|출근|w01-d01');
+assert.equal(revisedPage.properties['Quiz Score'].number,100);
+assert(blocks.get(revisedPage.id)[0].paragraph.rich_text[1].text.content.includes(revisedBody.quizRevision));
+assert.equal((await send(revisedBody,'',workerOrigin,'/api/learning-log-v2')).status,401);
+assert.equal((await send(revisedBody,cookie,'https://other.example.test','/api/learning-log-v2')).status,403);
 
 pages.set('duplicate', { ...page, id: 'duplicate' });
 assert.equal((await send()).status, 409);

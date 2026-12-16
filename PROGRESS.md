@@ -15,3 +15,11 @@ Author self-review: first-use abbreviation explanations and platform naming refi
 Phase 3a follow-up: concept draft reviewed and 22 field edits made; 13/13 structural checks PASS. 47 draft claims; independent review/full CI/browser not run. Next gate fresh-session review; no Phase 3b authoring, main merge, deployment or automation resume.
 
 Phase 3a targeted revision: supplied independent review P3A-F01/F02 repaired in one concept; F03 draft precision corrected, canonical validation deferred to 3d. Protected question wording deferred to 3b. 16/16 text/structural checks PASS; targeted recheck pending, not full approval. No subsequent authoring/deploy.
+
+## Phase 3b — 2026-12-05 KST
+
+Owner reported Phase 3a targeted recheck complete and authorized 3b. Implementation 0f458673d2f372209fc8b7f8f55aea3ca55c5af5: 74 required + 12 scenario MCQs, 12 self-check rubrics, 72 shorts cards, existing IDs/legacy grade preserved. Version-safe Worker v2 path and copy fallback prevent silent mismatched grading. Frozen C04–C07 runtime structural screens clean in all 12 units; adapted UI/shorts and Worker mock checks executed. Full CI/browser, independent semantic review, strict harness integration and live release not approved. No Phase 3c, main merge, deployment, real Notion write or scheduled-task resume. See reports/phase3b-week01.md and JSON.
+
+## Phase 3b targeted review repairs
+
+P3B-F01 (P1) and P3B-F02 (P2) supplied by user against d95f653b56783b10418f6000b264e6536461f47e. Implemented and checked at aa441fca37e7e8fe0fb67ac67a0be9ad78dffc28. Corrected W01-D02-AM-Q5 question scope and explanation. All 12 answer patterns distinct, 71 key positions changed, 344 option/feedback pairs preserved. 48 frozen structural screens clean; 222 wrong-choice checks, 12 stale-r2 resolver rejections and 854 adapted study UI assertions pass. Assessment r3 and cache v3. Prior CI 47377337298 passed pre-repair. New CI and independent targeted recheck pending. No Phase 3c, merge, deploy or automation resume.

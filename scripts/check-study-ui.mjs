@@ -11,7 +11,7 @@ class E {
 const records=new Map(),window={localStorage:{getItem:k=>records.get(k),setItem:(k,v)=>records.set(k,v)}};
 const document={createElement:t=>new E(t),createTextNode:t=>{const e=new E('#text');e.textContent=t;return e;},getElementById:()=>new E('div')};
 const context={window,document,globalThis:window};
-const paths=['data/week-01.js','data/week-01-commute.js','data/evidence.js','data/into-week-01.js','data/week-01-english.js','data/certification.js','js/network-quiz.js','js/quality.js','js/study-content.js','js/study-ui.js','js/concept-mastery.js'];
+const paths=['data/week-01.js','data/week-01-commute.js','data/week-01-assessment.js','data/evidence.js','data/into-week-01.js','data/week-01-english.js','data/certification.js','js/network-quiz.js','js/quality.js','js/study-content.js','js/study-ui.js','js/concept-mastery.js'];
 const load=p=>runInNewContext(readFileSync(new URL('../'+p,import.meta.url),'utf8'),context);
 for(const p of paths)load(p);
 const flat=x=>[x,...(x.children||[]).flatMap(flat)],find=(r,t)=>flat(r).find(x=>x.textContent===t),cls=(r,c)=>flat(r).find(x=>x.className?.split(' ').includes(c));

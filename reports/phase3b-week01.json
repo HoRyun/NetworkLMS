@@ -1,0 +1,372 @@
+{
+  "phase": "3b",
+  "status": "AUTHORED + INTEGRATED — structural and adapted runtime screens passed; independent semantic review and full CI/release pending",
+  "testedImplementationCommit": "0f458673d2f372209fc8b7f8f55aea3ca55c5af5",
+  "base": "0efc0f82da25e8c472fde73585b4de053387629a",
+  "revision": "week01-phase3b-20261205-r2",
+  "ownerRecheck": "User reported Phase 3a recheck complete and authorized 3b; independent recheck not rerun here.",
+  "provenance": {
+    "conceptCommit": "0efc0f82da25e8c472fde73585b4de053387629a",
+    "phase3aOwnerMessage": "재확인 완료 Phase 3b 진행",
+    "intoUpstream": "1ca1b0dc8405d5e0b458c72ad91582b143cd67fc",
+    "intoFiles": {
+      "SKILL.md": "d1844ae410477fffa2ae251e8a0e8e5f6f08d17d",
+      "formats/concept.md": "748b3b9f60d525b4e16d6be8e4bf124246f91c64",
+      "outputs/quiz.md": "afbd448cfb81889b8e89bb1ed2227486c64302f5",
+      "outputs/shorts.md": "c6f704046053172546ab06f00607cb872386d01f",
+      "UPSTREAM.json": "22112b7463dcec21aafaac3d5d975eb1eef09635"
+    },
+    "sourceReview": "Author source check only; independent semantic review pending",
+    "format": "concept.md → quiz.md and shorts.md; four choices required by strict C05, learner-paced six cards per repository policy"
+  },
+  "counts": {
+    "sessions": 12,
+    "requiredMCQ": 74,
+    "scenarioMCQ": 12,
+    "allMCQ": 86,
+    "selfCheckRubrics": 12,
+    "shortsCards": 72,
+    "otherExistingSupplementalItems": 48,
+    "networkItems": 134,
+    "allStudyUiItems": 197
+  },
+  "runtimeScreens": {
+    "units": {
+      "w01-d01/am": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0.125,
+        "longest": [
+          "APPLY-W01-w01-d01/am"
+        ],
+        "shortestShare": 0.125,
+        "applyShare": 0.875,
+        "scenarioShare": 0.875,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d01/pm": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0,
+        "longest": [],
+        "shortestShare": 0.25,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d02/am": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0.375,
+        "longest": [
+          "W01-D02-Q01",
+          "W01-D02-AM-Q5",
+          "W01-D02-AM-Q7"
+        ],
+        "shortestShare": 0.25,
+        "applyShare": 0.875,
+        "scenarioShare": 0.875,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d02/pm": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0.25,
+        "longest": [
+          "W01-D02-PM-Q2",
+          "W01-D02-PM-Q5"
+        ],
+        "shortestShare": 0.25,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d03/am": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0,
+        "longest": [],
+        "shortestShare": 0.125,
+        "applyShare": 0.875,
+        "scenarioShare": 0.875,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d03/pm": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0,
+        "longest": [],
+        "shortestShare": 0.125,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d04/am": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0.125,
+        "longest": [
+          "W01-D04-AM-Q2"
+        ],
+        "shortestShare": 0.125,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d04/pm": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0.25,
+        "longest": [
+          "W01-D04-PM-Q2",
+          "W01-D04-PM-Q7"
+        ],
+        "shortestShare": 0,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d05/am": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0,
+        "longest": [],
+        "shortestShare": 0.375,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d05/pm": {
+        "n": 8,
+        "required": 7,
+        "positionShare": {
+          "0": 0.25,
+          "1": 0.25,
+          "2": 0.25,
+          "3": 0.25
+        },
+        "longestShare": 0.25,
+        "longest": [
+          "W01-D05-Q02",
+          "W01-D05-PM-Q7"
+        ],
+        "shortestShare": 0,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-d06/": {
+        "n": 3,
+        "required": 2,
+        "positionShare": {
+          "0": 0.3333333333333333,
+          "1": 0.3333333333333333,
+          "2": 0.3333333333333333
+        },
+        "longestShare": 0,
+        "longest": [],
+        "shortestShare": 0,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      },
+      "w01-review/": {
+        "n": 3,
+        "required": 2,
+        "positionShare": {
+          "0": 0.3333333333333333,
+          "1": 0.3333333333333333,
+          "2": 0.3333333333333333
+        },
+        "longestShare": 0,
+        "longest": [],
+        "shortestShare": 0.3333333333333333,
+        "applyShare": 1,
+        "scenarioShare": 1,
+        "findings": {
+          "C04": [],
+          "C05": [],
+          "C06": [],
+          "C07": []
+        }
+      }
+    },
+    "overall": {
+      "positionShare": {
+        "0": 0.2558139534883721,
+        "1": 0.2558139534883721,
+        "2": 0.2558139534883721,
+        "3": 0.23255813953488372
+      },
+      "longestShare": 0.12790697674418605,
+      "longest": [
+        "APPLY-W01-w01-d01/am",
+        "W01-D02-Q01",
+        "W01-D02-AM-Q5",
+        "W01-D02-AM-Q7",
+        "W01-D02-PM-Q2",
+        "W01-D02-PM-Q5",
+        "W01-D04-AM-Q2",
+        "W01-D04-PM-Q2",
+        "W01-D04-PM-Q7",
+        "W01-D05-Q02",
+        "W01-D05-PM-Q7"
+      ]
+    },
+    "structuralCodeCommit": "ea18f34252dac2d4e194ad18e598585e9c30149f",
+    "legacyIdAndSelectionChecks": {
+      "required": 74,
+      "revisedWrongOptionFlips": 222,
+      "legacyWrongOptionFlips": 148,
+      "allRight": 100,
+      "allWrong": 0,
+      "empty": null,
+      "gradeFunctionUnchanged": true,
+      "certificationUnchanged": true,
+      "legacyQuestionArraysPreserved": true
+    },
+    "adaptedStudyUI": {
+      "sessions": 18,
+      "items": 197,
+      "assertionsIncludingShorts": 1274,
+      "shortsRendered": 72,
+      "nextSteps": 60,
+      "mode": "Existing repository check-study-ui.mjs body executed in connector JS with filesystem/assert/VM adapters replaced; additional mock-DOM shorts assertions. Not a real 375px browser run."
+    },
+    "popupHandshake": {
+      "cases": 5,
+      "oldOrMismatchedPopupBlocksBeforeSend": true,
+      "matchingAndLegacySend": true,
+      "untrustedOriginIgnored": true
+    },
+    "adaptedWorker": {
+      "cases": 120,
+      "assertions": 349,
+      "successfulMockWrites": 36,
+      "rejectedNoWrites": 84,
+      "mode": "Actual old and new Worker handler source executed with synthetic Request, Response, URL, auth and persistence adapters; no real OAuth, Cloudflare, Notion, or Node regression."
+    }
+  },
+  "releaseProtocol": {
+    "legacy": "Existing unchanged legacy question arrays served for unversioned /api/learning-log. Existing old-client behavior retained.",
+    "revised": "New frontend sends quizRevision only for the revised bank. Popup authenticates origin/source as before and advertises actual supported revision. Missing/mismatched revision blocks sending; new popup uses /api/learning-log-v2, which old Worker rejects. New Worker rejects cross-version requests before persistence; Notion result heading records revision without DB schema change.",
+    "future": "Bump assessment revision and browser cache version whenever any assessment content changes; deploy version-aware Worker before Pages release; verify live save on authorized test record only. Preserve old grading for cached legacy clients."
+  },
+  "limitations": [
+    "No fresh independent technical/semantic validation; C04–C07 empty findings are structural only. Bloom and source metadata require review.",
+    "Local clean clone blocked by DNS (git ls-remote could not resolve github.com). Full Node tests, actual browser 375px, and deployed Worker test were not run locally. Existing regression assertions retained; additive mock route cases in check-notion-save.mjs.",
+    "Full C01–C23 remains pending. Frozen harness data loaders must include new assessment module at integration; C16 empty-null vs expected-zero conflict remains. No checker or threshold modified.",
+    "No new interactive HTML, topology, PCAP or lab execution. Phase 3c–3f pending.",
+    "Current repo AGENTS.md direction for network/cert shorts is rightward advance; preserved as instructed by existing file. No change to certification or architecture behavior.",
+    "No main merge, deployment, real Notion writes or scheduled-task resume."
+  ]
+}

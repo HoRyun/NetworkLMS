@@ -39,7 +39,7 @@
     ['다음 반환 구간과 확인할 관측 증거','서버가 요청을 수신했는지 처음부터 검증','서버의 IP 주소를 변경하는 방법']
   ];
   const newIntents={
-    'w01-d01/am':['첫 Ethernet 프레임에 쓰이는 주소','최종 서버의 IPv4 주소만','HTTPS 서버의 TCP 포트'],
+    'w01-d01/am':['첫 TCP/IPv4 프레임의 Ethernet 목적지 주소','최종 서버의 IPv4 주소만','HTTPS 서버의 TCP 포트'],
     'w01-d01/pm':['ARP로 해석할 다음 홉 IPv4 주소','원격 패킷의 최종 목적지 IP','출발지 호스트의 MAC 주소'],
     'w01-d02/am':['Protocol 17에 대응하는 다음 헤더','EtherType 값의 의미','TCP 또는 UDP의 목적지 포트 번호'],
     'w01-d02/pm':['전달 전후 목적지 IPv4와 TTL 비교','두 링크의 출발지 MAC 비교','NAT 변환 전후의 목적지 주소 비교'],
@@ -86,11 +86,15 @@
   };
   function questions(track,id,slot=''){
     const k=track==='network'?id+'/'+slot:'cert/'+id,c=concepts()[k],items=[];
-    if(track==='network'){const q=window.academyNetworkQuiz.lesson(id,slot,window.academyWeek.lessons,window.academyCommute)?.questions||[];for(const [qid,skill,prompt,options,expected,why] of q)items.push({id:qid,front:prompt,back:options[expected],detail:why,category:'핵심 회상',quiz:{prompt,answer:options[expected],choices:options,correctIndex:expected,explanation:why},required:true});}
+    const bank=track==='network'?globalThis.academyWeek01Assessment:null, unit=bank?.units[k];
+    const extra=q=>q?{explanationKey:q.explanationKey,distractorReasons:q.distractorReasons,misconceptions:q.misconceptions,bloom:q.bloom,kind:q.kind,competency:q.competency,source:q.source,feedback:q.feedback}:{};
+    if(track==='network'){const q=window.academyNetworkQuiz.lesson(id,slot,window.academyWeek.lessons,window.academyCommute)?.questions||[];for(const [qid,skill,prompt,options,expected,why] of q)items.push({id:qid,front:prompt,back:options[expected],detail:why,category:'핵심 회상',quiz:{prompt,answer:options[expected],choices:options,correctIndex:expected,explanation:why,...extra(unit?bank.meta[qid]:null)},required:true});}
     else{const unit=window.academyCertification.sessions.find(x=>x.id===id);for(const [i,[raw,answer,why]] of (unit?.questions||[]).entries()){const prompt=id==='sql'?'점수표 (id, score): (1,80), (2,NULL), (3,60), (4,40).\n'+raw:id==='reading'&&i<2?'def f(n):\n    print(n+1)\n    return n*2\nx=f(3)\n\n'+raw:raw;items.push({id:'CERT-W01-'+id.toUpperCase()+'-Q'+(i+1),front:prompt,back:answer,detail:why,category:'핵심 회상',quiz:{prompt,answer,explanation:why},required:true});}}
-    const s=scenarios[k];if(s){const [prompt,choices,correctIndex,feedback]=s;items.push({id:'APPLY-W01-'+k,front:prompt,back:choices[correctIndex],detail:feedback[correctIndex],category:'상황 판단',quiz:{prompt,answer:choices[correctIndex],choices,correctIndex,feedback,explanation:feedback[correctIndex]}});}
+    const revised=unit?bank.meta[unit.apply]:null;
+    const s=revised?[revised.prompt,revised.choices,revised.correctIndex,revised.feedback]:scenarios[k];if(s){const [prompt,choices,correctIndex,feedback]=s;items.push({id:'APPLY-W01-'+k,front:prompt,back:choices[correctIndex],detail:feedback[correctIndex],category:'상황 판단',quiz:{prompt,answer:choices[correctIndex],choices,correctIndex,feedback,explanation:revised?.explanation||feedback[correctIndex],...extra(revised)}});}
     for(const q of window.academyQuality?.reviewItems(track,id,slot)||[]){if(items.some(item=>item.front===q.prompt))continue;items.push({id:k+':'+q.id,front:q.prompt,back:q.answer,detail:q.why,category:'조건 변경 · 적용',quiz:{prompt:q.prompt,answer:q.answer,explanation:q.why,self:true}});}
-    if(c)items.push({id:'EXPLAIN-W01-'+k,front:c.title+'의 핵심 동작과 흔한 오해를 예시 하나로 설명하세요.',back:c.summary,detail:c.misconception,example:c.example,category:'내 말로 설명',quiz:{prompt:c.title+'의 핵심 동작과 흔한 오해를 예시 하나로 설명하세요.',answer:c.summary,explanation:c.misconception+'\n'+c.example,self:true}});
+    if(unit){const [prompt,answer,rubric]=unit.explain;items.push({id:'EXPLAIN-W01-'+k,front:prompt,back:answer,detail:rubric,category:'내 말로 설명',quiz:{prompt,answer,explanation:rubric,self:true}});}
+    else if(c)items.push({id:'EXPLAIN-W01-'+k,front:c.title+'의 핵심 동작과 흔한 오해를 예시 하나로 설명하세요.',back:c.summary,detail:c.misconception,example:c.example,category:'내 말로 설명',quiz:{prompt:c.title+'의 핵심 동작과 흔한 오해를 예시 하나로 설명하세요.',answer:c.summary,explanation:c.misconception+'\n'+c.example,self:true}});
     return items;
   }
   function overviewItems(track){return entries(track).map(([key,c])=>{const [id,slot]=key.split('/'),q=track==='network'?questions(track,id,slot):questions(track,slot);return {id:key,front:c.title,href:track==='network'?'#lesson='+encodeURIComponent(id)+(slot?'&session='+encodeURIComponent(slot):''):'#view=topics&track=certification&unit='+encodeURIComponent(slot),questionIds:q.map(x=>x.id),questions:q};});}
