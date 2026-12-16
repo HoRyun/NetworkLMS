@@ -1,6 +1,7 @@
 # DR 복제망 구성도 학습 가이드
 
 > 가상 구성 기준입니다. 주소는 문서용 예시 대역(192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)만 쓰고, 실제 기관·장비·설정 정보는 담지 않습니다.
+> 장비 가정: 스위치(DC 스위치 쌍, L3 스위치 쌍)는 Cisco Nexus(NX-OS), 방화벽은 Cisco ASA입니다. 두 스위치 쌍은 각각 vPC 쌍입니다.
 > 학습 페이지: `paths/dr-replication/index.html` · AI 튜터 규칙: `ai/TUTOR.md`
 
 ## 1. 목표 (끝에서 거꾸로)
@@ -18,8 +19,9 @@
 | NAS ↔ DC 스위치 | 같은 네트워크 안 전달 (MAC, VLAN) | 1 |
 | NAS ⇉ DC 스위치 쌍 (선 두 개) | 링크·스위치 장애에도 끊기지 않게 | 3 |
 | DC 스위치 쌍 사이 peer link·keepalive | 두 스위치를 하나처럼 보이게 | 3 |
-| DC 스위치 ⇉ L3 스위치 | 여러 VLAN을 나르는 트렁크 | 1, 3 |
-| L3 스위치 쌍 (SVI, VRRP) | 다른 네트워크로 넘기는 게이트웨이를 두 대로 | 2, 4 |
+| DC 스위치 쌍 ⇉ L3 스위치 쌍 (양쪽 vPC Po11, 4가닥) | 여러 VLAN을 나르는 트렁크를 묶음 하나로 | 1, 3 |
+| L3 스위치 쌍 사이 peer link·keepalive | L3 두 대를 묶음 상대 하나로 보이게 | 3 |
+| L3 스위치 쌍 (SVI, VRRPv3) | 다른 네트워크로 넘기는 게이트웨이를 두 대로, vPC라 두 대 모두 전달 | 2, 4 |
 | L3 스위치 → 방화벽 (routed port, OSPF) | 목적지까지 경로를 스스로 계산 | 2, 5 |
 | 방화벽 쌍 (failover·state link) | 연결 상태를 지키며 검사 장비를 두 대로 | 6 |
 | DR 회선 → DR센터 NAS | 데이터를 다른 곳에도 있게 | 7 |
@@ -39,8 +41,8 @@ flowchart LR
 
 1. **한 네트워크 안에서 프레임 보내기** — MAC(Media Access Control, 매체 접근 제어) 학습과 플러딩, VLAN(Virtual LAN, 가상 랜), 802.1Q 트렁크와 native VLAN
 2. **다른 네트워크로 넘어가기** — 서브넷 판단, 기본 게이트웨이, ARP(Address Resolution Protocol, 주소 결정 프로토콜), 목적 IP 유지·MAC 교체·TTL(Time To Live, 생존 시간) 감소, SVI(Switch Virtual Interface, 스위치 가상 인터페이스)와 routed port
-3. **선을 두 개로: 링크 이중화** — L2 루프와 STP(Spanning Tree Protocol), LACP(Link Aggregation Control Protocol, 링크 집성 제어 프로토콜)와 Port-channel, 흐름 단위 분배, vPC(virtual Port Channel, 가상 포트 채널)
-4. **게이트웨이를 두 대로** — VRRP(Virtual Router Redundancy Protocol, 가상 라우터 이중화 프로토콜), VIP(가상 IP), 가상 MAC, 우선순위·preempt, mVRRP
+3. **선을 두 개로: 링크 이중화** — L2 루프와 STP(Spanning Tree Protocol), LACP(Link Aggregation Control Protocol, 링크 집성 제어 프로토콜)와 Port-channel, 흐름 단위 분배, vPC(virtual Port Channel, 가상 포트 채널), DC 스위치 쌍과 L3 스위치 쌍 사이 양쪽 vPC, NX-OS 기본 STP인 Rapid PVST+(Rapid Per-VLAN Spanning Tree Plus, VLAN별 빠른 스패닝 트리)
+4. **게이트웨이를 두 대로** — VRRP(Virtual Router Redundancy Protocol, 가상 라우터 이중화 프로토콜), VIP(가상 IP), 가상 MAC, 우선순위·preempt, mVRRP, NX-OS의 VRRPv3와 vPC 양쪽 전달(Backup도 가상 MAC 패킷을 전달)
 5. **경로를 스스로 찾기** — 가장 긴 일치, OSPF(Open Shortest Path First, 최단 경로 우선) 이웃·LSDB·SPF·비용, ECMP(Equal-Cost Multi-Path, 동일 비용 다중 경로)
 6. **방화벽 두 대** — 상태 기반 세션, Active/Standby, failover link·state link, stateful failover
 7. **복제 흐름이 망을 건너는 방식** — 복제는 NAS-A와 NAS-B 사이의 TCP(Transmission Control Protocol, 전송 제어 프로토콜) 연결이고 앞 구간을 모두 지남, 방화벽 정책과 세션, 회선 대역과 RTT(Round-Trip Time, 왕복 지연)·TCP 창 크기가 정하는 처리량. 이 경로는 데이터 복제망을 다루며, 서비스 전환과 RPO·RTO 같은 복구 목표는 범위 밖입니다.
@@ -110,5 +112,8 @@ flowchart LR
 - RFC 2328 (OSPFv2): 인터페이스 비용, 동일 비용 다중 경로, adjacency
 - Cisco Catalyst 9300 IOS XE 17.15 Layer 2 구성 가이드 (EtherChannel), 17.16 VLAN 구성 가이드 (트렁크)
 - Cisco Nexus 9000 NX-OS 7.x Interfaces 구성 가이드 (vPC)
+- Cisco 문서 217274 Understand Virtual Port Channel (vPC): vPC 양쪽 FHRP 전달, peer-gateway, layer3 peer-router
+- Cisco Nexus 3000·9000 NX-OS 참조: Configuring STP (Rapid PVST+ 기본), Configuring VRRPv3 (기본값)
+- Cisco 문서 24062 Understanding Rapid Spanning Tree Protocol (802.1w): 대체 포트, 제안·동의
 - Cisco Secure Firewall ASA 9.19 General Operations 구성 가이드 (Failover)
 - RFC 7323 §1.1 (대역폭 × 지연 곱, 16비트 창 한계), RFC 9293 §3.1 (TCP Window 필드)

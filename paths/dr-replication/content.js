@@ -47,7 +47,7 @@ window.drPathData = {
       use: [
         '구성도의 NAS ↔ DC 스위치 구간, DC 스위치 ↔ L3 스위치 구간이 L2 구간이다.',
         '두 스위치 사이 링크가 여러 VLAN을 함께 나르면 트렁크다. 트렁크는 802.1Q 태그로 VLAN 번호를 표시한다. native VLAN 프레임은 태그 없이 보낸다.',
-        '확인 명령 (Cisco IOS XE): show mac address-table, show vlan brief, show interfaces trunk'
+        '확인 명령 (Cisco NX-OS): show mac address-table, show vlan brief, show interface trunk'
       ],
       misconceptions: [
         ['스위치는 IP 주소를 보고 프레임을 보낸다.', 'L2 스위칭은 목적 MAC과 VLAN만 본다. IP 주소는 L3 장비가 쓴다.'],
@@ -114,8 +114,8 @@ window.drPathData = {
       notExample: '목적지가 같은 서브넷이면 게이트웨이를 거치지 않는다. NAS-A가 192.0.2.20으로 보낼 때는 192.0.2.20의 MAC을 ARP로 직접 찾는다.',
       use: [
         '구성도의 L3 스위치에서 VLAN마다 SVI(Switch Virtual Interface, 스위치 가상 인터페이스)가 그 VLAN 호스트의 게이트웨이다.',
-        'L3 스위치 ↔ 방화벽 구간은 routed port(물리 포트를 라우터 인터페이스처럼 쓰는 포트, IOS XE의 no switchport)로 둔다 (예시).',
-        '확인 명령 (Cisco IOS XE): show ip arp, show ip interface brief, show ip route'
+        'L3 스위치 ↔ 방화벽 구간은 routed port(물리 포트를 라우터 인터페이스처럼 쓰는 포트, NX-OS의 no switchport)로 둔다 (예시).',
+        '확인 명령 (Cisco NX-OS): show ip arp, show ip interface brief, show ip route'
       ],
       misconceptions: [
         ['라우터를 지나면 목적 IP가 다음 라우터 주소로 바뀐다.', '바뀌는 것은 L2 MAC 주소다. 다음 홉 IP는 프레임의 목적 MAC을 정하는 데만 쓴다.'],
@@ -153,20 +153,23 @@ window.drPathData = {
     },
     {
       id: 'c3', no: 3, title: '선을 두 개로: 링크 이중화', tag: 'LACP · Port-channel · vPC',
-      prereq: ['c1'], modules: ['02'], parts: ['nas', 'dsw', 'l-nas-dsw', 'l-dsw-peer'],
+      prereq: ['c1'], modules: ['02'], parts: ['nas', 'dsw', 'l-nas-dsw', 'l-dsw-peer', 'l-dsw-l3', 'l-l3-peer'],
       terms: [
         ['LACP', 'Link Aggregation Control Protocol', '링크 집성 제어 프로토콜'],
         ['Po', 'Port-channel', '묶인 링크를 나타내는 논리 인터페이스'],
         ['vPC', 'virtual Port Channel', 'Cisco Nexus의 가상 포트 채널. 스위치 두 대를 Port-channel 상대 하나처럼 보이게 한다'],
         ['STP', 'Spanning Tree Protocol', '스패닝 트리 프로토콜. L2 루프를 막으려고 일부 포트를 막는다'],
-        ['NX-OS', 'Nexus Operating System', 'Cisco Nexus 스위치 운영체제']
+        ['NX-OS', 'Nexus Operating System', 'Cisco Nexus 스위치 운영체제'],
+        ['Rapid PVST+', 'Rapid Per-VLAN Spanning Tree Plus', 'VLAN마다 따로 도는 빠른 스패닝 트리(802.1w 기반). NX-OS의 기본 STP']
       ],
-      summary: 'LACP(Link Aggregation Control Protocol, 링크 집성 제어 프로토콜)는 여러 물리 링크를 논리 링크 하나(Port-channel)로 묶어 함께 쓴다. vPC(virtual Port Channel, 가상 포트 채널)는 서로 다른 스위치 두 대로 간 링크를 상대 장비에게 Port-channel 하나로 보이게 한다.',
+      summary: 'LACP(Link Aggregation Control Protocol, 링크 집성 제어 프로토콜)는 여러 물리 링크를 논리 링크 하나(Port-channel)로 묶어 함께 쓴다. vPC(virtual Port Channel, 가상 포트 채널)는 서로 다른 스위치 두 대로 간 링크를 상대 장비에게 Port-channel 하나로 보이게 한다. 이 구성은 스위치가 모두 Cisco Nexus라서 DC 스위치 쌍과 L3 스위치 쌍이 각각 vPC 쌍이고, 두 쌍 사이 네 가닥도 Port-channel 하나로 묶인다(양쪽 vPC).',
       why: 'NAS-A에서 DC 스위치 두 대로 선 두 개를 연결한 것이 이 구조다. 이것을 모르면 "링크 하나 장애"와 "스위치 하나 장애"의 결과를 구분하지 못한다.',
       structure: [
         'NAS-A ═(LACP, Po10)═ [ DSW-A1 | DSW-A2 ] ← vPC 도메인',
         'DSW-A1 ─ peer link ─ DSW-A2 : vPC 상태 동기화',
-        'DSW-A1 ─ peer-keepalive ─ DSW-A2 : 생존 확인 메시지만, 데이터 없음'
+        'DSW-A1 ─ peer-keepalive ─ DSW-A2 : 생존 확인 메시지만, 데이터 없음',
+        '[ DSW-A1 | DSW-A2 ] ═(Po11, 4가닥)═ [ L3-A1 | L3-A2 ] ← 양쪽이 모두 vPC 도메인',
+        'L3-A1 ─ peer link · peer-keepalive ─ L3-A2 : 두 번째 vPC 도메인'
       ],
       example: {
         title: 'NAS-A의 두 링크를 vPC로 묶어 쓰기 (예시)',
@@ -175,24 +178,29 @@ window.drPathData = {
           ['협상', '양쪽이 LACP 메시지를 주고받는다. 두 링크가 Po 하나로 묶인다. NAS-A는 상대를 장비 하나로 본다.'],
           ['나눠 쓰기', '스위치와 NAS는 주소 값으로 링크를 고른다. 같은 흐름은 같은 링크로 간다. 그래서 흐름 하나는 링크 하나의 속도를 넘지 못한다.'],
           ['링크 하나 장애', 'NAS-A ↔ DSW-A1 링크가 끊긴다. Po는 남은 링크로 살아 있다. 그 링크를 쓰던 흐름은 남은 링크로 옮겨진다. 전체 용량은 절반이 된다.'],
-          ['확인', 'NX-OS: show vpc, show port-channel summary. IOS XE 장비라면 show etherchannel summary.']
+          ['확인', 'NX-OS: show vpc, show port-channel summary, show spanning-tree summary.']
         ]
       },
       notExample: 'VRRP도 장비 두 대를 쓰지만 링크가 아니라 게이트웨이 주소를 이중화한다(덩어리 4). LACP·vPC는 L2 링크 묶음이고 VRRP는 L3 게이트웨이 역할이다.',
       use: [
         '구성도의 NAS ⇉ DC 스위치 쌍, DC 스위치 쌍 ⇉ L3 스위치 쌍 구간이 이 덩어리다.',
-        '스위치 사이에 선 두 개를 그냥 연결하면 L2 루프가 생긴다. 이더넷 프레임에는 TTL이 없어서 브로드캐스트가 끝없이 돈다. STP는 포트 하나를 막아 루프를 끊지만 그 링크는 쉰다. LACP로 묶으면 묶음 전체를 링크 하나로 본다.',
+        '스위치 사이에 선 두 개를 그냥 연결하면 L2 루프가 생긴다. 이더넷 프레임에는 TTL이 없어서 브로드캐스트가 끝없이 돈다. STP는 포트 하나를 막아 루프를 끊지만 그 링크는 쉰다. LACP·vPC로 묶으면 STP는 묶음 전체를 링크 하나로 보므로 막을 가닥이 없다. 이 구성에서 STP는 잘못 꽂은 선 같은 실수에 대비하는 안전장치로 남는다.',
+        'L3 스위치 쌍도 vPC 쌍이다. DSW-A1↔L3-A1, DSW-A1↔L3-A2, DSW-A2↔L3-A1, DSW-A2↔L3-A2 네 가닥이 양쪽에서 Po11 하나다. 각 쌍의 peer-keepalive는 관리 포트(mgmt0)로 주고받는다 (예시).',
+        'NX-OS의 기본 STP는 Rapid PVST+다. 막아 둔 대체 포트가 있으면 쓰던 루트 포트가 끊길 때 타이머를 기다리지 않고 바로 전달로 바꾼다. 802.1D의 대기 타이머는 대비책으로만 쓰인다.',
         'vPC peer link가 끊기고 peer-keepalive는 살아 있으면 secondary 장비가 자기 vPC 포트를 모두 내린다. 루프와 플러딩을 막기 위해서다 (NX-OS).'
       ],
       misconceptions: [
         ['10G 두 개를 묶으면 파일 하나 복제도 20G로 간다.', '흐름 하나는 보통 멤버 링크 하나로 간다. 합계 20G는 여러 흐름이 나뉠 때의 이야기다.'],
         ['독립 스위치 두 대로 간 링크는 아무거나 LACP로 묶을 수 있다.', 'vPC·스택 같은 다중 섀시 기능이 있어야 한다. 없으면 별개의 묶음으로 설계한다.'],
-        ['peer-keepalive로도 데이터가 흐른다.', 'peer-keepalive는 상태 메시지만 나른다. 데이터와 동기화 트래픽은 그 링크로 가지 않는다.']
+        ['peer-keepalive로도 데이터가 흐른다.', 'peer-keepalive는 상태 메시지만 나른다. 데이터와 동기화 트래픽은 그 링크로 가지 않는다.'],
+        ['STP가 막은 가닥이 열리려면 언제나 30초 넘게 걸린다.', '802.1D 타이머 이야기다. NX-OS 기본인 Rapid PVST+는 대체 포트를 바로 전달로 바꾸고, 지점 간 링크에서는 제안·동의로 타이머 없이 맞춘다.']
       ],
       definition: [
         ['active 모드는 협상을 시작한다. passive 모드는 받은 LACP 패킷에 응답만 한다. passive 포트끼리는 EtherChannel을 만들 수 없다.', 'Cisco Catalyst 9300 Layer 2 구성 가이드 (IOS XE 17.15) · Configuring EtherChannels'],
         ['EtherChannel은 링크를 잃으면 남은 링크로 부하를 다시 나눠 자동으로 복구한다.', 'Cisco Catalyst 9300 Layer 2 구성 가이드 (IOS XE 17.15) · Configuring EtherChannels'],
-        ['vPC는 서로 다른 Nexus 장비 두 대에 물리적으로 연결된 링크를 세 번째 장비에게 Port-channel 하나로 보이게 한다. peer-keepalive 링크로는 데이터나 동기화 트래픽이 가지 않는다.', 'Cisco Nexus 9000 NX-OS Interfaces 구성 가이드 7.x · Configuring vPCs']
+        ['vPC는 서로 다른 Nexus 장비 두 대에 물리적으로 연결된 링크를 세 번째 장비에게 Port-channel 하나로 보이게 한다. peer-keepalive 링크로는 데이터나 동기화 트래픽이 가지 않는다.', 'Cisco Nexus 9000 NX-OS Interfaces 구성 가이드 7.x · Configuring vPCs'],
+        ['Rapid PVST+는 Cisco Nexus 장비의 기본 STP 프로토콜이다.', 'Cisco Nexus 3000·9000 NX-OS API 참조 7.x · Configuring STP'],
+        ['루트 포트를 잃은 브리지는 가장 좋은 대체 포트를 바로 전달 상태로 둘 수 있다. 제안·동의 방식은 타이머에 기대지 않는다.', 'Cisco · Understanding Rapid Spanning Tree Protocol (802.1w), 문서 24062']
       ],
       diag: [
         { q: 'LACP 양쪽 포트를 모두 passive로 설정하면?',
@@ -216,7 +224,9 @@ window.drPathData = {
       next: ['LACP 타이머(fast/slow)와 장애 감지 시간', 'vPC 역할 우선순위, peer-gateway, 고아 포트(orphan port)', 'Port-channel 부하 분산 방식(src-dst-ip, src-dst-port) 고르기'],
       refs: [
         ['Cisco Catalyst 9300 Layer 2 Configuration Guide (IOS XE 17.15) — Configuring EtherChannels', 'https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-15/configuration_guide/lyr2/b_1715_lyr2_9300_cg/configuring_etherchannels.html'],
-        ['Cisco Nexus 9000 NX-OS Interfaces Configuration Guide 7.x — Configuring vPCs', 'https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus9000/sw/7-x/interfaces/configuration/guide/b_Cisco_Nexus_9000_Series_NX-OS_Interfaces_Configuration_Guide_7x/configuring_vpcs.html']
+        ['Cisco Nexus 9000 NX-OS Interfaces Configuration Guide 7.x — Configuring vPCs', 'https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus9000/sw/7-x/interfaces/configuration/guide/b_Cisco_Nexus_9000_Series_NX-OS_Interfaces_Configuration_Guide_7x/configuring_vpcs.html'],
+        ['Cisco — Configuring STP (Nexus 3000·9000 NX-OS API Reference 7.x)', 'https://developer.cisco.com/docs/nx-os-n3k-n9k-api-ref-7-x/configuring-stp'],
+        ['Cisco — Understanding Rapid Spanning Tree Protocol (802.1w), Document 24062', 'https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24062-146.html']
       ]
     },
     {
@@ -227,14 +237,15 @@ window.drPathData = {
         ['VIP', 'Virtual IP Address', '가상 IP 주소. 장비 두 대가 함께 맡는 게이트웨이 주소'],
         ['VRID', 'Virtual Router Identifier', '가상 라우터 번호'],
         ['mVRRP', 'Multi VRRP / Management VRRP', '여러 VRRP 그룹 운영, 또는 제품에 따라 대표 그룹에 여러 그룹을 묶는 기능'],
-        ['Preempt', 'Preemption', '우선순위가 높은 장비가 돌아오면 Active를 되찾는 동작']
+        ['Preempt', 'Preemption', '우선순위가 높은 장비가 돌아오면 Active를 되찾는 동작'],
+        ['FHRP', 'First Hop Redundancy Protocol', '첫 홉 이중화 프로토콜. VRRP와 HSRP를 묶어 부르는 말']
       ],
-      summary: 'VRRP(Virtual Router Redundancy Protocol, 가상 라우터 이중화 프로토콜)는 L3 장비 두 대가 가상 IP(VIP) 하나와 가상 MAC 하나를 함께 맡게 한다. 평소에는 Active 한 대가 응답하고, Active가 사라지면 Backup이 같은 VIP와 가상 MAC을 이어받는다.',
+      summary: 'VRRP(Virtual Router Redundancy Protocol, 가상 라우터 이중화 프로토콜)는 L3 장비 두 대가 가상 IP(VIP) 하나와 가상 MAC 하나를 함께 맡게 한다. 평소에는 Active 한 대가 응답하고, Active가 사라지면 Backup이 같은 VIP와 가상 MAC을 이어받는다. 이 구성의 L3 쌍은 Nexus vPC 쌍이라 Backup도 가상 MAC으로 온 패킷을 자기 라우팅 표로 전달한다(양쪽 전달).',
       why: '호스트에는 기본 게이트웨이를 하나만 적는다. 그 장비가 꺼지면 호스트는 원격 통신을 못 한다. VRRP는 호스트 설정을 바꾸지 않고 게이트웨이를 이중화한다.',
       structure: [
         'NAS-A (게이트웨이 = VIP 192.0.2.1) ─ARP→ 가상 MAC 00-00-5E-00-01-{VRID}',
         'L3-A1 (실제 192.0.2.2, 우선순위 110) = Active: ARP에 응답, 광고 전송',
-        'L3-A2 (실제 192.0.2.3, 우선순위 100) = Backup: 광고를 듣고 대기'
+        'L3-A2 (실제 192.0.2.3, 우선순위 100) = Backup: 광고를 듣는다. vPC 쌍이라 가상 MAC으로 온 패킷은 전달한다'
       ],
       example: {
         title: 'Active L3 스위치가 꺼질 때 (예시, VRID 10)',
@@ -243,24 +254,29 @@ window.drPathData = {
           ['ARP', 'NAS-A가 192.0.2.1의 MAC을 ARP로 묻는다. Active만 가상 MAC으로 응답한다. Backup은 응답하지 않는다.'],
           ['광고', 'Active는 정해진 간격(기본 1초)으로 광고를 보낸다. Backup은 광고를 듣는다.'],
           ['전환', 'L3-A1이 꺼진다. Backup은 Active_Down_Interval(3 × 광고 간격 + Skew_Time) 동안 광고를 받지 못하면 Active가 된다. 이때 가상 MAC을 담은 gratuitous ARP를 보내 스위치가 가상 MAC의 위치를 다시 배우게 한다.'],
-          ['호스트는 그대로', '새 Active도 같은 VIP와 같은 가상 MAC을 쓴다. NAS-A는 게이트웨이 설정도 ARP 항목도 바꿀 필요가 없다.']
+          ['호스트는 그대로', '새 Active도 같은 VIP와 같은 가상 MAC을 쓴다. NAS-A는 게이트웨이 설정도 ARP 항목도 바꿀 필요가 없다.'],
+          ['vPC에서 달라지는 점', 'DC 스위치 쪽 Po11에서 L3-A1 가닥이 빠지면 모든 흐름이 L3-A2로 간다. L3-A2는 원래 가상 MAC 패킷을 전달하고 있었으므로, 데이터는 가닥이 빠지는 동안만 멈춘다. 약 3.6초 뒤의 역할 전환은 광고를 보내는 쪽을 바꾼다. vPC에서 VIP ARP 응답을 어느 쪽이 하는지는 확인 필요.']
         ]
       },
       notExample: 'VRRP는 경로를 계산하지 않는다. 어디로 보낼지는 라우팅(덩어리 5)이 정한다. Active가 살아 있어도 그 장비의 상위 링크가 끊기면 VRRP만으로는 모를 수 있다. 그래서 제품마다 인터페이스·경로 추적(track) 기능을 둔다.',
       use: [
         '구성도의 L3 스위치 쌍에서 VLAN마다 SVI에 VRRP 그룹을 둔다.',
         'mVRRP는 문서마다 뜻이 다르다. VLAN마다 독립 VRRP 그룹을 두고 Active를 나누는 구성(예: VLAN 10은 L3-A1, VLAN 20은 L3-A2)을 뜻하기도 하고, 제품에 따라 대표(Management) 그룹 하나의 상태에 여러 그룹을 묶는 기능을 뜻하기도 한다. 해당 제품 문서로 확인한다.',
-        '확인 명령 (Cisco IOS XE): show vrrp brief, show vrrp'
+        'NX-OS에서는 feature vrrpv3로 VRRPv3를 켠다. VRRP(버전 2)와 VRRPv3는 한 장비에서 함께 켤 수 없다.',
+        '확인 명령 (Cisco NX-OS): show vrrpv3 brief, show vrrpv3 detail. 출력은 Active를 Primary라고 적는다.'
       ],
       misconceptions: [
         ['NAS의 게이트웨이에는 L3-A1의 실제 주소를 적는다.', 'VIP를 적는다. 실제 주소를 적으면 L3-A1이 꺼질 때 게이트웨이를 잃는다.'],
         ['VRRP가 전환되면 방화벽 세션도 넘어간다.', 'VRRP는 게이트웨이 주소 역할만 넘긴다. 세션 상태는 방화벽 HA의 일이다(덩어리 6).'],
-        ['Master와 Active는 다른 상태다.', 'RFC 9568이 용어를 Active Router로 바꿨다. 장비 출력에는 Master라는 말이 남아 있을 수 있다.']
+        ['Master, Active, Primary는 다른 상태다.', '같은 역할이다. RFC 9568은 Active, NX-OS VRRPv3 출력은 Primary, 예전 장비 출력은 Master라고 적는다.'],
+        ['Backup은 Active가 꺼질 때까지 아무것도 전달하지 않는다.', '일반 구성에서는 맞다. Nexus vPC 쌍에서는 Backup도 가상 MAC으로 온 패킷을 전달한다.']
       ],
       definition: [
         ['IPv4 가상 라우터 MAC 주소는 00-00-5E-00-01-{VRID} 형식이다.', 'RFC 9568 §7.3'],
         ['가상 라우터를 백업하는 라우터의 기본 우선순위는 100이다. 255는 그 IP 주소를 실제로 가진 라우터용이다. Preempt_Mode의 기본값은 True다. Advertisement_Interval 기본값은 100센티초(1초)다.', 'RFC 9568 §5.2.4, §6.1'],
-        ['Active_Down_Interval = (3 × Active_Adver_Interval) + Skew_Time. Backup은 VIP에 대한 ARP 요청에 응답하면 안 되고, Active가 되면 가상 MAC을 담은 gratuitous ARP를 보낸다.', 'RFC 9568 §6.1, §6.4.2']
+        ['Active_Down_Interval = (3 × Active_Adver_Interval) + Skew_Time. Backup은 VIP에 대한 ARP 요청에 응답하면 안 되고, Active가 되면 가상 MAC을 담은 gratuitous ARP를 보낸다.', 'RFC 9568 §6.1, §6.4.2'],
+        ['vPC 도메인의 Nexus 스위치는 기본으로 양쪽 FHRP 전달을 한다. HSRP Standby나 VRRP Backup인 쪽도 가상 MAC으로 온 패킷을 자기 라우팅 표로 전달한다.', 'Cisco · Understand Virtual Port Channel (vPC), 문서 217274'],
+        ['NX-OS VRRPv3 기본값은 광고 간격 1000밀리초, 우선순위 100, 선점 켜짐, 선점 지연 0이다.', 'Cisco Nexus 3000·9000 NX-API REST 가이드 · Configuring VRRPv3']
       ],
       diag: [
         { q: 'NAS-A의 기본 게이트웨이로 적는 주소는? (VIP 192.0.2.1, L3-A1 .2, L3-A2 .3)',
@@ -281,9 +297,11 @@ window.drPathData = {
         when: ['', 'Preempt를 끈 경우에 맞다.', '두 장비가 서로의 광고를 못 받는 경우(예: 두 장비 사이 L2 경로 단절)에 생길 수 있는 비정상 상태다.'] },
       explain: { prompt: 'L3-A1(Active)이 꺼졌을 때 NAS-A가 게이트웨이 설정을 바꾸지 않아도 되는 이유를 2~3문장으로 쓰세요.',
         rubric: ['NAS-A는 실제 주소가 아니라 VIP를 게이트웨이로 쓴다', 'Backup이 정해진 시간 동안 광고를 받지 못하면 Active가 된다', '새 Active가 같은 VIP와 같은 가상 MAC을 쓰므로 NAS-A의 ARP 항목도 그대로 맞다'] },
-      next: ['VRRP object tracking으로 우선순위 낮추기', 'HSRP와 VRRP 비교(타이머, 가상 MAC, 용어)', 'VRRP와 vPC를 함께 쓸 때 양쪽이 모두 전달하는 동작(제품 기능)'],
+      next: ['VRRP object tracking으로 우선순위 낮추기', 'HSRP와 VRRP 비교(타이머, 가상 MAC, 용어)', 'vPC peer-gateway가 막는 손실(상대 장비의 실제 MAC으로 온 패킷)'],
       refs: [
-        ['RFC 9568 — Virtual Router Redundancy Protocol (VRRP) Version 3', 'https://www.rfc-editor.org/rfc/rfc9568.html']
+        ['RFC 9568 — Virtual Router Redundancy Protocol (VRRP) Version 3', 'https://www.rfc-editor.org/rfc/rfc9568.html'],
+        ['Cisco — Understand Virtual Port Channel (vPC), Document 217274', 'https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/nx-os-software/217274-understand-virtual-port-channel-vpc-en.html'],
+        ['Cisco — Configuring VRRPv3 (Nexus 3000·9000 NX-API REST Guide)', 'https://developer.cisco.com/docs/cisco-nexus-3000-and-9000-series-nx-api-rest-sdk-user-guide-and-api-reference/latest/configuring-vrrpv3']
       ]
     },
     {
@@ -316,7 +334,7 @@ window.drPathData = {
       notExample: 'VRRP는 게이트웨이 역할을 고를 뿐 경로를 계산하지 않는다. LACP로 묶은 Port-channel은 L3에서 링크 하나, 다음 홉 하나다. ECMP와 다르다.',
       use: [
         '구성도의 L3 스위치 ↔ 방화벽 ↔ DR 회선 구간에서 경로가 정해진다. 방화벽 HA 방식에 따라 실제 이웃 구성은 달라진다(덩어리 6).',
-        '확인 명령 (Cisco IOS XE): show ip ospf neighbor, show ip route ospf, show ip route 198.51.100.0'
+        '확인 명령 (Cisco NX-OS): show ip ospf neighbors, show ip ospf interface, show ip route 198.51.100.0/24'
       ],
       misconceptions: [
         ['포트가 Up이면 OSPF도 Full이다.', 'Area, 타이머, 인증, MTU, 네트워크 유형 같은 조건이 맞아야 Full이 된다.'],
@@ -523,8 +541,9 @@ window.drPathData.parts = {
   'l-nas-dsw': ['NAS-A ⇉ DC 스위치 · LACP Po10', ['c3'], '이 두 선 중 하나가 끊기면 무엇이 유지되고 무엇이 줄어드는가?'],
   'dsw': ['DSW-A1 · DSW-A2 · DC 스위치 쌍 (vPC)', ['c1', 'c3'], 'DSW-A1이 통째로 꺼지면 NAS-A는 그것을 어떻게 알아채는가?'],
   'l-dsw-peer': ['peer link · peer-keepalive', ['c3'], 'peer link와 peer-keepalive 중 하나만 끊기면 각각 어떻게 다른가?'],
-  'l-dsw-l3': ['DC 스위치 ⇉ L3 스위치 · 트렁크', ['c1', 'c3'], '이 구간에는 VLAN 10 프레임에 태그가 붙어 있는가?'],
-  'l3': ['L3-A1 · L3-A2 · SVI와 VRRP', ['c2', 'c4', 'c5'], 'L3-A1이 꺼지면 NAS-A의 ARP 캐시는 바뀌어야 하는가?'],
+  'l-dsw-l3': ['DC 스위치 쌍 ⇉ L3 스위치 쌍 · 양쪽 vPC Po11 (트렁크 4가닥)', ['c1', 'c3'], '이 구간에는 VLAN 10 프레임에 태그가 붙어 있는가?'],
+  'l-l3-peer': ['L3 쌍 peer link · peer-keepalive', ['c3', 'c4'], 'L3 쌍의 peer link만 끊기면 NAS-A가 보낸 패킷은 어느 L3로만 가게 되는가?'],
+  'l3': ['L3-A1 · L3-A2 · SVI, VRRP, vPC 쌍', ['c2', 'c3', 'c4', 'c5'], 'L3-A1이 꺼지면 NAS-A의 ARP 캐시는 바뀌어야 하는가?'],
   'l-l3-fw': ['L3 스위치 → 방화벽 · routed port · OSPF', ['c2', 'c5'], 'L3-A1의 이 링크만 끊기고 L3-A1은 살아 있다면 무슨 일이 생기는가?'],
   'fw': ['FW-A1 · FW-A2 · Active/Standby', ['c6'], 'FW-A1이 꺼지는 순간 진행 중인 복제 연결은 어떻게 되는가?'],
   'l-fw-pair': ['failover link · state link', ['c6'], 'state link만 끊기면 평소 트래픽과 다음 전환은 각각 어떻게 되는가?'],
