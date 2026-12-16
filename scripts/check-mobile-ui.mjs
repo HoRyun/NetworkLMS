@@ -59,9 +59,9 @@ try{
  const cardNumber=async()=>Number((await counter.innerText()).split('/')[0].trim());
  assert.equal(await cardNumber(),1);
  await swipe(100);assert.equal(await cardNumber(),1,'first card cannot go back');
- await swipe(-100);assert.equal(await cardNumber(),2,'left swipe advances');
- await swipe(100);assert.equal(await cardNumber(),1,'right swipe returns');
- await swipe(-20);assert.equal(await cardNumber(),1,'short swipe does not advance');
+ await swipe(-100);assert.equal(await cardNumber(),2,'right-to-left swipe advances');
+ await swipe(100);assert.equal(await cardNumber(),1,'left-to-right swipe returns');
+ await swipe(20);assert.equal(await cardNumber(),1,'short swipe does not advance');
  await swipe(0,-65);assert.equal(await cardNumber(),1,'vertical swipe does not advance');
  const cardControls=page.locator('.mastery-card-controls');
  await cardControls.getByRole('button',{name:'다음 →',exact:true}).click();assert.equal(await cardNumber(),2);

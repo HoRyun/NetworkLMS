@@ -1,0 +1,40 @@
+name: Deploy smoke
+# Called by pages-deploy.yml after each Pages deploy, or run by hand.
+# A failure here only alerts; nothing is rolled back.
+on:
+  workflow_call:
+    inputs:
+      base_url:
+        description: Live Pages URL to test
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Live Pages URL to test
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  live-mobile:
+    runs-on: ubuntu-latest
+    env:
+      LESSON_BASE_URL: ${{ inputs.base_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: 375x812 checks against the live Pages URL
+        run: python -m pytest tests/e2e -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-mobile-screenshots
+          path: artifacts/screenshots
+          if-no-files-found: ignore

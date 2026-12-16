@@ -51,7 +51,15 @@ export function checkpointCheck(t,week,items){
   let x;try{x=simulate(t,q.scenario);}catch{e.push('CHECKPOINT_MODEL_INVALID');continue;}
   const faults=[...(q.scenario.downLinks??[]).map(id=>'link/'+id),...(q.scenario.downDevices??[]).map(id=>'device/'+id)];
   if(q.kind==='normal'&&faults.length===0&&x.status==='DELIVERED')normal.add(q.scenario.source+'>'+q.scenario.dstIP+'/'+(q.scenario.protocol??'ICMP')+'/'+(q.scenario.dstPort??''));
-  else if(q.kind==='failure'&&faults.length>0){failures.add(faults.sort().join(','));if(x.status!=='DELIVERED'&&q.scenario.expectedStatus!==x.status)e.push('CHECKPOINT_FAILURE_UNINTENTIONAL');}
+  else if(q.kind==='failure'&&faults.length>0){
+   if(new Set(faults).size!==faults.length)e.push('CHECKPOINT_FAILURE_DUPLICATE');
+   try{
+    const baseline=simulate(t,{...q.scenario,downLinks:[],downDevices:[]});
+    if(baseline.status!=='DELIVERED'||(x.status===baseline.status&&same(x.deliveries,baseline.deliveries)))e.push('CHECKPOINT_FAILURE_NO_EFFECT');
+    else failures.add([...new Set(faults)].sort().join(','));
+   }catch{e.push('CHECKPOINT_MODEL_INVALID');}
+   if(x.status!=='DELIVERED'&&q.scenario.expectedStatus!==x.status)e.push('CHECKPOINT_FAILURE_UNINTENTIONAL');
+  }
   else e.push('CHECKPOINT_KIND_INVALID');
   // Explicit path selection is necessary if model produces multiple eligible deliveries; no silent choice.
   const delivery=x.deliveries.find(d=>same(d.hops,q.answer));

@@ -1,0 +1,97 @@
+{
+  "versions": {
+    "v01": [
+      {
+        "kind": "device",
+        "id": "PC",
+        "affected": [
+          "normal",
+          "tcp"
+        ],
+        "changed": [
+          "normal",
+          "tcp"
+        ],
+        "spof": true
+      },
+      {
+        "kind": "device",
+        "id": "R1",
+        "affected": [
+          "normal",
+          "tcp"
+        ],
+        "changed": [
+          "normal",
+          "tcp"
+        ],
+        "spof": true
+      },
+      {
+        "kind": "device",
+        "id": "S1",
+        "affected": [
+          "normal",
+          "tcp"
+        ],
+        "changed": [
+          "normal",
+          "tcp"
+        ],
+        "spof": true
+      },
+      {
+        "kind": "device",
+        "id": "SERVER",
+        "affected": [
+          "normal",
+          "tcp"
+        ],
+        "changed": [
+          "normal",
+          "tcp"
+        ],
+        "spof": true
+      },
+      {
+        "kind": "link",
+        "id": "pc-s1",
+        "affected": [
+          "normal",
+          "tcp"
+        ],
+        "changed": [
+          "normal",
+          "tcp"
+        ],
+        "spof": true
+      },
+      {
+        "kind": "link",
+        "id": "r1-server",
+        "affected": [
+          "normal",
+          "tcp"
+        ],
+        "changed": [
+          "normal",
+          "tcp"
+        ],
+        "spof": true
+      },
+      {
+        "kind": "link",
+        "id": "s1-r1",
+        "affected": [
+          "normal",
+          "tcp"
+        ],
+        "changed": [
+          "normal",
+          "tcp"
+        ],
+        "spof": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,1481 @@
+{
+  "schemaVersion": 2,
+  "status": "SCOPED_MAPPING_COMPLETE — content not reviewed; reserved IDs not implemented",
+  "asOf": "2026-12-05",
+  "mainBaseline": "8d4d04aa898ab01a0e138304ac91372f4e96f2f6",
+  "frozenHarness": "2a75e0c9a4bc082bfbe614b6a73d64046aba38b4",
+  "ownerApprovalCommit": "ea18f34252dac2d4e194ad18e598585e9c30149f",
+  "supersedes": "b3015ecbadaf5d8a6cdb67009c6401df3696f23f",
+  "scope": {
+    "networkExistingWeeks": [
+      1
+    ],
+    "networkReservedWeeks": [
+      2,
+      3,
+      4
+    ],
+    "networkDeferredFromWeek": 5,
+    "architecture": "existing modules only",
+    "certification": "existing Week 01 sessions only",
+    "totalCurriculumWeeks": 32,
+    "scheduleChanged": false,
+    "certificationExamScheduleChanged": false
+  },
+  "sourceFiles": [
+    "data/into-week-01.js",
+    "data/architecture.js",
+    "data/certification.js",
+    "js/architecture.js",
+    "reports/baseline/study-contract.json (frozen harness branch)"
+  ],
+  "ccnaMappingBasis": {
+    "previousMapCommit": "b3015ecbadaf5d8a6cdb67009c6401df3696f23f",
+    "sources": {
+      "announcement": "https://learningnetwork.cisco.com/s/ccna-exam-topics",
+      "v11": "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301-CCNA-v1.1.pdf",
+      "v20": "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf"
+    },
+    "examVersionPolicy": {
+      "current": "1.1",
+      "v1LastExamDate": "2027-02-02",
+      "v2FirstExamDate": "2027-02-03",
+      "planning": "Both versions; no exam or roadmap date change"
+    },
+    "note": "Objective codes reused from prior planning metadata; this session did not independently re-fetch official exam PDFs. Related references are not claims of full official objective coverage."
+  },
+  "coverageDefinition": "Existing IDs mapped to observed titles/objectives; future session IDs reserved with planning titles only. No runtime route, authored lesson, question ID or grade created for reserved IDs. Full CCNA coverage is out of scope; future weeks remain in original roadmap.",
+  "counts": {
+    "networkExistingLessons": 7,
+    "networkExistingSessions": 12,
+    "networkReservedLessons": 21,
+    "networkReservedSessions": 36,
+    "architectureModules": 9,
+    "architectureQuestionIds": 27,
+    "certificationSessions": 6,
+    "networkFrozenQuestionIds": 98,
+    "certificationFrozenQuestionIds": 43,
+    "ccnaRelatedObjectiveCounts": {
+      "1.1": {
+        "mapped": 15,
+        "existingRelated": 11,
+        "reservedRelated": 10,
+        "verified": 0
+      },
+      "2.0": {
+        "mapped": 4,
+        "existingRelated": 1,
+        "reservedRelated": 4,
+        "verified": 0
+      }
+    }
+  },
+  "tracks": {
+    "network": {
+      "weeks": [
+        {
+          "week": 1,
+          "version": "v01",
+          "window": 1,
+          "topic": "Network layers and data delivery",
+          "expertTargets": {
+            "packetEvidence": "헤더 필드와 홉별 변화",
+            "ciscoOutput": "장비 역할·인터페이스 상태",
+            "security": "격리 실습·관리/서비스 경계",
+            "automation": "캡처 필드 대조"
+          },
+          "lessons": [
+            {
+              "id": "w01-d01/am",
+              "title": "계층과 주소",
+              "objective": "계층은 통신에 필요한 기능을 나누고 각 계층은 자신의 헤더를 사용한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d01&session=am",
+              "frozenQuestionIds": [
+                "W01-D01-Q01",
+                "W01-D01-AM-Q2",
+                "W01-D01-AM-Q3",
+                "W01-D01-AM-Q4",
+                "W01-D01-AM-Q5",
+                "W01-D01-AM-Q6",
+                "W01-D01-AM-Q7",
+                "APPLY-W01-w01-d01/am",
+                "EXPLAIN-W01-w01-d01/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.1.f",
+                  "1.1.g"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d01/pm",
+              "title": "첫 홉과 ARP",
+              "objective": "ARP(Address Resolution Protocol, 주소 결정 프로토콜)는 현재 IPv4 링크에서 다음 홉의 링크 주소를 알아낸다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d01&session=pm",
+              "frozenQuestionIds": [
+                "W01-D01-Q02",
+                "W01-D01-PM-Q2",
+                "W01-D01-PM-Q3",
+                "W01-D01-PM-Q4",
+                "W01-D01-PM-Q5",
+                "W01-D01-PM-Q6",
+                "W01-D01-PM-Q7",
+                "APPLY-W01-w01-d01/pm",
+                "EXPLAIN-W01-w01-d01/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d02/am",
+              "title": "캡슐화와 프로토콜 번호",
+              "objective": "캡슐화는 상위 데이터를 하위 프로토콜의 전송 단위에 담는 과정이다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d02&session=am",
+              "frozenQuestionIds": [
+                "W01-D02-Q01",
+                "W01-D02-AM-Q2",
+                "W01-D02-AM-Q3",
+                "W01-D02-AM-Q4",
+                "W01-D02-AM-Q5",
+                "W01-D02-AM-Q6",
+                "W01-D02-AM-Q7",
+                "APPLY-W01-w01-d02/am",
+                "EXPLAIN-W01-w01-d02/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d02/pm",
+              "title": "라우터의 헤더 재작성",
+              "objective": "라우터는 목적지 IP 경로를 선택하고 출력 링크에 맞는 링크 헤더로 패킷을 전달한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d02&session=pm",
+              "frozenQuestionIds": [
+                "W01-D02-Q02",
+                "W01-D02-PM-Q2",
+                "W01-D02-PM-Q3",
+                "W01-D02-PM-Q4",
+                "W01-D02-PM-Q5",
+                "W01-D02-PM-Q6",
+                "W01-D02-PM-Q7",
+                "APPLY-W01-w01-d02/pm",
+                "EXPLAIN-W01-w01-d02/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d03/am",
+              "title": "전달 주소와 수신 범위",
+              "objective": "유니캐스트·브로드캐스트·멀티캐스트는 목적지 주소와 의도된 수신 범위로 구분한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d03&session=am",
+              "frozenQuestionIds": [
+                "W01-D03-Q01",
+                "W01-D03-AM-Q2",
+                "W01-D03-AM-Q3",
+                "W01-D03-AM-Q4",
+                "W01-D03-AM-Q5",
+                "W01-D03-AM-Q6",
+                "W01-D03-AM-Q7",
+                "APPLY-W01-w01-d03/am",
+                "EXPLAIN-W01-w01-d03/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.c"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d03/pm",
+              "title": "MAC 학습과 플러딩",
+              "objective": "스위치는 수신 프레임의 출발지 MAC을 포트 및 VLAN과 연결하고 목적지 MAC으로 전달 포트를 조회한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d03&session=pm",
+              "frozenQuestionIds": [
+                "W01-D03-Q02",
+                "W01-D03-PM-Q2",
+                "W01-D03-PM-Q3",
+                "W01-D03-PM-Q4",
+                "W01-D03-PM-Q5",
+                "W01-D03-PM-Q6",
+                "W01-D03-PM-Q7",
+                "APPLY-W01-w01-d03/pm",
+                "EXPLAIN-W01-w01-d03/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13",
+                  "1.13.a",
+                  "1.13.b",
+                  "1.13.c",
+                  "1.13.d"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d04/am",
+              "title": "장비별 판단 범위",
+              "objective": "스위치·라우터·상태 기반 방화벽은 각각 링크 전달, IP 경로, 보안 정책과 연결 상태를 판단한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d04&session=am",
+              "frozenQuestionIds": [
+                "W01-D04-Q01",
+                "W01-D04-AM-Q2",
+                "W01-D04-AM-Q3",
+                "W01-D04-AM-Q4",
+                "W01-D04-AM-Q5",
+                "W01-D04-AM-Q6",
+                "W01-D04-AM-Q7",
+                "APPLY-W01-w01-d04/am",
+                "EXPLAIN-W01-w01-d04/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.1",
+                  "1.1.a",
+                  "1.1.b"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w01-d04/pm",
+              "title": "관측과 가설 분리",
+              "objective": "장애 분석은 관측된 사실을 바탕으로 다음 검증 지점을 선택하는 과정이다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d04&session=pm",
+              "frozenQuestionIds": [
+                "W01-D04-Q02",
+                "W01-D04-PM-Q2",
+                "W01-D04-PM-Q3",
+                "W01-D04-PM-Q4",
+                "W01-D04-PM-Q5",
+                "W01-D04-PM-Q6",
+                "W01-D04-PM-Q7",
+                "APPLY-W01-w01-d04/pm",
+                "EXPLAIN-W01-w01-d04/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w01-d05/am",
+              "title": "ICMP Echo 캡처 판독",
+              "objective": "ICMP Echo 요청과 응답은 주소 방향, 타입, 식별자, 순번으로 대응시킨다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d05&session=am",
+              "frozenQuestionIds": [
+                "W01-D05-Q01",
+                "W01-D05-AM-Q2",
+                "W01-D05-AM-Q3",
+                "W01-D05-AM-Q4",
+                "W01-D05-AM-Q5",
+                "W01-D05-AM-Q6",
+                "W01-D05-AM-Q7",
+                "APPLY-W01-w01-d05/am",
+                "EXPLAIN-W01-w01-d05/am"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w01-d05/pm",
+              "title": "캡처 필터와 관측 위치",
+              "objective": "응답이 안 보일 때는 화면 표시 조건과 실제 수집 위치를 분리하여 점검한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d05&session=pm",
+              "frozenQuestionIds": [
+                "W01-D05-Q02",
+                "W01-D05-PM-Q2",
+                "W01-D05-PM-Q3",
+                "W01-D05-PM-Q4",
+                "W01-D05-PM-Q5",
+                "W01-D05-PM-Q6",
+                "W01-D05-PM-Q7",
+                "APPLY-W01-w01-d05/pm",
+                "EXPLAIN-W01-w01-d05/pm"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w01-d06/",
+              "title": "격리 가상망 검증 실습",
+              "objective": "가상 ping 실습은 기대 헤더 값과 실제 캡처를 비교해 통신 증거를 남기는 활동이다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-d06",
+              "frozenQuestionIds": [
+                "W01-D06-Q01",
+                "W01-D06-Q02",
+                "APPLY-W01-w01-d06/",
+                "EXPLAIN-W01-w01-d06/"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w01-review/",
+              "title": "계층·첫 홉·증거 종합",
+              "objective": "네트워크의 한 통신을 헤더와 다음 홉, 양방향 관측으로 설명한다.",
+              "state": "EXISTING_MAPPED_NOT_REVIEWED",
+              "href": "#lesson=w01-review",
+              "frozenQuestionIds": [
+                "W01-R-Q01",
+                "W01-R-Q02",
+                "APPLY-W01-w01-review/",
+                "EXPLAIN-W01-w01-review/"
+              ],
+              "ccnaRelatedObjectives": {
+                "1.1": [],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            }
+          ],
+          "state": "MAPPED_EXISTING_NOT_REVIEWED"
+        },
+        {
+          "week": 2,
+          "version": "v02",
+          "window": 1,
+          "topic": "Ethernet, MAC, ARP",
+          "expertTargets": {
+            "packetEvidence": "ARP 요청/응답과 MAC 학습",
+            "ciscoOutput": "MAC/ARP 테이블 대조",
+            "security": "주소 위조 징후",
+            "automation": "정상·이상 캡처 비교"
+          },
+          "lessons": [
+            {
+              "id": "w02-d01/am",
+              "week": 2,
+              "title": "Ethernet 프레임과 MAC 주소",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.b"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d01/pm",
+              "week": 2,
+              "title": "출발지 MAC 학습과 전달 판단",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.a",
+                  "1.13.b"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d02/am",
+              "week": 2,
+              "title": "ARP 요청과 응답",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d02/pm",
+              "week": 2,
+              "title": "ARP 캐시와 MAC 주소 테이블 구분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.d"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d03/am",
+              "week": 2,
+              "title": "미학습 유니캐스트와 플러딩",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.c"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d03/pm",
+              "week": 2,
+              "title": "MAC 에이징과 재학습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.a"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d04/am",
+              "week": 2,
+              "title": "같은 링크·다른 서브넷의 ARP",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d04/pm",
+              "week": 2,
+              "title": "정상·비정상 ARP 및 관측 증거",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w02-d05/am",
+              "week": 2,
+              "title": "Wireshark Ethernet·ARP 캡처",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w02-d05/pm",
+              "week": 2,
+              "title": "스위치 MAC·호스트 ARP 상태 비교",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13.d"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w02-d06/",
+              "week": 2,
+              "title": "격리 가상망의 MAC·ARP 검증",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w02-review/",
+              "week": 2,
+              "title": "Ethernet·MAC·ARP 종합 복습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.13"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            }
+          ],
+          "state": "IDS_RESERVED_NOT_IMPLEMENTED"
+        },
+        {
+          "week": 3,
+          "version": "v03",
+          "window": 1,
+          "topic": "IPv4 and subnetting",
+          "expertTargets": {
+            "packetEvidence": "주소·프리픽스·게이트웨이 오류",
+            "ciscoOutput": "IP 및 경로 상태",
+            "security": "주소 분리 한계",
+            "automation": "서브넷 중복 검사"
+          },
+          "lessons": [
+            {
+              "id": "w03-d01/am",
+              "week": 3,
+              "title": "IPv4 주소와 네트워크/호스트 부분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d01/pm",
+              "week": 3,
+              "title": "프리픽스와 서브넷 마스크",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d02/am",
+              "week": 3,
+              "title": "/24~ /30 서브넷 계산",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d02/pm",
+              "week": 3,
+              "title": "네트워크·브로드캐스트·호스트 주소",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d03/am",
+              "week": 3,
+              "title": "사설·공인·문서용 주소 구분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.7"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d03/pm",
+              "week": 3,
+              "title": "동일 서브넷 판단과 게이트웨이",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6",
+                  "1.10"
+                ],
+                "2.0": [
+                  "1.6"
+                ]
+              }
+            },
+            {
+              "id": "w03-d04/am",
+              "week": 3,
+              "title": "서브넷 설계와 중복 검증",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d04/pm",
+              "week": 3,
+              "title": "잘못된 마스크·게이트웨이 장애 분석",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.10"
+                ],
+                "2.0": [
+                  "1.3",
+                  "1.6"
+                ]
+              }
+            },
+            {
+              "id": "w03-d05/am",
+              "week": 3,
+              "title": "인터페이스 IPv4 설정 및 상태 확인",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6",
+                  "1.10"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-d05/pm",
+              "week": 3,
+              "title": "IPv4 통신 경로와 패킷 캡처",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3",
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w03-d06/",
+              "week": 3,
+              "title": "3개 가상 서브넷 구성과 통신 검증",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6"
+                ],
+                "2.0": [
+                  "1.3"
+                ]
+              }
+            },
+            {
+              "id": "w03-review/",
+              "week": 3,
+              "title": "IPv4·서브네팅 종합 복습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.6",
+                  "1.7",
+                  "1.10"
+                ],
+                "2.0": [
+                  "1.3",
+                  "1.6"
+                ]
+              }
+            }
+          ],
+          "state": "IDS_RESERVED_NOT_IMPLEMENTED"
+        },
+        {
+          "week": 4,
+          "version": "v04",
+          "window": 1,
+          "topic": "TCP, UDP, communication analysis",
+          "expertTargets": {
+            "packetEvidence": "TCP/UDP·DNS 장애 분리",
+            "ciscoOutput": "도달성과 포트 상태",
+            "security": "허용 정책과 연결 구분",
+            "automation": "흐름 분류"
+          },
+          "lessons": [
+            {
+              "id": "w04-d01/am",
+              "week": 4,
+              "title": "TCP와 UDP 전송 특성 비교",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d01/pm",
+              "week": 4,
+              "title": "포트와 통신 종단",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d02/am",
+              "week": 4,
+              "title": "TCP 연결 수립과 상태",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d02/pm",
+              "week": 4,
+              "title": "TCP 시퀀스·응답·재전송 관찰",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d03/am",
+              "week": 4,
+              "title": "TCP RST·연결 거부와 응답 없음",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d03/pm",
+              "week": 4,
+              "title": "UDP 데이터그램과 응답 해석",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": []
+              }
+            },
+            {
+              "id": "w04-d04/am",
+              "week": 4,
+              "title": "DNS와 TCP/UDP 사용 조건",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "4.3"
+                ],
+                "2.0": [
+                  "4.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d04/pm",
+              "week": 4,
+              "title": "DNS 이름·레코드·응답 오류 구분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "4.3"
+                ],
+                "2.0": [
+                  "4.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d05/am",
+              "week": 4,
+              "title": "ICMP와 서비스 연결 장애 구분",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d05/pm",
+              "week": 4,
+              "title": "캡처 위치·요청·응답을 이용한 장애 분석",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5"
+                ],
+                "2.0": [
+                  "2.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-d06/",
+              "week": 4,
+              "title": "정상·실패 TCP/UDP 가상 실습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5",
+                  "4.3"
+                ],
+                "2.0": [
+                  "2.4",
+                  "4.4"
+                ]
+              }
+            },
+            {
+              "id": "w04-review/",
+              "week": 4,
+              "title": "TCP·UDP·통신 분석 종합 복습",
+              "state": "RESERVED_NOT_IMPLEMENTED",
+              "ccnaRelatedObjectives": {
+                "1.1": [
+                  "1.5",
+                  "4.3"
+                ],
+                "2.0": [
+                  "2.4",
+                  "4.4"
+                ]
+              }
+            }
+          ],
+          "state": "IDS_RESERVED_NOT_IMPLEMENTED"
+        }
+      ],
+      "objectives": {
+        "1.1": [
+          {
+            "id": "1.1",
+            "topicGroupKo": "장비 역할",
+            "existingRelatedLessonIds": [
+              "w01-d04/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.1.a",
+            "topicGroupKo": "라우터와 L2/L3 스위치",
+            "existingRelatedLessonIds": [
+              "w01-d04/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.1.b",
+            "topicGroupKo": "라우터와 L2/L3 스위치",
+            "existingRelatedLessonIds": [
+              "w01-d04/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.1.f",
+            "topicGroupKo": "종단 장치·서버",
+            "existingRelatedLessonIds": [
+              "w01-d01/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.1.g",
+            "topicGroupKo": "종단 장치·서버",
+            "existingRelatedLessonIds": [
+              "w01-d01/am"
+            ],
+            "reservedLessonIds": [],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.5",
+            "topicGroupKo": "TCP/UDP 비교",
+            "existingRelatedLessonIds": [
+              "w01-d02/am",
+              "w01-d04/pm"
+            ],
+            "reservedLessonIds": [
+              "w04-d01/am",
+              "w04-d01/pm",
+              "w04-d02/am",
+              "w04-d02/pm",
+              "w04-d03/am",
+              "w04-d03/pm",
+              "w04-d05/am",
+              "w04-d05/pm",
+              "w04-d06/",
+              "w04-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.6",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d01/am",
+              "w03-d01/pm",
+              "w03-d02/am",
+              "w03-d02/pm",
+              "w03-d03/pm",
+              "w03-d04/am",
+              "w03-d05/am",
+              "w03-d05/pm",
+              "w03-d06/",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.7",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d03/am",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.10",
+            "topicGroupKo": "클라이언트 IP 설정",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d03/pm",
+              "w03-d04/pm",
+              "w03-d05/am",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d02/am",
+              "w02-d04/am",
+              "w02-d04/pm",
+              "w02-d05/am",
+              "w02-d06/",
+              "w02-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13.a",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d01/pm",
+              "w02-d03/pm"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13.b",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d01/am",
+              "w02-d01/pm"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13.c",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/am",
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d03/am"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.13.d",
+            "topicGroupKo": "MAC 학습·에이징·스위칭·플러딩·테이블",
+            "existingRelatedLessonIds": [
+              "w01-d03/pm"
+            ],
+            "reservedLessonIds": [
+              "w02-d02/pm",
+              "w02-d05/pm"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "4.3",
+            "topicGroupKo": "DHCP/DNS",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w04-d04/am",
+              "w04-d04/pm",
+              "w04-d06/",
+              "w04-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          }
+        ],
+        "2.0": [
+          {
+            "id": "1.3",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스 장애·EUI-64",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d01/am",
+              "w03-d01/pm",
+              "w03-d02/am",
+              "w03-d02/pm",
+              "w03-d03/am",
+              "w03-d04/am",
+              "w03-d04/pm",
+              "w03-d05/am",
+              "w03-d05/pm",
+              "w03-d06/",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "1.6",
+            "topicGroupKo": "유무선 클라이언트 연결",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w03-d03/pm",
+              "w03-d04/pm",
+              "w03-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "2.4",
+            "topicGroupKo": "show·ping·경로 추적·캡처 기반 L2/L3 장애 분석",
+            "existingRelatedLessonIds": [
+              "w01-d04/pm",
+              "w01-d05/am",
+              "w01-d05/pm",
+              "w01-d06/",
+              "w01-review/"
+            ],
+            "reservedLessonIds": [
+              "w02-d05/am",
+              "w02-d05/pm",
+              "w02-d06/",
+              "w02-review/",
+              "w03-d05/pm",
+              "w04-d03/am",
+              "w04-d05/am",
+              "w04-d05/pm",
+              "w04-d06/",
+              "w04-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          },
+          {
+            "id": "4.4",
+            "topicGroupKo": "DNS 레코드 장애",
+            "existingRelatedLessonIds": [],
+            "reservedLessonIds": [
+              "w04-d04/am",
+              "w04-d04/pm",
+              "w04-d06/",
+              "w04-review/"
+            ],
+            "coverage": "RELATED_PARTIAL_OR_PLANNED_NOT_VERIFIED"
+          }
+        ]
+      },
+      "unallocatedRelatedObjectives": {
+        "1.1": [
+          {
+            "id": "1.8",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9.a",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9.b",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9.c",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.9.d",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스·유형·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "4.6",
+            "topicGroupKo": "DHCP 클라이언트·릴레이",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          }
+        ],
+        "2.0": [
+          {
+            "id": "1.4",
+            "topicGroupKo": "IPv4/IPv6 주소·프리픽스 장애·EUI-64",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          },
+          {
+            "id": "1.7",
+            "topicGroupKo": "IOS DHCPv4 클라이언트·서버·릴레이",
+            "reason": "Supplemental or wider objective; not allocated a lesson in requested scope. Do not mark covered."
+          }
+        ]
+      }
+    },
+    "architecture": {
+      "modules": [
+        {
+          "id": "architecture/01",
+          "unitId": "01",
+          "title": "구성도 읽기와 이중화 계층",
+          "objective": "물리·논리·서비스 관점의 구성도를 구분한다.",
+          "minutes": 40,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=01",
+          "questionIds": [
+            "01-0",
+            "01-1",
+            "01-2"
+          ]
+        },
+        {
+          "id": "architecture/02",
+          "unitId": "02",
+          "title": "LACP · Port-channel · 물리 링크",
+          "objective": "집성의 협상·해시·다중 섀시 조건을 설명한다.",
+          "minutes": 65,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=02",
+          "questionIds": [
+            "02-0",
+            "02-1",
+            "02-2"
+          ]
+        },
+        {
+          "id": "architecture/03",
+          "unitId": "03",
+          "title": "VRRP · 가상 게이트웨이",
+          "objective": "VIP·실제 IP·역할 선출·추적을 구별한다.",
+          "minutes": 55,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=03",
+          "questionIds": [
+            "03-0",
+            "03-1",
+            "03-2"
+          ]
+        },
+        {
+          "id": "architecture/04",
+          "unitId": "04",
+          "title": "ECMP · 경로 분산",
+          "objective": "LACP와 ECMP의 계층 및 해시 대상을 비교한다.",
+          "minutes": 50,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=04",
+          "questionIds": [
+            "04-0",
+            "04-1",
+            "04-2"
+          ]
+        },
+        {
+          "id": "architecture/05",
+          "unitId": "05",
+          "title": "OSPF Area · 인접성 · 물리 접속",
+          "objective": "동적 경로 계산과 물리 접속을 독립적으로 이해한다.",
+          "minutes": 75,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=05",
+          "questionIds": [
+            "05-0",
+            "05-1",
+            "05-2"
+          ]
+        },
+        {
+          "id": "architecture/06",
+          "unitId": "06",
+          "title": "Multi-VRRP · mVRRP 구분",
+          "objective": "독립 다중 그룹과 제품별 연동 기능을 구분한다.",
+          "minutes": 55,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=06",
+          "questionIds": [
+            "06-0",
+            "06-1",
+            "06-2"
+          ]
+        },
+        {
+          "id": "architecture/07",
+          "unitId": "07",
+          "title": "Firewall HA · 세션과 보안 경계",
+          "objective": "역할 전환과 서비스 연속성의 차이를 설명한다.",
+          "minutes": 70,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=07",
+          "questionIds": [
+            "07-0",
+            "07-1",
+            "07-2"
+          ]
+        },
+        {
+          "id": "architecture/08",
+          "unitId": "08",
+          "title": "통합 패킷 흐름 · 파일 서비스",
+          "objective": "왕복 전달과 계층별 주소 변화를 이해한다.",
+          "minutes": 65,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=08",
+          "questionIds": [
+            "08-0",
+            "08-1",
+            "08-2"
+          ]
+        },
+        {
+          "id": "architecture/09",
+          "unitId": "09",
+          "title": "장애 분석 · 미들급 판단",
+          "objective": "사실·가설·영향·복구 증거를 구조화한다.",
+          "minutes": 75,
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=architecture&unit=09",
+          "questionIds": [
+            "09-0",
+            "09-1",
+            "09-2"
+          ]
+        }
+      ]
+    },
+    "certification": {
+      "sessions": [
+        {
+          "id": "cert/c",
+          "unitId": "c",
+          "title": "C · 반복문과 변수 추적",
+          "dateLabel": "1/18 월",
+          "objective": "for 반복문은 조건이 참인 동안 본문과 증감식을 실행한다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=c",
+          "frozenQuestionIds": [
+            "CERT-W01-C-Q1",
+            "CERT-W01-C-Q2",
+            "CERT-W01-C-Q3",
+            "CERT-W01-C-Q4",
+            "CERT-W01-C-Q5",
+            "APPLY-W01-cert/c",
+            "EXPLAIN-W01-cert/c"
+          ]
+        },
+        {
+          "id": "cert/java",
+          "unitId": "java",
+          "title": "Java · 배열과 메서드 호출",
+          "dateLabel": "1/19 화",
+          "objective": "Java는 인수의 값을 복사하며 배열을 전달할 때는 배열 참조의 값을 복사한다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=java",
+          "frozenQuestionIds": [
+            "CERT-W01-JAVA-Q1",
+            "CERT-W01-JAVA-Q2",
+            "CERT-W01-JAVA-Q3",
+            "CERT-W01-JAVA-Q4",
+            "CERT-W01-JAVA-Q5",
+            "APPLY-W01-cert/java",
+            "EXPLAIN-W01-cert/java"
+          ]
+        },
+        {
+          "id": "cert/python",
+          "unitId": "python",
+          "title": "Python · range와 리스트",
+          "dateLabel": "1/20 수",
+          "objective": "Python의 range와 슬라이스는 종료 경계를 제외하며 단순 대입은 같은 객체를 가리킬 수 있다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=python",
+          "frozenQuestionIds": [
+            "CERT-W01-PYTHON-Q1",
+            "CERT-W01-PYTHON-Q2",
+            "CERT-W01-PYTHON-Q3",
+            "CERT-W01-PYTHON-Q4",
+            "CERT-W01-PYTHON-Q5",
+            "APPLY-W01-cert/python",
+            "EXPLAIN-W01-cert/python"
+          ]
+        },
+        {
+          "id": "cert/sql",
+          "unitId": "sql",
+          "title": "SQL · 필터와 집계 기초",
+          "dateLabel": "1/21 목",
+          "objective": "SQL(Structured Query Language, 구조화 질의 언어)의 WHERE는 참인 행을 남기고 COUNT는 지정한 행 또는 비NULL 값을 센다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=sql",
+          "frozenQuestionIds": [
+            "CERT-W01-SQL-Q1",
+            "CERT-W01-SQL-Q2",
+            "CERT-W01-SQL-Q3",
+            "CERT-W01-SQL-Q4",
+            "CERT-W01-SQL-Q5",
+            "APPLY-W01-cert/sql",
+            "EXPLAIN-W01-cert/sql"
+          ]
+        },
+        {
+          "id": "cert/reading",
+          "unitId": "reading",
+          "title": "지문 구분과 오답 분류",
+          "dateLabel": "1/22 금",
+          "objective": "코드 지문에서 출력값, 반환값, 변수 최종 상태는 서로 다른 답안 대상이다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=reading",
+          "frozenQuestionIds": [
+            "CERT-W01-READING-Q1",
+            "CERT-W01-READING-Q2",
+            "CERT-W01-READING-Q3",
+            "CERT-W01-READING-Q4",
+            "CERT-W01-READING-Q5",
+            "APPLY-W01-cert/reading",
+            "EXPLAIN-W01-cert/reading"
+          ]
+        },
+        {
+          "id": "cert/review",
+          "unitId": "review",
+          "title": "주말 진단 · 6문항과 오답 재풀이",
+          "dateLabel": "1/23–1/24 주말",
+          "objective": "주말 진단은 같은 규칙을 다른 조건에 적용하여 오답 원인을 확인하는 과정이다.",
+          "state": "EXISTING_MAPPED_NOT_REVIEWED",
+          "href": "#view=topics&track=certification&unit=review",
+          "frozenQuestionIds": [
+            "CERT-W01-REVIEW-Q1",
+            "CERT-W01-REVIEW-Q2",
+            "CERT-W01-REVIEW-Q3",
+            "CERT-W01-REVIEW-Q4",
+            "CERT-W01-REVIEW-Q5",
+            "CERT-W01-REVIEW-Q6",
+            "APPLY-W01-cert/review",
+            "EXPLAIN-W01-cert/review"
+          ]
+        }
+      ],
+      "registration": "3/22–3/25",
+      "examDate": "4/18(일)",
+      "note": "Independent track; original study plan and national exam schedule retained. No Cisco exam mapping."
+    }
+  },
+  "validation": {
+    "type": "connector JS metadata structural checks",
+    "checks": {
+      "weekScope": true,
+      "week01IdsExact": true,
+      "plannedIds": true,
+      "networkGlobalIds": true,
+      "archIds": true,
+      "certIds": true,
+      "allTrackIds": true,
+      "noCertificationCiscoMix": true,
+      "noFutureWeekIds": true,
+      "objectiveBindingsResolve": true
+    },
+    "fullCI": "NOT RUN",
+    "independentSemanticReview": "NOT RUN",
+    "learnerContentVerified": false
+  }
+}

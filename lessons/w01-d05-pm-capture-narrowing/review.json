@@ -1,0 +1,32 @@
+{
+  "slug": "w01-d05-pm-capture-narrowing",
+  "lesson_hash": "8f0312584464b2ac6237fd18dd096a84322559ddcef25c5c4ebb0082ea6e6ad6",
+  "reviewed_at": "2026-12-12T20:31:09+09:00",
+  "claims": [
+    {
+      "id": "c1",
+      "verdict": "PASS",
+      "evidence": "If the gateway processing a datagram finds the time to live field is zero it must discard the datagram.",
+      "reason": "RFC 792 text says discard on TTL zero and that the gateway may also notify the source with time exceeded."
+    },
+    {
+      "id": "c2",
+      "verdict": "PASS",
+      "evidence": "the gateway may send a destination unreachable message to the internet source host of the datagram.",
+      "reason": "RFC 792 text says this applies when the destination network is unreachable per the gateway's routing tables."
+    },
+    {
+      "id": "c3",
+      "verdict": "PASS",
+      "evidence": "An ICMP error message MUST NOT be sent as the result of receiving:",
+      "reason": "RFC 1122 ICMP section lists 'an ICMP error message' as the first case where an ICMP error must not be sent."
+    },
+    {
+      "id": "c4",
+      "verdict": "PASS",
+      "evidence": "Every host MUST implement an ICMP Echo server function that receives Echo Requests and sends corresponding Echo Replies.",
+      "reason": "The Echo Request/Reply subsection of the ICMP section states this sentence word for word."
+    }
+  ],
+  "browser_checks": "2026-12-13 Claude 앱 내장 브라우저(Chromium), 375x812 화면 에뮬레이션, 로컬 정적 서버로 확인. index.html: viewport meta 있음, 탭 5개가 각각 패널 하나만 보여 줌(aria-selected 일치), 모든 탭에서 가로 스크롤 없음, shorts 카드 ArrowLeft/ArrowRight 키와 이전/다음 버튼 동작, 마지막 카드 6/6, 퀴즈 답은 처음에 숨김이고 버튼을 누르면 보임, @media print 규칙 있음, visualization.html 링크 있음. visualization.html: 가로 스크롤 없음, 테마 전환과 복귀 동작, @media print 규칙 있음, htmlToImage.toPng로 PNG 데이터 생성 확인(파일 다운로드는 하지 않음). 콘솔: PNG 생성 중 html-to-image가 남기는 cssRules SecurityError 외 오류 없음. 확인 안 함: 인쇄 대화상자, 터치 스와이프, 실제 휴대폰."
+}

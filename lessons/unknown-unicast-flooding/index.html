@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unknown Unicast Flooding · Network Academy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/study-ui.css">
+<script src="../../js/study-ui.js?v=5"></script>
+<style>
+:root { color-scheme: light; --blue:#425da7; --rail:#485fa2; --aqua:#68bfd1; --ink:#232e42; --muted:#56657a; --soft:#eef1f7; --line:#dee4ee; --chip:#c8d4eb; --ok:#187647; --bad:#b42336; --purple:#6b47a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color: var(--ink); background: #fbfcfe; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+p + p, p + ul, ul + p, p + ol, ol + p { margin-top: .6rem; }
+ul, ol { padding-inline-start: 1.3rem; }
+li + li { margin-top: .3rem; }
+a { color: var(--blue); text-underline-offset: .2em; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--soft); padding: 0 .25em; border-radius: 4px; }
+button, input, select, textarea { font: inherit; font-size: 16px; }
+button { min-height: 44px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); padding: 6px 12px; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2478bd; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; padding: 8px; z-index: 50; }
+.skip:focus { top: 8px; }
+
+.topbar { background: var(--blue); color: #fff; padding: 10px 16px; font-weight: 700; letter-spacing: .01em; }
+.topbar small { font-weight: 400; opacity: .85; margin-left: .4rem; }
+.crumb { font-size: .85rem; color: var(--muted); padding: 8px 16px 0; }
+.crumb span + span::before { content: "›"; margin: 0 .35rem; color: #9aa6b8; }
+
+#lesson-screen { width: min(100%, 720px); margin: 0 auto; padding: 10px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lesson-card { background: #f1f4fb; border: 1px solid #dbe3ef; border-radius: 14px; padding: 14px; }
+.kicker { font-size: .82rem; color: var(--blue); font-weight: 700; }
+.lesson-card h1 { font-size: 1.45rem; line-height: 1.3; margin: 2px 0 8px; }
+.note { font-size: .88rem; color: var(--muted); }
+.mastery { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mastery-head { font-weight: 700; }
+.mastery-head span { color: var(--blue); }
+.mastery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mastery-actions button[data-mastery="review"] { background: #fff4dd; border-color: #d8ba7a; color: #825015; }
+.mastery-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.content-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 10px; position: sticky; top: 0; z-index: 5; background: #fbfcfe; padding: 6px 0; }
+.content-tabs button { padding: 4px 2px; font-weight: 600; background: #f1f4fb; border-color: var(--line); }
+.content-tabs button[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 8px; }
+.panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 10px; scrollbar-width: thin; }
+.subtabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border-color: var(--line); color: var(--blue); }
+.subtabs button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.answer-box { border-left: 4px solid var(--blue); background: #f6f8fd; padding: 10px 12px; border-radius: 8px; }
+.tag { font-size: .78rem; color: var(--muted); font-weight: 400; }
+.mnote { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mnote:last-child { border-bottom: 0; }
+.mnote h4 { font-size: .95rem; color: var(--blue); margin-bottom: 2px; }
+.terms dt { font-weight: 700; margin-top: 10px; }
+.terms dd { margin: 2px 0 0; }
+.terms .en { font-style: italic; color: var(--muted); }
+details.refs { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; margin-top: 10px; }
+details.refs summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--blue); }
+details.refs ul { padding-bottom: 10px; }
+
+/* diagrams */
+svg.diagram { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg.diagram text { font: 13px system-ui, "Noto Sans KR", sans-serif; fill: var(--ink); }
+svg.diagram text.small { font-size: 11px; fill: var(--muted); }
+svg.diagram .box { fill: #f1f4fb; stroke: var(--rail); stroke-width: 1.5; }
+svg.diagram .box.hot { fill: #ffe9ec; stroke: var(--bad); stroke-width: 2.5; }
+svg.diagram .box.warn { fill: #fff4dd; stroke: #b9862c; stroke-width: 2.5; }
+svg.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg.diagram .arrowhead { fill: var(--muted); }
+svg.diagram .link { stroke: #9aa6b8; stroke-width: 3; }
+svg.diagram .link.learn { stroke: var(--blue); stroke-width: 5; }
+svg.diagram .link.out { stroke: var(--ok); stroke-width: 5; }
+svg.diagram .link.in { stroke: var(--purple); stroke-width: 5; }
+svg.diagram .link.flood { stroke: var(--bad); stroke-width: 5; stroke-dasharray: 7 5; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.step-count { font-weight: 700; color: var(--blue); text-align: center; min-width: 3.5em; }
+.step-caption { min-height: 6.5em; margin-top: 8px; }
+.mac-row { margin-top: 8px; font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px; }
+.linkbtn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid var(--chip); border-radius: 8px; background: #f1f4fb; text-decoration: none; font-weight: 600; }
+
+/* quiz */
+#lessonQuizApp .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#lessonQuizApp .su-chips { flex-wrap: wrap; overflow: visible; }
+#lessonQuizApp .su-chip { flex: 0 0 auto; white-space: normal; }
+#lessonQuizApp .su-answer, #lessonQuizApp .su-detail { overflow-wrap: anywhere; }
+#lessonQuizApp .su-face-content { max-height: 100%; overflow: auto; }
+.quiz-score { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; color: var(--blue); margin: 6px 0 4px; }
+[data-quiz-item] { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.q-kind { display: inline-block; font-size: .78rem; font-weight: 700; color: #253b76; background: #e0e8fa; border: 1px solid var(--blue); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+.choices { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.choices li + li { margin-top: 0; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 8px 10px; background: #f1f4fb; border: 1px solid var(--chip); border-radius: 11px; cursor: pointer; }
+.choices input { margin-top: .3rem; flex: none; accent-color: var(--blue); }
+.choices label.right { background: #e2f5e9; border-color: var(--ok); }
+.choices label.wrong { background: #ffe9ec; border-color: var(--bad); }
+.guess { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; color: var(--muted); }
+.guess input { width: 20px; height: 20px; accent-color: #825015; }
+[data-quiz-item] > button { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+[data-quiz-answer] { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f6f8fd; border-left: 4px solid var(--ok); }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+
+/* shorts */
+/* shorts: OSI-7-layers card format (navy card, meta, chips, progress). Swipe right-to-left = next. */
+.short-wrap { max-width: 470px; margin-inline: auto; }
+.short-card { padding: 20px 20px; min-height: 345px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; touch-action: pan-y; user-select: none; background: #11284d; color: #fff; }
+.short-meta { display: flex; justify-content: space-between; gap: 8px; color: #bcd6ff; font: 700 .85rem/1.5 ui-monospace, Consolas, monospace; }
+.short-content h3 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.35; margin: 12px 0 9px; color: #fff; }
+.short-content p { color: #e1ecff; }
+.short-graphic { display: flex; flex-wrap: wrap; gap: 5px; }
+.short-graphic span { background: #214678; border: 1px solid #5d85bc; color: #e2eeff; border-radius: 6px; padding: 4px 8px; font: 700 .82rem/1.5 ui-monospace, Consolas, monospace; }
+.short-graphic span:first-child { background: #cae0ff; color: #103668; }
+.short-progress { display: flex; gap: 5px; }
+.short-progress span { flex: 1; height: 4px; border-radius: 5px; background: #547aad; }
+.short-progress .active { background: #a8d4ff; }
+.short-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 13px; }
+.short-controls .primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+/* lab */
+.lab-banner { font-size: .85rem; background: #fff4dd; border: 1px solid #d8ba7a; color: #825015; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.lab select { width: 100%; min-height: 44px; border: 1px solid var(--chip); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); margin-bottom: 6px; }
+.lab table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.lab th, .lab td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.lab th { background: #f1f4fb; }
+.lab table.links th:first-child { width: 34%; }
+.lab table.mac th:first-child { width: 22%; }
+.result-flag { font-weight: 700; }
+.result-flag.ok { color: var(--ok); }
+.result-flag.bad { color: var(--bad); }
+.lab pre { margin: 8px 0 0; padding: 10px; background: #f6f8fd; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; max-width: 100%; font-size: .85rem; white-space: pre; }
+.lab textarea { width: 100%; min-height: 140px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.cfg-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cfg-buttons button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+
+/* bottom bar + sheets */
+.lesson-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -3px 16px #232e4214; }
+.lesson-bottom button { background: #f1f4fb; border-color: transparent; color: var(--blue); font-weight: 600; padding: 4px 2px; }
+dialog.study-sheet { width: min(100%, 650px); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
+dialog.study-sheet::backdrop { background: #232e4277; }
+.sheet-head { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 1.05rem; }
+.sheet-body { padding: 12px 14px 20px; }
+.sheet-body textarea { width: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); }
+.sheet-body textarea[readonly] { background: #f6f8fd; min-height: 160px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sheet-actions .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+#glossarySheet { width: min(calc(100% - 24px), 650px); max-height: calc(100dvh - 32px); margin: auto; border-radius: 18px; }
+#glossarySheet .sheet-head { z-index: 1; }
+#glossarySearch { display: block; width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 8px 12px; border: 1px solid var(--chip); border-radius: 10px; color: var(--ink); }
+#glossaryTerms > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#glossaryTerms > div:last-child { border-bottom: 0; }
+#glossaryTerms dt { margin-top: 0; }
+#glossaryTerms dd { margin-top: 4px; }
+#glossaryTerms .term-full { display: block; color: var(--blue); font-size: .88rem; }
+
+/* ---- RSI round 1: short steps, interaction ---- */
+.lesson-card { padding: 12px 14px; }
+.lesson-card h1 { font-size: 1.3rem; margin-bottom: 6px; }
+.content-tabs button.seen:not([aria-selected="true"])::after { content: " ✓"; color: var(--ok); }
+.primary, button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+button.ghost { background: transparent; border-color: var(--line); color: var(--muted); margin-top: 8px; }
+.linkbtn { width: 100%; color: var(--blue); cursor: pointer; }
+.path-hint { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: .88rem; color: var(--muted); background: #f1f4fb; border: 1px solid var(--line); border-radius: 10px; padding: 6px 6px 6px 10px; margin-bottom: 10px; }
+.path-hint button { flex: none; font-weight: 700; }
+
+.flow { margin-bottom: 12px; }
+.flow-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.flow-steps button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 4px 0; font-size: .78rem; line-height: 1.2; color: var(--muted); background: #f1f4fb; border-color: var(--line); }
+.flow-steps button b { font-size: 1rem; color: var(--blue); }
+.flow-steps button.seen { border-bottom: 3px solid var(--aqua); }
+.flow-steps button[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.flow-steps button[aria-pressed="true"] b { color: #fff; }
+.flow-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; font-size: .82rem; color: var(--muted); }
+.flow-extra button { min-height: 44px; padding: 2px 10px; font-size: .85rem; border-radius: 999px; }
+.flow-extra button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.step-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+.pipe { list-style: none; padding: 0; margin: 8px 0 4px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; counter-reset: none; }
+.pipe li { margin: 0; text-align: center; font-size: .72rem; line-height: 1.25; padding: 6px 2px; border-radius: 6px; background: #f1f4fb; border: 1px solid var(--line); color: var(--muted); }
+.pipe li.on { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.pipe li.on.hot { background: #ffe9ec; border-color: var(--bad); color: var(--bad); }
+svg.diagram.sim { margin: 2px 0; }
+.sim-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sim-actions button { font-weight: 600; }
+.predict { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #fff4dd; border: 1px solid #d8ba7a; }
+.predict p { font-size: .92rem; }
+.predict-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.sim-result { margin-top: 8px; font-size: .92rem; min-height: 3.2em; }
+.sim-result.ok::first-line, .feedback.ok { color: var(--ok); }
+.sim-result.no, .feedback.no { color: var(--bad); }
+.sim-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .8rem; margin-top: 6px; }
+.sim-table th, .sim-table td { border: 1px solid var(--line); padding: 4px; text-align: left; overflow-wrap: anywhere; }
+.sim-table th { background: #f1f4fb; }
+.sim-table th:first-child { width: 40%; }
+.sim-table tr.fresh td { background: #e2f5e9; }
+.checklist { list-style: none; padding: 0; margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
+.checklist li::before { content: "○ "; }
+.checklist li.done { color: var(--ok); }
+.checklist li.done::before { content: "✓ "; font-weight: 700; }
+
+.cause-list { display: grid; gap: 8px; margin-top: 8px; }
+.cause { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.cause h3 { margin: 0 0 2px; font-size: .98rem; color: var(--blue); }
+.cause .fix { font-size: .9rem; margin-top: 4px; }
+.cause .fix b { display: inline-block; font-size: .75rem; color: var(--ok); border: 1px solid var(--ok); border-radius: 999px; padding: 0 6px; margin-right: 4px; }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 4px 0 2px; }
+.seg button { font-size: .85rem; padding: 4px; }
+.seg button[aria-pressed="true"] { background: #e0e8fa; border-color: var(--blue); color: #253b76; font-weight: 700; }
+.step-caption { min-height: 4.8em; }
+.state-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.state { font-size: .82rem; padding: 6px 8px; border-radius: 8px; background: #f1f4fb; border: 1px solid var(--line); min-width: 0; }
+.state-head { font-weight: 700; color: var(--blue); }
+.age-bar { height: 6px; border-radius: 4px; background: #dee4ee; margin: 4px 0 2px; overflow: hidden; }
+.age-bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .5s; }
+.age-bar i.low { background: #b9862c; }
+svg.diagram .box.okbox { fill: #e2f5e9; stroke: var(--ok); stroke-width: 2.5; }
+svg.diagram .link.learn, svg.diagram .link.out, svg.diagram .link.in { stroke-dasharray: 10 6; animation: flow 1s linear infinite; }
+svg.diagram .link.flood { animation: flow 1s linear infinite; }
+svg.diagram .link.rev { animation-direction: reverse; }
+@keyframes flow { to { stroke-dashoffset: -16; } }
+@media (prefers-reduced-motion: reduce) { svg.diagram .link { animation: none !important; } .age-bar i { transition: none; } }
+
+.case-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
+.case-pick button[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.symptom { padding: 8px 10px; border-radius: 8px; background: #ffe9ec; border: 1px solid #e7a7b1; font-size: .92rem; }
+.symptom b { color: var(--bad); }
+.cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.cmd-grid .cmd { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 6px 8px; min-width: 0; color: var(--ink); }
+.cmd-grid .cmd code { background: none; padding: 0; font-size: .74rem; line-height: 1.3; overflow-wrap: anywhere; color: var(--ink); }
+.cmd-grid .cmd .dev { font-size: .72rem; font-weight: 700; color: var(--blue); }
+.cmd-grid .cmd.used { background: #f1f4fb; }
+.cmd-grid .cmd.used .dev::after { content: " ✓"; color: var(--ok); }
+.console-log { list-style: none; margin: 8px 0 0; padding: 8px 10px; background: #11284d; color: #e1ecff; border-radius: 10px; min-height: 3em; font-size: .82rem; }
+.console-log:empty::before { content: "명령 결과가 여기에 나온다"; color: #8ea7cc; }
+.console-log li + li { margin-top: 6px; padding-top: 6px; border-top: 1px solid #2a4673; }
+.console-log code { display: block; background: none; padding: 0; color: #a8d4ff; font-size: .78rem; overflow-wrap: anywhere; }
+.console-log .out.diff { color: #ffb4bf; font-weight: 700; }
+.q-head { font-weight: 700; margin-top: 12px; }
+.choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.choice-row.stack { grid-template-columns: 1fr; }
+.choice-row button { font-size: .9rem; text-align: left; color: var(--ink); }
+.choice-row button.right { background: #e2f5e9; border-color: var(--ok); color: var(--ok); }
+.choice-row button.wrong { background: #ffe9ec; border-color: var(--bad); color: var(--bad); }
+.feedback { margin-top: 6px; font-size: .92rem; min-height: 1.5em; }
+.cmd-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .85rem; }
+.cmd-table th, .cmd-table td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.cmd-table th { background: #f1f4fb; }
+.cmd-table code { background: none; padding: 0; }
+#lesson-screen > .mastery { margin-top: 12px; }
+
+.pager-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.pager-bar button { min-height: 44px; }
+.pager-bar .step-count { font-size: .85rem; color: var(--muted); text-align: center; white-space: nowrap; }
+.pager > .mnote { border-bottom: 0; }
+.cta { display: block; width: 100%; min-height: 44px; margin-top: 10px; }
+.pager.flash .mnote h4 { font-size: 1.05rem; color: var(--ink, #14110f); }
+.pager .reveal { min-height: 44px; margin-top: 6px; }
+.cause-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media print {
+  .lesson-bottom, .content-tabs, .subtabs, .stepper, .short-controls, .short-progress, .mastery-actions, .skip, .flow, .step-nav, .sim-actions, .predict, .seg, .case-pick, .cmd-grid, .choice-row, .path-hint { display: none !important; }
+  [data-panel][hidden], [data-sub][hidden], [data-quiz-answer][hidden] { display: block !important; }
+  #lessonQuizApp { display: none !important; }
+  #lessonQuizFallback[hidden] { display: block !important; }
+  #lesson-screen { padding-bottom: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Network Academy<small>Network Engineer (CCNA)</small></header>
+<nav class="crumb" aria-label="위치"><span>Network Engineer</span><span>L2 스위칭</span><span>Unknown Unicast Flooding</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card" aria-labelledby="lesson-title">
+    <p class="kicker">요청 레슨 · L2 스위칭</p>
+    <h1 id="lesson-title">Unknown Unicast Flooding: 스위치가 계속 플러딩하는 이유</h1>
+    <p>Unknown unicast flooding(목적지를 모르는 유니캐스트의 플러딩)은 스위치가 프레임의 목적지 MAC 주소를 MAC 주소 테이블에서 찾지 못할 때, 그 프레임을 받은 포트를 뺀 같은 VLAN의 모든 포트로 내보내는 동작이다.</p>
+    <p class="note">MAC = Media Access Control(이더넷 장치의 하드웨어 주소). VLAN = Virtual LAN(가상 근거리 통신망, 스위치 안에서 나눈 논리적 LAN).</p>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <!-- ========== 개념 ========== -->
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="flow" data-subtabs="concept" data-flow="s1 s2 s3 s4 s5 s6">
+      <div class="flow-steps" role="group" aria-label="개념 단계 (6단계)">
+        <button type="button" data-subtab="s1" aria-pressed="true"><b>1</b>요약</button>
+        <button type="button" data-subtab="s2" aria-pressed="false"><b>2</b>왜</button>
+        <button type="button" data-subtab="s3" aria-pressed="false"><b>3</b>해보기</button>
+        <button type="button" data-subtab="s4" aria-pressed="false"><b>4</b>예시</button>
+        <button type="button" data-subtab="s5" aria-pressed="false"><b>5</b>아닌 것</button>
+        <button type="button" data-subtab="s6" aria-pressed="false"><b>6</b>원인</button>
+      </div>
+      <div class="flow-extra" role="group" aria-label="더 깊이">
+        <span>더 깊이</span>
+        <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
+        <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="english" aria-pressed="false">기술 영어</button>
+        <button type="button" data-subtab="refs" aria-pressed="false">공식 출처</button>
+      </div>
+    </div>
+
+    <div data-sub="s1">
+      <h2 tabindex="-1">한 줄 요약</h2>
+      <p>스위치는 목적지 MAC을 모르면 프레임을 버리지 않고 같은 VLAN의 다른 모든 포트로 보낸다. 배우기는 들어온 프레임의 <strong>출발지</strong> MAC으로만 한다.</p>
+      <div class="answer-box">
+        <p><strong>질문: SW1에서 192.0.2.1로 가는 프레임이 계속 플러딩되면?</strong></p>
+        <p>스위치는 IP 주소를 보지 않는다. 목적지 <strong>MAC 주소</strong>를 본다. 그러므로 이 말은 <strong>SW1의 MAC 테이블에 192.0.2.1 장비의 MAC 주소 항목이 계속 없다</strong>는 뜻이다. 왜 계속 없는지는 6단계에서 원인 셋으로 정리한다.</p>
+      </div>
+    </div>
+
+    <div data-sub="s2" hidden>
+      <h2 tabindex="-1">왜 있나</h2>
+      <p>스위치가 목적지의 위치를 모를 때도 프레임을 버리지 않기 위해서다. 스위치는 프레임을 모든 포트로 보낸다. 목적지 장비는 그 프레임을 받고 응답한다. 스위치는 그 응답의 출발지 주소를 보고 목적지가 어느 포트에 있는지 배운다. 그다음부터는 그 포트로만 보낸다.</p>
+      <p>그러므로 한두 번의 플러딩은 정상이다. 문제는 <strong>배워야 할 주소를 계속 배우지 못해서</strong> 플러딩이 멈추지 않을 때다. 그때는 상관없는 포트의 장비들도 그 트래픽을 계속 받는다.</p>
+    </div>
+
+    <div data-sub="s3" hidden>
+      <h2 tabindex="-1">직접 해보기: SW1의 규칙</h2>
+      <p class="note">프레임을 고르고, SW1이 어떻게 할지 먼저 예측한다. <span class="tag">(합성 예시)</span></p>
+      <ol class="pipe" aria-label="스위치의 프레임 처리 순서">
+        <li data-pipe="arrive">① 도착</li>
+        <li data-pipe="learn">② 출발지 배움</li>
+        <li data-pipe="lookup">③ 목적지 찾음</li>
+        <li data-pipe="forward">④ 그 포트로만</li>
+        <li data-pipe="flood">⑤ 플러딩</li>
+      </ol>
+      <svg id="simTopo" class="diagram sim" viewBox="0 0 340 128" role="img" aria-labelledby="simTitle simDesc">
+        <title id="simTitle">SW1과 세 포트</title>
+        <desc id="simDesc">SW1의 Gi1/0/1에 R1, Gi1/0/2에 Host-A, Gi1/0/24에 SW2(서버 쪽)가 연결된다. 선택한 프레임이 들어오고 나가는 포트가 색으로 표시된다.</desc>
+        <line id="sl-r1" class="link" x1="68" y1="25" x2="140" y2="64"/>
+        <line id="sl-ha" class="link" x1="68" y1="103" x2="140" y2="64"/>
+        <line id="sl-sw2" class="link" x1="200" y1="64" x2="266" y2="64"/>
+        <rect class="box" x="4" y="6" width="64" height="38" rx="6"/><text x="36" y="30" text-anchor="middle">R1</text>
+        <rect class="box" x="4" y="84" width="64" height="38" rx="6"/><text x="36" y="108" text-anchor="middle">Host-A</text>
+        <rect id="sn-sw1" class="box" x="140" y="45" width="60" height="38" rx="6"/><text x="170" y="69" text-anchor="middle">SW1</text>
+        <rect class="box" x="266" y="41" width="70" height="46" rx="6"/><text x="301" y="61" text-anchor="middle">SW2</text><text x="301" y="77" text-anchor="middle" class="small">서버 쪽</text>
+        <text class="small" x="78" y="30">Gi1/0/1</text>
+        <text class="small" x="78" y="110">Gi1/0/2</text>
+        <text class="small" x="202" y="56">Gi1/0/24</text>
+      </svg>
+      <p class="sim-result" id="simResult" tabindex="-1" aria-live="polite">아래에서 보낼 프레임을 고른다. 처음에는 SW1의 MAC 테이블이 비어 있다.</p>
+      <div class="sim-actions" id="simActions" role="group" aria-label="보낼 프레임 고르기">
+        <button type="button" data-frame="r1srv">R1 → 서버</button>
+        <button type="button" data-frame="srvr1">서버 → R1</button>
+        <button type="button" data-frame="hasrv">Host-A → 서버</button>
+        <button type="button" data-frame="age">⏱ 300초 지나기</button>
+      </div>
+      <div class="predict" id="simPredict" hidden>
+        <p id="simAsk"></p>
+        <div class="predict-buttons">
+          <button type="button" data-guess-sim="forward">그 포트로만</button>
+          <button type="button" data-guess-sim="flood">플러딩</button>
+        </div>
+      </div>
+      <table class="sim-table" aria-label="SW1 MAC 테이블 (모델)">
+        <thead><tr><th>MAC</th><th>장비</th><th>포트</th><th>지난 시간</th></tr></thead>
+        <tbody id="simMac"><tr><td colspan="4">비어 있음</td></tr></tbody>
+      </table>
+      <ul class="checklist" aria-label="해볼 것 4가지">
+        <li data-check="c1">R1 → 서버: 플러딩 보기</li>
+        <li data-check="c2">서버 → R1: 서버 MAC 배우기</li>
+        <li data-check="c3">R1 → 서버: 그 포트로만</li>
+        <li data-check="c4">300초 뒤 R1 → 서버: 다시 플러딩</li>
+      </ul>
+      <div class="sim-foot"><button type="button" class="ghost" id="simReset">처음부터</button><p class="note">MAC 예시값: R1 0000.5e00.5320, Host-A 0000.5e00.5321, 서버 0000.5e00.5301. aging 300초는 예시값이다.</p></div>
+    </div>
+
+    <div data-sub="s4" hidden>
+      <h2 tabindex="-1">예시: 비대칭 경로 때문에 플러딩이 멈추지 않는다 <span class="tag">(합성 예시)</span></h2>
+      <p class="note">R1–SW1 Gi1/0/1 · Host-A–SW1 Gi1/0/2 · SW1 Gi1/0/24–SW2 · R2와 서버 192.0.2.1(MAC 0000.5e00.5301)–SW2. 모두 VLAN 10.</p>
+      <div class="pager">
+        <div class="mnote"><h4>① ARP로 배움</h4><p>R1이 ARP(Address Resolution Protocol, IP 주소로 MAC 주소를 찾는 프로토콜)로 서버의 MAC을 묻는다. 응답은 SW2 → SW1 → R1로 지나고, SW1은 0000.5e00.5301을 Gi1/0/24에 배운다.</p></div>
+        <div class="mnote"><h4>② 응답은 R2로</h4><p>서버의 기본 게이트웨이는 R2다. 서버가 보내는 트래픽은 SW2에서 바로 R2로 가고 SW1을 지나지 않는다.</p></div>
+        <div class="mnote"><h4>③ aging으로 지움</h4><p>aging 시간(예시: 300초) 동안 그 MAC이 출발지로 보이지 않아 SW1이 항목을 지운다.</p></div>
+        <div class="mnote"><h4>④ ARP는 남음</h4><p>R1의 ARP 항목은 아직 남아 있다. R1은 ARP를 다시 하지 않고 목적지 MAC 0000.5e00.5301로 보낸다.</p></div>
+        <div class="mnote"><h4>⑤ 플러딩</h4><p>SW1은 목적지를 찾지 못해 Gi1/0/2(Host-A)와 Gi1/0/24로 플러딩한다. 서버의 프레임이 SW1을 지나거나 R1의 ARP 항목이 갱신될 때까지 계속된다.</p></div>
+      </div>
+      <p class="note">300초는 IEEE(Institute of Electrical and Electronics Engineers, 전기전자공학자협회) 802.1D-1998이 권장하는 aging 기본값을 예시로 쓴 것이다.</p>
+      <button type="button" class="linkbtn" data-goto="viz">시각화에서 R1·R2 게이트웨이를 바꿔 비교하기 →</button>
+    </div>
+
+    <div data-sub="s5" hidden>
+      <h2 tabindex="-1">예가 아닌 것</h2>
+      <ul>
+        <li><strong>브로드캐스트 플러딩</strong>: 목적지가 FFFF.FFFF.FFFF인 ARP 요청은 원래 모든 포트로 간다. 목적지를 몰라서가 아니다.</li>
+        <li><strong>멀티캐스트 플러딩</strong>: 그룹 주소로 가는 프레임은 다른 기능의 영역이다(예: IGMP 스누핑. IGMP = Internet Group Management Protocol, 멀티캐스트 그룹 가입을 알리는 프로토콜).</li>
+        <li><strong>브로드캐스트 스톰</strong>: L2 루프 때문에 같은 프레임이 끝없이 도는 것이다. 이때는 MAC 테이블에 항목이 있어도 문제가 생긴다.</li>
+      </ul>
+      <p class="note">구별 기준은 하나다. 목적지가 <strong>유니캐스트</strong> MAC이고, 그 MAC이 <strong>테이블에 없을 때</strong>만 unknown unicast flooding이다.</p>
+    </div>
+
+    <div data-sub="s6" hidden>
+      <h2 tabindex="-1">원인 셋과 고치는 방향</h2>
+      <p class="note">항목이 계속 없는 원인은 보통 셋 중 하나다. Cisco 문서 “Unicast Flooding in Switched Campus Networks”의 원인 구분과 같다. STP = Spanning Tree Protocol(스위치 사이의 루프를 막는 프로토콜).</p>
+      <div class="seg cause-pick" role="group" aria-label="원인 고르기"><button type="button" data-cause="0" aria-pressed="true">① 비대칭</button><button type="button" data-cause="1" aria-pressed="false">② 넘침</button><button type="button" data-cause="2" aria-pressed="false">③ STP 변경</button></div>
+      <div class="cause-list">
+        <div class="cause"><h3>① 비대칭 경로</h3><p>192.0.2.1 장비가 보내는 프레임이 SW1을 지나지 않는다. SW1은 그 MAC을 다시 배우지 못한다.</p><p class="fix"><b>고치기</b> 라우터의 ARP 타임아웃과 스위치의 MAC aging 시간을 가깝게 맞춘다. 또는 서버의 응답이 SW1을 지나게 경로를 바꾼다.</p></div>
+        <div class="cause"><h3>② MAC 테이블 넘침</h3><p>테이블이 가득 차서 새 주소를 배우지 못한다.</p><p class="fix"><b>고치기</b> 신뢰하지 않는 포트에서 배우는 MAC 수를 port security로 제한한다.</p></div>
+        <div class="cause"><h3>③ STP 토폴로지 변경 반복</h3><p>변경 알림이 올 때마다 스위치가 항목을 빨리 지운다.</p><p class="fix"><b>고치기</b> 단말 포트에 PortFast를 써서 변경 알림을 줄인다.</p></div>
+      </div>
+      <button type="button" class="linkbtn" data-goto="lab:fault">실습에서 원인을 직접 진단하기 →</button>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h2 tabindex="-1">정리: 꼭 알아야 할 것</h2>
+      <ol>
+        <li>스위치는 목적지 MAC을 모르면 플러딩한다. 까닭: 프레임을 버리지 않으려고. (RFC 6820 7.3절)</li>
+        <li>스위치는 출발지 주소로만 배운다. 까닭: 출발지가 들어온 포트가 그 장비의 위치다. (RFC 6820 7.3절)</li>
+        <li>배운 항목은 aging으로 지워진다. 802.1D-1998 권장 기본값은 300초다. (RFC 4188 dot1dTpAgingTime)</li>
+        <li>ARP 항목이 MAC 항목보다 오래 남고 응답이 다른 길로 가면 플러딩이 계속된다. (Cisco 문서 Cause 1)</li>
+        <li>테이블이 넘치면 새 주소를 배우지 못해 플러딩된다. (RFC 7348 3.3절)</li>
+      </ol>
+      <p class="note">고치는 방향의 핵심은 MAC 항목이 지워지기 <em>전에</em> 다시 배우게 하는 것이다(Cisco 문서의 권고).</p>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2 tabindex="-1">심화 설명</h2>
+      <div class="pager">
+      <div class="mnote"><h4>두 번째 예: MAC 테이블이 가득 찼다 <span class="tag">(합성 예시)</span></h4>
+        <p>SW1의 한 포트에서 출발지 MAC을 계속 바꾸는 프레임이 들어온다. SW1은 그 주소를 모두 배우다가 테이블이 가득 찬다. 그 뒤 새 서버가 연결된다. 서버가 프레임을 보내도 SW1은 서버의 MAC을 배우지 못할 수 있다. 그러면 서버로 가는 프레임은 계속 플러딩된다. 오래 안 쓴 항목이 aging으로 지워져 자리가 날 때까지 이 상태가 이어질 수 있다. 이 경우 비대칭 경로를 고쳐도 플러딩은 멈추지 않는다.</p></div>
+      <div class="mnote"><h4>세 번째 원인: STP 토폴로지 변경</h4>
+        <p>STP에서 토폴로지가 바뀌면 TCN(Topology Change Notification, 토폴로지 변경 알림)이 퍼진다. 스위치는 TCN을 받으면 MAC 테이블의 aging 시간을 짧게 줄인다. 변경이 한 번이면 곧 다시 배운다. 그러나 어떤 포트가 계속 올라갔다 내려가면 TCN이 반복되고, 스위치가 항목을 계속 빨리 지워 플러딩이 늘어난다.</p></div>
+      <div class="mnote"><h4>흔한 오해</h4>
+        <ul>
+          <li><strong>“플러딩은 스위치 고장이다.”</strong> 아니다. 목적지를 모를 때의 정상 동작이다. 멈추지 않는 것이 문제다.</li>
+          <li><strong>“스위치는 목적지로 가는 프레임을 보고 목적지 위치를 배운다.”</strong> 아니다. 출발지 주소로만 배운다. 목적지가 말을 하지 않으면(또는 그 말이 이 스위치를 지나지 않으면) 배우지 못한다.</li>
+          <li><strong>“스위치가 192.0.2.1이라는 IP를 보고 판단한다.”</strong> 아니다. L2 스위치는 목적지 MAC을 본다. IP와 MAC의 짝은 R1의 ARP 테이블에 있다.</li>
+          <li><strong>“MAC aging 시간만 늘리면 된다.”</strong> 늘리면 오래된 항목도 오래 남는다. 장비가 다른 포트로 옮긴 뒤에도 옛 항목이 남을 수 있다. 원인에 맞게 고친다.</li>
+        </ul></div>
+      <div class="mnote"><h4>정확한 정의</h4>
+        <p>RFC(Request for Comments, IETF가 발행하는 인터넷 표준·정보 문서. IETF = Internet Engineering Task Force) 6820의 7.3절은 스위치가 목적지를 모르는 유니캐스트 프레임을 플러딩하고, 플러딩된 프레임의 출발지 주소를 포워딩 테이블에 추가한다고 설명한다. RFC 7348의 3.3절은 테이블이 넘치면 유휴 항목이 aging으로 지워질 때까지 새 주소를 배우지 못할 수 있고, 그 결과 뒤이은 목적지를 모르는 프레임이 많이 플러딩된다고 설명한다. RFC 4188의 dot1dTpAgingTime 정의는 동적으로 배운 항목의 aging 시간을 설명하며, 802.1D-1998이 300초를 기본값으로 권장한다고 적는다.</p>
+        <p>비대칭 경로의 ARP와 MAC 타이머 관계는 Cisco 문서의 “Cause 1: Asymmetric Routing” 설명을 따른다. 그 문서는 구체적인 기본값을 적지 않는다.</p></div>
+      </div>
+    </div>
+
+    <div data-sub="english" hidden>
+      <h2 tabindex="-1">기술 영어</h2>
+      <p class="note">RFC 원문에 있는 표현이다. 영어를 먼저 보고 뜻을 떠올린 뒤 “뜻 보기”를 누른다.</p>
+      <div class="pager flash">
+        <div class="mnote"><h4 lang="en">unicast frames to unknown destinations</h4><p class="meaning">목적지를 모르는 유니캐스트 프레임. <span class="en">“…switches flood broadcast frames…, multicast frames…, and unicast frames to unknown destinations.”</span> (RFC 6820, 7.3절)</p></div>
+        <div class="mnote"><h4 lang="en">flood</h4><p class="meaning">(동사) 받은 포트를 뺀 모든 포트로 보내다.</p></div>
+        <div class="mnote"><h4 lang="en">add entries for the source addresses</h4><p class="meaning">출발지 주소의 항목을 추가하다. <span class="en">“Switches add entries for the source addresses of such flooded frames to their forwarding tables.”</span> (RFC 6820, 7.3절)</p></div>
+        <div class="mnote"><h4 lang="en">forwarding table</h4><p class="meaning">포워딩 테이블. Cisco 장비에서는 보통 MAC 주소 테이블이라고 부른다.</p></div>
+        <div class="mnote"><h4 lang="en">age out</h4><p class="meaning">(항목이) aging 시간이 지나 지워지다. <span class="en">“…the switch may stop learning new addresses until idle entries age out…”</span> (RFC 7348, 3.3절)</p></div>
+        <div class="mnote"><h4 lang="en">overflow</h4><p class="meaning">(테이블이) 넘치다, 가득 차다.</p></div>
+        <div class="mnote"><h4 lang="en">asymmetric routing</h4><p class="meaning">비대칭 경로. 가는 길과 오는 길이 다르다(Cisco 문서 Cause 1의 제목).</p></div>
+      </div>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2>공식 출처</h2>
+      <p class="note">읽은 것: RFC 6820 7.3절, RFC 7348 3.3절, RFC 4188의 dot1dTpAgingTime, Cisco 문서 “Unicast Flooding in Switched Campus Networks”. 읽지 않은 것: Cisco IOS XE 명령 참조(명령 형식과 기본값), IEEE 802.1D 원문.</p>
+      <details class="refs">
+        <summary>공식 참고 문서 (펼치기)</summary>
+        <ul>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc6820.html">RFC 6820: Address Resolution Problems in Large Data Center Networks</a> — 7.3절 MAC Address Table Size Limitations in Switches</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc7348.html">RFC 7348: Virtual eXtensible Local Area Network (VXLAN)</a> — 3.3절 Inadequate Table Sizes at ToR Switch</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc4188.html">RFC 4188: Definitions of Managed Objects for Bridges</a> — dot1dTpAgingTime 정의</li>
+          <li><a href="https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6000-series-switches/23563-143.html">Cisco: Unicast Flooding in Switched Campus Networks</a> — Causes of Flooding (Cause 1~3)</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 시각화 ========== -->
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>비대칭 경로 플러딩, 단계별로 보기</h2>
+    <div class="seg" role="group" aria-label="서버의 기본 게이트웨이">
+      <button type="button" data-gw="R2" aria-pressed="true">게이트웨이 R2 · 비대칭</button>
+      <button type="button" data-gw="R1" aria-pressed="false">게이트웨이 R1 · 대칭</button>
+    </div>
+    <figure>
+      <svg id="topo" class="diagram" viewBox="0 0 340 202" role="img" aria-labelledby="topoTitle topoDesc" tabindex="0">
+        <title id="topoTitle">예시 토폴로지</title>
+        <desc id="topoDesc">R1은 SW1의 Gi1/0/1에, Host-A는 SW1의 Gi1/0/2에 연결된다. SW1의 Gi1/0/24는 SW2와 연결된다. R2와 서버 192.0.2.1은 SW2에 연결된다. 왼쪽·오른쪽 화살표 키로 단계를 넘긴다.</desc>
+        <line id="l-r1-sw1" class="link" x1="70" y1="42" x2="70" y2="82"/>
+        <line id="l-sw1-ha" class="link" x1="70" y1="118" x2="70" y2="156"/>
+        <line id="l-sw1-sw2" class="link" x1="120" y1="100" x2="220" y2="100"/>
+        <line id="l-sw2-r2" class="link" x1="270" y1="82" x2="270" y2="42"/>
+        <line id="l-sw2-srv" class="link" x1="270" y1="118" x2="270" y2="156"/>
+        <text class="small" x="76" y="66">Gi1/0/1</text>
+        <text class="small" x="76" y="141">Gi1/0/2</text>
+        <text class="small" x="124" y="93">Gi1/0/24 (트렁크)</text>
+        <rect id="n-r1" class="box" x="20" y="6" width="100" height="36" rx="6"/>
+        <text x="70" y="29" text-anchor="middle">R1</text>
+        <rect id="n-r2" class="box" x="220" y="6" width="100" height="36" rx="6"/>
+        <text x="270" y="29" text-anchor="middle">R2</text>
+        <rect id="n-sw1" class="box" x="20" y="82" width="100" height="36" rx="6"/>
+        <text x="70" y="105" text-anchor="middle">SW1</text>
+        <rect id="n-sw2" class="box" x="220" y="82" width="100" height="36" rx="6"/>
+        <text x="270" y="105" text-anchor="middle">SW2</text>
+        <rect id="n-ha" class="box" x="20" y="156" width="100" height="40" rx="6"/>
+        <text x="70" y="181" text-anchor="middle">Host-A</text>
+        <rect id="n-srv" class="box" x="205" y="156" width="130" height="40" rx="6"/>
+        <text x="270" y="173" text-anchor="middle">서버</text>
+        <text x="270" y="189" text-anchor="middle" class="small">192.0.2.1</text>
+      </svg>
+    </figure>
+    <div class="stepper">
+      <button type="button" id="stepPrev">이전 단계</button>
+      <span class="step-count" id="stepCount" aria-live="polite">1 / 6</span>
+      <button type="button" id="stepNext" class="primary">다음 단계</button>
+    </div>
+    <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+    <div class="state-grid">
+      <div class="state">
+        <p class="state-head">SW1 MAC 테이블</p>
+        <p id="macState"></p>
+        <div class="age-bar" aria-hidden="true"><i id="ageFill"></i></div>
+        <p class="note" id="ageText"></p>
+      </div>
+      <div class="state">
+        <p class="state-head">R1 ARP 테이블</p>
+        <p id="arpState"></p>
+      </div>
+    </div>
+    <p class="legend"><span><i style="border-color:#425da7"></i>배우는 프레임</span><span><i style="border-color:#187647"></i>서버의 응답</span><span><i style="border-color:#6b47a8"></i>R1이 보내는 프레임</span><span><i style="border-color:#b42336;border-top-style:dashed"></i>플러딩</span></p>
+    <p class="note">합성 토폴로지, 모두 VLAN 10. 위 단추로 서버의 기본 게이트웨이를 바꿔 두 경우를 비교한다.</p>
+    <a class="linkbtn" href="visualization.html">전체 화면 시각화 열기 (테마·인쇄·PNG)</a>
+  </section>
+
+  <!-- ========== 퀴즈 ========== -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <p class="path-hint"><span>처음이면 개념과 시각화를 먼저 본다. 퀴즈는 먼저 떠올려 보는 연습이라 틀려도 된다.</span><button type="button" data-goto="concept">개념부터 →</button></p>
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+    <h2>퀴즈: 먼저 떠올리고 답을 확인한다</h2>
+    <p class="note">문항은 위의 개념·예시와 같은 합성 토폴로지를 쓴다(R1–SW1 Gi1/0/1, Host-A–SW1 Gi1/0/2, SW1 Gi1/0/24–SW2, R2와 서버 192.0.2.1(MAC 0000.5e00.5301)–SW2, 서버 게이트웨이 R2). 처음이면 개념 탭을 먼저 읽는다. 답을 보기 전에 확실하지 않으면 “찍었음”을 표시한다.</p>
+    <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+    <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+
+    <div data-quiz>
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">1 · 가려내기</span>SW1의 Gi1/0/2로 목적지 MAC이 FFFF.FFFF.FFFF인 ARP 요청이 들어왔다. SW1은 이 프레임을 VLAN 10의 다른 모든 포트로 보냈다. 이것은 무엇인가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q1" value="A">A. 브로드캐스트 주소로 가는 정상적인 플러딩이다</label></li>
+          <li><label><input type="radio" name="q1" value="B">B. 목적지 MAC이 테이블에 없어서 생긴 unknown unicast flooding이다</label></li>
+          <li><label><input type="radio" name="q1" value="C">C. L2 루프로 프레임이 계속 도는 브로드캐스트 스톰이다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 목적지가 브로드캐스트 주소이므로 원래 모든 포트로 간다.</p>
+          <p>B는 목적지가 <em>유니캐스트</em> MAC이고 테이블에 없을 때 참이다. C는 같은 프레임이 루프로 끝없이 돌 때 참이다. 원문: RFC 6820 7.3절.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">2 · 흐름</span>예시 토폴로지에서 SW1은 언제 서버의 MAC 주소 0000.5e00.5301을 MAC 테이블에 넣는가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q2" value="A">A. R1이 보낸, 서버로 가는 프레임을 플러딩할 때</label></li>
+          <li><label><input type="radio" name="q2" value="B">B. R1이 ARP 테이블에 서버 항목을 만들 때</label></li>
+          <li><label><input type="radio" name="q2" value="C">C. 서버가 보낸 프레임이 SW1의 포트로 들어올 때</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> 스위치는 들어온 프레임의 출발지 주소로 배운다.</p>
+          <p>A는 흔한 오해다. 목적지 주소로는 배우지 않는다. B는 R1 안의 일이다. 다만 ARP 응답이 SW1을 지나면 그 응답의 출발지로 배우므로 C와 겹친다. 원문: RFC 6820 7.3절.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">3 · 까닭</span>예시에서 SW1의 항목이 지워진 뒤 플러딩이 오래 계속된다. 가장 정확한 까닭은 무엇인가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q3" value="A">A. SW1의 aging 시간이 짧아서, 항목이 너무 빨리 지워진다</label></li>
+          <li><label><input type="radio" name="q3" value="B">B. R1의 ARP 항목은 남아 있고, 서버의 응답은 SW1을 지나지 않는다</label></li>
+          <li><label><input type="radio" name="q3" value="C">C. SW2가 서버로 가는 프레임을 SW1으로 되돌려 보낸다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> R1은 ARP를 다시 하지 않고 바로 보낸다. 서버의 응답은 R2 쪽으로 가서 SW1이 서버 MAC을 다시 배울 기회가 없다.</p>
+          <p>A는 항목이 지워지는 시작점만 설명한다. 서버의 프레임이 SW1을 지나면 aging이 짧아도 계속 다시 배운다. C는 이 토폴로지에서 일어나지 않는다. 원문: Cisco 문서 Cause 1.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">4 · 상황 판단</span>SW1에서 <code>show mac address-table count</code>의 동적 항목 수가 최대값과 같다. 방금 연결한 새 서버로 가는 프레임이 계속 플러딩된다. 먼저 의심할 원인은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q4" value="A">A. MAC 테이블 넘침으로 새 주소를 배우지 못함</label></li>
+          <li><label><input type="radio" name="q4" value="B">B. 서버의 응답이 다른 길로 가는 비대칭 경로</label></li>
+          <li><label><input type="radio" name="q4" value="C">C. 포트가 오르내려서 생긴 STP 토폴로지 변경</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> 테이블이 가득 차면 새 주소를 배우지 못하고, 그 주소로 가는 프레임이 플러딩된다.</p>
+          <p>B는 테이블에 여유가 있고 응답이 이 스위치를 지나지 않을 때 참이다. C는 topology changes 수가 계속 늘 때 참이다. 원문: RFC 7348 3.3절.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">5 · 조건 바꾸기</span>예시에서 다른 것은 그대로 두고, 서버의 기본 게이트웨이만 R2에서 R1으로 바꾼다. SW1의 플러딩은 어떻게 되는가?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q5" value="A">A. 그대로 계속된다. 서버로 오는 길이 바뀌지 않았다</label></li>
+          <li><label><input type="radio" name="q5" value="B">B. 더 늘어난다. R1이 ARP를 더 자주 하게 된다</label></li>
+          <li><label><input type="radio" name="q5" value="C">C. 거의 멈춘다. 서버의 응답이 SW1을 지나며 계속 배운다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> 응답이 SW2→SW1→R1로 가므로 SW1이 서버의 MAC을 출발지로 계속 본다. 항목이 aging으로 지워지지 않는다.</p>
+          <p>A는 “들어오는 길”만 보면 맞아 보이지만, 배우기는 서버가 보내는 프레임으로 한다. B는 근거가 없다. 게이트웨이를 바꿔도 R1의 ARP 타임아웃은 바뀌지 않는다.</p>
+        </div>
+      </div>
+
+      <div data-quiz-item>
+        <p><span class="q-kind">6 · 내 말로</span>SW1에서 192.0.2.1로 가는 프레임이 계속 플러딩된다. 무엇을 어떤 순서로 확인하는지 두세 문장으로 떠올리거나 적는다.</p>
+        <button type="button">모범 답 보기</button>
+        <div data-quiz-answer hidden>
+          <p><strong>모범 답:</strong> 먼저 R1의 ARP로 192.0.2.1의 MAC을 확인하고, 그 MAC이 SW1 MAC 테이블에 있는지 본다. 없으면 서버가 보내는 프레임이 SW1을 지나는지(비대칭 경로), 테이블이 가득 찼는지, STP 토폴로지 변경이 반복되는지를 차례로 본다.</p>
+          <p>꼭 들어갈 것: ① IP가 아니라 MAC 항목을 본다 ② 스위치는 출발지로 배운다 ③ 원인 셋 중 무엇인지 가려낸다. 스스로 비교해 빠진 것이 있으면 위의 “개념 복습 필요”를 누른다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <!-- ========== 쇼츠 ========== -->
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 실습 ========== -->
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">v01 · 미검증 미리보기 · 합성 데이터 / 실습용 예상값. 실제 장비 출력이나 학습 점수가 아닙니다.</p>
+    <div class="subtabs" data-subtabs="lab">
+      <button type="button" data-subtab="goal" aria-pressed="true">실습 목표</button>
+      <button type="button" data-subtab="normal" aria-pressed="false">정상</button>
+      <button type="button" data-subtab="fault" aria-pressed="false">장애 진단</button>
+      <button type="button" data-subtab="config" aria-pressed="false">설정</button>
+      <button type="button" data-subtab="verify" aria-pressed="false">확인 명령</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">결과 정리</button>
+    </div>
+
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>같은 토폴로지에서 정상(대칭 경로)과 장애 세 가지(비대칭 경로, MAC 테이블 넘침, STP 토폴로지 변경 반복)를 비교한다. 명령 결과를 보고 원인을 고르고, 고치는 방향을 말할 수 있게 된다.</p></div>
+      <div class="mnote"><h4>가상 구성</h4><p>R1 — SW1 Gi1/0/1 · Host-A — SW1 Gi1/0/2 · SW1 Gi1/0/24 — SW2(트렁크) · R2와 서버 — SW2. 서버는 IPv4(Internet Protocol version 4, 인터넷 프로토콜 버전 4) 주소 192.0.2.1, MAC(Media Access Control, 매체 접근 제어) 주소 0000.5e00.5301. 모두 VLAN(가상 근거리 통신망) 10.</p></div>
+      <div class="mnote"><h4>순서</h4><p>① <strong>정상</strong>에서 명령 결과의 기준을 본다 → ② <strong>장애 진단</strong>에서 사례 3개를 명령으로 진단한다 → ③ <strong>설정</strong>에서 고치는 예시를 본다 → ④ <strong>결과 정리</strong>에서 혼자 판단한다.</p></div>
+      <p class="note">aging 시간은 예시로 300초를 쓴다. 결과는 이 레슨이 만든 모델의 예상값이다. 실제 장비는 플랫폼과 릴리스에 따라 다르다.</p>
+      <button type="button" class="primary cta" data-goto="lab:normal">① 정상부터 시작 →</button>
+    </div>
+
+    <div data-sub="normal" hidden>
+      <p class="note">정상: 서버의 기본 게이트웨이 = R1(대칭 경로). 명령을 눌러 기준값을 본다. 장애 진단에서 이 값과 비교한다.</p>
+      <div data-console="normal"></div>
+    </div>
+
+    <div data-sub="fault" hidden>
+      <div class="case-pick" role="group" aria-label="진단할 사례">
+        <button type="button" data-case="A" aria-pressed="true">사례 A</button>
+        <button type="button" data-case="B" aria-pressed="false">사례 B</button>
+        <button type="button" data-case="C" aria-pressed="false">사례 C</button>
+      </div>
+      <div data-console="fault"></div>
+    </div>
+
+    <div data-sub="config" hidden>
+      <p class="note"><b>Cisco IOS XE</b> · Catalyst 9300(SW1) / IOS XE 라우터(R1). 격리 실습용 예시이며 운영 장비에 적용하지 않는다. 명령 참조 원문은 아직 확인하지 않았으니 명령 형식과 인터페이스 이름은 장비의 <code>?</code> 도움말로 확인한다.</p>
+      <div class="cfg-buttons" role="group" aria-label="장비별 설정 예시">
+        <button type="button" data-cfg="r1" aria-pressed="true">R1 설정 예시</button>
+        <button type="button" data-cfg="sw1" aria-pressed="false">SW1 설정 예시</button>
+      </div>
+      <p class="note" id="cfgNote"></p>
+      <pre id="cfgPre"></pre>
+      <details class="refs">
+        <summary>공식 출처 · 기술 독립 검증 대기</summary>
+        <ul>
+          <li><a href="https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6000-series-switches/23563-143.html">Cisco: Unicast Flooding in Switched Campus Networks</a> — 고치는 방향(ARP 타임아웃과 MAC aging, port security, PortFast)</li>
+          <li>Cisco IOS XE 명령 참조(Catalyst 9300) — 읽지 않음. 명령 형식과 기본값 확인 필요</li>
+        </ul>
+      </details>
+    </div>
+
+    <div data-sub="verify" hidden>
+      <table class="cmd-table">
+        <thead><tr><th>장비 · 명령</th><th>무엇을 보나</th></tr></thead>
+        <tbody>
+          <tr><td>SW1 · <code>show mac address-table address 0000.5e00.5301</code></td><td>서버 항목이 있나. 정상: VLAN 10, Gi1/0/24, DYNAMIC. 비대칭 경로: aging 뒤 없음. 넘침: 배우지 못해 없음. 변경 반복: 있다가 없다가 함.</td></tr>
+          <tr><td>SW1 · <code>show mac address-table aging-time</code></td><td>항목을 몇 초 뒤에 지우나. 모델 예시값 300초.</td></tr>
+          <tr><td>SW1 · <code>show mac address-table count</code></td><td>동적 항목 수가 최대값에 가까우면 넘침을 의심한다.</td></tr>
+          <tr><td>SW1 · <code>show spanning-tree detail</code></td><td>“Number of topology changes” 수가 계속 늘면 변경 반복을 의심한다.</td></tr>
+          <tr><td>R1 · <code>show ip arp 192.0.2.1</code></td><td>ARP 항목의 Age. SW1의 MAC 항목보다 오래 남으면 비대칭 경로 패턴이다.</td></tr>
+        </tbody>
+      </table>
+      <p class="note">출력 형식은 플랫폼과 릴리스마다 다르다. 위 설명은 모델의 예상값이며 실제 출력 예가 아니다.</p>
+    </div>
+
+    <div data-sub="wrap" hidden>
+      <div class="mnote"><h4>직접 판단</h4><p>Host-A의 패킷 캡처에 목적지 MAC 0000.5e00.5301인 프레임이 몇 분마다 한동안 계속 보인다. SW1의 <code>show mac address-table count</code>는 여유가 있고, topology changes 수는 늘지 않는다. 원인은 무엇인가?</p></div>
+      <div class="choice-row" role="group" aria-label="원인 고르기" id="wrapChoices">
+        <button type="button" data-wrap="asym">비대칭 경로</button>
+        <button type="button" data-wrap="overflow">MAC 테이블 넘침</button>
+        <button type="button" data-wrap="tcn">토폴로지 변경 반복</button>
+      </div>
+      <p class="feedback" id="wrapFeedback" aria-live="polite"></p>
+      <label for="labNote" class="note">확인 순서와 고치는 방향을 적어 본다 (이 화면에서만 사용, 저장·전송 안 됨)</label>
+      <textarea id="labNote" placeholder="관측 위치 / 예상값 / 실제값 / 원인 가설 / 복구 후 재확인"></textarea>
+      <button type="button" id="labAnswerBtn">모범 답안 확인</button>
+      <div id="labAnswer" class="answer-box" hidden style="margin-top:8px">
+        <p><strong>원인:</strong> 비대칭 경로. 테이블 넘침(count 여유)과 토폴로지 변경 반복(TC 수 고정)은 배제된다. Host-A가 목적지가 아닌 프레임을 받으므로 SW1이 플러딩 중이다.</p>
+        <p><strong>확인 순서:</strong> ① SW1에서 <code>show mac address-table address 0000.5e00.5301</code>로 항목이 없는 때를 확인 ② <code>show mac address-table aging-time</code> ③ R1에서 <code>show ip arp 192.0.2.1</code>의 Age가 SW1 aging 시간보다 긴지 확인 ④ 서버의 기본 게이트웨이가 R2인지 확인.</p>
+        <p><strong>고치는 방향:</strong> R1의 ARP 타임아웃과 SW1의 MAC aging 시간을 가깝게 맞추거나, 서버의 응답이 SW1을 지나도록 경로를 바꾼다. 바꾼 뒤 Host-A 캡처에서 그 프레임이 사라졌는지 다시 확인한다.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="mastery" aria-live="polite">
+    <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+    <div class="mastery-actions">
+      <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+      <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+    </div>
+    <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+  </div>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: ARP, 플러딩, 비대칭 경로" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">13개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>MAC 주소<span class="term-full">Media Access Control address</span></dt><dd>이더넷 장치의 하드웨어 주소. 예: 0000.5e00.5301.</dd></div>
+      <div><dt>MAC 주소 테이블</dt><dd>스위치가 “이 MAC은 이 포트에 있다”를 적어 둔 표. RFC는 forwarding table이라고 부른다.</dd></div>
+      <div><dt>플러딩<span class="term-full">flooding</span></dt><dd>받은 포트를 뺀 같은 VLAN의 모든 포트로 프레임을 보내는 것.</dd></div>
+      <div><dt>Unknown unicast</dt><dd>목적지가 유니캐스트 MAC인데 MAC 테이블에 없는 프레임.</dd></div>
+      <div><dt>aging<span class="term-full">에이징</span></dt><dd>한동안 출발지로 보이지 않은 항목을 테이블에서 지우는 것. 802.1D-1998 권장 기본값 300초.</dd></div>
+      <div><dt>ARP<span class="term-full">Address Resolution Protocol</span></dt><dd>IP 주소로 MAC 주소를 찾는 프로토콜. 라우터·호스트는 ARP 항목을 일정 시간 유지한다.</dd></div>
+      <div><dt>VLAN<span class="term-full">Virtual LAN</span></dt><dd>스위치 안에서 나눈 논리적 LAN. 플러딩은 같은 VLAN 안에서만 일어난다.</dd></div>
+      <div><dt>비대칭 경로<span class="term-full">asymmetric routing</span></dt><dd>가는 길과 오는 길이 다른 상태.</dd></div>
+      <div><dt>STP<span class="term-full">Spanning Tree Protocol</span></dt><dd>스위치 사이의 루프를 막는 프로토콜.</dd></div>
+      <div><dt>TCN<span class="term-full">Topology Change Notification</span></dt><dd>STP 토폴로지 변경 알림. 받은 스위치는 aging 시간을 잠시 줄인다.</dd></div>
+      <div><dt>port security</dt><dd>한 포트에서 배우는 MAC 수를 제한하는 Cisco 기능.</dd></div>
+      <div><dt>PortFast</dt><dd>단말 포트를 바로 전달 상태로 두는 Cisco STP 기능. 단말 포트가 오르내려도 변경 알림을 줄인다.</dd></div>
+      <div><dt>RFC<span class="term-full">Request for Comments</span></dt><dd>IETF가 발행하는 인터넷 표준·정보 문서. 번호는 문서 식별자다.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 실제 주소나 기관 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: TCN을 받으면 aging 시간이 얼마로 줄어드나요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'unknown-unicast-flooding';
+  var MASTERY_KEY = 'networklms:lesson:' + SLUG + ':mastery';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- mastery (self-reported) ---------- */
+  var masteryLabels = { review: '복습 필요', understood: '이해함' };
+  function readMastery() { try { return localStorage.getItem(MASTERY_KEY); } catch (e) { return null; } }
+  function showMastery(v) {
+    $('#masteryLabel').textContent = masteryLabels[v] || '미학습';
+    $all('[data-mastery]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mastery') === v ? 'true' : 'false'); });
+  }
+  $all('[data-mastery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-mastery');
+      if (readMastery() === v) v = null;
+      try { if (v) localStorage.setItem(MASTERY_KEY, v); else localStorage.removeItem(MASTERY_KEY); } catch (e) { /* storage unavailable */ }
+      showMastery(v);
+    });
+  });
+  showMastery(readMastery());
+
+  /* ---------- content tabs ---------- */
+  var TABS = ['concept', 'viz', 'quiz', 'shorts', 'lab'];
+  var current = 'quiz';
+  function showTab(name, focus) {
+    current = name;
+    $all('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on) b.classList.add('seen');
+      if (on && focus) b.focus();
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    var i = TABS.indexOf(name);
+    $('#tabPrev').disabled = i === 0;
+    $('#tabNext').disabled = i === TABS.length - 1;
+  }
+  $all('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      var i = TABS.indexOf(current);
+      if (e.key === 'ArrowRight' && i < TABS.length - 1) { e.preventDefault(); showTab(TABS[i + 1], true); }
+      if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); showTab(TABS[i - 1], true); }
+    });
+  });
+  function moveTab(d) {
+    var i = TABS.indexOf(current) + d;
+    if (i < 0 || i >= TABS.length) return;
+    showTab(TABS[i]);
+    $('.content-tabs').scrollIntoView({ block: 'start' });
+  }
+  $('#tabPrev').addEventListener('click', function () { moveTab(-1); });
+  $('#tabNext').addEventListener('click', function () { moveTab(1); });
+  showTab(current);
+
+  /* ---------- subtabs (concept flow, lab) ---------- */
+  function selectSub(group, name, focus) {
+    var panel = group.parentNode;
+    $all('[data-subtab]', group).forEach(function (x) {
+      var on = x.getAttribute('data-subtab') === name;
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) x.classList.add('seen');
+    });
+    $all(':scope > [data-sub]', panel).forEach(function (s) { s.hidden = s.getAttribute('data-sub') !== name; });
+    var head = focus && panel.querySelector(':scope > [data-sub="' + name + '"] h2');
+    if (head) head.focus({ preventScroll: true });
+  }
+  function scrollToTabs() {
+    var bar = $('.content-tabs');
+    if (bar.getBoundingClientRect().top < 0 && bar.scrollIntoView) bar.scrollIntoView({ block: 'start' });
+  }
+  $all('[data-subtabs]').forEach(function (group) {
+    $all('[data-subtab]', group).forEach(function (b) {
+      b.addEventListener('click', function () { selectSub(group, b.getAttribute('data-subtab')); });
+    });
+    var first = group.querySelector('[aria-pressed="true"]');
+    if (first) first.classList.add('seen');
+    // Concept flow: every main step ends with previous/next buttons so the learner never hunts for the next part.
+    var flow = (group.getAttribute('data-flow') || '').split(' ').filter(Boolean);
+    flow.forEach(function (name, i) {
+      var sub = group.parentNode.querySelector(':scope > [data-sub="' + name + '"]');
+      var nav = document.createElement('div');
+      nav.className = 'step-nav';
+      var prev = document.createElement('button');
+      prev.type = 'button';
+      prev.textContent = '← 이전';
+      prev.disabled = i === 0;
+      var next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'primary';
+      var nextLabel = i < flow.length - 1 ? group.querySelector('[data-subtab="' + flow[i + 1] + '"]').textContent.replace(/^\d/, '') : '퀴즈로 확인';
+      next.textContent = '다음: ' + nextLabel + ' →';
+      prev.addEventListener('click', function () { selectSub(group, flow[i - 1], true); scrollToTabs(); });
+      next.addEventListener('click', function () {
+        if (i < flow.length - 1) selectSub(group, flow[i + 1], true); else showTab('quiz', true);
+        scrollToTabs();
+      });
+      nav.appendChild(prev);
+      nav.appendChild(next);
+      sub.appendChild(nav);
+    });
+  });
+  $all('[data-goto]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var target = b.getAttribute('data-goto').split(':');
+      showTab(target[0], true);
+      if (target[1]) selectSub($('#panel-' + target[0] + ' [data-subtabs]'), target[1]);
+      scrollToTabs();
+    });
+  });
+
+  /* ---------- concept: SW1 rule simulator (synthetic) ---------- */
+  var SIM_PORTS = { r1: 'Gi1/0/1', ha: 'Gi1/0/2', sw2: 'Gi1/0/24' };
+  var SIM_LINKS = { r1: 'sl-r1', ha: 'sl-ha', sw2: 'sl-sw2' };
+  var SIM_HOSTS = {
+    r1: { name: 'R1', mac: '0000.5e00.5320', port: 'r1' },
+    ha: { name: 'Host-A', mac: '0000.5e00.5321', port: 'ha' },
+    srv: { name: '서버', mac: '0000.5e00.5301', port: 'sw2' }
+  };
+  var SIM_FRAMES = { r1srv: ['r1', 'srv'], srvr1: ['srv', 'r1'], hasrv: ['ha', 'srv'] };
+  var simTable = {}, simLast = null, simPending = null, simDone = {};
+  function simRenderTable() {
+    var body = $('#simMac');
+    body.textContent = '';
+    var keys = Object.keys(simTable);
+    if (!keys.length) { var tr = el('tr'); var td = el('td', '비어 있음'); td.colSpan = 4; tr.appendChild(td); body.appendChild(tr); return; }
+    keys.forEach(function (k) {
+      var row = el('tr', undefined, simTable[k].fresh ? 'fresh' : '');
+      [SIM_HOSTS[k].mac, SIM_HOSTS[k].name, SIM_PORTS[SIM_HOSTS[k].port], simTable[k].age + '초'].forEach(function (c) { row.appendChild(el('td', c)); });
+      body.appendChild(row);
+    });
+  }
+  function simPaint(links, pipe) {
+    Object.keys(SIM_LINKS).forEach(function (p) { document.getElementById(SIM_LINKS[p]).setAttribute('class', 'link' + (links[p] ? ' ' + links[p] : '')); });
+    $all('.pipe [data-pipe]').forEach(function (li) {
+      var k = li.getAttribute('data-pipe');
+      li.className = pipe.indexOf(k) >= 0 ? (k === 'flood' ? 'on hot' : 'on') : '';
+    });
+  }
+  function simCheck(id) {
+    if (simDone[id]) return;
+    simDone[id] = true;
+    var li = $('.checklist [data-check="' + id + '"]');
+    if (li) li.classList.add('done');
+  }
+  function simAsk(key) {
+    var f = SIM_FRAMES[key], src = SIM_HOSTS[f[0]], dst = SIM_HOSTS[f[1]];
+    simPending = key;
+    $('#simAsk').textContent = src.name + '(' + src.mac + ')가 ' + dst.name + '(' + dst.mac + ')로 프레임을 보낸다. SW1은 어떻게 할까?';
+    $('#simActions').hidden = true;
+    $('#simPredict').hidden = false;
+    $all('[data-guess-sim]')[0].focus();
+  }
+  function simSend(key, guess) {
+    var f = SIM_FRAMES[key], src = SIM_HOSTS[f[0]], dst = SIM_HOSTS[f[1]];
+    var inPort = src.port, links = {};
+    links[inPort] = 'in';
+    var learnedNow = !simTable[f[0]];
+    Object.keys(simTable).forEach(function (k) { simTable[k].fresh = false; });
+    simTable[f[0]] = { age: 0, fresh: true };
+    var hit = simTable[f[1]] && SIM_HOSTS[f[1]].port !== inPort;
+    var action = hit ? 'forward' : 'flood';
+    if (hit) links[SIM_HOSTS[f[1]].port] = 'out';
+    else Object.keys(SIM_PORTS).forEach(function (p) { if (p !== inPort) links[p] = 'flood'; });
+    simPaint(links, ['arrive', 'learn', 'lookup', action]);
+    simRenderTable();
+    var right = guess === action;
+    var msg = (right ? '예측 맞음. ' : '예측 틀림. ') +
+      '② 출발지 ' + src.mac + '을 ' + SIM_PORTS[inPort] + '에 ' + (learnedNow ? '새로 배웠다' : '다시 보고 지난 시간을 0초로 되돌렸다') + '. ' +
+      '③ 목적지 ' + dst.mac + '은 테이블에 ' + (hit ? '있다(' + SIM_PORTS[SIM_HOSTS[f[1]].port] + '). ④ 그 포트로만 보낸다.' : '없다. ⑤ 받은 포트를 뺀 모든 포트로 플러딩한다.');
+    $('#simResult').textContent = msg;
+    $('#simResult').className = 'sim-result ' + (right ? 'ok' : 'no');
+    if (key === 'r1srv' && !hit) { simCheck('c1'); if (simDone.c3 && simLast === 'age') simCheck('c4'); }
+    if (key === 'srvr1') simCheck('c2');
+    if (key === 'r1srv' && hit && simDone.c2) simCheck('c3');
+    simLast = key;
+  }
+  $all('[data-frame]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var key = b.getAttribute('data-frame');
+      if (key === 'age') {
+        $('#simPredict').hidden = true;
+        var gone = Object.keys(simTable).map(function (k) { return SIM_HOSTS[k].name; });
+        simTable = {};
+        simRenderTable();
+        simPaint({}, []);
+        $('#simResult').textContent = '300초 동안 아무 프레임도 SW1에 들어오지 않았다. ' + (gone.length ? gone.join(', ') + ' 항목을 aging으로 지웠다.' : '지울 항목이 없다.');
+        $('#simResult').className = 'sim-result';
+        simLast = 'age';
+        return;
+      }
+      simAsk(key);
+    });
+  });
+  $all('[data-guess-sim]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!simPending) return;
+      var key = simPending;
+      simPending = null;
+      $('#simPredict').hidden = true;
+      $('#simActions').hidden = false;
+      simSend(key, b.getAttribute('data-guess-sim'));
+      $('#simResult').focus({ preventScroll: true });
+    });
+  });
+  $('#simReset').addEventListener('click', function () {
+    simTable = {}; simLast = null; simPending = null; simDone = {};
+    $('#simPredict').hidden = true;
+    $('#simActions').hidden = false;
+    $all('.checklist li').forEach(function (li) { li.classList.remove('done'); });
+    simRenderTable();
+    simPaint({}, []);
+    $('#simResult').textContent = '처음 상태다. SW1의 MAC 테이블이 비어 있다.';
+    $('#simResult').className = 'sim-result';
+  });
+
+  /* ---------- pager: one card at a time for long optional reading (deep dive) ---------- */
+  $all('.pager').forEach(function (pager) {
+    var cards = $all(':scope > .mnote', pager), at = 0;
+    var bar = el('div', undefined, 'pager-bar');
+    var prev = el('button', '← 이전'), count = el('span', '', 'step-count'), next = el('button', '다음 →', 'primary');
+    prev.type = next.type = 'button';
+    count.setAttribute('aria-live', 'polite');
+    var flash = pager.classList.contains('flash');
+    if (flash) cards.forEach(function (c) {
+      var m = $('.meaning', c), rb = el('button', '뜻 보기', 'reveal');
+      rb.type = 'button'; m.hidden = true;
+      rb.addEventListener('click', function () { m.hidden = false; rb.hidden = true; });
+      c.appendChild(rb);
+    });
+    function show(n) {
+      at = Math.max(0, Math.min(cards.length - 1, n));
+      cards.forEach(function (c, i) { c.hidden = i !== at; });
+      count.textContent = (at + 1) + ' / ' + cards.length;
+      prev.disabled = at === 0;
+      next.disabled = at === cards.length - 1;
+    }
+    prev.addEventListener('click', function () { show(at - 1); });
+    next.addEventListener('click', function () { show(at + 1); });
+    bar.appendChild(prev); bar.appendChild(count); bar.appendChild(next);
+    pager.appendChild(bar);
+    show(0);
+  });
+
+  /* ---------- cause picker (concept step 6): one cause card at a time ---------- */
+  (function () {
+    var btns = $all('[data-cause]'), cards = $all('.cause-list > .cause');
+    if (!btns.length || btns.length !== cards.length) return;
+    function pick(n) {
+      btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === n)); });
+      cards.forEach(function (c, i) { c.hidden = i !== n; });
+    }
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { pick(i); }); });
+    pick(0);
+  })();
+
+  /* ---------- quiz ---------- */
+  var quizRows = $all('[data-quiz-item]');
+  if (window.academyStudy) {
+    var categories = ['핵심 회상', '핵심 회상', '상황 판단', '상황 판단', '조건 변경 · 적용', '내 말로 설명'];
+    var quizItems = quizRows.map(function (row, index) {
+      var lead = row.querySelector('p').cloneNode(true);
+      lead.querySelector('.q-kind').remove();
+      var prompt = lead.textContent.trim();
+      var choices = $all('.choices label', row).map(function (label) { return label.textContent.trim(); });
+      var paragraphs = $all('[data-quiz-answer] p:not(.verdict)', row);
+      var explanation = paragraphs.slice(1).map(function (p) { return p.textContent.trim(); }).join(' ');
+      var answer = paragraphs[0].textContent.trim().replace(/^답: [A-Z]\.\s*|^모범 답:\s*/, '');
+      var question = { prompt: prompt, answer: answer, explanation: explanation };
+      if (choices.length) {
+        question.choices = choices;
+        question.correctIndex = $all('.choices input', row).findIndex(function (input) {
+          return input.value === row.dataset.answer;
+        });
+        question.keepOrder = true;
+      } else {
+        question.self = true;
+      }
+      return {
+        id: 'q' + (index + 1), category: categories[index],
+        front: prompt, back: answer, detail: explanation, quiz: question
+      };
+    });
+    window.academyStudy.mount($('#lessonQuizApp'), {
+      scope: 'lesson:unknown-unicast-flooding', items: quizItems, kind: 'concept',
+      title: '퀴즈', accent: '카드 학습과 회상', description: '',
+      compact: true, showLibrary: false, countSelfAssessment: false
+    });
+    $('#lessonQuizFallback').hidden = true;
+  }
+  var graded = 0, right = 0, guessedRight = 0;
+  function updateScore() {
+    $('#quizScore').textContent = '정답 ' + right + ' / ' + graded;
+    $('#quizGuess').textContent = '찍어서 맞힘 ' + guessedRight;
+  }
+  quizRows.forEach(function (item) {
+    var btn = item.querySelector('button');
+    btn.addEventListener('click', function () {
+      var key = item.getAttribute('data-answer');
+      var answer = item.querySelector('[data-quiz-answer]');
+      if (key) {
+        var picked = item.querySelector('input[type=radio]:checked');
+        var verdict = answer.querySelector('.verdict');
+        $all('input[type=radio]', item).forEach(function (r) {
+          r.disabled = true;
+          if (r.value === key) r.parentNode.classList.add('right');
+          else if (r.checked) r.parentNode.classList.add('wrong');
+        });
+        var guess = item.querySelector('[data-guess]');
+        if (guess) guess.disabled = true;
+        if (picked) {
+          graded += 1;
+          var ok = picked.value === key;
+          if (ok) { right += 1; if (guess && guess.checked) guessedRight += 1; }
+          verdict.textContent = ok ? (guess && guess.checked ? '맞음 · 찍어서 맞혔으니 다시 푼다' : '맞음') : '틀림 · 고른 답: ' + picked.value;
+          verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+        } else {
+          verdict.textContent = '고르지 않고 답을 봤다 · 점수에 넣지 않음';
+        }
+        updateScore();
+      }
+      answer.hidden = false;
+      btn.disabled = true;
+    });
+  });
+
+  /* ---------- visualization stepper (gateway R2 = asymmetric, R1 = symmetric) ---------- */
+  var LINKS = ['l-r1-sw1', 'l-sw1-ha', 'l-sw1-sw2', 'l-sw2-r2', 'l-sw2-srv'];
+  var NODES = ['n-r1', 'n-r2', 'n-sw1', 'n-sw2', 'n-ha', 'n-srv'];
+  // 'rev' marks a frame that moves against the line's drawn direction (for the moving-dash animation).
+  var ARP_NONE = '192.0.2.1 항목 없음', ARP_NEW = '192.0.2.1 → 0000.5e00.5301 (방금 배움)', ARP_KEEP = '192.0.2.1 → 0000.5e00.5301 (아직 남아 있음)';
+  var STEP_SETS = {
+    R2: [
+      { caption: '준비. 서버 192.0.2.1의 MAC은 0000.5e00.5301이다. 서버의 기본 게이트웨이는 R2이고, 외부에서 서버로 오는 트래픽은 R1으로 들어온다. “다음 단계”를 누른다.',
+        mac: '0000.5e00.5301 항목 없음', age: null, arp: ARP_NONE, links: {}, nodes: {} },
+      { caption: 'R1이 ARP로 192.0.2.1의 MAC을 묻는다. 서버의 ARP 응답은 SW2 → SW1 → R1로 간다. SW1은 이 응답의 출발지 주소를 보고 0000.5e00.5301을 Gi1/0/24에 배운다.',
+        mac: '0000.5e00.5301 → Gi1/0/24 (방금 배움)', age: [100, '300초 남음 (예시)'], arp: ARP_NEW, links: { 'l-sw2-srv': 'learn rev', 'l-sw1-sw2': 'learn rev', 'l-r1-sw1': 'learn rev' }, nodes: {} },
+      { caption: '서버는 응답 트래픽을 기본 게이트웨이 R2로 보낸다. 이 프레임은 SW2에서 바로 R2로 간다. SW1은 지나지 않는다.',
+        mac: '0000.5e00.5301 → Gi1/0/24 (다시 보이지 않음)', age: [45, '줄어드는 중: 서버의 프레임이 SW1을 지나지 않는다'], arp: ARP_KEEP, links: { 'l-sw2-srv': 'out rev', 'l-sw2-r2': 'out' }, nodes: {} },
+      { caption: 'aging 시간(예시: 300초) 동안 SW1은 0000.5e00.5301을 출발지로 한 프레임을 받지 못한다. SW1은 이 항목을 지운다.',
+        mac: '0000.5e00.5301 항목 없음 (aging으로 지움)', age: [0, '0초: 지움'], arp: ARP_KEEP, links: {}, nodes: { 'n-sw1': 'warn' } },
+      { caption: 'R1의 ARP 항목은 아직 남아 있다. R1은 ARP를 다시 하지 않고 목적지 MAC 0000.5e00.5301로 프레임을 보낸다.',
+        mac: '0000.5e00.5301 항목 없음', age: null, arp: ARP_KEEP, links: { 'l-r1-sw1': 'in' }, nodes: { 'n-r1': 'warn' } },
+      { caption: 'SW1은 목적지 0000.5e00.5301을 테이블에서 찾지 못한다. 프레임을 Gi1/0/2(Host-A)와 Gi1/0/24로 플러딩한다. 서버의 프레임이 SW1을 지나거나 R1의 ARP 항목이 갱신될 때까지 계속된다.',
+        mac: '0000.5e00.5301 항목 없음 → 플러딩', age: null, arp: ARP_KEEP, links: { 'l-r1-sw1': 'in', 'l-sw1-ha': 'flood', 'l-sw1-sw2': 'flood' }, nodes: { 'n-sw1': 'hot' } }
+    ],
+    R1: [
+      { caption: '준비. 이번에는 서버의 기본 게이트웨이가 R1이다(대칭 경로). 서버로 가는 길과 서버가 응답하는 길이 같다.',
+        mac: '0000.5e00.5301 항목 없음', age: null, arp: ARP_NONE, links: {}, nodes: {} },
+      { caption: 'R1이 ARP로 192.0.2.1의 MAC을 묻는다. 서버의 ARP 응답은 SW2 → SW1 → R1로 간다. SW1은 0000.5e00.5301을 Gi1/0/24에 배운다.',
+        mac: '0000.5e00.5301 → Gi1/0/24 (방금 배움)', age: [100, '300초 남음 (예시)'], arp: ARP_NEW, links: { 'l-sw2-srv': 'learn rev', 'l-sw1-sw2': 'learn rev', 'l-r1-sw1': 'learn rev' }, nodes: {} },
+      { caption: '서버는 응답을 기본 게이트웨이 R1로 보낸다. 이 프레임은 SW2 → SW1 → R1로 지난다. SW1은 출발지 0000.5e00.5301을 다시 보고 항목을 갱신한다.',
+        mac: '0000.5e00.5301 → Gi1/0/24 (다시 봄, 갱신)', age: [100, '다시 300초 (응답이 지날 때마다)'], arp: ARP_KEEP, links: { 'l-sw2-srv': 'out rev', 'l-sw1-sw2': 'out rev', 'l-r1-sw1': 'out rev' }, nodes: {} },
+      { caption: '서버의 응답이 SW1을 계속 지나므로, 항목은 300초 동안 안 보이는 일이 없다. aging으로 지워지지 않는다. (모델: 서버가 계속 응답한다고 가정)',
+        mac: '0000.5e00.5301 → Gi1/0/24 (계속 갱신)', age: [100, '지워지지 않음'], arp: ARP_KEEP, links: { 'l-sw2-srv': 'out rev', 'l-sw1-sw2': 'out rev', 'l-r1-sw1': 'out rev' }, nodes: {} },
+      { caption: 'R1이 목적지 MAC 0000.5e00.5301로 프레임을 보낸다.',
+        mac: '0000.5e00.5301 → Gi1/0/24', age: [100, '지워지지 않음'], arp: ARP_KEEP, links: { 'l-r1-sw1': 'in' }, nodes: {} },
+      { caption: 'SW1은 테이블에서 0000.5e00.5301 → Gi1/0/24를 찾는다. Gi1/0/24로만 보낸다. Host-A는 이 프레임을 받지 않는다. 플러딩이 없다.',
+        mac: '0000.5e00.5301 → Gi1/0/24 → 그 포트로만 전달', age: [100, '지워지지 않음'], arp: ARP_KEEP, links: { 'l-r1-sw1': 'in', 'l-sw1-sw2': 'in' }, nodes: { 'n-sw1': 'okbox' } }
+    ]
+  };
+  var gw = 'R2', stepIndex = 0;
+  function renderStep() {
+    var steps = STEP_SETS[gw], s = steps[stepIndex];
+    LINKS.forEach(function (id) { document.getElementById(id).setAttribute('class', 'link' + (s.links[id] ? ' ' + s.links[id] : '')); });
+    NODES.forEach(function (id) { document.getElementById(id).setAttribute('class', 'box' + (s.nodes[id] ? ' ' + s.nodes[id] : '')); });
+    $('#stepCaption').textContent = s.caption;
+    $('#macState').textContent = s.mac;
+    $('#arpState').textContent = s.arp;
+    $('#ageFill').style.width = (s.age ? s.age[0] : 0) + '%';
+    $('#ageFill').className = s.age && s.age[0] < 50 ? 'low' : '';
+    $('#ageText').textContent = s.age ? 'aging: ' + s.age[1] : 'aging: 항목 없음';
+    $('#stepCount').textContent = (stepIndex + 1) + ' / ' + steps.length;
+    $('#stepPrev').disabled = stepIndex === 0;
+    $('#stepNext').disabled = stepIndex === steps.length - 1;
+  }
+  function goStep(d) { var n = stepIndex + d; if (n < 0 || n >= STEP_SETS[gw].length) return; stepIndex = n; renderStep(); }
+  $('#stepPrev').addEventListener('click', function () { goStep(-1); });
+  $('#stepNext').addEventListener('click', function () { goStep(1); });
+  $('#topo').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(-1); }
+  });
+  $all('[data-gw]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      gw = b.getAttribute('data-gw');
+      $all('[data-gw]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      renderStep();
+    });
+  });
+  renderStep();
+
+  /* ---------- shorts: learner-paced cards (OSI-7-layers format), swipe right-to-left = next ---------- */
+  var SHORTS = [
+    { label: '도입', chips: ['SW1', '192.0.2.1', '플러딩'], title:'SW1에서 192.0.2.1로 가는 프레임이 계속 플러딩된다. 왜일까?', body: '스위치는 IP가 아니라 목적지 MAC을 본다. 그러면 질문은 “SW1이 0000.5e00.5301을 왜 계속 모르나?”가 된다.' },
+    { label: '요약', chips: ['목적지 모름', '플러딩', '출발지로 배움'], title:'모르면 뿌리고, 출발지로만 배운다', body: '목적지 MAC이 테이블에 없으면 같은 VLAN의 다른 모든 포트로 보낸다. 배우기는 들어온 프레임의 출발지 주소로만 한다.' },
+    { label: '구조', chips: ['도착', '배움', '찾음', '전달', '플러딩'], title:'도착 → 배움 → 찾음 → 전달 또는 플러딩', body: '① 프레임 도착 ② 출발지 MAC을 테이블에 적음 ③ 목적지 MAC을 찾음 ④ 있으면 그 포트로만 ⑤ 없으면 플러딩. aging 타이머는 한동안 안 보인 항목을 지운다.' },
+    { label: '예시', chips: ['R1 → SW1', '서버 → R2', 'aging'], title:'응답이 다른 길로 가면 다시 배우지 못한다', body: '서버의 게이트웨이가 R2라서 서버의 프레임은 SW1을 지나지 않는다. aging으로 항목이 지워진 뒤에도 R1의 ARP 항목은 남아 R1은 계속 보내고, SW1은 계속 플러딩한다.' },
+    { label: '답과 조건', chips: ['비대칭 경로', '테이블 넘침', '토폴로지 변경 반복'], title:'원인은 셋: 비대칭 경로 · 테이블 넘침 · 토폴로지 변경 반복', body: '목적지가 FFFF.FFFF.FFFF인 브로드캐스트와 L2 루프의 브로드캐스트 스톰은 여기에 들지 않는다. count가 최대면 넘침, topology changes가 늘면 STP를 의심한다.' },
+    { label: '복습', chips: ['배움', 'aging', '게이트웨이'], title:'스스로 답해 본다', body: '① 스위치는 무엇으로 배우나? ② aging 뒤에 플러딩이 왜 이어지나? ③ 게이트웨이를 R1으로 바꾸면 어떻게 되나? 막히면 개념 탭으로 돌아간다.' }
+  ];
+  var shortIndex = 0;
+  var shortCard = $('#shortCard'), shortProgress = $('#shortProgress'), shortGraphic = $('#shortGraphic');
+  SHORTS.forEach(function () { shortProgress.appendChild(document.createElement('span')); });
+  function showShort(index) {
+    shortIndex = Math.max(0, Math.min(SHORTS.length - 1, index));
+    var s = SHORTS[shortIndex];
+    $('#shortLabel').textContent = s.label;
+    $('#shortCount').textContent = (shortIndex + 1) + ' / ' + SHORTS.length;
+    $('#shortTitle').textContent = s.title;
+    $('#shortBody').textContent = s.body;
+    shortGraphic.textContent = '';
+    s.chips.forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; shortGraphic.appendChild(sp); });
+    $all('span', shortProgress).forEach(function (sp, i) { sp.classList.toggle('active', i === shortIndex); });
+    $('#shortPrev').disabled = shortIndex === 0;
+    $('#shortNext').disabled = shortIndex === SHORTS.length - 1;
+  }
+  $('#shortPrev').addEventListener('click', function () { showShort(shortIndex - 1); });
+  $('#shortNext').addEventListener('click', function () { showShort(shortIndex + 1); });
+  shortCard.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showShort(shortIndex + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  // Swipe: finger moves right-to-left (dx < 0) = next card; left-to-right (dx > 0) = previous card.
+  var swipeStart = null;
+  shortCard.addEventListener('pointerdown', function (e) {
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { shortCard.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  });
+  shortCard.addEventListener('pointerup', function (e) {
+    if (!swipeStart || swipeStart.id !== e.pointerId) return;
+    var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) showShort(shortIndex + (dx < 0 ? 1 : -1));
+  });
+  shortCard.addEventListener('pointercancel', function () { swipeStart = null; });
+  shortCard.addEventListener('lostpointercapture', function () { swipeStart = null; });
+  showShort(0);
+
+  /* ---------- lab scenarios (synthetic model values) ---------- */
+  var SCENARIOS = {
+    normal: {
+      title: '정상 · 서버 게이트웨이 = R1 (대칭 경로)',
+      inject: '서버의 기본 게이트웨이를 R1으로 둔다. 서버가 보내는 프레임이 SW2 → SW1 → R1로 지난다.',
+      result: 'DELIVERED · 목적지 포트로만 전달', ok: true,
+      path: 'R1 → SW1 Gi1/0/1 → SW1 Gi1/0/24 → SW2 → 서버',
+      links: [['R1 — SW1 Gi1/0/1', '목적지 MAC 0000.5e00.5301 프레임이 들어온다'], ['SW1 Gi1/0/2 — Host-A', '이 프레임이 보이지 않는다'], ['SW1 Gi1/0/24 — SW2', '서버로 가는 프레임과 서버의 응답이 함께 지난다'], ['SW2 — R2', '서버 트래픽이 지나지 않는다']],
+      stop: '없음. SW1은 Gi1/0/24로만 보낸다.',
+      mac: [['10', '0000.5e00.5301', 'Gi1/0/24 · 동적, 응답이 지날 때마다 갱신']]
+    },
+    asym: {
+      title: '장애 1 · 비대칭 경로 (aging 뒤)',
+      inject: '서버의 기본 게이트웨이 = R2. R1의 ARP 항목이 SW1의 MAC aging 시간(예시 300초)보다 오래 남는다.',
+      result: 'FLOODED · Gi1/0/2와 Gi1/0/24로 플러딩', ok: false,
+      path: 'R1 → SW1 Gi1/0/1 → (플러딩) Gi1/0/2 Host-A + Gi1/0/24 → SW2 → 서버\n서버에는 도달하지만 Host-A도 사본을 받는다',
+      links: [['R1 — SW1 Gi1/0/1', '목적지 MAC 0000.5e00.5301 프레임이 들어온다'], ['SW1 Gi1/0/2 — Host-A', '목적지가 아닌 사본이 계속 보인다. Host-A는 자기 MAC이 아니므로 보통 버린다'], ['SW1 Gi1/0/24 — SW2', '플러딩 사본이 지난다'], ['SW2 — R2', '서버의 응답만 지난다. SW1은 이 응답을 보지 못한다']],
+      stop: 'SW1 MAC 테이블 조회 실패 → 플러딩',
+      mac: [['10', '0000.5e00.5301', '항목 없음 · aging으로 지움']]
+    },
+    overflow: {
+      title: '장애 2 · MAC 테이블 넘침',
+      inject: 'SW1 Gi1/0/2에서 출발지 MAC을 계속 바꾸는 프레임이 들어와 동적 항목 수가 최대값에 닿는다(합성 조건). 서버 게이트웨이는 R1이다.',
+      result: 'FLOODED · 서버 MAC을 배우지 못해 계속 플러딩', ok: false,
+      path: 'R1 → SW1 Gi1/0/1 → (플러딩) Gi1/0/2 + Gi1/0/24 → SW2 → 서버\n서버의 응답이 SW1을 지나도 새 항목을 넣지 못한다',
+      links: [['R1 — SW1 Gi1/0/1', '서버로 가는 프레임이 들어온다'], ['SW1 Gi1/0/2 — Host-A 쪽', '출발지 MAC이 계속 바뀌는 프레임이 들어오고, 플러딩 사본도 나간다'], ['SW1 Gi1/0/24 — SW2', '서버의 응답과 플러딩 사본이 함께 지난다'], ['SW2 — R2', '관련 없음']],
+      stop: 'SW1 학습 단계에서 멈춤(테이블 가득) → 조회 실패 → 플러딩',
+      mac: [['10', '0000.5e00.5310 외 다수', 'Gi1/0/2 · 동적, 테이블을 채움'], ['10', '0000.5e00.5301', '배우지 못함 · 항목 없음']]
+    },
+    tcn: {
+      title: '장애 3 · STP 토폴로지 변경 반복',
+      inject: 'SW1의 단말 포트 하나가 계속 올라갔다 내려간다. 그 포트에 PortFast가 없다. TCN이 반복된다. 서버 게이트웨이는 R1이다.',
+      result: 'FLOODED (간헐적) · 항목이 자주 지워졌다가 다시 배워진다', ok: false,
+      path: 'R1 → SW1 Gi1/0/1 → (항목 없을 때) Gi1/0/2 + Gi1/0/24 → SW2 → 서버',
+      links: [['R1 — SW1 Gi1/0/1', '서버로 가는 프레임이 들어온다'], ['SW1 Gi1/0/2 — Host-A', '항목이 지워진 동안 사본이 보인다'], ['SW1 Gi1/0/24 — SW2', '서버의 응답이 지나며 다시 배운다'], ['SW2 — R2', '관련 없음']],
+      stop: 'TCN으로 aging이 짧아져 항목이 지워진 동안 조회 실패 → 플러딩',
+      mac: [['10', '0000.5e00.5301', 'Gi1/0/24 · 있다가 없다가 함 (짧은 aging)']]
+    }
+  };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function table(cls, head, rows) {
+    var t = el('table', undefined, cls), thead = el('thead'), tr = el('tr');
+    head.forEach(function (h) { tr.appendChild(el('th', h)); }); thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', c)); }); tb.appendChild(row); });
+    t.appendChild(tb); return t;
+  }
+
+  /* ---------- lab console: tap a command, read the model's summary (not real device output) ---------- */
+  var COMMANDS = [
+    { id: 'mac', dev: 'SW1', cmd: 'show mac address-table address 0000.5e00.5301',
+      out: { normal: '있음 · VLAN 10 · Gi1/0/24 · DYNAMIC', asym: '없음 · aging으로 지워진 뒤 다시 배우지 못함', overflow: '없음 · 배우지 못함', tcn: '있다가 없다가 함 · 지금은 없음' } },
+    { id: 'count', dev: 'SW1', cmd: 'show mac address-table count',
+      out: { normal: '동적 항목 수 · 여유 있음', asym: '동적 항목 수 · 여유 있음', overflow: '동적 항목 수 · 최대값에 닿음', tcn: '동적 항목 수 · 여유 있음' } },
+    { id: 'aging', dev: 'SW1', cmd: 'show mac address-table aging-time',
+      out: { normal: '300초 (모델 예시값)', asym: '300초 (모델 예시값)', overflow: '300초 (모델 예시값)', tcn: '300초 (모델 예시값, 설정값)' } },
+    { id: 'stp', dev: 'SW1', cmd: 'show spanning-tree detail',
+      out: { normal: 'topology changes 수 · 늘지 않음', asym: 'topology changes 수 · 늘지 않음', overflow: 'topology changes 수 · 늘지 않음', tcn: 'topology changes 수 · 계속 늘어남' } },
+    { id: 'arp', dev: 'R1', cmd: 'show ip arp 192.0.2.1',
+      out: { normal: '항목 있음', asym: '항목 있음 · SW1의 MAC 항목보다 오래 남아 있음', overflow: '항목 있음', tcn: '항목 있음' } },
+    { id: 'cap', dev: 'Host-A', cmd: '패킷 캡처 · 목적지 MAC 0000.5e00.5301',
+      out: { normal: '보이지 않음', asym: '몇 분마다 한동안 계속 보임', overflow: '계속 보임', tcn: '짧게 보였다가 사라지기를 반복' } }
+  ];
+  var CASES = {
+    A: { key: 'overflow', symptom: '새 서버를 연결한 뒤부터, 서버로 가는 프레임이 Host-A의 캡처에 계속 보인다.' },
+    B: { key: 'asym', symptom: '서버로 가는 프레임이 Host-A의 캡처에 몇 분마다 한동안 보인다. 서버는 정상으로 응답한다.' },
+    C: { key: 'tcn', symptom: '서버로 가는 프레임이 Host-A의 캡처에 가끔 짧게 보였다가 사라진다.' }
+  };
+  var CAUSES = [['asym', '비대칭 경로'], ['overflow', 'MAC 테이블 넘침'], ['tcn', '토폴로지 변경 반복'], ['normal', '문제 없음']];
+  var FIXES = {
+    asym: 'R1의 ARP 타임아웃과 SW1의 MAC aging 시간을 가깝게 맞춘다. 또는 서버의 응답이 SW1을 지나게 한다.',
+    overflow: 'Host-A 쪽 단말 포트에서 배우는 MAC 수를 port security로 제한한다.',
+    tcn: '오르내리는 단말 포트에 PortFast를 쓴다.'
+  };
+  var REASON = {
+    asym: 'MAC 항목은 없는데 count는 여유 있고 topology changes는 그대로다. R1의 ARP 항목은 SW1의 MAC 항목보다 오래 남는다.',
+    overflow: 'count가 최대값에 닿아 서버 MAC을 배우지 못한다.',
+    tcn: 'topology changes 수가 계속 늘고, 항목이 있다가 없다가 한다.'
+  };
+  function renderConsole(target, mode, caseId) {
+    var key = mode === 'normal' ? 'normal' : CASES[caseId].key;
+    var used = 0, solved = false;
+    target.textContent = '';
+    if (mode === 'fault') {
+      var sym = el('div', undefined, 'symptom');
+      sym.appendChild(el('b', '증상 '));
+      sym.appendChild(document.createTextNode(CASES[caseId].symptom));
+      target.appendChild(sym);
+      target.appendChild(el('p', '명령을 눌러 결과를 모은 뒤 원인을 고른다. 정상 탭의 값과 비교한다.', 'note'));
+    }
+    var grid = el('div', undefined, 'cmd-grid');
+    var log = el('ol', undefined, 'console-log');
+    log.setAttribute('aria-live', 'polite');
+    log.setAttribute('aria-label', '명령 결과 (모델 요약)');
+    COMMANDS.forEach(function (c) {
+      var b = el('button', undefined, 'cmd');
+      b.type = 'button';
+      b.appendChild(el('span', c.dev, 'dev'));
+      b.appendChild(el('code', c.cmd));
+      b.addEventListener('click', function () {
+        if (!b.classList.contains('used')) { b.classList.add('used'); used += 1; }
+        var li = el('li');
+        li.appendChild(el('code', c.dev + '# ' + c.cmd));
+        var o = el('span', c.out[key], 'out');
+        if (c.out[key] !== c.out.normal) o.classList.add('diff');
+        li.appendChild(o);
+        log.insertBefore(li, log.firstChild);
+        while (log.children.length > 4) log.removeChild(log.lastChild);
+      });
+      grid.appendChild(b);
+    });
+    target.appendChild(grid);
+    target.appendChild(log);
+    target.appendChild(el('p', '결과는 모델 요약이다. 실제 출력 형식이 아니다.' + (mode === 'fault' ? ' 정상과 다른 값은 빨간 글씨로 표시한다.' : ''), 'note'));
+    if (mode !== 'fault') return;
+    target.appendChild(el('p', '원인은?', 'q-head'));
+    var row = el('div', undefined, 'choice-row');
+    var feedback = el('p', '', 'feedback');
+    feedback.setAttribute('aria-live', 'polite');
+    var fixBox = el('div');
+    CAUSES.forEach(function (c) {
+      var b = el('button', c[1]);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (solved) return;
+        if (!used) { feedback.textContent = '먼저 명령을 하나 이상 눌러 근거를 모은다.'; feedback.className = 'feedback'; return; }
+        if (c[0] !== key) {
+          b.classList.add('wrong');
+          b.disabled = true;
+          feedback.textContent = '아니다. ' + (c[0] === 'normal' ? 'Host-A가 목적지가 아닌 프레임을 받으므로 SW1이 플러딩 중이다.' : '그 원인이면 보여야 할 값이 명령 결과와 다르다. 정상 값과 비교해 본다.');
+          feedback.className = 'feedback no';
+          return;
+        }
+        solved = true;
+        b.classList.add('right');
+        feedback.textContent = '맞음 · 명령 ' + used + '개로 찾았다. 근거: ' + REASON[key];
+        feedback.className = 'feedback ok';
+        renderFix(fixBox, key);
+      });
+      row.appendChild(b);
+    });
+    target.appendChild(row);
+    target.appendChild(feedback);
+    target.appendChild(fixBox);
+  }
+  function renderFix(box, key) {
+    var s = SCENARIOS[key];
+    box.textContent = '';
+    box.appendChild(el('p', '어떻게 고치나?', 'q-head'));
+    var row = el('div', undefined, 'choice-row stack');
+    var out = el('div');
+    ['asym', 'overflow', 'tcn'].forEach(function (k) {
+      var b = el('button', FIXES[k]);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (k !== key) { b.classList.add('wrong'); b.disabled = true; return; }
+        b.classList.add('right');
+        $all('button', row).forEach(function (x) { x.disabled = true; });
+        out.textContent = '';
+        var done = el('div', undefined, 'answer-box');
+        done.appendChild(el('p', s.title));
+        done.appendChild(el('p', '고친 뒤 다시 확인 (모델 예상값): SW1의 서버 MAC 항목이 Gi1/0/24에 남고, Host-A 캡처에서 그 프레임이 보이지 않는다.'));
+        done.appendChild(el('p', '장애였을 때 멈춘 지점: ' + s.stop, 'note'));
+        out.appendChild(done);
+      });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    box.appendChild(out);
+  }
+  renderConsole($('[data-console="normal"]'), 'normal');
+  var faultConsole = $('[data-console="fault"]');
+  $all('[data-case]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $all('[data-case]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      renderConsole(faultConsole, 'fault', b.getAttribute('data-case'));
+    });
+  });
+  renderConsole(faultConsole, 'fault', 'A');
+
+  $all('[data-wrap]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var ok = b.getAttribute('data-wrap') === 'asym';
+      b.classList.add(ok ? 'right' : 'wrong');
+      $('#wrapFeedback').textContent = ok ? '맞음. count 여유와 topology changes 고정으로 나머지 둘이 빠진다. 아래에 확인 순서와 고치는 방향을 적어 본다.' : '아니다. ' + (b.getAttribute('data-wrap') === 'overflow' ? 'count에 여유가 있다.' : 'topology changes 수가 늘지 않는다.');
+      $('#wrapFeedback').className = 'feedback ' + (ok ? 'ok' : 'no');
+      if (ok) $all('[data-wrap]').forEach(function (x) { x.disabled = true; });
+    });
+  });
+
+  var CONFIGS = {
+    r1: { note: 'R1 · 비대칭 경로 완화 예시: ARP 타임아웃을 SW1의 MAC aging 시간과 가깝게 맞춘다(Cisco 문서의 권고). 인터페이스 이름은 예시다.',
+      text: '! R1 (Cisco IOS XE 라우터) - 격리 실습용 예시\ninterface GigabitEthernet0/0/0\n description to SW1 Gi1/0/1 (VLAN 10)\n ip address 192.0.2.254 255.255.255.0\n arp timeout 300\n!\n! 확인\n! show ip arp 192.0.2.1' },
+    sw1: { note: 'SW1 · 테이블 넘침과 토폴로지 변경 완화 예시: 단말 포트에서 배우는 MAC 수를 port security로 제한하고 PortFast를 쓴다(Cisco 문서의 권고).',
+      text: '! SW1 (Cisco IOS XE, Catalyst 9300) - 격리 실습용 예시\ninterface GigabitEthernet1/0/2\n description to Host-A\n switchport mode access\n switchport access vlan 10\n switchport port-security maximum 2\n switchport port-security\n spanning-tree portfast\n!\n! 확인\n! show mac address-table address 0000.5e00.5301\n! show mac address-table aging-time\n! show mac address-table count\n! show spanning-tree detail' }
+  };
+  function showCfg(key) {
+    $all('[data-cfg]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cfg') === key ? 'true' : 'false'); });
+    $('#cfgNote').textContent = CONFIGS[key].note;
+    $('#cfgPre').textContent = CONFIGS[key].text;
+  }
+  $all('[data-cfg]').forEach(function (b) { b.addEventListener('click', function () { showCfg(b.getAttribute('data-cfg')); }); });
+  showCfg('r1');
+
+  $('#labAnswerBtn').addEventListener('click', function () { $('#labAnswer').hidden = false; this.disabled = true; });
+
+  /* ---------- bottom sheets ---------- */
+  function openSheet(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  function closeSheet(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  var glossarySearch = $('#glossarySearch');
+  var glossaryRows = $all('#glossaryTerms > div');
+  function glossaryText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+  }
+  var glossaryIndex = glossaryRows.map(function (row) { return glossaryText(Array.from(row.querySelectorAll("dt, dd"), function (entry) { return entry.textContent; }).join(" ")); });
+  function filterGlossary() {
+    var tokens = glossaryText(glossarySearch.value).split(' ').filter(Boolean);
+    var visible = 0;
+    glossaryRows.forEach(function (row, index) {
+      row.hidden = !tokens.every(function (token) { return glossaryIndex[index].includes(token); });
+      if (!row.hidden) visible += 1;
+    });
+    $('#glossaryCount').textContent = visible ? visible + '개 용어 표시 / 전체 ' + glossaryRows.length + '개' : '검색 결과가 없습니다.';
+  }
+  glossarySearch.addEventListener('input', filterGlossary);
+  $('#openGlossary').addEventListener('click', function () {
+    openSheet($('#glossarySheet'));
+    glossarySearch.focus();
+    filterGlossary();
+  });
+  $('#openAsk').addEventListener('click', function () { openSheet($('#askSheet')); });
+  $all('dialog.study-sheet').forEach(function (d) {
+    $all('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeSheet(d); }); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeSheet(d); });
+  });
+  var tabNames = { concept: '개념', viz: '시각화', quiz: '퀴즈', shorts: '쇼츠', lab: '실습' };
+  $('#askBuild').addEventListener('click', function () {
+    var q = $('#askInput').value.trim();
+    if (!q) { $('#askStatus').textContent = '궁금한 점을 먼저 적으세요.'; return; }
+    $('#askOutput').value = '나는 CCNA를 공부하는 학습자다. 주제: Unknown Unicast Flooding(스위치가 목적지 MAC을 몰라 같은 VLAN의 다른 포트로 프레임을 보내는 동작). 지금 보는 부분: ' + tabNames[current] + '. ' +
+      'Cisco IOS XE(Catalyst) 기준으로, 표준 동작(IEEE/IETF)과 Cisco 구현을 나눠서 쉬운 한국어로 설명해 줘. 플랫폼마다 다른 값은 그렇다고 밝혀 줘.\n질문: ' + q;
+    $('#askCopy').disabled = false;
+    $('#askStatus').textContent = '질문 문장을 만들었습니다. 복사해서 쓰세요.';
+  });
+  $('#askCopy').addEventListener('click', function () {
+    var out = $('#askOutput');
+    function fallback() { out.select(); $('#askStatus').textContent = '문장을 선택했습니다. 길게 눌러 복사하세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { $('#askStatus').textContent = '복사했습니다.'; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

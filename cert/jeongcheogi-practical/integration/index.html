@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>통합 구현: 시스템과 시스템을 잇는 방법 · 정보처리기사 실기</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../css/study-ui.css">
+<link rel="stylesheet" href="../../../cert/jeongcheogi-practical/assets/unit.css?v=2">
+<script src="../../../js/study-ui.js?v=5"></script>
+</head>
+<body>
+<a class="skip" href="#lesson-screen">본문으로 건너뛰기</a>
+<header class="topbar">Certification Academy<small>정보처리기사 실기</small></header>
+<nav class="crumb" aria-label="위치"><span><a href="../">정보처리기사 실기</a></span><span>3. 통합 구현</span></nav>
+
+<main id="lesson-screen">
+  <section class="lesson-card" aria-labelledby="lesson-title">
+    <p class="kicker">출제기준 주요항목 3 · 통합 구현</p>
+    <h1 id="lesson-title">통합 구현: 시스템과 시스템을 잇는 방법</h1>
+    <p>통합 구현은 서로 다른 시스템이 데이터를 주고받도록 <strong>연계</strong>를 만드는 일이다. 보내는 쪽(송신), 중간(중계), 받는 쪽(수신)이 있고, 직접 잇는 방식과 중간 서버를 거치는 방식이 있다. 강사는 <strong>5 인터페이스 구현과 이어서</strong> 보라고 했다.</p>
+    <ul class="std-list" aria-label="이 항목의 세부항목"><li>연계 데이터 구성하기</li><li>연계 메커니즘 구성하기</li><li>내외부 연계 모듈 구현하기</li></ul>
+    <p class="note" style="margin-top:6px">EAI = Enterprise Application Integration(기업 애플리케이션 통합). ESB = Enterprise Service Bus(기업 서비스 버스). SOAP = Simple Object Access Protocol. WSDL = Web Services Description Language. UDDI = Universal Description, Discovery and Integration. SOA = Service Oriented Architecture(서비스 지향 아키텍처).</p>
+  </section>
+
+  <div class="content-tabs" role="tablist" aria-label="학습 내용">
+    <button type="button" role="tab" id="tab-concept" aria-controls="panel-concept" aria-selected="false" data-tab="concept">개념</button>
+    <button type="button" role="tab" id="tab-viz" aria-controls="panel-viz" aria-selected="false" data-tab="viz">시각화</button>
+    <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="true" data-tab="quiz">퀴즈</button>
+    <button type="button" role="tab" id="tab-shorts" aria-controls="panel-shorts" aria-selected="false" data-tab="shorts">쇼츠</button>
+    <button type="button" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-tab="lab">실습</button>
+  </div>
+
+  <section class="panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept" data-panel="concept" hidden>
+    <div class="flow" data-subtabs="concept" data-flow="s1 s2 s3 s4 s5 s6">
+      <div class="flow-steps" role="group" aria-label="개념 단계 (6단계)">
+        <button type="button" data-subtab="s1" aria-pressed="true"><b>1</b>요약</button>
+        <button type="button" data-subtab="s2" aria-pressed="false"><b>2</b>왜</button>
+        <button type="button" data-subtab="s3" aria-pressed="false"><b>3</b>구조</button>
+        <button type="button" data-subtab="s4" aria-pressed="false"><b>4</b>예시</button>
+        <button type="button" data-subtab="s5" aria-pressed="false"><b>5</b>아닌 것</button>
+        <button type="button" data-subtab="s6" aria-pressed="false"><b>6</b>시험</button>
+      </div>
+      <div class="flow-extra" role="group" aria-label="더 깊이">
+        <span>더 깊이</span>
+        <button type="button" data-subtab="summary" aria-pressed="false">정리</button>
+        <button type="button" data-subtab="deep" aria-pressed="false">심화</button>
+        <button type="button" data-subtab="exam" aria-pressed="false">2025 기출</button>
+        <button type="button" data-subtab="refs" aria-pressed="false">출처</button>
+      </div>
+    </div>
+
+    <div data-sub="s1">
+      <h2 tabindex="-1">한 줄 요약</h2>
+      <p>연계는 <strong>송신 → (중계) → 수신</strong>으로 데이터를 옮기는 것이다. 중간 서버 없이 바로 잇는 <strong>직접 연계</strong>와, EAI·ESB·웹 서비스 같은 중간 장치를 거치는 <strong>간접 연계</strong>로 나뉜다.</p><div class="answer-box"><p><strong>시험에서는?</strong> 강사는 연계 메커니즘(2장)이 실제로 출제되는 부분이라고 강조했다. 웹 서비스 3요소는 반드시 외우라고 했다.</p></div>
+    </div>
+    <div data-sub="s2" hidden>
+      <h2 tabindex="-1">왜 있나</h2>
+      <p>회사에는 인사, 회계, 쇼핑몰처럼 만든 시기와 기술이 다른 시스템이 많다. 서로 코드 체계와 데이터 형식이 달라서 그냥은 대화가 안 된다.</p><p>그래서 코드를 맞추고(표준화·매핑), XML이나 JSON 같은 공통 형식으로 주고받는 길을 만든다. 받는 쪽 형식에 맞추는 것이 보통이다.</p>
+    </div>
+    <div data-sub="s3" hidden>
+      <h2 tabindex="-1">전체 구조</h2>
+      <ol><li><strong>연계 데이터 구성</strong>: 송신·중계·수신 시스템, 코드 매핑, 구분자와 태그.</li><li><strong>연계 메커니즘 구성</strong>: 직접 연계(DB 링크, DB 커넥션 풀, JDBC, API) vs 간접 연계(EAI, ESB, 웹 서비스, 소켓). 연계 장애 처리, 암호화.</li><li><strong>내외부 연계 모듈 구현</strong>: EAI 유형과 구성 요소, 웹 서비스.</li></ol>
+    </div>
+    <div data-sub="s4" hidden>
+      <h2 tabindex="-1">예시: 쇼핑몰과 회계 시스템</h2>
+      <p>쇼핑몰(송신)에서 주문이 생기면 회계 시스템(수신)이 매출로 적어야 한다.</p><ul><li><strong>직접</strong>: 회계 DB에 DB 링크를 걸어 바로 넣는다. 빠르지만 두 시스템이 단단히 묶인다.</li><li><strong>간접</strong>: 중계 서버(EAI)가 주문을 받아 회계 형식으로 바꿔 넘긴다. 모니터링과 형식 변환을 한곳에서 한다.</li></ul>
+    </div>
+    <div data-sub="s5" hidden>
+      <h2 tabindex="-1">예가 아닌 것</h2>
+      <ul><li><strong>JDBC는 간접 연계가 아니다.</strong> 송수신 서버 없이 자바 프로그램이 DB에 바로 붙는 직접 연계다.</li><li><strong>ESB에는 어댑터가 필수가 아니다.</strong> 각 시스템에 어댑터를 두는 것은 EAI의 특징이다.</li><li><strong>SOAP은 서비스 목록(레지스트리)이 아니다.</strong> 목록은 UDDI, 서비스 설명서는 WSDL이다.</li></ul>
+    </div>
+    <div data-sub="s6" hidden>
+      <h2 tabindex="-1">시험에서 자주 짚은 것</h2>
+      <ul><li>직접 연계 4종 vs 간접 연계 4종 가려내기</li><li>웹 서비스 3요소: SOAP · WSDL · UDDI</li><li>EAI 유형 4가지(Hub &amp; Spoke 기출이라고 강사가 언급), EAI 구성 요소</li><li>연계 장애 처리 순서</li><li>스트림 암호 vs 블록 암호</li></ul><button type="button" class="ghost linkbtn" data-goto="concept:summary">정리 카드로 외우기 →</button>
+    </div>
+
+    <div data-sub="summary" hidden>
+      <h2 tabindex="-1">정리: 용어를 보고 뜻을 먼저 떠올린다</h2>
+      <div class="pager flash">
+        <div class="mnote"><h4>SOAP</h4><p class="meaning">XML 메시지를 HTTP 같은 프로토콜로 주고받는 통신 규약. 강사는 '택배 상자'에 비유했다.</p></div>
+        <div class="mnote"><h4>WSDL</h4><p class="meaning">웹 서비스가 무엇을 하고 어떻게 부르는지 XML로 적은 설명서.</p></div>
+        <div class="mnote"><h4>UDDI</h4><p class="meaning">웹 서비스를 등록하고 찾는 레지스트리(전화번호부).</p></div>
+        <div class="mnote"><h4>Hub &amp; Spoke</h4><p class="meaning">가운데 허브가 모든 연계를 맡는 EAI 유형. 허브가 멈추면 전체가 멈춘다.</p></div>
+        <div class="mnote"><h4>Point-to-Point</h4><p class="meaning">미들웨어 없이 시스템끼리 1:1로 직접 잇는 EAI 유형.</p></div>
+        <div class="mnote"><h4>Message Bus (ESB 방식)</h4><p class="meaning">버스 형태의 미들웨어를 두고 애플리케이션이 붙는 EAI 유형.</p></div>
+        <div class="mnote"><h4>DB 링크</h4><p class="meaning">다른 DB에 연결하는 오라클 객체. 공용 링크는 PUBLIC 키워드로 만든다.</p></div>
+        <div class="mnote"><h4>DB 커넥션 풀</h4><p class="meaning">자주 쓰는 DB 연결을 미리 만들어 두고 빌려 쓰는 방식. DB 부하를 줄인다.</p></div>
+        <div class="mnote"><h4>SOA</h4><p class="meaning">업무를 서비스 단위로 나누고 네트워크로 연동해 시스템을 만드는 구조.</p></div>
+      </div>
+    </div>
+
+    <div data-sub="deep" hidden>
+      <h2 tabindex="-1">심화: 시험 직전에 한 번 더</h2>
+      <div class="pager">
+        <div class="mnote"><h4>송신·중계·수신의 역할</h4><p><strong>송신</strong>: 데이터를 만들고 변환해 보낸다. <strong>중계</strong>: 받아서 모니터링하고 형식을 바꿔 다시 보낸다(간접 연계). <strong>수신</strong>: 받아서 자기 DB에 반영한다.</p></div>
+        <div class="mnote"><h4>코드 매핑 두 가지</h4><p>① 송신 코드를 수신 코드로 바꿔 매핑한다. ② 양쪽이 공통 표준 코드를 쓴다. 강의 요지는 XML·JSON 같은 표준 형식으로 주고받으라는 것이다.</p></div>
+        <div class="mnote"><h4>연계 모듈 환경 구축 순서</h4><p>연계 메커니즘 정의서·인터페이스 정의서 확인 → 송신 시스템 연계 모듈 환경 구축 → 수신 시스템 환경 구축 → 송수신 연계 응용 프로그램 구현.</p></div>
+        <div class="mnote"><h4>EAI 구성 요소</h4><p>EAI 플랫폼, 어댑터, 브로커(데이터 형식·코드 변환), 비즈니스 워크플로.</p></div>
+        <div class="mnote"><h4>암호화 방식</h4><p><strong>스트림 암호</strong>: 비트·바이트 단위로 차례로 암호화. 예: RC4. <strong>블록 암호</strong>: 정해진 크기 블록 단위. 예: DES, AES, SEED, ARIA.</p></div>
+        <div class="mnote"><h4>SGML과 XML</h4><p>SGML(Standard Generalized Markup Language)은 마크업 언어를 정의하는 메타 언어로, XML과 HTML의 뿌리다. XML은 SGML을 단순하게 만든 것이다.</p></div>
+      </div>
+    </div>
+
+    <div data-sub="exam" hidden>
+      <h2 tabindex="-1">2025년 기출에서 이 단원이 맡는 주제</h2>
+      <p>2025년 1~3회 기출(복원 기준)에는 이 단원 범위의 문항이 없었다. 출제기준 범위라 다른 해에는 나올 수 있다.</p>
+      <p class="note">기출 대조 전체는 <a href="../">학습 지도</a>에 있다.</p>
+    </div>
+
+    <div data-sub="refs" hidden>
+      <h2 tabindex="-1">출처와 이 페이지를 만든 방법</h2>
+      <p class="note">강의 내용은 2021년 3월 녹화 영상의 자동 자막(한국어 음성 인식)을 읽고 내 말로 줄인 것이다. 자막에 틀린 단어가 많아 용어는 표준 용어로 바로잡았다. 강사의 출제 빈도 이야기는 강사 의견이며 공식 통계가 아니다.</p>
+      <details class="refs">
+        <summary>출처 링크 펼치기</summary>
+        <ul>
+          <li><a href="https://www.youtube.com/watch?v=8tuW3NbVNQo&amp;t=31s" rel="noopener" target="_blank">Part 03 Ch01 연계 데이터 구성 (00:31)</a></li>
+          <li><a href="https://www.youtube.com/watch?v=8tuW3NbVNQo&amp;t=471s" rel="noopener" target="_blank">Part 03 Ch02 연계 메커니즘 구성 (07:51)</a></li>
+          <li><a href="https://www.youtube.com/watch?v=8tuW3NbVNQo&amp;t=1549s" rel="noopener" target="_blank">Part 03 Ch03 내외부 연계 모듈 구현 (25:49)</a></li>
+          <li><a href="https://www.youtube.com/playlist?list=PL6i7rGeEmTvoDgmkQsg8kUjunIR_G7Njr" rel="noopener" target="_blank">재생목록 · 이기적 영진닷컴 정보처리기사 실기 기본서 (30편)</a></li>
+          <li><a href="https://www.q-net.or.kr/" rel="noopener" target="_blank">Q-Net(큐넷) · 자료실의 정보처리기사 실기 출제기준 (2026.01.01~2026.12.31 적용)</a></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-viz" role="tabpanel" aria-labelledby="tab-viz" data-panel="viz" hidden>
+    <h2>순서로 기억하기</h2>
+    <p class="note">시험은 순서와 단계 이름을 쓰라는 문제가 잦다. 단계를 하나씩 넘기며 이름과 하는 일을 맞춘다. 단계 이름을 눌러 바로 가도 되고 ← → 키도 된다.</p>
+    <div id="boardApp" style="margin-top:8px"></div>
+  </section>
+
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-panel="quiz">
+    <p class="path-hint"><span>처음이면 개념부터 본다. 퀴즈는 먼저 떠올려 보는 연습이라 틀려도 된다.</span><button type="button" data-goto="concept">개념부터 →</button></p>
+    <div id="lessonQuizApp"></div>
+    <div id="lessonQuizFallback">
+    <h2>퀴즈: 먼저 떠올리고 답을 확인한다</h2>
+    <p class="quiz-score" aria-live="polite"><span>6문항</span><span id="quizScore">정답 0 / 0</span><span id="quizGuess">찍어서 맞힘 0</span></p>
+    <p class="note">이 점수는 이 화면에서만 계산하고 저장하지 않는다.</p>
+    <div data-quiz>
+      <div data-quiz-item data-answer="C">
+        <p><span class="q-kind">1 · 가려내기</span>다음 중 간접 연계 방식은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q1" value="A">A. JDBC</label></li>
+          <li><label><input type="radio" name="q1" value="B">B. DB 링크</label></li>
+          <li><label><input type="radio" name="q1" value="C">C. ESB</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: C.</strong> ESB</p>
+          <p>JDBC와 DB 링크는 송수신 서버 없이 바로 붙는 직접 연계다. 간접 연계는 EAI, ESB, 웹 서비스, 소켓이다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">2 · 흐름</span>연계 장애가 났을 때 &#x27;화면 확인&#x27; 다음 단계는?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q2" value="A">A. 조치</label></li>
+          <li><label><input type="radio" name="q2" value="B">B. 로그 확인과 원인 분석</label></li>
+          <li><label><input type="radio" name="q2" value="C">C. 장애 발생 보고서 작성</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 로그 확인과 원인 분석</p>
+          <p>장애 발생 → 화면 확인 → 로그 확인·원인 분석 → 조치.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">3 · 까닭</span>Hub &amp; Spoke 방식의 약점으로 맞는 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q3" value="A">A. 시스템이 늘수록 연결 수가 폭증한다</label></li>
+          <li><label><input type="radio" name="q3" value="B">B. 허브가 멈추면 전체 연계가 멈춘다</label></li>
+          <li><label><input type="radio" name="q3" value="C">C. 각 시스템에 어댑터를 둘 수 없다</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 허브가 단일 장애점이다</p>
+          <p>연결 수 폭증은 Point-to-Point의 약점이다. Hub &amp; Spoke는 각 시스템에 어댑터를 둘 수 있다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="A">
+        <p><span class="q-kind">4 · 상황 판단</span>다른 회사가 만든 웹 서비스를 찾으려고 등록된 목록을 검색한다. 무엇을 쓰나?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q4" value="A">A. UDDI</label></li>
+          <li><label><input type="radio" name="q4" value="B">B. WSDL</label></li>
+          <li><label><input type="radio" name="q4" value="C">C. SOAP</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: A.</strong> UDDI</p>
+          <p>WSDL은 찾은 서비스의 설명서, SOAP은 그 서비스와 메시지를 주고받는 규약이다.</p>
+        </div>
+      </div>
+      <div data-quiz-item data-answer="B">
+        <p><span class="q-kind">5 · 조건 바꾸기</span>비트 단위로 차례로 암호화하는 방식과 예가 맞게 짝지어진 것은?</p>
+        <ol class="choices">
+          <li><label><input type="radio" name="q5" value="A">A. 블록 암호 · AES</label></li>
+          <li><label><input type="radio" name="q5" value="B">B. 스트림 암호 · RC4</label></li>
+          <li><label><input type="radio" name="q5" value="C">C. 스트림 암호 · SEED</label></li>
+        </ol>
+        <label class="guess"><input type="checkbox" data-guess> 찍었음</label>
+        <button type="button">답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>답: B.</strong> 스트림 암호 · RC4</p>
+          <p>AES, SEED, DES, ARIA는 블록 단위로 암호화하는 블록 암호다.</p>
+        </div>
+      </div>
+      <div data-quiz-item>
+        <p><span class="q-kind">6 · 내 말로</span>EAI와 ESB의 차이를 두 문장으로 설명해 본다.</p>
+        <button type="button">모범 답 보기</button>
+        <div data-quiz-answer hidden>
+          <p class="verdict"></p>
+          <p><strong>모범 답:</strong> EAI는 기업 안의 애플리케이션들을 통합하는 방식으로, 각 시스템에 어댑터를 두고 중앙에서 연계한다. ESB는 서비스 관점에서 버스형 미들웨어로 통합하며, 어댑터가 필수가 아니고 결합이 느슨하다.</p>
+          <p>꼭 들어갈 것: ① EAI = 애플리케이션 통합, 어댑터 ② ESB = 서비스 중심, 버스, 어댑터 불필요.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">다시 볼 때: 틀린 문항과 찍어서 맞힌 문항만 내일과 일주일 뒤에 다시 푼다.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-shorts" role="tabpanel" aria-labelledby="tab-shorts" data-panel="shorts" hidden>
+    <h2>짧게 복습하기</h2>
+    <p class="note">카드를 오른쪽에서 왼쪽으로 밀면 다음 카드, 왼쪽에서 오른쪽으로 밀면 이전 카드입니다. 하단 버튼이나 ← → 키도 됩니다. 자동 재생은 없습니다.</p>
+    <div class="short-wrap">
+      <article class="short-card" id="shortCard" tabindex="0" aria-label="복습 카드. 왼쪽 및 오른쪽 방향키로 이동합니다." aria-live="polite">
+        <div class="short-meta"><span id="shortLabel"></span><span id="shortCount"></span></div>
+        <div class="short-content">
+          <div id="shortGraphic" class="short-graphic" aria-hidden="true"></div>
+          <h3 id="shortTitle"></h3>
+          <p id="shortBody"></p>
+        </div>
+        <div id="shortProgress" class="short-progress" aria-hidden="true"></div>
+      </article>
+      <div class="short-controls">
+        <button type="button" id="shortPrev">← 이전 카드</button>
+        <button type="button" id="shortNext" class="primary">다음 카드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel lab" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" data-panel="lab" hidden>
+    <p class="lab-banner">답안 쓰기 연습 · 실기는 손으로 쓰는 필답형이다. 먼저 쓰고 모범 답과 비교한다. 표시는 스스로 하는 것이며 저장하지 않는다.</p>
+    <div class="subtabs" data-subtabs="lab">
+      <button type="button" data-subtab="goal" aria-pressed="true">목표</button>
+      <button type="button" data-subtab="short" aria-pressed="false">단답 쓰기</button>
+      <button type="button" data-subtab="wrap" aria-pressed="false">서술 쓰기</button>
+    </div>
+
+    <div data-sub="goal">
+      <div class="mnote"><h4>목표</h4><p>연계 방식 분류와 웹 서비스 용어를 손으로 써 본다.</p></div>
+      <div class="mnote"><h4>순서</h4><p>① <strong>단답 쓰기</strong> 5문항을 한 장씩 쓴다 → ② <strong>서술 쓰기</strong> 한 문항을 두세 문장으로 쓴다.</p></div>
+      <div class="mnote"><h4>쓰는 요령</h4><p>답은 한글이나 영문 용어로 쓴다. 문제 문장에 이미 있는 단어를 다시 쓰지 않는다. 순서를 묻는 문제는 화살표로 이어 쓴다. (강사 조언을 옮긴 것이다. 채점 기준은 공단 안내로 확인한다.)</p></div>
+      <button type="button" class="primary cta" data-goto="lab:short">① 단답 쓰기 시작 →</button>
+    </div>
+
+    <div data-sub="short" hidden>
+      <div class="pager recall">
+        <div class="mnote"><h4>1. 간접 연계 방식 네 가지를 쓴다.</h4><div class="model answer-box"><p>EAI, ESB, 웹 서비스, 소켓</p></div></div>
+        <div class="mnote"><h4>2. 웹 서비스의 세 요소를 쓰고 하나씩 뜻을 붙인다.</h4><div class="model answer-box"><p>SOAP(XML 메시지 교환 규약), WSDL(서비스 설명 언어), UDDI(서비스 등록·검색 레지스트리)</p></div></div>
+        <div class="mnote"><h4>3. EAI 구축 유형 네 가지를 쓴다.</h4><div class="model answer-box"><p>Point-to-Point, Hub &amp; Spoke, Message Bus, Hybrid</p></div></div>
+        <div class="mnote"><h4>4. EAI 구성 요소 중 데이터 형식과 코드를 바꾸는 것은?</h4><div class="model answer-box"><p>브로커(데이터 브로커)</p></div></div>
+        <div class="mnote"><h4>5. 업무를 서비스 단위로 나누고 네트워크로 연동해 시스템을 만드는 구조는?</h4><div class="model answer-box"><p>SOA(Service Oriented Architecture, 서비스 지향 아키텍처)</p></div></div>
+      </div>
+      <p class="recall-score" aria-live="polite"></p>
+    </div>
+
+    <div data-sub="wrap" hidden>
+      <div class="recall">
+        <div class="mnote"><h4>직접 연계와 간접 연계의 차이를 쓰고, 각각 예를 두 개씩 든다.</h4><div class="model answer-box"><p><strong>직접 연계</strong>는 중계 서버 없이 송신 시스템이 수신 시스템(주로 DB)에 바로 연결하는 방식이다. 빠르지만 두 시스템이 강하게 묶인다. 예: DB 링크, JDBC. <strong>간접 연계</strong>는 EAI·ESB 같은 중계 장치를 거쳐 형식 변환과 모니터링을 하는 방식이다. 결합이 느슨하고 여러 플랫폼을 잇기 쉽다. 예: EAI, 웹 서비스.</p></div></div>
+      </div>
+      <p class="recall-score" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="mastery" aria-live="polite">
+    <p class="mastery-head">개념 이해 상태 · <span id="masteryLabel">미학습</span></p>
+    <div class="mastery-actions">
+      <button type="button" data-mastery="review" aria-pressed="false">↺ 개념 복습 필요</button>
+      <button type="button" data-mastery="understood" aria-pressed="false">✓ 개념 이해했어요</button>
+    </div>
+    <p class="note">스스로 표시한 상태입니다. 퀴즈 점수가 아닙니다. 이 기기의 브라우저에만 저장되고 Notion으로 보내지 않습니다.</p>
+  </div>
+  <p class="note" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><a href="../data-io/">← 데이터 입출력 구현</a><span></span><a href="../server/">서버프로그램 구현 →</a></p>
+</main>
+
+<nav class="lesson-bottom" aria-label="학습 도구">
+  <button type="button" id="openGlossary">용어집</button>
+  <button type="button" id="openAsk">AI 질문</button>
+  <button type="button" id="tabPrev">← 이전</button>
+  <button type="button" id="tabNext">다음 →</button>
+</nav>
+
+<dialog class="study-sheet" id="glossarySheet" aria-labelledby="glossaryTitle">
+  <div class="sheet-head"><h2 id="glossaryTitle">용어집</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label for="glossarySearch">용어 검색</label>
+    <input id="glossarySearch" type="search" placeholder="예: Hub &amp; Spoke, WSDL, DB 링크" autocomplete="off">
+    <p id="glossaryCount" class="note" role="status">10개 용어</p>
+    <dl id="glossaryTerms" class="terms">
+      <div><dt>연계<span class="term-full">integration</span></dt><dd>서로 다른 시스템이 데이터를 주고받도록 잇는 것.</dd></div>
+      <div><dt>EAI<span class="term-full">Enterprise Application Integration</span></dt><dd>기업 안의 애플리케이션을 통합하는 솔루션. 어댑터를 쓴다.</dd></div>
+      <div><dt>ESB<span class="term-full">Enterprise Service Bus</span></dt><dd>서비스 중심으로 버스형 미들웨어를 두어 통합하는 방식.</dd></div>
+      <div><dt>SOAP<span class="term-full">Simple Object Access Protocol</span></dt><dd>XML 메시지를 HTTP 등으로 주고받는 프로토콜.</dd></div>
+      <div><dt>WSDL<span class="term-full">Web Services Description Language</span></dt><dd>웹 서비스를 설명하는 XML 언어.</dd></div>
+      <div><dt>UDDI<span class="term-full">Universal Description, Discovery and Integration</span></dt><dd>웹 서비스를 등록하고 검색하는 레지스트리.</dd></div>
+      <div><dt>JDBC<span class="term-full">Java Database Connectivity</span></dt><dd>자바 프로그램이 DB에 연결하는 API.</dd></div>
+      <div><dt>SOA<span class="term-full">Service Oriented Architecture</span></dt><dd>서비스 지향 아키텍처.</dd></div>
+      <div><dt>DB 링크<span class="term-full">database link</span></dt><dd>다른 DB에 연결하는 오라클 객체.</dd></div>
+      <div><dt>소켓<span class="term-full">socket</span></dt><dd>포트를 열고 클라이언트 요청을 연결해 통신하는 방식.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="study-sheet" id="askSheet" aria-labelledby="askTitle">
+  <div class="sheet-head"><h2 id="askTitle">AI 질문</h2><button type="button" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <p class="note">이 화면은 아무것도 보내지 않습니다. 질문 문장을 만들어 복사한 뒤, 원하는 AI 도구에 직접 붙여 넣으세요. 개인 정보나 회사 정보는 넣지 마세요.</p>
+    <label for="askInput">궁금한 점</label>
+    <textarea id="askInput" placeholder="예: EAI와 ESB는 무엇이 다른가요?"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="askBuild">질문 문장 만들기</button>
+      <button type="button" id="askCopy" disabled>복사</button>
+    </div>
+    <textarea id="askOutput" readonly aria-label="만든 질문 문장"></textarea>
+    <p class="note" id="askStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script type="application/json" id="unitData">{"slug": "integration", "title": "통합 구현: 시스템과 시스템을 잇는 방법", "topic": "연계 시스템 구성, 직접·간접 연계, EAI·ESB, 웹 서비스(SOAP·WSDL·UDDI)", "shorts": [{"label": "도입", "chips": ["쇼핑몰", "회계", "코드 다름"], "title": "쇼핑몰 주문이 회계에 바로 안 찍히는 이유", "body": "두 시스템은 코드와 형식이 다르다. 잇는 길(연계)을 따로 만들어야 한다."}, {"label": "요약", "chips": ["송신", "중계", "수신"], "title": "송신 → 중계 → 수신", "body": "중간 서버 없이 바로 이으면 직접 연계, 중간 장치를 거치면 간접 연계다."}, {"label": "구조", "chips": ["DB 링크", "커넥션 풀", "JDBC", "API"], "title": "직접 연계 네 가지", "body": "DB 링크, DB 커넥션 풀, JDBC, API. 간접은 EAI, ESB, 웹 서비스, 소켓."}, {"label": "부품", "chips": ["SOAP", "WSDL", "UDDI"], "title": "웹 서비스: 상자 · 설명서 · 전화번호부", "body": "SOAP은 메시지를 담아 보내는 규약, WSDL은 서비스 설명서, UDDI는 서비스 목록이다."}, {"label": "답과 조건", "chips": ["P2P", "Hub & Spoke", "Bus", "Hybrid"], "title": "EAI 유형 넷", "body": "Hub & Spoke는 관리가 쉽지만 허브가 멈추면 다 멈춘다. 강사가 기출이라고 짚었다."}, {"label": "복습", "chips": ["JDBC", "RC4", "장애"], "title": "스스로 답해 본다", "body": "① JDBC는 직접인가 간접인가? ② RC4는 어떤 암호? ③ 연계 장애 처리 순서는?"}], "boards": [{"name": "데이터 흐름", "title": "간접 연계에서 데이터가 가는 길", "steps": [["송신 시스템", "데이터를 만들고 연계용 형식으로 바꿔 보낸다."], ["중계 서버", "받은 데이터를 모니터링하고 코드·형식을 바꾼다. 오류 기록도 여기서 남긴다."], ["수신 시스템", "받은 데이터를 자기 형식으로 읽어 DB에 반영한다."]]}, {"name": "장애 처리", "title": "연계 장애·오류 확인 순서", "steps": [["장애 발생", "연계가 실패한다."], ["화면 확인", "모니터링 화면에서 어느 구간이 실패했는지 본다."], ["로그 확인·원인 분석", "로그와 오류 테이블로 원인을 찾는다."], ["조치", "원인을 고치고 다시 보낸다."]], "note": "강의에서 짚은 순서다."}, {"name": "EAI 유형", "title": "EAI 구축 유형 4가지", "steps": [["Point-to-Point", "미들웨어 없이 1:1로 잇는다. 단순하지만 시스템이 늘면 연결이 폭증한다."], ["Hub & Spoke", "가운데 허브가 모든 연결을 맡는다. 관리가 쉽지만 허브가 단일 장애점이다."], ["Message Bus", "버스형 미들웨어에 붙는다(ESB 방식). 확장이 쉽다."], ["Hybrid", "그룹 안은 Hub & Spoke, 그룹 사이는 Message Bus로 섞는다."]]}]}</script>
+<script src="../assets/unit.js?v=2"></script>
+</body>
+</html>
