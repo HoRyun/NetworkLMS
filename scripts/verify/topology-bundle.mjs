@@ -5,6 +5,7 @@ import * as G from './check-topology.mjs';
 import {supportedVersion,simulate} from '../sim/model.mjs';
 import {same,blastRadius,checkpoints,checkpointCheck} from '../sim/artifacts.mjs';
 import {validateSnapshot} from '../sim/schema.mjs';
+import {compareReference} from './independent/topology-reference.mjs';
 const ids=Object.keys(G.codes), unique=a=>new Set(a).size===a.length;
 const result=(status,evidence)=>({status,evidence});
 const missing=reason=>Object.fromEntries(ids.map(k=>[k,result('NOT RUN',reason)]));
@@ -42,8 +43,15 @@ export function checkBundle(topology,previous,bundle,inventory){
    if(runtime.selfCheck!==true||!arr(q.requiredConcepts).length||!arr(q.forbiddenMisconceptions).length||typeof q.modelAnswer!=='string'||!q.modelAnswer.trim())add('C19',['TRACE_SELF_CHECK_INVALID']);
   }else add('C18',['TOPOLOGY_QUESTION_VALIDATOR_NOT_IMPLEMENTED']);
  }
- if(!arr(bundle.mutationSets).length)add('C20',['SIM_MUTATION_MISSING']);
- else for(const s of bundle.mutationSets){const row=scenarios.get(s.scenarioId);if(!row)add('C20',['SIM_MUTATION_SCENARIO_MISSING']);else add('C20',G.C20({topology,scenario:row.scenario,mutations:s.mutations}));}
+ const mutationSets=arr(bundle.mutationSets);
+ if(!mutationSets.length)add('C20',['SIM_MUTATION_MISSING']);
+ if(!unique(mutationSets.map(s=>s.scenarioId)))add('C20',['SIM_MUTATION_DUPLICATE_SCENARIO']);
+ for(const s of mutationSets){const row=scenarios.get(s.scenarioId);if(!row)add('C20',['SIM_MUTATION_SCENARIO_MISSING']);else add('C20',G.C20({topology,scenario:row.scenario,mutations:s.mutations}));}
+ for(const row of scenarioRows){
+  if(!row.scenario)continue;
+  try{if(!(row.scenario.downLinks??[]).length&&!(row.scenario.downDevices??[]).length&&simulate(topology,row.scenario).status==='DELIVERED'&&!mutationSets.some(s=>s.scenarioId===row.id))add('C20',['SIM_MUTATION_SCENARIO_COVERAGE']);}
+  catch{add('C20',['SIM_BASELINE_INVALID']);}
+ }
  const week=Number(topology.version.slice(1));
  const features=arr(bundle.redundancyFeatures);
  if(topology.redundancyGroups.length&&!features.length)add('C21',['FAILURE_INVENTORY_MISSING']);
@@ -55,9 +63,18 @@ export function checkBundle(topology,previous,bundle,inventory){
   if(!protectedFlows.length||protectedFlows.some(x=>!x.scenario)||!same(blastRadius(topology,protectedFlows),bundle.spof))add('C21',['FAILURE_SPOF_MISMATCH']);
  }catch{add('C21',['FAILURE_SPOF_INVALID']);}
  add('C23',G.C23({inventory:bundle.claimInventory,claims:bundle.claims,gradedClaimIds:bundle.gradedClaimIds}));
+ // A structurally separate reference must not consume copied expected data.
+ const referencePending=[];
+ if(!schema.length&&scenarioRows.length&&scenarioRows.every(s=>s.scenario)){
+  const cases=scenarioRows.map(s=>({id:s.id,topology,scenario:s.scenario}));
+  for(const r of compareReference(cases)){
+   if(r.status==='FAIL'||r.status==='ERROR')add('C18',[r.reason+':'+r.id]);
+   else if(r.status==='NOT RUN')referencePending.push(r.id+':'+r.reason);
+  }
+ }
  // No production renderer or official documentation truth may be inferred from machine records.
  const out={};
- for(const id of ids)out[id]=errors[id].length?result('FAIL',[...new Set(errors[id])].join('; ')):result('NOT RUN','Normalized authored artifacts passed; independent production renderer/technical review still required');
+ for(const id of ids)out[id]=errors[id].length?result('FAIL',[...new Set(errors[id])].join('; ')):result('NOT RUN','Normalized authored artifacts passed; independent production renderer/technical review still required'+(id==='C18'&&referencePending.length?'; reference unsupported: '+referencePending.join(', '):''));
  return out;
 }
 export function loadBundle(root,version,inventory){

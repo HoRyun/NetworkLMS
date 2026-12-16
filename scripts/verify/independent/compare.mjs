@@ -4,7 +4,9 @@ import {runInNewContext} from 'node:vm';
 import * as S from '../check-structure.mjs';
 import {C02} from '../check-contract.mjs';
 import {generate,spec,checkPcap} from '../pcap.mjs';
-import {checkGrader} from '../grader.mjs';
+import {fixtureCaptures} from '../pcap-fixture.mjs';
+import {checkGrader,multiWrongCases} from '../grader.mjs';
+import {fixtureComparisons} from './topology-reference.mjs';
 const read=p=>readFileSync(p,'utf8'), json=p=>JSON.parse(read(p)), results=[];
 const norm=x=>[...new Set(x.map(y=>typeof y==='string'?y:y.code))].sort();
 function compare(id,name,input,primary){
@@ -18,11 +20,17 @@ function pcap(name,a,b){compare('C13',name,{first:a.toString('hex'),second:b.toS
 function grader(name,rows,grade){
  const right=rows.map(q=>q[4]),wrong=rows.map(q=>(q[4]+1)%q[3].length);
  const observed=(q,s)=>grade(q,s)?.score??null;
- const d={ids:rows.map(q=>q[0]),right:observed(rows,right),wrong:observed(rows,wrong),empty:observed(rows,[]),selections:[],keys:[]};
+ const d={ids:rows.map(q=>q[0]),right:observed(rows,right),wrong:observed(rows,wrong),empty:observed(rows,[]),selections:[],keys:[],singleSelections:[],singleKeys:[]};
  for(let i=0;i<rows.length;i++){
-  const s=right.slice();s[i]=wrong[i];d.selections.push(observed(rows,s));
-  const q=rows.map(x=>x.slice());q[i][4]=wrong[i];d.keys.push(observed(q,right));
+  const selections=[],keys=[],singleSelections=[],singleKeys=[];
+  for(let alternative=0;alternative<rows[i][3].length;alternative++){
+   if(alternative===right[i])continue;
+   const s=right.slice();s[i]=alternative;selections.push(observed(rows,s));singleSelections.push(observed([rows[i]],[alternative]));
+   const q=rows.map(x=>x.slice());q[i][4]=alternative;keys.push(observed(q,right));singleKeys.push(observed([q[i]],[right[i]]));
+  }
+  d.selections.push(selections);d.keys.push(keys);d.singleSelections.push(singleSelections);d.singleKeys.push(singleKeys);
  }
+ d.multi=multiWrongCases(rows).map(c=>({selections:c.selections,score:observed(rows,c.selections)}));d.correctIndices=right;
  compare('C16',name,d,checkGrader(grade,rows));
 }
 for(const id of ['C02','C04','C06','C13','C16'])for(const type of ['pass','fail']){
@@ -31,15 +39,16 @@ for(const id of ['C02','C04','C06','C13','C16'])for(const type of ['pass','fail'
   const f=json(dir+'/'+file), name=type+'/'+file;
   if(id==='C02')compare(id,name,f.input,C02(f.input));
   else if(id==='C04'||id==='C06')compare(id,name,f.input,S[id](f.input));
-  else if(id==='C13'){let a=generate(f.spec);if(f.truncate)a=a.subarray(0,30);pcap(name,a,f.truncate?a:generate(f.spec,f.epoch2));}
+  else if(id==='C13'){const [a,b]=fixtureCaptures(f);pcap(name,a,b);}
   else {
    // Test-only grade service; observations are checked by separate arithmetic in Python.
    const rows=f.rows;if(f.mode==='duplicate')rows[1][0]=rows[0][0];
    grader(name,rows,(questions,sel)=>{
     if(!sel.length)return f.mode==='empty'?null:{score:0};
-    const n=questions.reduce((a,q,i)=>a+Number(q[4]===sel[i]),0);
+    const n=questions.reduce((a,q,i)=>a+Number(q[4]===sel[i]||(f.mode==='alternateWrong'&&sel[i]===(q[4]+2)%q[3].length)),0);
     let score=Math.round(100*n/questions.length);
-    if(f.mode==='allWrong'&&score===0)score=1;
+    if(f.mode==='multiWrong'&&questions.length===4&&score===50)score=100;
+   if(f.mode==='allWrong'&&score===0)score=1;
     if(f.mode==='allRight'&&score===100)score=99;
     if(f.mode==='flip'&&score===50&&sel[0]===1&&questions[0][4]===0)score=100;
     if(f.mode==='flipKey'&&questions[0][4]===1&&sel[0]===0)score=100;
@@ -77,6 +86,7 @@ for(const item of C.overviewItems('network')){
 }
 pcap('Week01/generated',generate(),generate());
 pcap('Week01/lab',readFileSync('labs/week-01-ping.pcap'),generate());
+results.push(...fixtureComparisons());
 const report={total:results.length,agreements:results.filter(x=>x.agree).length,disagreements:results.filter(x=>!x.agree),results,limit:'Independent implementation of structural specification; normalized input extraction and observed grade service shared. Not a fresh verifier session.'};
 writeFileSync('reports/phase1-differential.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({total:report.total,agreements:report.agreements,disagreements:report.disagreements}));

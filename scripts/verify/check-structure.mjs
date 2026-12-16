@@ -1,4 +1,4 @@
-import {similar,optionMetrics} from './policy.mjs';
+import {similar,optionMetrics,isCatchAll} from './policy.mjs';
 const text=v=>typeof v==='string'&&v.trim().length>0;
 const issue=(code,id)=>({code,id});
 const valid=q=>Array.isArray(q.choices)&&q.choices.length>0&&q.choices.every(text)&&Number.isInteger(q.correctIndex)&&q.correctIndex>=0&&q.correctIndex<q.choices.length;
@@ -40,7 +40,7 @@ export function C06(items){
  const m=optionMetrics(items),out=[];
  if(Object.values(m.positionShare).some(v=>v>0.35))out.push(issue('POSITION_SHARE','set'));
  if(m.longestShare>0.4)out.push(issue('LONGEST_SHARE','set'));
- for(const q of items)if(q.choices.some(s=>/all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음/iu.test(s)))out.push(issue('CATCH_ALL',q.id));
+ for(const q of items)if(q.choices.some(isCatchAll))out.push(issue('CATCH_ALL',q.id));
  return out;
 }
 // C07: metadata only, no claim about actual cognitive complexity.

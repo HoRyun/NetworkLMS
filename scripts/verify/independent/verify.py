@@ -40,6 +40,25 @@ def c04(items):
             out.add("DISTRACTOR_REASON_MISSING")
     return out
 
+def catch_all(value):
+    s=unicodedata.normalize("NFKC",value).strip()
+    if re.search(r"all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음",s,re.I):
+        return True
+    if re.fullmatch(r"(?:all|none)\s+of\s+these(?:\s+(?:answers|options|choices))?[.!?。]?",s,re.I):
+        return True
+    # Separate implementation of standalone quantifier + reference to answer options.
+    words = re.sub(r"[.!?。]$", "", s).casefold().split()
+    if words and words.pop(0) in ("all", "none"):
+        if words and words[0] == "of":
+            words.pop(0)
+        if words and words[0] in ("the", "these", "those"):
+            words.pop(0)
+        if words and words[0] in ("above", "following", "listed", "given", "previous", "preceding"):
+            words.pop(0)
+        if len(words) == 1 and words[0] in ("answers","options","choices","statements","alternatives"):
+            return True
+    return re.fullmatch(r"(?:위|앞)(?:의)?\s*(?:보기|선택지|항목|답안)\s*(?:모두|전부)(?:\s*(?:정답|오답|해당|아님))?[.!?。]?",s) is not None
+
 def c06(items):
     if not items or not all(map(valid,items)): return {"INVALID_ITEMS"}
     out=set()
@@ -52,7 +71,7 @@ def c06(items):
     for q in items:
         sizes=list(map(length,q["choices"]))
         longest+=sizes[int(q["correctIndex"])]==max(sizes)
-        if any(re.search(r"all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음",x,re.I) for x in q["choices"]):
+        if any(map(catch_all,q["choices"])):
             out.add("CATCH_ALL")
     if longest*100>40*n: out.add("LONGEST_SHARE")
     return out
@@ -66,20 +85,27 @@ def checksum(data):
 def capture(blob):
     if len(blob)<24 or blob[:4]!=b"\xd4\xc3\xb2\xa1" or struct.unpack_from("<I",blob,20)[0]!=1:
         raise ValueError("header")
+    major,minor=struct.unpack_from("<HH",blob,4)
+    snaplen=struct.unpack_from("<I",blob,16)[0]
+    if (major,minor)!=(2,4) or snaplen==0:
+        raise ValueError("version or snaplen")
     packets=[]
     pos=24
     while pos<len(blob):
-        _,_,incl,orig=struct.unpack_from("<IIII",blob,pos)
+        _,usec,incl,orig=struct.unpack_from("<IIII",blob,pos)
         pos+=16
         frame=blob[pos:pos+incl]
-        if len(frame)!=incl or incl!=orig or incl<42 or frame[12:14]!=b"\x08\x00":
+        if len(frame)!=incl or incl!=orig or incl<42 or incl>snaplen or usec>=1000000 or frame[12:14]!=b"\x08\x00":
             raise ValueError("frame")
         ip=frame[14:]
         size=(ip[0]&15)*4
-        if ip[0]>>4!=4 or size<20 or len(ip)<size+8 or ip[9]!=1 or int.from_bytes(ip[2:4],"big")!=len(ip):
+        total=int.from_bytes(ip[2:4],"big")
+        if ip[0]>>4!=4 or size<20 or total<size+8 or total>len(ip) or incl>max(60,14+total) or ip[9]!=1 or int.from_bytes(ip[6:8],"big")&0x3fff:
             raise ValueError("IPv4")
-        icmp=ip[size:]
+        icmp=ip[size:total]
         if not checksum(ip[:size]) or not checksum(icmp): raise ValueError("checksum")
+        if icmp[0] not in (0,8) or icmp[1]!=0:
+            raise ValueError("ICMP echo type/code")
         packets.append(dict(type=icmp[0],identifier=int.from_bytes(icmp[4:6],"big"),sequence=int.from_bytes(icmp[6:8],"big"),ttl=ip[8]))
         pos+=incl
     return packets
@@ -105,8 +131,12 @@ def c16(d):
     n=len(ids)
     target=(200*(n-1)+n)//(2*n)
     for i,qid in enumerate(ids):
-        if d["selections"][i]!=target: out.add("GRADER_FLIP:"+qid)
-        if d["keys"][i]!=target: out.add("GRADER_FLIPPED_KEY:"+qid)
+        if any(x!=target for x in d["selections"][i]) or any(x!=0 for x in d["singleSelections"][i]): out.add("GRADER_FLIP:"+qid)
+        if any(x!=target for x in d["keys"][i]) or any(x!=0 for x in d["singleKeys"][i]): out.add("GRADER_FLIPPED_KEY:"+qid)
+    for sample in d["multi"]:
+        correct=sum(a==b for a,b in zip(sample["selections"],d["correctIndices"]))
+        expected=(200*correct+n)//(2*n)
+        if sample["score"]!=expected: out.add("GRADER_MULTI_WRONG:"+str(n-correct))
     if len(set(ids))!=n: out.add("GRADER_DUPLICATE_ID")
     return out
 

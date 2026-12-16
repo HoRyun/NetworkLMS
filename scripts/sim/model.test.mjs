@@ -39,3 +39,34 @@ test('L2 cycle detected without STP',()=>{
  const x=clone(t);for(const d of x.devices.filter(d=>['S1','S2'].includes(d.id)))d.interfaces.push({id:'t2',mode:'trunk',allowed:[10]});x.links.push({id:'loop',a:'S1/t2',b:'S2/t2'});
  assert.equal(simulate(x,{source:'A/e',dstIP:'255.255.255.255',dstMAC:'ff:ff:ff:ff:ff:ff'}).status,'LOOP');
 });
+
+test('L2 broadcast receipt is not delivery of an unrelated IPv4 unicast (RFC 1122 §3.2.1.3)',()=>{
+ const frame={source:'A/e',dstIP:'192.0.2.99',dstMAC:'ff:ff:ff:ff:ff:ff'};
+ const x=simulate(t,frame);assert(x.events.some(e=>e.to==='C/e'));assert.equal(x.status,'BLACKHOLE');assert.equal(x.deliveries.length,0);
+ const y=simulate(t,{...frame,dstIP:'192.0.2.255'});assert(y.deliveries.some(d=>d.hops.at(-1)==='C'));
+ const z=clone(t);z.devices.find(d=>d.id==='C').interfaces[0].multicastMACs=['01:00:5e:00:00:01'];
+ assert.equal(simulate(z,{...frame,dstMAC:'01:00:5e:00:00:01'}).status,'BLACKHOLE');
+ assert.equal(simulate(z,{...frame,dstIP:'224.0.0.2',dstMAC:'01:00:5e:00:00:01'}).status,'BLACKHOLE');
+});
+
+test('W0-F01 router local destination on either interface is not forwarded even at TTL 1',()=>{
+ for(const ttl of [1,64])for(const dstIP of ['192.0.2.1','198.51.100.1']){
+  const x=simulate(t,{...s,dstIP,ttl});assert.equal(x.status,'DELIVERED');
+  assert.deepEqual(x.deliveries.map(d=>d.hops),[['A','S1','S2','R']]);
+  assert(x.deliveries[0].fields.every(f=>f.ttl===ttl));assert(!x.events.some(e=>e.link==='b'));
+ }
+ const transit=simulate(t,{...s,ttl:1});assert.equal(transit.status,'BLACKHOLE');assert(transit.drops.some(d=>d.reason==='TTL_EXPIRED'));
+ const wrongMAC=simulate(t,{...s,dstIP:'198.51.100.1',dstMAC:'02:00:00:00:01:02'});
+ assert.equal(wrongMAC.status,'BLACKHOLE');
+});
+test('W0-F02 reject network/broadcast endpoint addresses; preserve /31 and /32 address exceptions',()=>{
+ for(const [id,iface,ip] of [['A','e','192.0.2.0'],['A','e','192.0.2.255'],['R','in','192.0.2.255'],['R','out','198.51.100.0']]){
+  const x=clone(t);x.devices.find(d=>d.id===id).interfaces.find(p=>p.id===iface).ip=ip;
+  assert.throws(()=>simulate(x,s),/Invalid or duplicate endpoint address/);
+ }
+ for(const prefix of [31,32])for(const ip of ['192.0.2.0','192.0.2.1']){
+  const x=clone(t);const a=x.devices[0].interfaces[0];a.ip=ip;a.prefix=prefix;
+  x.devices.find(d=>d.id==='R').interfaces[0].ip='192.0.2.2';a.gateway='192.0.2.2';
+  assert.doesNotThrow(()=>simulate(x,s));
+ }
+});

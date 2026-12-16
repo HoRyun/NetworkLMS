@@ -25,3 +25,9 @@ test('checkpoint seeds, 3 normal flows, 3 failures, exact model answers',()=>{
  const y=cp(items);y[0].answer=['A','wrong'];const bad=checkpointCheck(top,5,y);assert(bad.errors.includes('CHECKPOINT_PATH_ACCURACY'));assert(bad.errors.includes('CHECKPOINT_ANSWER_MISMATCH'));assert.equal(bad.accuracy,500/6);
  const z=cp(items);z[5].seed=0;assert(checkpointCheck(top,5,z).errors.includes('CHECKPOINT_ITEM_INVALID'));
 });
+
+test('checkpoint failures must affect a delivered baseline and cannot use duplicate fault IDs',()=>{
+ const top={...t,version:'v05'},q={id:'fake',seed:0,kind:'failure',scenario:{...s,downLinks:['d','d']}};
+ const x=simulate(top,q.scenario);q.answer=x.deliveries[0].hops;q.fields=x.deliveries[0].fields;
+ const r=checkpointCheck(top,5,[q]);assert(r.errors.includes('CHECKPOINT_FAILURE_NO_EFFECT'));assert(r.errors.includes('CHECKPOINT_FAILURE_DUPLICATE'));
+});
