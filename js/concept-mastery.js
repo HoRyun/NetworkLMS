@@ -584,7 +584,7 @@
             const prev=button('이전 단계',()=>draw(current-1)),next=button('다음 단계',()=>draw(current+1));
             const controls=make('div');controls.className='mastery-subtabs';controls.append(prev,next);body.append(area,detail,controls);
             function draw(n){current=Math.max(0,Math.min(rows.length-1,n));const [name,value,en,ko]=rows[current];area.replaceChildren(make('p',(current+1)+' / '+rows.length));detail.replaceChildren(make('h4',name),make('p',value),make('p',ko),make('p',en));prev.disabled=current===0;next.disabled=current===rows.length-1;}draw(0);
-          }else if(i===1){const link=make('a','Visualize · 인터랙티브 HTML 열기');link.href='visualizations/week-01-interactive.html?session='+encodeURIComponent(key);body.append(link);}
+          }else if(i===1){const link=make('a','Visualize · 인터랙티브 HTML 열기');link.href='visualizations/week-01-interactive.html?session='+encodeURIComponent(key)+'&v=3c1';body.append(link);}
           else attach(body,'packet-example');
         }
         nav.append(...buttons);panel.append(nav,body);drawView(mode===2?1:0);
