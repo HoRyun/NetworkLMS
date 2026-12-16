@@ -1,0 +1,113 @@
+{
+  "input": [
+    {
+      "id": "q0",
+      "choices": [
+        "a very long option",
+        "bravo detail",
+        "charlie detail",
+        "delta detail"
+      ],
+      "correctIndex": 0,
+      "answer": "one",
+      "explanation": "synthetic explanation",
+      "explanationKey": 0,
+      "distractorReasons": [
+        "",
+        "synthetic reason 1",
+        "synthetic reason 2",
+        "synthetic reason 3"
+      ],
+      "misconceptions": [
+        "a",
+        "b",
+        "c"
+      ],
+      "bloom": "Apply",
+      "kind": "scenario",
+      "competency": "synthetic"
+    },
+    {
+      "id": "q1",
+      "choices": [
+        "alpha detail",
+        "a very long option",
+        "charlie detail",
+        "delta detail"
+      ],
+      "correctIndex": 1,
+      "answer": "two",
+      "explanation": "synthetic explanation",
+      "explanationKey": 1,
+      "distractorReasons": [
+        "synthetic reason 0",
+        "",
+        "synthetic reason 2",
+        "synthetic reason 3"
+      ],
+      "misconceptions": [
+        "a",
+        "b",
+        "c"
+      ],
+      "bloom": "Apply",
+      "kind": "scenario",
+      "competency": "synthetic"
+    },
+    {
+      "id": "q2",
+      "choices": [
+        "alpha detail",
+        "bravo detail",
+        "six",
+        "delta detail"
+      ],
+      "correctIndex": 2,
+      "answer": "six",
+      "explanation": "synthetic explanation",
+      "explanationKey": 2,
+      "distractorReasons": [
+        "synthetic reason 0",
+        "synthetic reason 1",
+        "",
+        "synthetic reason 3"
+      ],
+      "misconceptions": [
+        "a",
+        "b",
+        "c"
+      ],
+      "bloom": "Remember",
+      "kind": "recall",
+      "competency": "synthetic"
+    },
+    {
+      "id": "q3",
+      "choices": [
+        "alpha detail",
+        "bravo detail",
+        "charlie detail",
+        "ten"
+      ],
+      "correctIndex": 3,
+      "answer": "ten",
+      "explanation": "synthetic explanation",
+      "explanationKey": 3,
+      "distractorReasons": [
+        "synthetic reason 0",
+        "synthetic reason 1",
+        "synthetic reason 2",
+        ""
+      ],
+      "misconceptions": [
+        "a",
+        "b",
+        "c"
+      ],
+      "bloom": "Remember",
+      "kind": "recall",
+      "competency": "synthetic"
+    }
+  ],
+  "expected": "LONGEST_SHARE"
+}

@@ -1,0 +1,193 @@
+{
+  "input": {
+    "topology": {
+      "version": "fixture",
+      "devices": [
+        {
+          "id": "A",
+          "kind": "host",
+          "interfaces": [
+            {
+              "id": "e",
+              "mode": "routed",
+              "ip": "192.0.2.10",
+              "prefix": 24,
+              "mac": "02:00:00:00:00:0a",
+              "gateway": "192.0.2.1"
+            }
+          ]
+        },
+        {
+          "id": "S1",
+          "kind": "switch",
+          "interfaces": [
+            {
+              "id": "a",
+              "mode": "access",
+              "vlan": 10
+            },
+            {
+              "id": "t",
+              "mode": "trunk",
+              "allowed": [
+                10,
+                20
+              ]
+            },
+            {
+              "id": "d",
+              "mode": "access",
+              "vlan": 20
+            }
+          ]
+        },
+        {
+          "id": "S2",
+          "kind": "switch",
+          "interfaces": [
+            {
+              "id": "t",
+              "mode": "trunk",
+              "allowed": [
+                10,
+                20
+              ]
+            },
+            {
+              "id": "r",
+              "mode": "access",
+              "vlan": 10
+            },
+            {
+              "id": "c",
+              "mode": "access",
+              "vlan": 10
+            }
+          ]
+        },
+        {
+          "id": "R",
+          "kind": "router",
+          "interfaces": [
+            {
+              "id": "in",
+              "mode": "routed",
+              "ip": "192.0.2.1",
+              "prefix": 24,
+              "mac": "02:00:00:00:01:01"
+            },
+            {
+              "id": "out",
+              "mode": "routed",
+              "ip": "198.51.100.1",
+              "prefix": 24,
+              "mac": "02:00:00:00:01:02"
+            }
+          ],
+          "routes": []
+        },
+        {
+          "id": "B",
+          "kind": "host",
+          "interfaces": [
+            {
+              "id": "e",
+              "mode": "routed",
+              "ip": "198.51.100.20",
+              "prefix": 24,
+              "mac": "02:00:00:00:00:0b",
+              "gateway": "198.51.100.1"
+            }
+          ]
+        },
+        {
+          "id": "C",
+          "kind": "host",
+          "interfaces": [
+            {
+              "id": "e",
+              "mode": "routed",
+              "ip": "192.0.2.30",
+              "prefix": 24,
+              "mac": "02:00:00:00:00:0c",
+              "gateway": "192.0.2.1"
+            }
+          ]
+        },
+        {
+          "id": "D",
+          "kind": "host",
+          "interfaces": [
+            {
+              "id": "e",
+              "mode": "routed",
+              "ip": "203.0.113.40",
+              "prefix": 24,
+              "mac": "02:00:00:00:00:0d"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "a",
+          "a": "A/e",
+          "b": "S1/a"
+        },
+        {
+          "id": "t",
+          "a": "S1/t",
+          "b": "S2/t"
+        },
+        {
+          "id": "r",
+          "a": "S2/r",
+          "b": "R/in"
+        },
+        {
+          "id": "b",
+          "a": "R/out",
+          "b": "B/e"
+        },
+        {
+          "id": "c",
+          "a": "S2/c",
+          "b": "C/e"
+        },
+        {
+          "id": "d",
+          "a": "S1/d",
+          "b": "D/e"
+        }
+      ]
+    },
+    "scenario": {
+      "source": "A/e",
+      "dstIP": "198.51.100.20",
+      "protocol": "TCP",
+      "srcPort": 49152,
+      "dstPort": 443,
+      "ttl": 64
+    },
+    "mutations": [
+      {
+        "kind": "link",
+        "id": "t",
+        "expectedStatus": "BLACKHOLE",
+        "expectedHops": []
+      },
+      {
+        "kind": "vlan",
+        "device": "S2",
+        "interface": "t",
+        "allowed": [
+          10,
+          20
+        ],
+        "expectedStatus": "BLACKHOLE",
+        "expectedHops": []
+      }
+    ]
+  },
+  "expected": "SIM_MUTATION_SURVIVED"
+}

@@ -1,0 +1,15 @@
+{
+  "input": {
+    "claims": [
+      "x"
+    ],
+    "ledger": {
+      "x": [
+        {
+          "title": "Synthetic reference"
+        }
+      ]
+    }
+  },
+  "expected": "SOURCE_SECTION_MISSING"
+}

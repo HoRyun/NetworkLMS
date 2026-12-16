@@ -32,7 +32,7 @@ These rules apply to lessons made through the pipeline in `docs/superpowers/plan
 - IPv6 허용: 2001:db8::/32. MAC 허용: 00-00-5E-00-53-xx(`0000.5e00.53xx` 표기 포함).
 - 호스트명은 SW1, R1, Host-A 같은 일반 이름만. 공개 장비 모델명(예: Catalyst 9300)은 허용.
 - Names on the denylist (`%USERPROFILE%\.config\networklms\denylist.txt` locally, the `SENSITIVE_DENYLIST` secret in CI and the `SENSITIVE_DENYLIST` environment variable in the Claude cloud environment) must not appear in the repo. Never commit the denylist itself.
-- `tools/scan_sensitive.py` enforces these rules in the Claude Code hook, the git pre-commit hook and CI. There is no per-line ignore comment. Fix the value instead.
+- `tools/scan_sensitive.py` enforces these rules in the Claude Code hook, the git pre-commit hook and CI. There is no per-line ignore comment. Fix the value instead. The only exception is `_IPV4_TEST_ALLOW` in that file: four verifier test files that must use a non-documentation address to prove it is rejected, each limited to its exact addresses (owner approved 2026-12-17).
 
 ### Lesson folder
 

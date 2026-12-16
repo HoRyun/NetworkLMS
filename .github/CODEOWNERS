@@ -1,0 +1,7 @@
+# Harness changes require repository-owner review (branch protection must be enabled separately).
+/scripts/verify/ @HoRyun
+/reports/baseline/ @HoRyun
+/.github/workflows/strict-grading.yml @HoRyun
+/.github/CODEOWNERS @HoRyun
+/docs/VERIFIER.md @HoRyun
+/scripts/sim/ @HoRyun

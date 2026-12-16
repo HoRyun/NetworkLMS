@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
+const base=JSON.parse(read('reports/baseline/other-contract.json'));
+test('real shared storage behavior preserves existing scopes, values and reload',()=>{
+ const rows={'network:concepts::w01-d01/am':{status:'known'},'network:words::word:arp':{status:'review',star:true},'certification:concepts::cert/c':{status:'known'},'architecture:words::word:nas':{status:'known'}};
+ const memory=new Map([['networklms-study-v1',JSON.stringify({items:rows})]]),writes=[];
+ const window={localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>{writes.push(k);memory.set(k,v);}}};
+ const load=()=>{runInNewContext(read('js/study-ui.js'),{window});return window.academyStudy;};
+ let S=load();assert.equal(S.state('network:words','word:arp'),'review');assert.equal(S.state('certification:concepts','cert/c'),'known');
+ S.attempt('network:words','word:arp',false);S.mark('network:words','word:arp','known');S=load();
+ const saved=JSON.parse(memory.get('networklms-study-v1')).items;
+ assert.deepEqual([...new Set(writes)],['networklms-study-v1']);assert.deepEqual(saved['network:words::word:arp'],{status:'known',star:true,attempts:1,correct:0});
+ for(const k of Object.keys(rows).filter(k=>k!=='network:words::word:arp'))assert.deepEqual(saved[k],rows[k]);assert.equal(S.state('network:words','word:arp'),'known');
+});
+test('actual bridge posts exact legacy fields once, rejects forged source and origin, returns validated URL',async()=>{
+ const payload={id:'w01-d01',slot:'am',date:'2026-12-03',selections:[1,2,1],actualMinutes:20,understandingLevel:3,note:'synthetic'};
+ const posts=[],listeners=new Map(),origin='https://networklms.example.test';let closed=false;
+ const popup={closed:false,location:{replace:u=>assert.equal(u,origin+'/save')},postMessage:(m,o)=>posts.push({message:JSON.parse(JSON.stringify(m)),origin:o}),close:()=>{closed=true;}};
+ const window={open:()=>popup,addEventListener:(t,f)=>listeners.set(t,f),removeEventListener:t=>listeners.delete(t)};
+ runInNewContext(read('js/notion-save.js'),{window,document:{querySelector:()=>({content:origin})},location:{hostname:'localhost'},URL,setTimeout:()=>1,setInterval:()=>2,clearTimeout:()=>{},clearInterval:()=>{}});
+ const bridge=window.academyNotion.bridge();assert.equal(bridge.href,origin+'/save');
+ const p=window.academyNotion.save(bridge,payload),receive=listeners.get('message'),event=(source,o,data)=>receive({source,origin:o,data});
+ event({},origin,{type:'academy-notion-ready'});event(popup,'https://other.example.test',{type:'academy-notion-ready'});assert.equal(posts.length,0);
+ event(popup,origin,{type:'academy-notion-ready'});event(popup,origin,{type:'academy-notion-ready'});assert.equal(posts.length,1);
+ assert.deepEqual(Object.keys(posts[0].message.payload).sort(),[...base.notionRequest].sort());assert.deepEqual(posts[0],{message:{type:'academy-notion-save',payload},origin});
+ event(popup,origin,{type:'academy-notion-result',url:'https://www.notion.so/sample'});assert.equal(await p,'https://www.notion.so/sample');assert(closed);assert.equal(listeners.size,0);
+});

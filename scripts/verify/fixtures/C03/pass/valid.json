@@ -1,0 +1,10 @@
+{
+  "input": {
+    "hashes": [
+      "#lesson=test&session=am"
+    ],
+    "resolvable": [
+      "#lesson=test&session=am"
+    ]
+  }
+}

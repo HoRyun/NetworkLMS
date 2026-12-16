@@ -1,0 +1,7 @@
+{
+  "expected": "REFERENCES_MISSING",
+  "input": {
+    "prose": "주소를 해석한다.\nRFC 826에서 세부 필드를 설명한다.",
+    "referencesCollapsed": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "expected": "IP_NON_DOCUMENTATION",
+  "input": {
+    "prose": "10.0.0.1"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "expected": "INTERNAL_LINK_BROKEN",
+  "input": {
+    "links": [
+      "index.html",
+      "#good",
+      "https://example.test",
+      "missing.html"
+    ],
+    "resolvable": [
+      "index.html",
+      "#good"
+    ]
+  }
+}

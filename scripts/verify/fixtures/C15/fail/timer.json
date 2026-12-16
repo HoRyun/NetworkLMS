@@ -1,0 +1,14 @@
+{
+  "expected": "SHORT_TIMER",
+  "input": {
+    "shortSource": "button('← 이전');button('다음 →');on('keydown',ArrowLeft,ArrowRight);setInterval(next,500)",
+    "assets": [
+      {
+        "path": "test.js",
+        "changed": true,
+        "previousVersion": "1",
+        "currentVersion": "2"
+      }
+    ]
+  }
+}

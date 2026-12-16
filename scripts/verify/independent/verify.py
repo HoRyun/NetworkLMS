@@ -1,0 +1,116 @@
+"""Second implementation of SPEC.md. Standard library only; no Node code imported."""
+import collections
+import json
+import re
+import struct
+import sys
+import unicodedata
+
+def text(x):
+    return isinstance(x, str) and bool(x.strip())
+
+def integer(x):
+    return type(x) is int or type(x) is float and x.is_integer()
+
+def valid(q):
+    c, k = q.get("choices"), q.get("correctIndex")
+    return isinstance(c, list) and bool(c) and all(map(text,c)) and integer(k) and 0 <= k < len(c)
+
+def c02(d):
+    a,b=d["baseline"],d["current"]
+    out=set()
+    for field,code in [("ids","ID_MISSING"),("storage","STORAGE_CHANGED"),("payload","PAYLOAD_CHANGED")]:
+        if set(a[field])-set(b[field]): out.add(code)
+    if any(len(set(x["ids"]))!=len(x["ids"]) for x in (a,b)): out.add("ID_DUPLICATE")
+    return out
+
+def c04(items):
+    out=set()
+    for q in items:
+        if not valid(q):
+            out.add("ANSWER_INDEX")
+            continue
+        c,k=q["choices"],int(q["correctIndex"])
+        if not text(q.get("explanation")): out.add("EXPLANATION_MISSING")
+        if not integer(q.get("explanationKey")): out.add("EXPLANATION_KEY_MISSING")
+        elif q["explanationKey"]!=k: out.add("EXPLANATION_KEY_CONTRADICTION")
+        if text(q.get("answer")) and q["answer"]!=c[k]: out.add("EXPLANATION_KEY_CONTRADICTION")
+        r=q.get("distractorReasons")
+        if not isinstance(r,list) or len(r)!=len(c) or any(not text(v) for i,v in enumerate(r) if i!=k):
+            out.add("DISTRACTOR_REASON_MISSING")
+    return out
+
+def c06(items):
+    if not items or not all(map(valid,items)): return {"INVALID_ITEMS"}
+    out=set()
+    n=len(items)
+    positions=collections.Counter(q["correctIndex"] for q in items)
+    if max(positions.values())*100>35*n: out.add("POSITION_SHARE")
+    def length(x):
+        return len(re.sub(r"[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]","",unicodedata.normalize("NFKC",x)))
+    longest=0
+    for q in items:
+        sizes=list(map(length,q["choices"]))
+        longest+=sizes[int(q["correctIndex"])]==max(sizes)
+        if any(re.search(r"all of the above|none of the above|모두 정답|모두 해당|위의 모두|해당 없음",x,re.I) for x in q["choices"]):
+            out.add("CATCH_ALL")
+    if longest*100>40*n: out.add("LONGEST_SHARE")
+    return out
+
+def checksum(data):
+    if len(data)%2: data+=b"\0"
+    total=sum(struct.unpack("!"+str(len(data)//2)+"H",data))
+    while total>65535: total=(total&65535)+(total>>16)
+    return total==65535
+
+def capture(blob):
+    if len(blob)<24 or blob[:4]!=b"\xd4\xc3\xb2\xa1" or struct.unpack_from("<I",blob,20)[0]!=1:
+        raise ValueError("header")
+    packets=[]
+    pos=24
+    while pos<len(blob):
+        _,_,incl,orig=struct.unpack_from("<IIII",blob,pos)
+        pos+=16
+        frame=blob[pos:pos+incl]
+        if len(frame)!=incl or incl!=orig or incl<42 or frame[12:14]!=b"\x08\x00":
+            raise ValueError("frame")
+        ip=frame[14:]
+        size=(ip[0]&15)*4
+        if ip[0]>>4!=4 or size<20 or len(ip)<size+8 or ip[9]!=1 or int.from_bytes(ip[2:4],"big")!=len(ip):
+            raise ValueError("IPv4")
+        icmp=ip[size:]
+        if not checksum(ip[:size]) or not checksum(icmp): raise ValueError("checksum")
+        packets.append(dict(type=icmp[0],identifier=int.from_bytes(icmp[4:6],"big"),sequence=int.from_bytes(icmp[6:8],"big"),ttl=ip[8]))
+        pos+=incl
+    return packets
+
+def c13(d):
+    a,b=bytes.fromhex(d["first"]),bytes.fromhex(d["second"])
+    out=set()
+    if a!=b: out.add("PCAP_NONDETERMINISTIC")
+    try: packets=capture(a)
+    except (ValueError,struct.error,IndexError): return out|{"PCAP_INVALID"}
+    exp=d["expected"]
+    if len(packets)!=exp["count"] or len(packets)!=len(exp["packets"]): out.add("PCAP_COUNT")
+    for actual,wanted in zip(packets,exp["packets"]):
+        for key in ("type","identifier","sequence","ttl"):
+            if actual[key]!=wanted[key]: out.add("PCAP_"+key.upper())
+    return out
+
+def c16(d):
+    ids=d["ids"]
+    out=set()
+    for key,expected,code in [("right",100,"GRADER_ALL_RIGHT"),("wrong",0,"GRADER_ALL_WRONG"),("empty",0,"GRADER_EMPTY_NOT_ZERO")]:
+        if d[key]!=expected: out.add(code)
+    n=len(ids)
+    target=(200*(n-1)+n)//(2*n)
+    for i,qid in enumerate(ids):
+        if d["selections"][i]!=target: out.add("GRADER_FLIP:"+qid)
+        if d["keys"][i]!=target: out.add("GRADER_FLIPPED_KEY:"+qid)
+    if len(set(ids))!=n: out.add("GRADER_DUPLICATE_ID")
+    return out
+
+if __name__=="__main__":
+    request=json.load(sys.stdin)
+    fn={"C02":c02,"C04":c04,"C06":c06,"C13":c13,"C16":c16}[request["id"]]
+    print(json.dumps(sorted(fn(request["input"])),ensure_ascii=False))

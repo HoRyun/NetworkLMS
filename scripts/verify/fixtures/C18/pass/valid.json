@@ -1,0 +1,1445 @@
+{
+  "input": {
+    "topology": {
+      "version": "v01",
+      "devices": [
+        {
+          "id": "A",
+          "kind": "host",
+          "interfaces": [
+            {
+              "id": "e",
+              "mode": "routed",
+              "ip": "192.0.2.10",
+              "prefix": 24,
+              "mac": "02:00:00:00:00:0a",
+              "gateway": "192.0.2.1"
+            }
+          ],
+          "platform": "synthetic-host",
+          "release": "fixture-only"
+        },
+        {
+          "id": "S1",
+          "kind": "switch",
+          "interfaces": [
+            {
+              "id": "a",
+              "mode": "access",
+              "vlan": 10
+            },
+            {
+              "id": "t",
+              "mode": "trunk",
+              "allowed": [
+                10,
+                20
+              ]
+            },
+            {
+              "id": "d",
+              "mode": "access",
+              "vlan": 20
+            }
+          ],
+          "platform": "IOS XE",
+          "release": "fixture-only"
+        },
+        {
+          "id": "S2",
+          "kind": "switch",
+          "interfaces": [
+            {
+              "id": "t",
+              "mode": "trunk",
+              "allowed": [
+                10,
+                20
+              ]
+            },
+            {
+              "id": "r",
+              "mode": "access",
+              "vlan": 10
+            },
+            {
+              "id": "c",
+              "mode": "access",
+              "vlan": 10
+            }
+          ],
+          "platform": "IOS XE",
+          "release": "fixture-only"
+        },
+        {
+          "id": "R",
+          "kind": "router",
+          "interfaces": [
+            {
+              "id": "in",
+              "mode": "routed",
+              "ip": "192.0.2.1",
+              "prefix": 24,
+              "mac": "02:00:00:00:01:01"
+            },
+            {
+              "id": "out",
+              "mode": "routed",
+              "ip": "198.51.100.1",
+              "prefix": 24,
+              "mac": "02:00:00:00:01:02"
+            }
+          ],
+          "routes": [],
+          "platform": "IOS XE",
+          "release": "fixture-only"
+        },
+        {
+          "id": "B",
+          "kind": "host",
+          "interfaces": [
+            {
+              "id": "e",
+              "mode": "routed",
+              "ip": "198.51.100.20",
+              "prefix": 24,
+              "mac": "02:00:00:00:00:0b",
+              "gateway": "198.51.100.1"
+            }
+          ],
+          "platform": "synthetic-host",
+          "release": "fixture-only"
+        },
+        {
+          "id": "C",
+          "kind": "host",
+          "interfaces": [
+            {
+              "id": "e",
+              "mode": "routed",
+              "ip": "192.0.2.30",
+              "prefix": 24,
+              "mac": "02:00:00:00:00:0c",
+              "gateway": "192.0.2.1"
+            }
+          ],
+          "platform": "synthetic-host",
+          "release": "fixture-only"
+        },
+        {
+          "id": "D",
+          "kind": "host",
+          "interfaces": [
+            {
+              "id": "e",
+              "mode": "routed",
+              "ip": "203.0.113.40",
+              "prefix": 24,
+              "mac": "02:00:00:00:00:0d"
+            }
+          ],
+          "platform": "synthetic-host",
+          "release": "fixture-only"
+        }
+      ],
+      "links": [
+        {
+          "id": "a",
+          "a": "A/e",
+          "b": "S1/a"
+        },
+        {
+          "id": "t",
+          "a": "S1/t",
+          "b": "S2/t"
+        },
+        {
+          "id": "r",
+          "a": "S2/r",
+          "b": "R/in"
+        },
+        {
+          "id": "b",
+          "a": "R/out",
+          "b": "B/e"
+        },
+        {
+          "id": "c",
+          "a": "S2/c",
+          "b": "C/e"
+        },
+        {
+          "id": "d",
+          "a": "S1/d",
+          "b": "D/e"
+        }
+      ],
+      "previous": null,
+      "vlans": [
+        {
+          "id": 10,
+          "name": "fixture10"
+        },
+        {
+          "id": 20,
+          "name": "fixture20"
+        }
+      ],
+      "redundancyGroups": [],
+      "decisionIds": [
+        "fixture"
+      ],
+      "services": [],
+      "configLines": [
+        {
+          "id": "A/interface/e/gateway",
+          "device": "A",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "gateway",
+            "value": "192.0.2.1"
+          }
+        },
+        {
+          "id": "A/interface/e/ip",
+          "device": "A",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "ip",
+            "value": "192.0.2.10"
+          }
+        },
+        {
+          "id": "A/interface/e/mac",
+          "device": "A",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "mac",
+            "value": "02:00:00:00:00:0a"
+          }
+        },
+        {
+          "id": "A/interface/e/mode",
+          "device": "A",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "mode",
+            "value": "routed"
+          }
+        },
+        {
+          "id": "A/interface/e/prefix",
+          "device": "A",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "prefix",
+            "value": 24
+          }
+        },
+        {
+          "id": "B/interface/e/gateway",
+          "device": "B",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "gateway",
+            "value": "198.51.100.1"
+          }
+        },
+        {
+          "id": "B/interface/e/ip",
+          "device": "B",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "ip",
+            "value": "198.51.100.20"
+          }
+        },
+        {
+          "id": "B/interface/e/mac",
+          "device": "B",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "mac",
+            "value": "02:00:00:00:00:0b"
+          }
+        },
+        {
+          "id": "B/interface/e/mode",
+          "device": "B",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "mode",
+            "value": "routed"
+          }
+        },
+        {
+          "id": "B/interface/e/prefix",
+          "device": "B",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "prefix",
+            "value": 24
+          }
+        },
+        {
+          "id": "C/interface/e/gateway",
+          "device": "C",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "gateway",
+            "value": "192.0.2.1"
+          }
+        },
+        {
+          "id": "C/interface/e/ip",
+          "device": "C",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "ip",
+            "value": "192.0.2.30"
+          }
+        },
+        {
+          "id": "C/interface/e/mac",
+          "device": "C",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "mac",
+            "value": "02:00:00:00:00:0c"
+          }
+        },
+        {
+          "id": "C/interface/e/mode",
+          "device": "C",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "mode",
+            "value": "routed"
+          }
+        },
+        {
+          "id": "C/interface/e/prefix",
+          "device": "C",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "prefix",
+            "value": 24
+          }
+        },
+        {
+          "id": "D/interface/e/ip",
+          "device": "D",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "ip",
+            "value": "203.0.113.40"
+          }
+        },
+        {
+          "id": "D/interface/e/mac",
+          "device": "D",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "mac",
+            "value": "02:00:00:00:00:0d"
+          }
+        },
+        {
+          "id": "D/interface/e/mode",
+          "device": "D",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "mode",
+            "value": "routed"
+          }
+        },
+        {
+          "id": "D/interface/e/prefix",
+          "device": "D",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "e",
+            "field": "prefix",
+            "value": 24
+          }
+        },
+        {
+          "id": "R/interface/in/ip",
+          "device": "R",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "in",
+            "field": "ip",
+            "value": "192.0.2.1"
+          }
+        },
+        {
+          "id": "R/interface/in/mac",
+          "device": "R",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "in",
+            "field": "mac",
+            "value": "02:00:00:00:01:01"
+          }
+        },
+        {
+          "id": "R/interface/in/mode",
+          "device": "R",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "in",
+            "field": "mode",
+            "value": "routed"
+          }
+        },
+        {
+          "id": "R/interface/in/prefix",
+          "device": "R",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "in",
+            "field": "prefix",
+            "value": 24
+          }
+        },
+        {
+          "id": "R/interface/out/ip",
+          "device": "R",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "out",
+            "field": "ip",
+            "value": "198.51.100.1"
+          }
+        },
+        {
+          "id": "R/interface/out/mac",
+          "device": "R",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "out",
+            "field": "mac",
+            "value": "02:00:00:00:01:02"
+          }
+        },
+        {
+          "id": "R/interface/out/mode",
+          "device": "R",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "out",
+            "field": "mode",
+            "value": "routed"
+          }
+        },
+        {
+          "id": "R/interface/out/prefix",
+          "device": "R",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "out",
+            "field": "prefix",
+            "value": 24
+          }
+        },
+        {
+          "id": "S1/interface/a/mode",
+          "device": "S1",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "a",
+            "field": "mode",
+            "value": "access"
+          }
+        },
+        {
+          "id": "S1/interface/a/vlan",
+          "device": "S1",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "a",
+            "field": "vlan",
+            "value": 10
+          }
+        },
+        {
+          "id": "S1/interface/d/mode",
+          "device": "S1",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "d",
+            "field": "mode",
+            "value": "access"
+          }
+        },
+        {
+          "id": "S1/interface/d/vlan",
+          "device": "S1",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "d",
+            "field": "vlan",
+            "value": 20
+          }
+        },
+        {
+          "id": "S1/interface/t/allowed",
+          "device": "S1",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "t",
+            "field": "allowed",
+            "value": [
+              10,
+              20
+            ]
+          }
+        },
+        {
+          "id": "S1/interface/t/mode",
+          "device": "S1",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "t",
+            "field": "mode",
+            "value": "trunk"
+          }
+        },
+        {
+          "id": "S2/interface/c/mode",
+          "device": "S2",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "c",
+            "field": "mode",
+            "value": "access"
+          }
+        },
+        {
+          "id": "S2/interface/c/vlan",
+          "device": "S2",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "c",
+            "field": "vlan",
+            "value": 10
+          }
+        },
+        {
+          "id": "S2/interface/r/mode",
+          "device": "S2",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "r",
+            "field": "mode",
+            "value": "access"
+          }
+        },
+        {
+          "id": "S2/interface/r/vlan",
+          "device": "S2",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "r",
+            "field": "vlan",
+            "value": 10
+          }
+        },
+        {
+          "id": "S2/interface/t/allowed",
+          "device": "S2",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "t",
+            "field": "allowed",
+            "value": [
+              10,
+              20
+            ]
+          }
+        },
+        {
+          "id": "S2/interface/t/mode",
+          "device": "S2",
+          "version": "v01",
+          "layer": 3,
+          "setting": {
+            "interface": "t",
+            "field": "mode",
+            "value": "trunk"
+          }
+        }
+      ],
+      "delta": {
+        "added": [
+          "configLines/A/interface/e/gateway",
+          "configLines/A/interface/e/ip",
+          "configLines/A/interface/e/mac",
+          "configLines/A/interface/e/mode",
+          "configLines/A/interface/e/prefix",
+          "configLines/B/interface/e/gateway",
+          "configLines/B/interface/e/ip",
+          "configLines/B/interface/e/mac",
+          "configLines/B/interface/e/mode",
+          "configLines/B/interface/e/prefix",
+          "configLines/C/interface/e/gateway",
+          "configLines/C/interface/e/ip",
+          "configLines/C/interface/e/mac",
+          "configLines/C/interface/e/mode",
+          "configLines/C/interface/e/prefix",
+          "configLines/D/interface/e/ip",
+          "configLines/D/interface/e/mac",
+          "configLines/D/interface/e/mode",
+          "configLines/D/interface/e/prefix",
+          "configLines/R/interface/in/ip",
+          "configLines/R/interface/in/mac",
+          "configLines/R/interface/in/mode",
+          "configLines/R/interface/in/prefix",
+          "configLines/R/interface/out/ip",
+          "configLines/R/interface/out/mac",
+          "configLines/R/interface/out/mode",
+          "configLines/R/interface/out/prefix",
+          "configLines/S1/interface/a/mode",
+          "configLines/S1/interface/a/vlan",
+          "configLines/S1/interface/d/mode",
+          "configLines/S1/interface/d/vlan",
+          "configLines/S1/interface/t/allowed",
+          "configLines/S1/interface/t/mode",
+          "configLines/S2/interface/c/mode",
+          "configLines/S2/interface/c/vlan",
+          "configLines/S2/interface/r/mode",
+          "configLines/S2/interface/r/vlan",
+          "configLines/S2/interface/t/allowed",
+          "configLines/S2/interface/t/mode",
+          "devices/A",
+          "devices/B",
+          "devices/C",
+          "devices/D",
+          "devices/R",
+          "devices/S1",
+          "devices/S2",
+          "links/a",
+          "links/b",
+          "links/c",
+          "links/d",
+          "links/r",
+          "links/t",
+          "vlans/10",
+          "vlans/20"
+        ],
+        "changed": [],
+        "removed": [],
+        "why": "검증 전용 가상 데이터"
+      }
+    },
+    "scenario": {
+      "source": "A/e",
+      "dstIP": "198.51.100.20",
+      "protocol": "TCP",
+      "srcPort": 49152,
+      "dstPort": 443,
+      "ttl": 64
+    },
+    "output": {
+      "status": "DELIVERED",
+      "deliveries": [
+        {
+          "hops": [
+            "A",
+            "S1",
+            "S2",
+            "R",
+            "B"
+          ],
+          "fields": [
+            {
+              "link": "a",
+              "from": "A/e",
+              "to": "S1/a",
+              "srcMAC": "02:00:00:00:00:0a",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            },
+            {
+              "link": "t",
+              "from": "S1/t",
+              "to": "S2/t",
+              "srcMAC": "02:00:00:00:00:0a",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": 10,
+              "ttl": 64,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            },
+            {
+              "link": "r",
+              "from": "S2/r",
+              "to": "R/in",
+              "srcMAC": "02:00:00:00:00:0a",
+              "dstMAC": "02:00:00:00:01:01",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 64,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            },
+            {
+              "link": "b",
+              "from": "R/out",
+              "to": "B/e",
+              "srcMAC": "02:00:00:00:01:02",
+              "dstMAC": "02:00:00:00:00:0b",
+              "srcIP": "192.0.2.10",
+              "dstIP": "198.51.100.20",
+              "vlanTag": null,
+              "ttl": 63,
+              "protocol": "TCP",
+              "srcPort": 49152,
+              "dstPort": 443
+            }
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "reason": "HOST_NOT_DESTINATION",
+          "hops": [
+            "A",
+            "S1",
+            "S2",
+            "C"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "link": "a",
+          "from": "A/e",
+          "to": "S1/a",
+          "srcMAC": "02:00:00:00:00:0a",
+          "dstMAC": "02:00:00:00:01:01",
+          "srcIP": "192.0.2.10",
+          "dstIP": "198.51.100.20",
+          "vlanTag": null,
+          "ttl": 64,
+          "protocol": "TCP",
+          "srcPort": 49152,
+          "dstPort": 443
+        },
+        {
+          "link": "t",
+          "from": "S1/t",
+          "to": "S2/t",
+          "srcMAC": "02:00:00:00:00:0a",
+          "dstMAC": "02:00:00:00:01:01",
+          "srcIP": "192.0.2.10",
+          "dstIP": "198.51.100.20",
+          "vlanTag": 10,
+          "ttl": 64,
+          "protocol": "TCP",
+          "srcPort": 49152,
+          "dstPort": 443
+        },
+        {
+          "link": "c",
+          "from": "S2/c",
+          "to": "C/e",
+          "srcMAC": "02:00:00:00:00:0a",
+          "dstMAC": "02:00:00:00:01:01",
+          "srcIP": "192.0.2.10",
+          "dstIP": "198.51.100.20",
+          "vlanTag": null,
+          "ttl": 64,
+          "protocol": "TCP",
+          "srcPort": 49152,
+          "dstPort": 443
+        },
+        {
+          "link": "r",
+          "from": "S2/r",
+          "to": "R/in",
+          "srcMAC": "02:00:00:00:00:0a",
+          "dstMAC": "02:00:00:00:01:01",
+          "srcIP": "192.0.2.10",
+          "dstIP": "198.51.100.20",
+          "vlanTag": null,
+          "ttl": 64,
+          "protocol": "TCP",
+          "srcPort": 49152,
+          "dstPort": 443
+        },
+        {
+          "link": "b",
+          "from": "R/out",
+          "to": "B/e",
+          "srcMAC": "02:00:00:00:01:02",
+          "dstMAC": "02:00:00:00:00:0b",
+          "srcIP": "192.0.2.10",
+          "dstIP": "198.51.100.20",
+          "vlanTag": null,
+          "ttl": 63,
+          "protocol": "TCP",
+          "srcPort": 49152,
+          "dstPort": 443
+        }
+      ],
+      "macTable": [
+        {
+          "device": "S1",
+          "vlan": 10,
+          "mac": "02:00:00:00:00:0a",
+          "port": "S1/a"
+        },
+        {
+          "device": "S2",
+          "vlan": 10,
+          "mac": "02:00:00:00:00:0a",
+          "port": "S2/t"
+        }
+      ]
+    },
+    "questionKey": [
+      {
+        "hops": [
+          "A",
+          "S1",
+          "S2",
+          "R",
+          "B"
+        ],
+        "fields": [
+          {
+            "link": "a",
+            "from": "A/e",
+            "to": "S1/a",
+            "srcMAC": "02:00:00:00:00:0a",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          },
+          {
+            "link": "t",
+            "from": "S1/t",
+            "to": "S2/t",
+            "srcMAC": "02:00:00:00:00:0a",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": 10,
+            "ttl": 64,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          },
+          {
+            "link": "r",
+            "from": "S2/r",
+            "to": "R/in",
+            "srcMAC": "02:00:00:00:00:0a",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          },
+          {
+            "link": "b",
+            "from": "R/out",
+            "to": "B/e",
+            "srcMAC": "02:00:00:00:01:02",
+            "dstMAC": "02:00:00:00:00:0b",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 63,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          }
+        ]
+      }
+    ],
+    "visualization": [
+      {
+        "hops": [
+          "A",
+          "S1",
+          "S2",
+          "R",
+          "B"
+        ],
+        "fields": [
+          {
+            "link": "a",
+            "from": "A/e",
+            "to": "S1/a",
+            "srcMAC": "02:00:00:00:00:0a",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          },
+          {
+            "link": "t",
+            "from": "S1/t",
+            "to": "S2/t",
+            "srcMAC": "02:00:00:00:00:0a",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": 10,
+            "ttl": 64,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          },
+          {
+            "link": "r",
+            "from": "S2/r",
+            "to": "R/in",
+            "srcMAC": "02:00:00:00:00:0a",
+            "dstMAC": "02:00:00:00:01:01",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 64,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          },
+          {
+            "link": "b",
+            "from": "R/out",
+            "to": "B/e",
+            "srcMAC": "02:00:00:00:01:02",
+            "dstMAC": "02:00:00:00:00:0b",
+            "srcIP": "192.0.2.10",
+            "dstIP": "198.51.100.20",
+            "vlanTag": null,
+            "ttl": 63,
+            "protocol": "TCP",
+            "srcPort": 49152,
+            "dstPort": 443
+          }
+        ]
+      }
+    ],
+    "configLines": [
+      {
+        "id": "A/interface/e/gateway",
+        "device": "A",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "gateway",
+          "value": "192.0.2.1"
+        }
+      },
+      {
+        "id": "A/interface/e/ip",
+        "device": "A",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "ip",
+          "value": "192.0.2.10"
+        }
+      },
+      {
+        "id": "A/interface/e/mac",
+        "device": "A",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "mac",
+          "value": "02:00:00:00:00:0a"
+        }
+      },
+      {
+        "id": "A/interface/e/mode",
+        "device": "A",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "mode",
+          "value": "routed"
+        }
+      },
+      {
+        "id": "A/interface/e/prefix",
+        "device": "A",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "prefix",
+          "value": 24
+        }
+      },
+      {
+        "id": "B/interface/e/gateway",
+        "device": "B",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "gateway",
+          "value": "198.51.100.1"
+        }
+      },
+      {
+        "id": "B/interface/e/ip",
+        "device": "B",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "ip",
+          "value": "198.51.100.20"
+        }
+      },
+      {
+        "id": "B/interface/e/mac",
+        "device": "B",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "mac",
+          "value": "02:00:00:00:00:0b"
+        }
+      },
+      {
+        "id": "B/interface/e/mode",
+        "device": "B",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "mode",
+          "value": "routed"
+        }
+      },
+      {
+        "id": "B/interface/e/prefix",
+        "device": "B",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "prefix",
+          "value": 24
+        }
+      },
+      {
+        "id": "C/interface/e/gateway",
+        "device": "C",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "gateway",
+          "value": "192.0.2.1"
+        }
+      },
+      {
+        "id": "C/interface/e/ip",
+        "device": "C",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "ip",
+          "value": "192.0.2.30"
+        }
+      },
+      {
+        "id": "C/interface/e/mac",
+        "device": "C",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "mac",
+          "value": "02:00:00:00:00:0c"
+        }
+      },
+      {
+        "id": "C/interface/e/mode",
+        "device": "C",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "mode",
+          "value": "routed"
+        }
+      },
+      {
+        "id": "C/interface/e/prefix",
+        "device": "C",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "prefix",
+          "value": 24
+        }
+      },
+      {
+        "id": "D/interface/e/ip",
+        "device": "D",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "ip",
+          "value": "203.0.113.40"
+        }
+      },
+      {
+        "id": "D/interface/e/mac",
+        "device": "D",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "mac",
+          "value": "02:00:00:00:00:0d"
+        }
+      },
+      {
+        "id": "D/interface/e/mode",
+        "device": "D",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "mode",
+          "value": "routed"
+        }
+      },
+      {
+        "id": "D/interface/e/prefix",
+        "device": "D",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "e",
+          "field": "prefix",
+          "value": 24
+        }
+      },
+      {
+        "id": "R/interface/in/ip",
+        "device": "R",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "in",
+          "field": "ip",
+          "value": "192.0.2.1"
+        }
+      },
+      {
+        "id": "R/interface/in/mac",
+        "device": "R",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "in",
+          "field": "mac",
+          "value": "02:00:00:00:01:01"
+        }
+      },
+      {
+        "id": "R/interface/in/mode",
+        "device": "R",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "in",
+          "field": "mode",
+          "value": "routed"
+        }
+      },
+      {
+        "id": "R/interface/in/prefix",
+        "device": "R",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "in",
+          "field": "prefix",
+          "value": 24
+        }
+      },
+      {
+        "id": "R/interface/out/ip",
+        "device": "R",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "out",
+          "field": "ip",
+          "value": "198.51.100.1"
+        }
+      },
+      {
+        "id": "R/interface/out/mac",
+        "device": "R",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "out",
+          "field": "mac",
+          "value": "02:00:00:00:01:02"
+        }
+      },
+      {
+        "id": "R/interface/out/mode",
+        "device": "R",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "out",
+          "field": "mode",
+          "value": "routed"
+        }
+      },
+      {
+        "id": "R/interface/out/prefix",
+        "device": "R",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "out",
+          "field": "prefix",
+          "value": 24
+        }
+      },
+      {
+        "id": "S1/interface/a/mode",
+        "device": "S1",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "a",
+          "field": "mode",
+          "value": "access"
+        }
+      },
+      {
+        "id": "S1/interface/a/vlan",
+        "device": "S1",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "a",
+          "field": "vlan",
+          "value": 10
+        }
+      },
+      {
+        "id": "S1/interface/d/mode",
+        "device": "S1",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "d",
+          "field": "mode",
+          "value": "access"
+        }
+      },
+      {
+        "id": "S1/interface/d/vlan",
+        "device": "S1",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "d",
+          "field": "vlan",
+          "value": 20
+        }
+      },
+      {
+        "id": "S1/interface/t/allowed",
+        "device": "S1",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "t",
+          "field": "allowed",
+          "value": [
+            10,
+            20
+          ]
+        }
+      },
+      {
+        "id": "S1/interface/t/mode",
+        "device": "S1",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "t",
+          "field": "mode",
+          "value": "trunk"
+        }
+      },
+      {
+        "id": "S2/interface/c/mode",
+        "device": "S2",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "c",
+          "field": "mode",
+          "value": "access"
+        }
+      },
+      {
+        "id": "S2/interface/c/vlan",
+        "device": "S2",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "c",
+          "field": "vlan",
+          "value": 10
+        }
+      },
+      {
+        "id": "S2/interface/r/mode",
+        "device": "S2",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "r",
+          "field": "mode",
+          "value": "access"
+        }
+      },
+      {
+        "id": "S2/interface/r/vlan",
+        "device": "S2",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "r",
+          "field": "vlan",
+          "value": 10
+        }
+      },
+      {
+        "id": "S2/interface/t/allowed",
+        "device": "S2",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "t",
+          "field": "allowed",
+          "value": [
+            10,
+            20
+          ]
+        }
+      },
+      {
+        "id": "S2/interface/t/mode",
+        "device": "S2",
+        "version": "v01",
+        "layer": 3,
+        "setting": {
+          "interface": "t",
+          "field": "mode",
+          "value": "trunk"
+        }
+      }
+    ]
+  }
+}

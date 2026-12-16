@@ -1,0 +1,31 @@
+{
+  "expected": "STORAGE_CHANGED",
+  "input": {
+    "baseline": {
+      "ids": [
+        "q1",
+        "q2"
+      ],
+      "storage": [
+        "key"
+      ],
+      "payload": [
+        "id",
+        "score"
+      ]
+    },
+    "current": {
+      "ids": [
+        "q1",
+        "q2"
+      ],
+      "storage": [
+        "other"
+      ],
+      "payload": [
+        "id",
+        "score"
+      ]
+    }
+  }
+}

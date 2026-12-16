@@ -1,0 +1,7 @@
+{
+  "expected": "SPEC_BEFORE_MECHANISM",
+  "input": {
+    "prose": "RFC 826은 주소를 해석한다.",
+    "referencesCollapsed": true
+  }
+}

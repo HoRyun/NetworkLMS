@@ -1,0 +1,20 @@
+{
+  "expected": "SCHEMA_UNKNOWN",
+  "input": {
+    "records": [
+      {
+        "id": "q",
+        "choices": [
+          "a"
+        ],
+        "answerIndex": 0,
+        "extra": 1
+      }
+    ],
+    "schema": {
+      "id": "string",
+      "choices": "array",
+      "answerIndex": "integer"
+    }
+  }
+}

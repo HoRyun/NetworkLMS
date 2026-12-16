@@ -1,0 +1,14 @@
+{
+  "expected": "COMMAND_MISSING",
+  "input": {
+    "platform": "IOS XE",
+    "release": "17.12",
+    "commands": [],
+    "protocols": [
+      "VRRP"
+    ],
+    "requiredProtocols": [
+      "VRRP"
+    ]
+  }
+}

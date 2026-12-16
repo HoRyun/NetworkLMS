@@ -1,0 +1,20 @@
+{
+  "input": {
+    "version": "v01",
+    "questions": [],
+    "configLines": [
+      {
+        "id": "cfg1",
+        "version": "v01",
+        "layer": 3,
+        "device": "S1",
+        "setting": {
+          "interface": "a",
+          "mode": "access",
+          "vlan": 10
+        }
+      }
+    ]
+  },
+  "expected": "TRACE_MISSING_INVENTORY"
+}

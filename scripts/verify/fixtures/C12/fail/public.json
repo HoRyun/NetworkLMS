@@ -1,0 +1,6 @@
+{
+  "expected": "IP_PUBLIC_LIKE",
+  "input": {
+    "prose": "8.8.8.8"
+  }
+}

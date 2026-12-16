@@ -1,0 +1,18 @@
+{
+  "input": {
+    "records": [
+      {
+        "id": "q",
+        "choices": [
+          "a"
+        ],
+        "answerIndex": 0
+      }
+    ],
+    "schema": {
+      "id": "string",
+      "choices": "array",
+      "answerIndex": "integer"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "rows": [
+    [
+      "q1",
+      "t",
+      "x",
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      0,
+      "e"
+    ],
+    [
+      "q2",
+      "t",
+      "y",
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      1,
+      "e"
+    ]
+  ],
+  "mode": "duplicate",
+  "expected": "GRADER_DUPLICATE_ID"
+}

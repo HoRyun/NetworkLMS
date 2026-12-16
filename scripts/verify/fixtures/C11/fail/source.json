@@ -1,0 +1,9 @@
+{
+  "input": {
+    "claims": [
+      "x"
+    ],
+    "ledger": {}
+  },
+  "expected": "CLAIM_SOURCE_MISSING"
+}
