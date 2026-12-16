@@ -163,3 +163,13 @@ def test_loopback_and_multicast_ipv4_pass():
 
 def test_locally_administered_mac_pass():
     assert scan_text("02:00:00:00:00:0a aabb.ccdd.eeff", []) == []
+
+
+def test_test_allowlist_is_exact_file_and_address():
+    allowed = dotted(10, 0, 0, 1)
+    other = dotted(10, 0, 0, 2)
+    path = "scripts/verify/fixtures/C12/fail/non-doc.json"
+    assert scan_text(allowed, [], path) == []
+    assert [x.kind for x in scan_text(other, [], path)] == ["ipv4"]
+    assert [x.kind for x in scan_text(allowed, [], "lessons/x/index.html")] == ["ipv4"]
+    assert [x.kind for x in scan_text(allowed, [], "<text>")] == ["ipv4"]
