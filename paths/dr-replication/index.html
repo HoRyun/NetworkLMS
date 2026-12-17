@@ -6,8 +6,8 @@
 <title>DR 복제망 학습 경로 · Network Academy</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="path.css?v=2">
-<script src="content.js?v=1" defer></script>
-<script src="path.js?v=2" defer></script>
+<script src="content.js?v=2" defer></script>
+<script src="path.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#path-screen">본문으로 건너뛰기</a>
@@ -18,7 +18,7 @@
   <section class="hero" aria-labelledby="path-title">
     <p class="kicker">구성도 학습 · 개념 덩어리 7개 → 장애 판단 문제 10개</p>
     <h1 id="path-title">DR 복제망을 설명하고 판단하는 신입으로</h1>
-    <p class="note">가상 구성도입니다. 주소는 문서용 예시 대역(192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)만 씁니다. 실제 기관·장비 정보는 없습니다.</p>
+    <p class="note">가상 구성도입니다. 주소는 문서용 예시 대역(192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)만 씁니다. 실제 기관·장비 정보는 없습니다. 스위치는 Cisco Nexus(NX-OS), 방화벽은 Cisco ASA로 가정합니다.</p>
     <div class="next-box" id="next-box" aria-live="polite"></div>
     <div class="meter" id="meter" aria-hidden="true"></div>
   </section>
@@ -50,12 +50,16 @@
           <line class="wire thin" x1="140" y1="142" x2="200" y2="142"/>
           <text class="lbl" x="170" y="168" text-anchor="middle">peer link · keepalive</text>
         </g>
-        <g data-part="l-dsw-l3" tabindex="0" role="button" aria-label="DC 스위치와 L3 스위치 사이 트렁크">
+        <g data-part="l-dsw-l3" tabindex="0" role="button" aria-label="DC 스위치 쌍과 L3 스위치 쌍 사이 양쪽 vPC 트렁크 네 가닥">
           <line class="wire" x1="80" y1="154" x2="80" y2="220"/>
           <line class="wire" x1="260" y1="154" x2="260" y2="220"/>
           <line class="wire" x1="110" y1="154" x2="230" y2="220"/>
           <line class="wire" x1="230" y1="154" x2="110" y2="220"/>
-          <text class="lbl" x="6" y="194">트렁크</text>
+          <text class="lbl" x="6" y="194">Po11</text>
+        </g>
+        <g data-part="l-l3-peer" tabindex="0" role="button" aria-label="L3 스위치 쌍의 vPC peer link와 peer-keepalive">
+          <line class="wire" x1="140" y1="236" x2="200" y2="236"/>
+          <line class="wire thin" x1="140" y1="254" x2="200" y2="254"/>
         </g>
         <g data-part="l-l3-fw" tabindex="0" role="button" aria-label="L3 스위치에서 방화벽으로 가는 routed port, OSPF">
           <line class="wire" x1="80" y1="270" x2="80" y2="340"/>
@@ -91,7 +95,7 @@
           <text x="260" y="129" text-anchor="middle">DSW-A2</text>
           <text x="260" y="146" text-anchor="middle">vPC</text>
         </g>
-        <g data-part="l3" class="box" tabindex="0" role="button" aria-label="L3 스위치 L3-A1 Active, L3-A2 Backup, VRRP">
+        <g data-part="l3" class="box" tabindex="0" role="button" aria-label="L3 스위치 L3-A1 Active, L3-A2 Backup, VRRP, vPC 쌍">
           <rect x="20" y="220" width="120" height="50" rx="8"/>
           <text x="80" y="240" text-anchor="middle">L3-A1 · .2</text>
           <text x="80" y="259" text-anchor="middle">Active · 110</text>

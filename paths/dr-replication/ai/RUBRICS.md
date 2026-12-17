@@ -23,12 +23,12 @@ Required:
 1. Po10 loses its DSW-A1 member and stays up via DSW-A2.
 2. DSW-A2 sees both peer link and keepalive lost because the peer is actually down; it keeps (or takes) the operational primary role and keeps its vPC ports up.
 3. DSW-A1's links to L3-A1 and L3-A2 go down; L3 switches are still reachable through DSW-A2's links.
-4. VRRP roles do not change: L3-A1 and L3-A2 still hear each other through DSW-A2, and L3-A1 remains Active, reached via DSW-A2 → L3-A1.
+4. VRRP roles do not change: L3-A1 and L3-A2 still hear each other (over their own peer link and through DSW-A2), and L3-A1 remains Active. Po11 keeps the two DSW-A2 links, so both L3 switches are still reached and both keep forwarding (vPC dual-active).
 5. Short loss while LACP removes the member and MAC tables relearn; replication resumes over the remaining path.
 
 Wrong turns: "VRRP fails over"; "dual-active split brain" (only when both switches are alive).
 Hints: H1 what does DSW-A2 know about its peer? · H2 chunks 3 and 4 · H3 trace NAS-A → VIP after the failure.
-Checks: `show vpc`, `show vpc role`, `show port-channel summary` (NX-OS); `show vrrp brief` (IOS XE).
+Checks: `show vpc`, `show vpc role`, `show port-channel summary`, `show vrrpv3 brief` (NX-OS).
 
 ## P3 — Only peer-keepalive down
 
@@ -46,40 +46,40 @@ Checks: `show vpc peer-keepalive`, `show vpc` (NX-OS); syslog.
 ## P4 — VRRP Active (L3-A1) power loss
 
 Required:
-1. L3-A1 stops advertising; L3-A2 becomes Active after Active_Down_Interval = 3 × advertisement interval + Skew_Time (about 3.6 s with defaults and priority 100).
-2. New Active uses the same VIP and virtual MAC and sends gratuitous ARP so switches relearn where the virtual MAC is; NAS-A changes nothing.
+1. Data path first: the DSW pair removes L3-A1's members from Po11, so every flow goes to L3-A2, which was already routing packets sent to the virtual MAC (vPC dual-active). Outbound loss lasts about as long as link-down detection and member removal, not the VRRP timer.
+2. Control role: L3-A1 stops advertising; L3-A2 becomes Active after Active_Down_Interval = 3 × advertisement interval + Skew_Time (about 3.6 s with defaults and priority 100). Same VIP and virtual MAC; NAS-A changes nothing. L3-A2 also takes the operational vPC primary role because the peer link and keepalive are both gone.
 3. Return path toward 192.0.2.0/24 depends on routing reconvergence: OSPF neighbors of L3-A1 are lost (link-down detection is fast; otherwise dead interval) and routes shift to L3-A2.
 4. Loss window = longer of the VRRP takeover (outbound) and routing reconvergence (inbound); the replication TCP connection survives if the outage is within its retransmission tolerance and the firewall session is unchanged.
-5. When L3-A1 returns with preemption on (default), it takes Active back, causing a second short switch; preempt delay can soften this.
+5. When L3-A1 returns, vPC delay restore keeps its Po11 members down for a while (30 s shown in Cisco sample output) so routing settles first; with preemption on (default) it takes Active back, and preempt delay (`preempt delay minimum` in VRRPv3) can hold that back further.
 
-Wrong turns: "NAS-A must re-ARP to a new MAC"; ignoring the return path; "connection always drops".
+Wrong turns: "NAS-A must re-ARP to a new MAC"; ignoring the return path; "connection always drops"; "outbound waits the full 3.6 s" (not in a vPC pair).
 Hints: H1 how does L3-A2 notice? · H2 chunks 4 and 5 · H3 follow only the reply packet from NAS-B.
-Checks: `show vrrp brief`, `show ip ospf neighbor`, `show ip route 192.0.2.0` (IOS XE); NAS replication log.
+Checks: `show vrrpv3 brief`, `show vpc`, `show port-channel summary`, `show ip ospf neighbors`, `show ip route 192.0.2.0/24` (NX-OS); NAS replication log.
 
 ## P5 — L3-A1 alive and Active, all its uplinks down
 
 Required:
-1. VRRP on Vlan10 still sees L3-A1 as Active (advertisements continue), so NAS-A keeps sending to L3-A1.
-2. L3-A1 has no direct path toward the DR network; if it has an L3 path to L3-A2 (for example OSPF over the Vlan10 SVI or a dedicated interconnect), traffic detours through L3-A2; if not, traffic is black-holed.
-3. Fix 1: VRRP tracking of uplink interfaces or the DR route, lowering L3-A1's priority below L3-A2 so L3-A2 takes over (L3-A2 needs preemption).
-4. Fix 2: an L3 interconnect between L3-A1 and L3-A2 with routing, so a node without uplinks can still forward.
+1. VRRP on Vlan10 still sees L3-A1 as Active (advertisements continue). In the vPC pair the DSW side still hashes part of the flows to L3-A1's Po11 members, whatever the VRRP role.
+2. L3-A1 has no direct path toward the DR network; flows that land on L3-A1 detour through L3-A2 only if L3-A1 has a routed path to L3-A2 (OSPF over a VLAN on the peer link, which needs `layer3 peer-router` on many platforms, or a dedicated routed link); otherwise those flows are black-holed while flows hashed to L3-A2 keep working.
+3. Fix 1: an L3 path between L3-A1 and L3-A2 with routing, so a peer without uplinks still forwards. In a vPC pair this is the fix that matters, because both peers forward.
+4. Fix 2: VRRP tracking that lowers L3-A1's priority moves only the Active role; on its own it does not stop flows hashed to L3-A1. Accept tracking plus a reason it is insufficient alone, or tracking paired with removing L3-A1 from the data path.
 
-Wrong turns: "VRRP fails over automatically"; "OSPF changes the VRRP role".
+Wrong turns: "VRRP fails over automatically"; "OSPF changes the VRRP role"; "tracking alone fixes it" (not in a vPC pair).
 Hints: H1 what does VRRP watch? · H2 chunks 4 and 5 · H3 look only at L3-A1's routing table after the failure.
-Checks: `show vrrp`, `show track`, `show ip route 198.51.100.0`, `show ip ospf neighbor` (IOS XE).
+Checks: `show vrrpv3 detail`, `show track`, `show ip route 198.51.100.0/24`, `show ip ospf neighbors`, `show vpc` (NX-OS).
 
 ## P6 — Stateful failover on, FW-A1 fails, replication pauses a few seconds then resumes
 
 Required (each hypothesis paired with evidence):
 1. Failover detection time (hello and hold time) before FW-A2 takes over → `show failover history`, timestamps in syslog.
 2. Neighbors relearn the moved IP/MAC (new Active takes over the same addresses; switches update MAC tables) → switch MAC table and logs.
-3. Routing adjacencies through the firewall re-form if the firewall runs OSPF (unless graceful restart is in use) → `show ip ospf neighbor` on L3 switches, route timestamps.
+3. Routing adjacencies through the firewall re-form if the firewall runs OSPF (unless graceful restart is in use) → `show ip ospf neighbors` on L3 switches (NX-OS), route timestamps.
 4. TCP retransmission backoff on the replication connection stretches the pause beyond the network recovery time → NAS replication log or packet capture.
 5. The connection continued because the session was replicated over the state link → `show conn` on the new Active, session count.
 
 Wrong turns: blaming VRRP; "stateful failover means zero loss".
 Hints: H1 list everything that must happen before the first packet passes again · H2 chunks 5 and 6 · H3 only the 2 seconds after FW-A1 stops.
-Checks: ASA `show failover`, `show failover history`, `show conn count`; L3 `show ip ospf neighbor`.
+Checks: ASA `show failover`, `show failover history`, `show conn count`; L3 `show ip ospf neighbors` (NX-OS).
 
 ## P7 — Circuit upgraded from 1G to 10G, replication throughput unchanged
 
@@ -98,8 +98,8 @@ Checks: measured RTT; replication throughput on the NAS; TCP window in a capture
 Required:
 1. Precondition baseline: replication healthy, lag recorded, VRRP roles, OSPF neighbors, port-channel/vPC state.
 2. Procedure with exact action and timestamps (interface shutdown or cable pull), observation window.
-3. Expected result stated per layer: remaining links carry traffic; no VRRP role change (L3-A2 still reachable through the other links); no OSPF change; loss none or brief and bounded; replication continues.
-4. Confirmation commands per device (show interface/port-channel/vPC, show vrrp brief, show ip ospf neighbor, replication lag).
+3. Expected result stated per layer: the link is one of four Po11 members, so the bundle stays up on three; no vPC role change; no VRRP role change; no OSPF change; loss none or brief and bounded; replication continues.
+4. Confirmation commands per device (NX-OS show interface, show port-channel summary, show vpc, show vrrpv3 brief, show ip ospf neighbors; replication lag).
 5. Rollback procedure and a measurable pass criterion (for example, loss under a stated number of seconds, no role change, lag back to baseline within a stated time).
 
 Wrong turns: no baseline; no rollback; pass criteria that cannot be measured; expecting a VRRP switch.
@@ -123,9 +123,9 @@ Checks: ASA `show conn`, `show asp drop` counters, routing tables on both sides.
 Required:
 1. Vlan20 is affected: L3-A1 becomes Active for Vlan20 after its down interval and sends gratuitous ARP; hosts keep the same gateway.
 2. Vlan10 forwarding is unaffected (already on L3-A1) but has lost its backup; no redundancy until L3-A2 returns.
-3. Reason for the design: use both L3 switches and both uplink sets (load sharing) instead of one idle backup.
+3. Reason for the design: in a non-vPC pair it shares load so neither switch idles. In this vPC pair both switches already forward, so the split mainly spreads the Active role (advertisements, ARP for the VIP); the learner should notice this difference.
 4. Note on naming: if "mVRRP" means groups bound to one management group, all bound groups switch together; confirm which meaning the product uses.
 
 Wrong turns: "both VLANs drop"; "nothing happens".
 Hints: H1 which VLAN's Active disappeared? · H2 chunk 4 · H3 look at Vlan10 only, then Vlan20 only.
-Checks: `show vrrp brief` per VLAN.
+Checks: `show vrrpv3 brief` per VLAN (NX-OS).
